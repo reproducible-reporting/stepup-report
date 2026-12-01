@@ -36,3 +36,23 @@ def test_main_invalid_config(paths: tuple[Path, Path], capsys: pytest.CaptureFix
     path_config.write_text("accept: [https://example.com/spam]\nreject: []\n", encoding="utf-8")
     with raises_reported_error(capsys, "sr-check-hrefs", r"extra fields found \(reject\)"):
         main([path_md, "--config", path_config])
+
+
+def test_main_default_config(
+    paths: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+):
+    path_md, _ = paths
+    # Without --config, the check_hrefs.yaml in the current directory is ignored.
+    monkeypatch.chdir(path_md.parent)
+    with raises_reported_error(capsys, "sr-check-hrefs", "Some hyper references were invalid."):
+        main([path_md])
+
+
+def test_main_default_config_local(path_tmp: Path, capsys: pytest.CaptureFixture):
+    path_md = path_tmp / "doc.md"
+    path_md.write_text(
+        "See [spam](spam.txt) and [mail](mailto:spam@example.com).\n", encoding="utf-8"
+    )
+    (path_tmp / "spam.txt").write_text("spam\n", encoding="utf-8")
+    main([path_md])
+    assert capsys.readouterr().err == ""

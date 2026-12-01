@@ -4,8 +4,8 @@
  SUCCESS │ ./plan.py
    START │ sr-compile-latex main.tex --info=current_step_info.json
  SUCCESS │ sr-compile-latex main.tex --info=current_step_info.json
-   START │ sr-check-hrefs main.pdf
-DEFERRED │ sr-check-hrefs main.pdf
+   START │ sr-check-hrefs main.pdf --config=check_hrefs.yaml
+DEFERRED │ sr-check-hrefs main.pdf --config=check_hrefs.yaml
 ────────────────────────── Unavailable dynamic inputs ──────────────────────────
 BROKEN.md
 ────────────────────────────────────────────────────────────────────────────────

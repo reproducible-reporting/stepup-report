@@ -202,8 +202,8 @@ def check_hrefs(
         when these inputs are the outputs of other steps.
     path_config
         The YAML configuration file for the `sr-check-hrefs` script.
-        The default is `${STEPUP_REPORT_CHECK_HREFS_CONFIG}`,
-        or `check_hrefs.yaml` when the variable is not set.
+        When `None`, no substitutions are made and no remote URLs are accepted,
+        with the defaults of [`CheckHrefsConfig`][stepup.report.check_hrefs.CheckHrefsConfig].
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.

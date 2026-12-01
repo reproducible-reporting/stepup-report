@@ -2,8 +2,8 @@
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py
-   START │ sr-check-hrefs test.md
-DEFERRED │ sr-check-hrefs test.md
+   START │ sr-check-hrefs test.md --config=check_hrefs.yaml
+DEFERRED │ sr-check-hrefs test.md --config=check_hrefs.yaml
 ────────────────────────── Unavailable dynamic inputs ──────────────────────────
 BROKEN.md
 ────────────────────────────────────────────────────────────────────────────────

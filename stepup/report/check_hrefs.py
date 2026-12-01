@@ -13,14 +13,14 @@ import pymupdf
 from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
-from stepup.core.api import amend, getenv
+from stepup.core.api import amend
 from stepup.core.exceptions import PathError, ReportedError
 from stepup.core.extapi import check_input_file, console_script
-from stepup.core.path import Path, check_extension
+from stepup.core.path import Path, StrPath, check_extension
 
 from .config_file import load_config_file
 
-__all__ = ("main",)
+__all__ = ("CheckHrefsConfig", "main")
 
 
 @console_script("sr-check-hrefs")
@@ -28,12 +28,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-check-hrefs` console script."""
     args = parse_args(argv)
     check_input_file(args.src, "src")
-    if args.config is None:
-        args.config = getenv("STEPUP_REPORT_CHECK_HREFS_CONFIG", "check_hrefs.yaml", back=True)
-        amend(inp=args.config)
-    else:
+    if args.config is not None:
         check_input_file(args.config, "--config")
-    config = load_config(args.config)
+    config = CheckHrefsConfig.from_file(args.config)
     hrefs = collect_hrefs(args.src)
     make_url_substitutions(hrefs, config.subs)
     check_hrefs(hrefs, args.src.parent.normpath(), config.accept)
@@ -52,8 +49,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         metavar="PATH",
         type=Path,
         help="Configuration YAML file. "
-        "The default is ${STEPUP_REPORT_CHECK_HREFS_CONFIG}, "
-        "or check_hrefs.yaml when the variable is not set.",
+        "When omitted, no substitutions are made and no remote URLs are accepted.",
     )
     args = parser.parse_args(argv)
     try:
@@ -64,14 +60,43 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 
 @attrs.define
-class Config:
+class CheckHrefsConfig:
+    """The configuration object controlling the checks of `sr-check-hrefs`."""
+
     accept: set[str] = attrs.field(factory=set)
+    """The remote URLs that are accepted.
+
+    Any other remote URL is reported as invalid, because the check is offline.
+    A URL is compared without its fragment and after the substitutions in `subs`.
+    """
+
     subs: list[tuple[str, str]] = attrs.field(factory=list)
+    """Pairs of a regular expression and its replacement, applied to each URL in order.
 
+    A URL that no longer contains `://` after the substitutions is a local path,
+    relative to the parent directory of the checked file,
+    and becomes an input of the step.
+    """
 
-def load_config(path_config) -> Config:
-    converter = cattrs.preconf.pyyaml.PyyamlConverter(forbid_extra_keys=True)
-    return load_config_file(path_config, Config, converter)
+    @classmethod
+    def from_file(cls, path_config: StrPath | None) -> "CheckHrefsConfig":
+        """Load a configuration from a YAML file.
+
+        Parameters
+        ----------
+        path_config
+            The YAML file.
+            When `None`, the defaults are used.
+
+        Returns
+        -------
+        config
+            The configuration.
+        """
+        if path_config is None:
+            return cls()
+        converter = cattrs.preconf.pyyaml.PyyamlConverter(forbid_extra_keys=True)
+        return load_config_file(path_config, cls, converter)
 
 
 @attrs.define

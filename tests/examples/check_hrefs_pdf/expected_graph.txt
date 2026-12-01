@@ -16,18 +16,18 @@ step:./plan.py
              product   file:README.txt
              product   file:check_hrefs.yaml
              product   file:main.tex
-             product   step:sr-check-hrefs main.pdf
+             product   step:sr-check-hrefs main.pdf --config=check_hrefs.yaml
              product   step:sr-compile-latex main.tex --info=current_step_info.json
 
 file:README.txt
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-check-hrefs main.pdf
+                sink   step:sr-check-hrefs main.pdf --config=check_hrefs.yaml
 
 file:check_hrefs.yaml
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-check-hrefs main.pdf
+                sink   step:sr-check-hrefs main.pdf --config=check_hrefs.yaml
 
 file:main.tex
                state = CONFIRMED
@@ -75,16 +75,15 @@ file:main.pdf
                state = BUILT
              creator   step:sr-compile-latex main.tex --info=current_step_info.json
               source   step:sr-compile-latex main.tex --info=current_step_info.json
-                sink   step:sr-check-hrefs main.pdf
+                sink   step:sr-check-hrefs main.pdf --config=check_hrefs.yaml
 
-step:sr-check-hrefs main.pdf
+step:sr-check-hrefs main.pdf --config=check_hrefs.yaml
                state = PENDING
                 need = DEFAULT
-           using_env = STEPUP_REPORT_CHECK_HREFS_CONFIG [dynamic]
              creator   step:./plan.py
               source   (file:BROKEN.md) [dynamic]
               source   file:README.txt [dynamic]
-              source   file:check_hrefs.yaml [dynamic]
+              source   file:check_hrefs.yaml
               source   file:main.pdf
 
 file:main.log
@@ -99,4 +98,4 @@ file:main.out
 
 (file:BROKEN.md)
                state = UNDECLARED
-                sink   step:sr-check-hrefs main.pdf
+                sink   step:sr-check-hrefs main.pdf --config=check_hrefs.yaml

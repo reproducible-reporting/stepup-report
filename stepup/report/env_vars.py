@@ -17,7 +17,6 @@ __all__ = ("env_vars",)
 # Programs, configuration files and other values that are used as they are.
 _PLAIN = (
     "STEPUP_REPORT_BIBTEX",
-    "STEPUP_REPORT_CHECK_HREFS_CONFIG",
     "STEPUP_REPORT_INKSCAPE",
     "STEPUP_REPORT_LATEX",
     "STEPUP_REPORT_LATEXDIFF",

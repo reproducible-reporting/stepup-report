@@ -132,6 +132,16 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   The CSS files given in the header of the Markdown file are still linked.
   Before, an empty collection fell back to the variable,
   so a plan could not turn off the CSS files of the variable for one document.
+- **Breaking:** `check_hrefs()` and `sr-check-hrefs` use the defaults
+  of the new class [`CheckHrefsConfig`][stepup.report.check_hrefs.CheckHrefsConfig]
+  when no configuration file is given,
+  as `sanitize_bibtex()` and `sr-sanitize-bibtex` use those of `BibsaneConfig`.
+  The defaults make no substitutions and accept no remote URLs.
+  Before, the configuration file defaulted to `${STEPUP_REPORT_CHECK_HREFS_CONFIG}`,
+  or to `check_hrefs.yaml` when the variable was not set, and the step failed when it was missing.
+  The variable is removed.
+  A plan that relies on it must pass `path_config` to `check_hrefs()`,
+  e.g. `check_hrefs("doc.md", path_config="check_hrefs.yaml")`.
 - The steps defined by the API functions of StepUp Report have commands
   with the positional arguments first,
   followed by long options in the form `--option=value`,
