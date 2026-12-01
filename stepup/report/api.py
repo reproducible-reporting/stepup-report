@@ -94,8 +94,9 @@ def add_notes_pdf(
     check_suffix(su_path_pdf, ".pdf", "path_pdf")
     check_suffix(su_path_notes, ".pdf", "path_notes")
     path_out = make_path_out(su_path_pdf, su_dest, ".pdf")
+    parts = ["sr-add-notes-pdf", shq(su_path_pdf), shq(su_path_notes), shq(path_out)]
     return run(
-        f"sr-add-notes-pdf {shq(su_path_pdf)} {shq(su_path_notes)} {shq(path_out)}",
+        " ".join(parts),
         inp=[su_path_pdf, su_path_notes],
         out=path_out,
         optional=optional,
@@ -160,7 +161,7 @@ def cat_pdf(
     for path_pdf in su_paths_pdf:
         check_suffix(path_pdf, ".pdf", "paths_pdf")
     check_suffix(su_dest, ".pdf", "dest")
-    parts = [f"sr-cat-pdf {shq(su_paths_pdf)} {shq(su_dest)}"]
+    parts = ["sr-cat-pdf", shq(su_paths_pdf), shq(su_dest)]
     if insert_blank:
         parts.append("--insert-blank")
     return run(
@@ -218,7 +219,7 @@ def check_hrefs(
         su_path_src = subs_env(path_src)
         su_path_config = subs_env(path_config)
     check_suffix(su_path_src, (".md", ".html", ".pdf"), "path_src")
-    parts = [f"sr-check-hrefs {shq(su_path_src)}"]
+    parts = ["sr-check-hrefs", shq(su_path_src)]
     paths_inp = [su_path_src]
     if su_path_config is not None:
         parts.append(f"--config={shq(su_path_config)}")
@@ -979,7 +980,7 @@ def diff_latex(
 
     parts = [shq(latexdiff)]
     parts.extend(shlex.quote(latexdiff_arg) for latexdiff_arg in latexdiff_args)
-    parts.extend([shq([su_path_old, su_path_new]), "--no-label", ">", shq(path_diff)])
+    parts.extend([shq(su_path_old), shq(su_path_new), "--no-label", ">", shq(path_diff)])
     return run(
         " ".join(parts),
         inp=[su_path_old, su_path_new],
@@ -1046,8 +1047,9 @@ def flatten_latex(
         path_flat = Path(f"{su_path_tex[:-4]}-flat.tex")
     else:
         path_flat = make_path_out(su_path_tex, su_dest, ".tex")
+    parts = ["sr-flatten-latex", shq(su_path_tex), shq(path_flat)]
     return run(
-        f"sr-flatten-latex {shq(su_path_tex)} {shq(path_flat)}",
+        " ".join(parts),
         inp=su_path_tex,
         out=path_flat,
         optional=optional,
@@ -1375,9 +1377,9 @@ def unplot(
         su_dest = subs_env(dest)
     check_suffix(su_path_svg, ".svg", "path_svg")
     path_out = make_path_out(su_path_svg, su_dest, ".json")
-    command = f"sr-unplot {shq(su_path_svg)} {shq(path_out)}"
+    parts = ["sr-unplot", shq(su_path_svg), shq(path_out)]
     return run(
-        command,
+        " ".join(parts),
         inp=su_path_svg,
         out=path_out,
         optional=optional,
