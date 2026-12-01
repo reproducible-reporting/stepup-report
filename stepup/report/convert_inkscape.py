@@ -83,13 +83,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "The default is ${STEPUP_REPORT_INKSCAPE} or inkscape if the variable is not set.",
     )
     parser.add_argument(
-        "--step-info",
-        metavar="PATH",
-        type=Path,
-        help="Write a step info file with the dependencies of the step, "
-        "including the images in the SVG file, useful for archiving.",
-    )
-    parser.add_argument(
         "--inkscape-args",
         metavar="ARGS",
         help="Additional arguments for Inkscape, split like a shell command, "
@@ -98,6 +91,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "Depending on the output extension, "
         "the default is ${STEPUP_REPORT_INKSCAPE_PDF_ARGS} or ${STEPUP_REPORT_INKSCAPE_PNG_ARGS}, "
         "if the variable is defined.",
+    )
+    parser.add_argument(
+        "--step-info",
+        metavar="PATH",
+        type=Path,
+        help="Write a step info file with the dependencies of the step, "
+        "including the images in the SVG file, useful for archiving.",
     )
     args = parser.parse_args(argv)
     try:

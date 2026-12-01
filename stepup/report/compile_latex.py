@@ -152,6 +152,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("tex", type=Path, help="The main LaTeX source file.")
     parser.add_argument(
+        "--run-bibtex",
+        default=True,
+        action=argparse.BooleanOptionalAction,
+        help="Run BibTeX if the document uses bib files. "
+        "With --no-run-bibtex, BibTeX never runs and an existing bbl file is used instead.",
+    )
+    parser.add_argument(
         "--maxrep",
         default=DEFAULT_MAXREP,
         type=int,
@@ -161,13 +168,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--latex",
         help="The LaTeX executable. "
         "The default is ${STEPUP_REPORT_LATEX} or pdflatex if the variable is not defined.",
-    )
-    parser.add_argument(
-        "--run-bibtex",
-        default=True,
-        action=argparse.BooleanOptionalAction,
-        help="Run BibTeX if the document uses bib files. "
-        "With --no-run-bibtex, BibTeX never runs and an existing bbl file is used instead.",
     )
     parser.add_argument(
         "--bibtex",

@@ -130,6 +130,15 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "The name of an SVG or PNG file may contain the page placeholders {p}, {0p} and {t}.",
     )
     parser.add_argument(
+        "--sysinp",
+        nargs="+",
+        action="extend",
+        metavar="KEY=VALUE",
+        default=[],
+        help="Inputs that are passed to Typst with --input KEY=VALUE. "
+        "This option takes one or more pairs and can be repeated.",
+    )
+    parser.add_argument(
         "--resolution",
         type=int,
         help="The resolution in DPI for PNG output. "
@@ -150,27 +159,18 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         default=None,
     )
     parser.add_argument(
-        "--step-info",
-        metavar="PATH",
-        type=Path,
-        help="Write a step info file with the dependencies of the step, "
-        "except for a kept dependency file, useful for archiving.",
-    )
-    parser.add_argument(
-        "--sysinp",
-        nargs="+",
-        action="extend",
-        metavar="KEY=VALUE",
-        default=[],
-        help="Inputs that are passed to Typst with --input KEY=VALUE. "
-        "This option takes one or more pairs and can be repeated.",
-    )
-    parser.add_argument(
         "--typst-args",
         metavar="ARGS",
         help="Additional arguments for Typst, split like a shell command. "
         "A value that starts with a dash must be given as --typst-args=ARGS. "
         "The default is ${STEPUP_REPORT_TYPST_ARGS}, if the variable is defined.",
+    )
+    parser.add_argument(
+        "--step-info",
+        metavar="PATH",
+        type=Path,
+        help="Write a step info file with the dependencies of the step, "
+        "except for a kept dependency file, useful for archiving.",
     )
     args = parser.parse_args(argv)
     try:
