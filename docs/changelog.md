@@ -215,6 +215,9 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   Before, only `resolution` of `raster_pdf()` was checked.
   An invalid number of rows or columns ended in a traceback,
   while an invalid resolution or quality could silently give a useless output.
+- `cat_pdf()` and `sr-cat-pdf` reject an output file that is also one of the inputs,
+  after normalization and ignoring case, as the other commands with a single input already did.
+  Before, `sr-cat-pdf a.pdf b.pdf a.pdf` silently overwrote `a.pdf`.
 - `sr-nup-pdf` rejects a page format that PyMuPDF does not know,
   given with `--page-format` or in `STEPUP_REPORT_NUP_PAGE_FORMAT`,
   and names the option or the variable in the error message.

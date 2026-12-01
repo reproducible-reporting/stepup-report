@@ -18,6 +18,7 @@ from stepup.core.path import (
 from stepup.core.stepinfo import StepInfo
 
 from .arguments import (
+    check_dest_not_input,
     check_page_placeholders,
     format_sysinp,
     has_page_placeholder,
@@ -148,7 +149,8 @@ def cat_pdf(
     Raises
     ------
     PathError
-        When a file in `paths_pdf` or `dest` does not have the extension `.pdf`.
+        When a file in `paths_pdf` or `dest` does not have the extension `.pdf`,
+        or when `dest` is one of `paths_pdf`, after normalization and ignoring case.
     StepUpError
         When `paths_pdf` is empty.
 
@@ -167,6 +169,7 @@ def cat_pdf(
     for path in su_paths_pdf:
         check_extension(path, ".pdf", "paths_pdf")
     check_extension(su_dest, ".pdf", "dest")
+    check_dest_not_input(su_paths_pdf, su_dest)
     parts = ["sr-cat-pdf", shq(su_paths_pdf), shq(su_dest)]
     if insert_blank:
         parts.append("--insert-blank")

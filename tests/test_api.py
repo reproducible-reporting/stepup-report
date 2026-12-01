@@ -496,6 +496,12 @@ def test_cat_pdf_dest_dir():
         cat_pdf(["a.pdf", "b.pdf"], "out/")
 
 
+@pytest.mark.parametrize("dest", ["a.pdf", "./A.PDF", "sub/../b.pdf"])
+def test_cat_pdf_dest_is_input(dest: str):
+    with pytest.raises(PathError, match=r"^`dest` must give an output path other than the input"):
+        cat_pdf(["a.pdf", "b.pdf"], dest)
+
+
 def test_check_hrefs_config(run_calls: list[RunCall]):
     check_hrefs("doc.md", path_config="hrefs.yaml")
     (call,) = run_calls

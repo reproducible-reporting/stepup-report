@@ -93,6 +93,15 @@ def test_dest_existing_dir_without_slash(
     assert message in capsys.readouterr().err
 
 
+@skip_pymupdf
+@pytest.mark.parametrize("dest", ["a.pdf", "./A.PDF", "sub/../b.pdf"])
+def test_cat_pdf_dest_is_input(dest: str, capsys: pytest.CaptureFixture):
+    with pytest.raises(SystemExit) as excinfo:
+        parse_args("cat_pdf", ["a.pdf", "b.pdf", dest])
+    assert excinfo.value.code == 2
+    assert "`dest` must give an output path other than the input" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("dest", [None, "out/"])
 def test_compile_tectonic_dest(dest: str | None):
     argv = ["doc.tex"] if dest is None else ["doc.tex", dest]

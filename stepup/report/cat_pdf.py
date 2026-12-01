@@ -12,6 +12,8 @@ from stepup.core.exceptions import PathError
 from stepup.core.extapi import check_input_file, console_script
 from stepup.core.path import Path, check_extension, to_slash
 
+from .arguments import check_dest_not_input
+
 __all__ = ("main",)
 
 
@@ -45,6 +47,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         for path_pdf in args.pdfs:
             check_extension(path_pdf, ".pdf", "pdfs")
         check_extension(args.dest, ".pdf", "dest")
+        check_dest_not_input(args.pdfs, args.dest)
     except PathError as exc:
         parser.error(str(exc))
     return args
