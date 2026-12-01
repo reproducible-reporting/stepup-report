@@ -294,7 +294,8 @@ def test_nup_pdf_page_format_invalid(capsys: pytest.CaptureFixture):
     with pytest.raises(SystemExit):
         parse_args("nup_pdf", ["doc.pdf", "out.pdf", "--page-format=bogus"])
     err = capsys.readouterr().err
-    assert "Invalid value of `--page-format`: unknown page format: 'bogus'" in err
+    assert "`--page-format` must be a page format known to PyMuPDF, " in err
+    assert "got 'bogus'." in err
 
 
 @skip_pymupdf

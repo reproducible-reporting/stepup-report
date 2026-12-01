@@ -91,8 +91,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         if args.page_format is not None:
             try:
                 known_page_format(args.page_format)
-            except StepUpError as exc:
-                raise StepUpError(f"Invalid value of `--page-format`: {exc}") from exc
+            except StepUpError:
+                raise StepUpError(
+                    "`--page-format` must be a page format known to PyMuPDF, "
+                    "such as A4 or letter, optionally followed by -L or -P, "
+                    f"got {args.page_format!r}."
+                ) from None
     except StepUpError as exc:
         parser.error(str(exc))
     return args
