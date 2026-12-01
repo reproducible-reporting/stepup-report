@@ -88,6 +88,23 @@ def test_compile_typst_args(run_calls: list[RunCall]):
     ]
 
 
+@pytest.mark.parametrize(
+    ("func", "path_src", "kwarg", "expected"),
+    [
+        (compile_tectonic, "paper.tex", "tectonic_args", "sr-compile-tectonic paper.tex"),
+        (compile_typst, "doc.typ", "typst_args", "sr-compile-typst doc.typ"),
+        (convert_inkscape, "fig.svg", "inkscape_args", "sr-convert-inkscape fig.svg fig.pdf"),
+    ],
+)
+def test_no_extra_args(run_calls: list[RunCall], func, path_src: str, kwarg: str, expected: str):
+    func(path_src)
+    func(path_src, **{kwarg: ()})
+    call_default, call_empty = run_calls
+    # The default lets the command fall back to the variable, while () overrides it.
+    assert call_default.command == expected
+    assert call_empty.command == f"{expected} --{kwarg.replace('_', '-')}=''"
+
+
 def test_compile_typst_step_info(run_calls: list[RunCall]):
     compile_typst("doc.typ", path_step_info="doc.json")
     (call,) = run_calls

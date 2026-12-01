@@ -361,7 +361,7 @@ def compile_tectonic(
     workdir: StrPath = "./",
     tectonic: StrPath | None = None,
     keep_deps: bool | None = None,
-    tectonic_args: Collection[str] = (),
+    tectonic_args: Collection[str] | None = None,
     path_step_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
@@ -395,8 +395,8 @@ def compile_tectonic(
         of `${STEPUP_REPORT_TECTONIC_KEEP_DEPS}`, or `False` if the variable is not defined.
     tectonic_args
         Additional arguments for Tectonic.
-        The default is `${STEPUP_REPORT_TECTONIC_ARGS}`, split like a shell command,
-        if the variable is defined.
+        When `None`, the `sr-compile-tectonic` command uses `${STEPUP_REPORT_TECTONIC_ARGS}`,
+        split like a shell command, or no additional arguments if the variable is not defined.
     path_step_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -456,7 +456,7 @@ def compile_tectonic(
             paths_out.append(f"{stem}.dep")
         else:
             parts.append("--no-keep-deps")
-    if len(tectonic_args) > 0:
+    if tectonic_args is not None:
         parts.append(f"--tectonic-args={shlex.quote(shlex.join(tectonic_args))}")
     if path_step_info is not None:
         parts.append(f"--step-info={shq(path_step_info)}")
@@ -483,7 +483,7 @@ def compile_typst(
     workdir: StrPath = "./",
     typst: StrPath | None = None,
     keep_deps: bool | None = None,
-    typst_args: Collection[str] = (),
+    typst_args: Collection[str] | None = None,
     path_step_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
@@ -544,8 +544,8 @@ def compile_typst(
         of `${STEPUP_REPORT_TYPST_KEEP_DEPS}`, or `False` if the variable is not defined.
     typst_args
         Additional arguments for Typst.
-        The default is `${STEPUP_REPORT_TYPST_ARGS}`, split like a shell command,
-        if the variable is defined.
+        When `None`, the `sr-compile-typst` command uses `${STEPUP_REPORT_TYPST_ARGS}`,
+        split like a shell command, or no additional arguments if the variable is not defined.
     path_step_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -624,7 +624,7 @@ def compile_typst(
             paths_out.append(f"{stem}.deps.json")
         else:
             parts.append("--no-keep-deps")
-    if len(typst_args) > 0:
+    if typst_args is not None:
         parts.append(f"--typst-args={shlex.quote(shlex.join(typst_args))}")
     if path_step_info is not None:
         parts.append(f"--step-info={shq(path_step_info)}")
@@ -652,7 +652,7 @@ def convert_inkscape(
     dest: StrPath | None = None,
     *,
     inkscape: StrPath | None = None,
-    inkscape_args: Collection[str] = (),
+    inkscape_args: Collection[str] | None = None,
     path_step_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
@@ -675,9 +675,10 @@ def convert_inkscape(
         Defaults to `${STEPUP_REPORT_INKSCAPE}` variable or `inkscape` if the variable is unset.
     inkscape_args
         Additional arguments to pass to inkscape. E.g. `["-T"]` to convert text to glyphs in PDFs.
-        Depending on the extension of the output,
-        the default is `${STEPUP_REPORT_INKSCAPE_PDF_ARGS}` or `${STEPUP_REPORT_INKSCAPE_PNG_ARGS}`,
-        if the environment variable is defined.
+        When `None`, the `sr-convert-inkscape` command uses
+        `${STEPUP_REPORT_INKSCAPE_PDF_ARGS}` or `${STEPUP_REPORT_INKSCAPE_PNG_ARGS}`,
+        depending on the extension of the output, split like a shell command,
+        or no additional arguments if the variable is not defined.
     path_step_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -725,7 +726,7 @@ def convert_inkscape(
     paths_out = [path_out]
     if inkscape is not None:
         parts.append(f"--inkscape={shq(inkscape)}")
-    if len(inkscape_args) > 0:
+    if inkscape_args is not None:
         parts.append(f"--inkscape-args={shlex.quote(shlex.join(inkscape_args))}")
     if path_step_info is not None:
         parts.append(f"--step-info={shq(path_step_info)}")

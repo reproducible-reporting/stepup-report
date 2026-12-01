@@ -64,6 +64,12 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   The command of `compile_latex()` contains `--no-run-bibtex` for `run_bibtex=False`
   and no longer contains `--run-bibtex` otherwise,
   so nearly every `compile_latex()` step runs again once.
+- **Breaking:** The arguments `tectonic_args`, `typst_args` and `inkscape_args`
+  of `compile_tectonic()`, `compile_typst()` and `convert_inkscape()` default to `None`,
+  which lets the command fall back to the variable, as `latexdiff_args` of `diff_latex()` does.
+  An empty collection now means no extra arguments, also when the variable is set,
+  and adds an empty option such as `--typst-args=''` to the command.
+  Before, an empty collection fell back to the variable.
 - The steps defined by the API functions of StepUp Report have commands
   with the positional arguments first,
   followed by long options in the form `--option=value`,
