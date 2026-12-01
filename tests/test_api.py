@@ -4,6 +4,7 @@
 
 import pathlib
 import shlex
+from typing import Any
 
 import pytest
 
@@ -24,6 +25,7 @@ from stepup.report.api import (
     nup_pdf,
     raster_pdf,
     sanitize_bibtex,
+    unplot,
 )
 from stepup.report.convert_markdown import parse_args as parse_args_markdown
 
@@ -36,6 +38,14 @@ def test_compile_tectonic_dest_file():
 @pytest.fixture
 def run_calls(monkeypatch) -> list[RunCall]:
     return record_run(monkeypatch, "stepup.report.api")
+
+
+@pytest.fixture
+def amend_calls(monkeypatch) -> list[dict[str, Any]]:
+    """Record the calls of `amend()`, through which `subs_env_vars()` declares variables."""
+    calls = []
+    monkeypatch.setattr("stepup.core.api.amend", lambda **kwargs: calls.append(kwargs))
+    return calls
 
 
 def test_compile_latex_step_info(run_calls: list[RunCall]):
@@ -278,3 +288,148 @@ def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-bibsane refs.bib --out=clean/refs.bib"
     assert call.kwargs["out"] == ["clean/refs.bib"]
+
+
+@pytest.mark.parametrize(
+    ("func", "args", "kwargs", "command", "inp", "out", "env"),
+    [
+        pytest.param(
+            add_notes_pdf,
+            ("${PDF}", "${NOTES}", "${OUT}"),
+            {},
+            "sr-add-notes-pdf doc.pdf notes.pdf out/doc.pdf",
+            ["doc.pdf", "notes.pdf"],
+            "out/doc.pdf",
+            {"PDF", "NOTES", "OUT"},
+            id="add_notes_pdf",
+        ),
+        pytest.param(
+            cat_pdf,
+            (["a.pdf", "${PDF}"], "${CAT}"),
+            {},
+            "sr-cat-pdf a.pdf doc.pdf out/all.pdf",
+            ["a.pdf", "doc.pdf"],
+            "out/all.pdf",
+            {"PDF", "CAT"},
+            id="cat_pdf",
+        ),
+        pytest.param(
+            check_hrefs,
+            ("${MD}",),
+            {"path_config": "${CONFIG}"},
+            "sr-check-hrefs doc.md -c hrefs.yaml",
+            ["doc.md", "hrefs.yaml"],
+            None,
+            {"MD", "CONFIG"},
+            id="check_hrefs",
+        ),
+        pytest.param(
+            compile_typst,
+            ("doc.typ",),
+            {"inp": "${SVG}"},
+            "sr-compile-typst doc.typ",
+            ["doc.typ", "fig.svg"],
+            ["doc.pdf"],
+            {"SVG"},
+            id="compile_typst",
+        ),
+        pytest.param(
+            convert_markdown,
+            ("${MD}",),
+            {"paths_css": "${CSS}"},
+            "sr-convert-markdown doc.md doc.html --css style.css",
+            ["doc.md", "style.css"],
+            "doc.html",
+            {"MD", "CSS"},
+            id="convert_markdown",
+        ),
+        pytest.param(
+            diff_latex,
+            ("old.tex", "${SRC}", "${OUT}"),
+            {"latexdiff": "latexdiff", "latexdiff_args": ()},
+            "latexdiff old.tex doc.tex --no-label > out/doc.tex",
+            ["old.tex", "doc.tex"],
+            "out/doc.tex",
+            {"SRC", "OUT"},
+            id="diff_latex",
+        ),
+        pytest.param(
+            flatten_latex,
+            ("${SRC}",),
+            {},
+            "sr-flatten-latex doc.tex doc-flat.tex",
+            "doc.tex",
+            "doc-flat.tex",
+            {"SRC"},
+            id="flatten_latex",
+        ),
+        pytest.param(
+            flatten_latex,
+            ("doc.tex", "${OUT}"),
+            {},
+            "sr-flatten-latex doc.tex out/doc.tex",
+            "doc.tex",
+            "out/doc.tex",
+            {"OUT"},
+            id="flatten_latex_dest",
+        ),
+        pytest.param(
+            nup_pdf,
+            ("${PDF}", "${OUT}"),
+            {},
+            "sr-nup-pdf doc.pdf out/doc.pdf",
+            "doc.pdf",
+            "out/doc.pdf",
+            {"PDF", "OUT"},
+            id="nup_pdf",
+        ),
+        pytest.param(
+            raster_pdf,
+            ("${PDF}", "${OUT}"),
+            {},
+            "sr-raster-pdf doc.pdf out/doc.pdf",
+            "doc.pdf",
+            ["out/doc.pdf"],
+            {"PDF", "OUT"},
+            id="raster_pdf",
+        ),
+        pytest.param(
+            unplot,
+            ("${SVG}", "${OUT}"),
+            {},
+            "sr-unplot fig.svg out/fig.json",
+            "fig.svg",
+            "out/fig.json",
+            {"SVG", "OUT"},
+            id="unplot",
+        ),
+    ],
+)
+def test_env_vars(
+    run_calls: list[RunCall],
+    amend_calls: list[dict[str, Any]],
+    monkeypatch,
+    func,
+    args: tuple,
+    kwargs: dict[str, Any],
+    command: str,
+    inp: str | list[str],
+    out: str | list[str] | None,
+    env: set[str],
+):
+    """The variables are substituted before the paths are checked and the output is derived."""
+    monkeypatch.setenv("SRC", "doc.tex")
+    monkeypatch.setenv("PDF", "doc.pdf")
+    monkeypatch.setenv("NOTES", "notes.pdf")
+    monkeypatch.setenv("CAT", "out/all.pdf")
+    monkeypatch.setenv("OUT", "out/")
+    monkeypatch.setenv("SVG", "fig.svg")
+    monkeypatch.setenv("MD", "doc.md")
+    monkeypatch.setenv("CSS", "style.css")
+    monkeypatch.setenv("CONFIG", "hrefs.yaml")
+    func(*args, **kwargs)
+    (call,) = run_calls
+    assert call.command == command
+    assert call.kwargs["inp"] == inp
+    assert call.kwargs.get("out") == out
+    assert amend_calls == [{"env": env}]

@@ -62,7 +62,18 @@ def add_notes_pdf(
     -------
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
+
+    Notes
+    -----
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
+    with subs_env_vars() as subs:
+        path_pdf = subs(path_pdf)
+        path_notes = subs(path_notes)
+        dest = subs(dest)
     path_out = make_path_out(path_pdf, dest, ".pdf")
     return run(
         f"sr-add-notes-pdf {shq(path_pdf)} {shq(path_notes)} {shq(path_out)}",
@@ -107,7 +118,17 @@ def cat_pdf(
     -------
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
+
+    Notes
+    -----
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
+    with subs_env_vars() as subs:
+        paths_pdf = [subs(path_pdf) for path_pdf in coerce_paths(paths_pdf)]
+        dest = subs(dest)
     if lower_suffix(dest) != ".pdf":
         raise ValueError(f"The output of cat_pdf must be a file with extension .pdf, got {dest}.")
     parts = [f"sr-cat-pdf {shq(paths_pdf)} {shq(dest)}"]
@@ -151,7 +172,17 @@ def check_hrefs(
     -------
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
+
+    Notes
+    -----
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
+    with subs_env_vars() as subs:
+        path_src = subs(path_src)
+        path_config = subs(path_config)
     parts = [f"sr-check-hrefs {shq(path_src)}"]
     paths_inp = [path_src]
     if path_config is not None:
@@ -179,7 +210,6 @@ def compile_latex(
     ----------
     path_tex
         The main tex source file.
-        This argument may contain environment variables.
     run_bibtex
         By default, when bib files are used, BibTeX is invoked.
         This can be overruled by setting this argument to False,
@@ -244,6 +274,11 @@ def compile_latex(
     it is interpreted in the same way as the LaTeX compiler would resolve it.
     You can also hide lines from the dependency scanner
     by adding `%REPREP ignore` at the end of a line.
+
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
     with subs_env_vars() as subs:
         su_workdir = subs(workdir)
@@ -306,7 +341,6 @@ def compile_tectonic(
     ----------
     path_tex
         The main LaTeX source file.
-        This argument may contain environment variables.
     dest
         Output directory, with a trailing slash.
         If `None`, the PDF is written in the directory of the LaTeX source.
@@ -345,6 +379,13 @@ def compile_tectonic(
     -------
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
+
+    Notes
+    -----
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
     with subs_env_vars() as subs:
         su_workdir = subs(workdir)
@@ -426,7 +467,6 @@ def compile_typst(
     ----------
     path_typ
         The main typst source file.
-        This argument may contain environment variables.
     dest
         Output destination: `None`, a directory or a file.
         For SVG and PNG outputs, this argument must be specified with the desired extension.
@@ -483,12 +523,20 @@ def compile_typst(
     -------
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
+
+    Notes
+    -----
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
     with subs_env_vars() as subs:
         su_workdir = subs(workdir)
         path_typ = subs(path_typ, su_workdir)
         path_step_info = subs(path_step_info, su_workdir)
         dest = subs(dest, su_workdir)
+        inp = [subs(path_inp, su_workdir) for path_inp in coerce_paths(inp)]
     if lower_suffix(path_typ) != ".typ":
         raise ValueError(f"The input of the typst command must end with .typ, got {path_typ}.")
     path_out = make_path_out(path_typ, dest, ".pdf", [".svg", ".png", ".html"])
@@ -534,7 +582,7 @@ def compile_typst(
 
     return run(
         " ".join(parts),
-        inp=[path_typ, *coerce_paths(inp)],
+        inp=[path_typ, *inp],
         out=paths_out,
         workdir=workdir,
         optional=optional,
@@ -603,6 +651,11 @@ def convert_inkscape(
     Images and other files referenced by the SVG are detected automatically
     and amended as inputs of the step.
     This scan may be a bit slow in case of large files.
+
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
     with subs_env_vars() as subs:
         path_svg = subs(path_svg)
@@ -667,16 +720,23 @@ def convert_markdown(
     -------
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
+
+    Notes
+    -----
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
     with subs_env_vars() as subs:
         path_md = subs(path_md)
         dest = subs(dest)
+        paths_css = [subs(path_css) for path_css in coerce_paths(paths_css)]
     if lower_suffix(path_md) != ".md":
         raise ValueError("The Markdown file must have extension .md")
     path_html = make_path_out(path_md, dest, ".html")
     inp = [path_md]
     parts = ["sr-convert-markdown", shq(path_md), shq(path_html)]
-    paths_css = coerce_paths(paths_css)
     if len(paths_css) > 0:
         parts.append(f"--css {shq(paths_css)}")
         inp.extend(paths_css)
@@ -733,6 +793,13 @@ def convert_weasyprint(
     -------
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
+
+    Notes
+    -----
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
     with subs_env_vars() as subs:
         path_html = subs(path_html)
@@ -808,7 +875,18 @@ def diff_latex(
     -------
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
+
+    Notes
+    -----
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
+    with subs_env_vars() as subs:
+        path_old = subs(path_old)
+        path_new = subs(path_new)
+        dest = subs(dest)
     path_diff = make_path_out(path_new, dest, None)
     if lower_suffix(path_diff) != lower_suffix(path_new):
         raise ValueError(f"The output of diff_latex must have the extension of {path_new}.")
@@ -864,11 +942,21 @@ def flatten_latex(
     -------
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
+
+    Notes
+    -----
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
+    with subs_env_vars() as subs:
+        path_tex = subs(path_tex)
+        dest = subs(dest)
     if lower_suffix(path_tex) != ".tex":
         raise ValueError(f"The LaTeX source must have extension .tex, got {path_tex}.")
     if dest is None:
-        path_flat = Path(f"{coerce_str(path_tex)[:-4]}-flat.tex")
+        path_flat = Path(f"{path_tex[:-4]}-flat.tex")
     else:
         path_flat = make_path_out(path_tex, dest, ".tex")
     return run(
@@ -927,7 +1015,17 @@ def nup_pdf(
     -------
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
+
+    Notes
+    -----
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
+    with subs_env_vars() as subs:
+        path_pdf = subs(path_pdf)
+        dest = subs(dest)
     path_out = make_path_out(path_pdf, dest, ".pdf")
     parts = ["sr-nup-pdf", shq(path_pdf), shq(path_out)]
     if nrow is not None:
@@ -996,7 +1094,17 @@ def raster_pdf(
     -------
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
+
+    Notes
+    -----
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
+    with subs_env_vars() as subs:
+        path_pdf = subs(path_pdf)
+        dest = subs(dest)
     path_out = make_path_out(path_pdf, dest, ".pdf", [".png"])
     if lower_suffix(path_out) == ".png" and quality is not None:
         raise ValueError("The JPEG quality cannot be used with PNG output.")
@@ -1057,6 +1165,13 @@ def sanitize_bibtex(
     -------
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
+
+    Notes
+    -----
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
     with subs_env_vars() as subs:
         path_bib = subs(path_bib)
@@ -1118,7 +1233,17 @@ def unplot(
     -------
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
+
+    Notes
+    -----
+    Environment variables in all path arguments are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
+    with subs_env_vars() as subs:
+        path_svg = subs(path_svg)
+        dest = subs(dest)
     path_out = make_path_out(path_svg, dest, ".json")
     command = f"sr-unplot {shq(path_svg)} {shq(path_out)}"
     return run(

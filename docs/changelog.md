@@ -38,6 +38,12 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   Before, it omitted `--out` when the output had the same stem as the source,
   e.g. `compile_typst("paper.typ", "paper.svg")`,
   so that the step wrote `paper.pdf` instead of the output it declared.
+- All API functions substitute the environment variables in their path arguments
+  before they check them or derive the output from them.
+  Before, `add_notes_pdf()`, `cat_pdf()`, `diff_latex()`, `flatten_latex()`, `nup_pdf()`,
+  `raster_pdf()` and `unplot()` rejected a path such as `${SRC}` for its extension,
+  or a destination such as `${OUT}` with `OUT=out/` for being a directory.
+  The docstring of every API function now has a `Notes` section about the substitution.
 - `sr-cat-pdf` reports an argument without the extension `.pdf` with a `ValueError`,
   instead of failing with a `TypeError`.
 - `sr-convert-inkscape`, `sr-convert-weasyprint` and `sr-unplot` close the files they parse,
