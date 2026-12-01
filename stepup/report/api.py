@@ -512,7 +512,7 @@ def compile_typst(
         parts.append(f"--step-info={shq(path_step_info)}")
         paths_out.append(path_step_info)
     parts.append(shq(path_typ))
-    if path_typ[:-4] != path_out[:-4]:
+    if path_out != f"{stem}.pdf":
         parts.append(f"--out={shq(path_out)}")
     if sysinp is not None:
         if not isinstance(sysinp, dict):

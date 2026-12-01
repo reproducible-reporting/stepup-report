@@ -33,6 +33,11 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 
 ### Fixed
 
+- `compile_typst()` passes `--out` to `sr-compile-typst` for every output
+  other than the default `{stem}.pdf`.
+  Before, it omitted `--out` when the output had the same stem as the source,
+  e.g. `compile_typst("paper.typ", "paper.svg")`,
+  so that the step wrote `paper.pdf` instead of the output it declared.
 - `sr-cat-pdf` reports an argument without the extension `.pdf` with a `ValueError`,
   instead of failing with a `TypeError`.
 - `sr-convert-inkscape`, `sr-convert-weasyprint` and `sr-unplot` close the files they parse,

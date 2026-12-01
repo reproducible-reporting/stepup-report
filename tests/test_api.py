@@ -61,6 +61,25 @@ def test_compile_typst_step_info(run_calls: list[RunCall]):
     assert call.kwargs["out"] == ["doc.pdf", "doc.json"]
 
 
+@pytest.mark.parametrize(
+    ("dest", "path_out", "options"),
+    [
+        (None, "paper.pdf", ""),
+        ("paper.pdf", "paper.pdf", ""),
+        ("out/", "out/paper.pdf", " --out=out/paper.pdf"),
+        ("paper.svg", "paper.svg", " --out=paper.svg"),
+        ("paper.png", "paper.png", " --out=paper.png"),
+        ("paper.PDF", "paper.PDF", " --out=paper.PDF"),
+        ("paper.html", "paper.html", " --out=paper.html"),
+    ],
+)
+def test_compile_typst_out(run_calls: list[RunCall], dest: str | None, path_out: str, options: str):
+    compile_typst("paper.typ", dest)
+    (call,) = run_calls
+    assert call.command == f"sr-compile-typst paper.typ{options}"
+    assert call.kwargs["out"] == [path_out]
+
+
 def test_compile_latex_without_step_info(run_calls: list[RunCall]):
     compile_latex("paper.tex")
     (call,) = run_calls
