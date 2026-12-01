@@ -43,3 +43,17 @@ def test_main_invalid_env_margin(
         capsys, "sr-nup-pdf", "^Invalid value of STEPUP_REPORT_NUP_MARGIN: "
     ):
         main([path_tmp / "doc.pdf", path_tmp / "out.pdf", "--nrow=2", "--ncol=2"])
+
+
+@pytest.mark.parametrize("value", ["bogus", "A4-X", ""])
+def test_main_invalid_env_page_format(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture, path_tmp: Path, value: str
+):
+    monkeypatch.setenv("STEPUP_REPORT_NUP_PAGE_FORMAT", value)
+    (path_tmp / "doc.pdf").write_text("", encoding="utf-8")
+    with raises_reported_error(
+        capsys,
+        "sr-nup-pdf",
+        "^Invalid value of STEPUP_REPORT_NUP_PAGE_FORMAT: unknown page format: ",
+    ):
+        main([path_tmp / "doc.pdf", path_tmp / "out.pdf", "--nrow=2", "--ncol=2", "--margin=5"])

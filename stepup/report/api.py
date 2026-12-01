@@ -1177,7 +1177,12 @@ def nup_pdf(
         The pages keep their aspect ratio, so the margin can be larger in one direction.
         The default is `${STEPUP_REPORT_NUP_MARGIN}`, or `10.0` when the variable is not set.
     page_format
-        The output page format.
+        The output page format, e.g. `A4` or `letter`,
+        optionally followed by `-L` for landscape or `-P` for portrait.
+        The names are those of
+        [`paper_size()`](https://pymupdf.readthedocs.io/en/latest/functions.html#paper_size)
+        in PyMuPDF.
+        An unknown name is only reported when the step runs.
         The default is `${STEPUP_REPORT_NUP_PAGE_FORMAT}`, or `A4-L` when the variable is not set.
     optional
         When `True`, the step is only executed when needed by other steps.

@@ -176,6 +176,12 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   Before, only `resolution` of `raster_pdf()` was checked.
   An invalid number of rows or columns ended in a traceback,
   while an invalid resolution or quality could silently give a useless output.
+- `sr-nup-pdf` rejects a page format that PyMuPDF does not know,
+  given with `--page-format` or in `STEPUP_REPORT_NUP_PAGE_FORMAT`,
+  and names the option or the variable in the error message.
+  Before, an unknown page format went unnoticed and gave a page with a negative size.
+  `nup_pdf()` cannot check `page_format` when the plan is made,
+  so its step fails instead.
 - An option that has no effect for a step is ignored and left out of its command,
   following the guideline of StepUp Core for extensions.
   `raster_pdf()` and `sr-raster-pdf` accept `quality` for PNG output,

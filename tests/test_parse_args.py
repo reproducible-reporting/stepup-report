@@ -266,6 +266,22 @@ def test_nup_pdf_margin_zero():
 
 
 @skip_pymupdf
+@pytest.mark.parametrize("value", ["A3", "letter", "a4-l", "Legal-P"])
+def test_nup_pdf_page_format(value: str):
+    assert parse_args("nup_pdf", ["doc.pdf", "out.pdf", f"--page-format={value}"]).page_format == (
+        value
+    )
+
+
+@skip_pymupdf
+def test_nup_pdf_page_format_invalid(capsys: pytest.CaptureFixture):
+    with pytest.raises(SystemExit):
+        parse_args("nup_pdf", ["doc.pdf", "out.pdf", "--page-format=bogus"])
+    err = capsys.readouterr().err
+    assert "Invalid value of `--page-format`: unknown page format: 'bogus'" in err
+
+
+@skip_pymupdf
 def test_raster_pdf_png_quality():
     assert parse_args("raster_pdf", ["doc.pdf", "out.png", "--quality=80"]).quality == 80
 
