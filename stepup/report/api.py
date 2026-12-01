@@ -221,7 +221,7 @@ def check_hrefs(
     parts = [f"sr-check-hrefs {shq(path_src)}"]
     paths_inp = [path_src]
     if path_config is not None:
-        parts.append(f"-c {shq(path_config)}")
+        parts.append(f"--config={shq(path_config)}")
         paths_inp.append(path_config)
     return run(" ".join(parts), inp=paths_inp, resources=resources, duration=duration)
 
@@ -332,14 +332,14 @@ def compile_latex(
     parts = ["sr-compile-latex", shq(path_tex)]
     paths_inp = [path_tex]
     paths_out = [path_pdf, f"{stem}.aux", f"{stem}.fls"]
+    if run_bibtex:
+        parts.append("--run-bibtex")
     if maxrep != 5:
         parts.append(f"--maxrep={maxrep}")
     if latex is not None:
         parts.append(f"--latex={shq(latex)}")
-    if run_bibtex:
-        parts.append("--run-bibtex")
-        if bibtex is not None:
-            parts.append(f"--bibtex={shq(bibtex)}")
+    if run_bibtex and bibtex is not None:
+        parts.append(f"--bibtex={shq(bibtex)}")
     if path_step_info is not None:
         parts.append(f"--step-info={shq(path_step_info)}")
         paths_out.append(path_step_info)
@@ -444,7 +444,9 @@ def compile_tectonic(
     path_out = make_path_out(path_tex, dest, ".pdf")
 
     stem = path_tex[:-4]
-    parts = ["sr-compile-tectonic"]
+    parts = ["sr-compile-tectonic", shq(path_tex)]
+    if dest is not None:
+        parts.append(shq(dest))
     if tectonic is not None:
         parts.append(f"--tectonic={shq(tectonic)}")
     paths_out = [path_out]
@@ -454,19 +456,15 @@ def compile_tectonic(
             paths_out.append(f"{stem}.dep")
         else:
             parts.append("--no-keep-deps")
+    if len(tectonic_args) > 0:
+        parts.append(f"--tectonic-args={shlex.quote(shlex.join(tectonic_args))}")
     if path_step_info is not None:
         parts.append(f"--step-info={shq(path_step_info)}")
         paths_out.append(path_step_info)
-    parts.append(shq(path_tex))
-    if dest is not None:
-        parts.append(shq(dest))
-    path_inp = [path_tex]
-    if len(tectonic_args) > 0:
-        parts.append(f"--tectonic-args={shlex.quote(shlex.join(tectonic_args))}")
 
     return run(
         " ".join(parts),
-        inp=path_inp,
+        inp=[path_tex],
         out=paths_out,
         workdir=workdir,
         optional=optional,
@@ -596,26 +594,12 @@ def compile_typst(
     path_out = make_path_out(path_typ, dest, ".pdf", [".svg", ".png", ".html"])
 
     stem = path_typ[:-4]
-    parts = ["sr-compile-typst"]
-    if resolution is not None:
-        parts.append(f"--resolution={resolution}")
-    if typst is not None:
-        parts.append(f"--typst={shq(typst)}")
+    parts = ["sr-compile-typst", shq(path_typ)]
+    if path_out != f"{stem}.pdf":
+        parts.append(shq(path_out))
     paths_out = []
     if not any(x in path_out for x in ("{p}", "{0p}", "{t}")):
         paths_out.append(path_out)
-    if keep_deps is not None:
-        if keep_deps:
-            parts.append("--keep-deps")
-            paths_out.append(f"{stem}.deps.json")
-        else:
-            parts.append("--no-keep-deps")
-    if path_step_info is not None:
-        parts.append(f"--step-info={shq(path_step_info)}")
-        paths_out.append(path_step_info)
-    parts.append(shq(path_typ))
-    if path_out != f"{stem}.pdf":
-        parts.append(shq(path_out))
     if sysinp is not None:
         if not isinstance(sysinp, dict):
             sysinp = vars(sysinp)
@@ -630,8 +614,21 @@ def compile_typst(
                     raise StepUpError(f"A key of `sysinp` must be a Python identifier, got {key}.")
                 val = coerce_str(val) if isinstance(val, Path | os.PathLike) else str(val)
                 parts.append(f"{key}={shlex.quote(val)}")
+    if resolution is not None:
+        parts.append(f"--resolution={resolution}")
+    if typst is not None:
+        parts.append(f"--typst={shq(typst)}")
+    if keep_deps is not None:
+        if keep_deps:
+            parts.append("--keep-deps")
+            paths_out.append(f"{stem}.deps.json")
+        else:
+            parts.append("--no-keep-deps")
     if len(typst_args) > 0:
         parts.append(f"--typst-args={shlex.quote(shlex.join(typst_args))}")
+    if path_step_info is not None:
+        parts.append(f"--step-info={shq(path_step_info)}")
+        paths_out.append(path_step_info)
 
     return run(
         " ".join(parts),
@@ -728,11 +725,11 @@ def convert_inkscape(
     paths_out = [path_out]
     if inkscape is not None:
         parts.append(f"--inkscape={shq(inkscape)}")
+    if len(inkscape_args) > 0:
+        parts.append(f"--inkscape-args={shlex.quote(shlex.join(inkscape_args))}")
     if path_step_info is not None:
         parts.append(f"--step-info={shq(path_step_info)}")
         paths_out.append(path_step_info)
-    if len(inkscape_args) > 0:
-        parts.append(f"--inkscape-args={shlex.quote(shlex.join(inkscape_args))}")
     return run(
         " ".join(parts),
         inp=path_svg,
@@ -1124,13 +1121,13 @@ def nup_pdf(
     path_out = make_path_out(path_pdf, dest, ".pdf")
     parts = ["sr-nup-pdf", shq(path_pdf), shq(path_out)]
     if nrow is not None:
-        parts.append(f"-r {nrow!s}")
+        parts.append(f"--nrow={nrow!s}")
     if ncol is not None:
-        parts.append(f"-c {ncol!s}")
+        parts.append(f"--ncol={ncol!s}")
     if margin is not None:
-        parts.append(f"-m {margin!s}")
+        parts.append(f"--margin={margin!s}")
     if page_format is not None:
-        parts.append(f"-p {shlex.quote(page_format)}")
+        parts.append(f"--page-format={shlex.quote(page_format)}")
     return run(
         " ".join(parts),
         inp=path_pdf,
@@ -1218,9 +1215,9 @@ def raster_pdf(
         raise StepUpError("The JPEG quality cannot be used with PNG output.")
     parts = ["sr-raster-pdf", shq(path_pdf), shq(path_out)]
     if resolution is not None:
-        parts.append(f"-r {resolution!s}")
+        parts.append(f"--resolution={resolution!s}")
     if quality is not None:
-        parts.append(f"-q {quality!s}")
+        parts.append(f"--quality={quality!s}")
     has_placeholder = any(p in path_out for p in ("{p}", "{0p}", "{t}"))
     return run(
         " ".join(parts),

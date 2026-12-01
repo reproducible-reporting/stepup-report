@@ -14,14 +14,14 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:document.typ
-             product   step:sr-compile-typst --step-info=current_step_info.json document.typ out.pdf
+             product   step:sr-compile-typst document.typ out.pdf --step-info=current_step_info.json
 
 file:document.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst --step-info=current_step_info.json document.typ out.pdf
+                sink   step:sr-compile-typst document.typ out.pdf --step-info=current_step_info.json
 
-step:sr-compile-typst --step-info=current_step_info.json document.typ out.pdf
+step:sr-compile-typst document.typ out.pdf --step-info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -37,10 +37,10 @@ step:sr-compile-typst --step-info=current_step_info.json document.typ out.pdf
 
 file:current_step_info.json
                state = BUILT
-             creator   step:sr-compile-typst --step-info=current_step_info.json document.typ out.pdf
-              source   step:sr-compile-typst --step-info=current_step_info.json document.typ out.pdf
+             creator   step:sr-compile-typst document.typ out.pdf --step-info=current_step_info.json
+              source   step:sr-compile-typst document.typ out.pdf --step-info=current_step_info.json
 
 file:out.pdf
                state = BUILT
-             creator   step:sr-compile-typst --step-info=current_step_info.json document.typ out.pdf
-              source   step:sr-compile-typst --step-info=current_step_info.json document.typ out.pdf
+             creator   step:sr-compile-typst document.typ out.pdf --step-info=current_step_info.json
+              source   step:sr-compile-typst document.typ out.pdf --step-info=current_step_info.json

@@ -1,5 +1,5 @@
 {
-  "command": "sr-compile-tectonic --step-info=current_step_info.json paper.tex",
+  "command": "sr-compile-tectonic paper.tex --step-info=current_step_info.json",
   "inp": [
     "paper.tex",
     "references.bib"

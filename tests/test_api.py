@@ -61,7 +61,7 @@ def test_compile_latex_step_info(run_calls: list[RunCall]):
 def test_compile_tectonic_step_info(run_calls: list[RunCall]):
     compile_tectonic("paper.tex", path_step_info="paper.json")
     (call,) = run_calls
-    assert call.command == "sr-compile-tectonic --step-info=paper.json paper.tex"
+    assert call.command == "sr-compile-tectonic paper.tex --step-info=paper.json"
     assert call.kwargs["out"] == ["paper.pdf", "paper.json"]
 
 
@@ -87,8 +87,43 @@ def test_compile_typst_args(run_calls: list[RunCall]):
 def test_compile_typst_step_info(run_calls: list[RunCall]):
     compile_typst("doc.typ", path_step_info="doc.json")
     (call,) = run_calls
-    assert call.command == "sr-compile-typst --step-info=doc.json doc.typ"
+    assert call.command == "sr-compile-typst doc.typ --step-info=doc.json"
     assert call.kwargs["out"] == ["doc.pdf", "doc.json"]
+
+
+def test_compile_typst_options(run_calls: list[RunCall]):
+    compile_typst(
+        "doc.typ",
+        "doc.png",
+        sysinp={"title": "A B", "n": 2},
+        resolution=300,
+        typst="my-typst",
+        keep_deps=True,
+        typst_args=["--ppi", "300"],
+        path_step_info="doc.json",
+    )
+    (call,) = run_calls
+    assert call.command == (
+        "sr-compile-typst doc.typ doc.png --sysinp title='A B' n=2 --resolution=300 "
+        "--typst=my-typst --keep-deps --typst-args='--ppi 300' --step-info=doc.json"
+    )
+    assert call.kwargs["out"] == ["doc.png", "doc.deps.json", "doc.json"]
+
+
+def test_compile_tectonic_options(run_calls: list[RunCall]):
+    compile_tectonic(
+        "paper.tex",
+        "out/",
+        tectonic="my-tectonic",
+        keep_deps=False,
+        tectonic_args=["-Z", "shell-escape"],
+        path_step_info="paper.json",
+    )
+    (call,) = run_calls
+    assert call.command == (
+        "sr-compile-tectonic paper.tex out/ --tectonic=my-tectonic --no-keep-deps "
+        "--tectonic-args='-Z shell-escape' --step-info=paper.json"
+    )
 
 
 @pytest.mark.parametrize(
@@ -115,6 +150,17 @@ def test_compile_latex_without_step_info(run_calls: list[RunCall]):
     (call,) = run_calls
     assert "--step-info" not in call.command
     assert call.kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls"]
+
+
+def test_compile_latex_options(run_calls: list[RunCall]):
+    compile_latex(
+        "paper.tex", maxrep=3, latex="lualatex", bibtex="biber", path_step_info="paper.json"
+    )
+    (call,) = run_calls
+    assert call.command == (
+        "sr-compile-latex paper.tex --run-bibtex --maxrep=3 --latex=lualatex --bibtex=biber "
+        "--step-info=paper.json"
+    )
 
 
 def test_diff_latex_default_args(run_calls: list[RunCall], monkeypatch):
@@ -168,7 +214,7 @@ def test_cat_pdf_dest_dir():
 def test_check_hrefs_config(run_calls: list[RunCall]):
     check_hrefs("doc.md", path_config="hrefs.yaml")
     (call,) = run_calls
-    assert call.command == "sr-check-hrefs doc.md -c hrefs.yaml"
+    assert call.command == "sr-check-hrefs doc.md --config=hrefs.yaml"
     assert call.kwargs["inp"] == ["doc.md", "hrefs.yaml"]
 
 
@@ -186,7 +232,7 @@ def test_convert_inkscape_png(run_calls: list[RunCall]):
     (call,) = run_calls
     assert (
         call.command
-        == "sr-convert-inkscape fig.svg out/fig.png --step-info=fig.json --inkscape-args='-d 300'"
+        == "sr-convert-inkscape fig.svg out/fig.png --inkscape-args='-d 300' --step-info=fig.json"
     )
     assert call.kwargs["out"] == ["out/fig.png", "fig.json"]
 
@@ -246,6 +292,20 @@ def test_nup_pdf_dest_dir(run_calls: list[RunCall]):
     assert call.kwargs["out"] == "nup/doc.pdf"
 
 
+def test_nup_pdf_options(run_calls: list[RunCall]):
+    nup_pdf("doc.pdf", "nup.pdf", nrow=1, ncol=3, margin=5.0, page_format="A3-L")
+    (call,) = run_calls
+    assert call.command == (
+        "sr-nup-pdf doc.pdf nup.pdf --nrow=1 --ncol=3 --margin=5.0 --page-format=A3-L"
+    )
+
+
+def test_raster_pdf_options(run_calls: list[RunCall]):
+    raster_pdf("doc.pdf", "out/", resolution=150, quality=80)
+    (call,) = run_calls
+    assert call.command == "sr-raster-pdf doc.pdf out/doc.pdf --resolution=150 --quality=80"
+
+
 def test_raster_pdf_png(run_calls: list[RunCall]):
     raster_pdf("doc.pdf", "doc.png")
     (call,) = run_calls
@@ -256,7 +316,7 @@ def test_raster_pdf_png(run_calls: list[RunCall]):
 def test_raster_pdf_png_placeholders(run_calls: list[RunCall]):
     raster_pdf("doc.pdf", "doc-{p}.png", resolution=50)
     (call,) = run_calls
-    assert call.command == "sr-raster-pdf doc.pdf 'doc-{p}.png' -r 50"
+    assert call.command == "sr-raster-pdf doc.pdf 'doc-{p}.png' --resolution=50"
     assert call.kwargs["out"] == []
 
 
@@ -397,7 +457,7 @@ def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
             check_hrefs,
             ("${MD}",),
             {"path_config": "${CONFIG}"},
-            "sr-check-hrefs doc.md -c hrefs.yaml",
+            "sr-check-hrefs doc.md --config=hrefs.yaml",
             ["doc.md", "hrefs.yaml"],
             None,
             {"MD", "CONFIG"},

@@ -18,7 +18,7 @@ step:./plan.py
              product   file:paper.tex
              product   file:references.bib
              product   step:sr-bibsane references.bib --config=bibsane.yaml
-             product   step:sr-compile-tectonic --step-info=current_step_info.json paper.tex
+             product   step:sr-compile-tectonic paper.tex --step-info=current_step_info.json
 
 file:bibsane.yaml
                state = CONFIRMED
@@ -28,15 +28,15 @@ file:bibsane.yaml
 file:paper.tex
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-tectonic --step-info=current_step_info.json paper.tex
+                sink   step:sr-compile-tectonic paper.tex --step-info=current_step_info.json
 
 file:references.bib
                state = CONFIRMED
              creator   step:./plan.py
                 sink   step:sr-bibsane references.bib --config=bibsane.yaml
-                sink   step:sr-compile-tectonic --step-info=current_step_info.json paper.tex
+                sink   step:sr-compile-tectonic paper.tex --step-info=current_step_info.json
 
-step:sr-compile-tectonic --step-info=current_step_info.json paper.tex
+step:sr-compile-tectonic paper.tex --step-info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -53,13 +53,13 @@ step:sr-compile-tectonic --step-info=current_step_info.json paper.tex
 
 file:current_step_info.json
                state = BUILT
-             creator   step:sr-compile-tectonic --step-info=current_step_info.json paper.tex
-              source   step:sr-compile-tectonic --step-info=current_step_info.json paper.tex
+             creator   step:sr-compile-tectonic paper.tex --step-info=current_step_info.json
+              source   step:sr-compile-tectonic paper.tex --step-info=current_step_info.json
 
 file:paper.pdf
                state = BUILT
-             creator   step:sr-compile-tectonic --step-info=current_step_info.json paper.tex
-              source   step:sr-compile-tectonic --step-info=current_step_info.json paper.tex
+             creator   step:sr-compile-tectonic paper.tex --step-info=current_step_info.json
+              source   step:sr-compile-tectonic paper.tex --step-info=current_step_info.json
 
 step:sr-bibsane references.bib --config=bibsane.yaml
                state = SUCCEEDED

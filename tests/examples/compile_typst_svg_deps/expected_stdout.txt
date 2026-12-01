@@ -2,8 +2,8 @@
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py
-   START │ sr-compile-typst --keep-deps demo.typ
- SUCCESS │ sr-compile-typst --keep-deps demo.typ
+   START │ sr-compile-typst demo.typ --keep-deps
+ SUCCESS │ sr-compile-typst demo.typ --keep-deps
 DIRECTOR │ Ran 2 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch

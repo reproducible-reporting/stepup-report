@@ -2,8 +2,8 @@
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py
-   START │ sr-compile-typst --resolution=30 belgium.typ flag.png
- SUCCESS │ sr-compile-typst --resolution=30 belgium.typ flag.png
+   START │ sr-compile-typst belgium.typ flag.png --resolution=30
+ SUCCESS │ sr-compile-typst belgium.typ flag.png --resolution=30
 DIRECTOR │ Ran 2 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch

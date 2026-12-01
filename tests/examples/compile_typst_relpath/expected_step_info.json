@@ -1,5 +1,5 @@
 {
-  "command": "sr-compile-typst --keep-deps --step-info=current_step_info.json source/document.typ out.pdf",
+  "command": "sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=current_step_info.json",
   "inp": [
     "source/data/productivity.csv",
     "source/document.typ",

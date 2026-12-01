@@ -1,5 +1,5 @@
 {
-  "command": "sr-compile-typst --step-info=../current_step_info.json ../doc/main.typ",
+  "command": "sr-compile-typst ../doc/main.typ --step-info=../current_step_info.json",
   "inp": [
     "../doc/generated.typ",
     "../doc/main.typ",

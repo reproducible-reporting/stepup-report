@@ -14,14 +14,14 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:src.pdf
-             product   step:sr-nup-pdf src.pdf dst.pdf -p A4
+             product   step:sr-nup-pdf src.pdf dst.pdf --page-format=A4
 
 file:src.pdf
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-nup-pdf src.pdf dst.pdf -p A4
+                sink   step:sr-nup-pdf src.pdf dst.pdf --page-format=A4
 
-step:sr-nup-pdf src.pdf dst.pdf -p A4
+step:sr-nup-pdf src.pdf dst.pdf --page-format=A4
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_REPORT_NUP_MARGIN [dynamic]
@@ -34,5 +34,5 @@ step:sr-nup-pdf src.pdf dst.pdf -p A4
 
 file:dst.pdf
                state = BUILT
-             creator   step:sr-nup-pdf src.pdf dst.pdf -p A4
-              source   step:sr-nup-pdf src.pdf dst.pdf -p A4
+             creator   step:sr-nup-pdf src.pdf dst.pdf --page-format=A4
+              source   step:sr-nup-pdf src.pdf dst.pdf --page-format=A4

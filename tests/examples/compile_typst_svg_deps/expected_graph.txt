@@ -20,29 +20,29 @@ step:./plan.py
              product   file:embedded.svg
              product   file:linked.svg
              product   file:random.png
-             product   step:sr-compile-typst --keep-deps demo.typ
+             product   step:sr-compile-typst demo.typ --keep-deps
 
 file:demo.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst --keep-deps demo.typ
+                sink   step:sr-compile-typst demo.typ --keep-deps
 
 file:embedded.svg
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst --keep-deps demo.typ
+                sink   step:sr-compile-typst demo.typ --keep-deps
 
 file:linked.svg
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst --keep-deps demo.typ
+                sink   step:sr-compile-typst demo.typ --keep-deps
 
 file:random.png
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst --keep-deps demo.typ
+                sink   step:sr-compile-typst demo.typ --keep-deps
 
-step:sr-compile-typst --keep-deps demo.typ
+step:sr-compile-typst demo.typ --keep-deps
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -60,10 +60,10 @@ step:sr-compile-typst --keep-deps demo.typ
 
 file:demo.deps.json
                state = BUILT
-             creator   step:sr-compile-typst --keep-deps demo.typ
-              source   step:sr-compile-typst --keep-deps demo.typ
+             creator   step:sr-compile-typst demo.typ --keep-deps
+              source   step:sr-compile-typst demo.typ --keep-deps
 
 file:demo.pdf
                state = BUILT
-             creator   step:sr-compile-typst --keep-deps demo.typ
-              source   step:sr-compile-typst --keep-deps demo.typ
+             creator   step:sr-compile-typst demo.typ --keep-deps
+              source   step:sr-compile-typst demo.typ --keep-deps

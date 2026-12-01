@@ -2,8 +2,8 @@
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py
-   START │ sr-compile-tectonic --step-info=current_step_info.json paper.tex
- SUCCESS │ sr-compile-tectonic --step-info=current_step_info.json paper.tex
+   START │ sr-compile-tectonic paper.tex --step-info=current_step_info.json
+ SUCCESS │ sr-compile-tectonic paper.tex --step-info=current_step_info.json
    START │ sr-bibsane references.bib --config=bibsane.yaml
  SUCCESS │ sr-bibsane references.bib --config=bibsane.yaml
 ─────────────────────────────── Standard output ────────────────────────────────
@@ -27,8 +27,8 @@ DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
 DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and current_graph_dependency.dot
  DELETED │ paper.pdf
    PHASE │ build
-   START │ sr-compile-tectonic --step-info=current_step_info.json paper.tex
- SUCCESS │ sr-compile-tectonic --step-info=current_step_info.json paper.tex
+   START │ sr-compile-tectonic paper.tex --step-info=current_step_info.json
+ SUCCESS │ sr-compile-tectonic paper.tex --step-info=current_step_info.json
 DIRECTOR │ Ran 1 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch

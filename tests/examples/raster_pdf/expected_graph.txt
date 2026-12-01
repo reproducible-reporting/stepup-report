@@ -15,16 +15,16 @@ step:./plan.py
               source   file:plan.py
              product   file:smile.pdf
              product   step:sr-cat-pdf smile.pdf smile.pdf double.pdf
-             product   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' -r 50
+             product   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
              product   step:sr-raster-pdf smile.pdf rastered/smile.pdf
-             product   step:sr-raster-pdf smile.pdf rastered/smile.png -r 50
+             product   step:sr-raster-pdf smile.pdf rastered/smile.png --resolution=50
 
 file:smile.pdf
                state = CONFIRMED
              creator   step:./plan.py
                 sink   step:sr-cat-pdf smile.pdf smile.pdf double.pdf
                 sink   step:sr-raster-pdf smile.pdf rastered/smile.pdf
-                sink   step:sr-raster-pdf smile.pdf rastered/smile.png -r 50
+                sink   step:sr-raster-pdf smile.pdf rastered/smile.png --resolution=50
 
 step:sr-raster-pdf smile.pdf rastered/smile.pdf
                state = SUCCEEDED
@@ -41,7 +41,7 @@ file:rastered/smile.pdf
              creator   step:sr-raster-pdf smile.pdf rastered/smile.pdf
               source   step:sr-raster-pdf smile.pdf rastered/smile.pdf
 
-step:sr-raster-pdf smile.pdf rastered/smile.png -r 50
+step:sr-raster-pdf smile.pdf rastered/smile.png --resolution=50
                state = SUCCEEDED
                 need = DEFAULT
              creator   step:./plan.py
@@ -51,8 +51,8 @@ step:sr-raster-pdf smile.pdf rastered/smile.png -r 50
 
 file:rastered/smile.png
                state = BUILT
-             creator   step:sr-raster-pdf smile.pdf rastered/smile.png -r 50
-              source   step:sr-raster-pdf smile.pdf rastered/smile.png -r 50
+             creator   step:sr-raster-pdf smile.pdf rastered/smile.png --resolution=50
+              source   step:sr-raster-pdf smile.pdf rastered/smile.png --resolution=50
 
 step:sr-cat-pdf smile.pdf smile.pdf double.pdf
                state = SUCCEEDED
@@ -66,9 +66,9 @@ file:double.pdf
                state = BUILT
              creator   step:sr-cat-pdf smile.pdf smile.pdf double.pdf
               source   step:sr-cat-pdf smile.pdf smile.pdf double.pdf
-                sink   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' -r 50
+                sink   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
 
-step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' -r 50
+step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
                state = SUCCEEDED
                 need = DEFAULT
              creator   step:./plan.py
@@ -80,10 +80,10 @@ step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' -r 50
 
 file:rastered/double-1-2.png
                state = BUILT
-             creator   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' -r 50
-              source   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' -r 50
+             creator   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
+              source   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
 
 file:rastered/double-2-2.png
                state = BUILT
-             creator   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' -r 50
-              source   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' -r 50
+             creator   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
+              source   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50

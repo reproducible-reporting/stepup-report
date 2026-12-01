@@ -1,0 +1,143 @@
+# SPDX-FileCopyrightText: 2026 Toon Verstraelen <Toon.Verstraelen@UGent.be>
+# SPDX-License-Identifier: LGPL-3.0-or-later
+"""The command-line arguments of the StepUp Report commands resemble their API functions."""
+
+import importlib
+import sys
+
+import pytest
+
+from stepup.core.path import Path
+
+# See `test_raster_pdf.py`.
+skip_pymupdf = pytest.mark.skipif(
+    sys.platform == "darwin", reason="Importing pymupdf in a pytest worker segfaults on macOS"
+)
+
+
+def parse_args(module: str, argv: list[str]):
+    return importlib.import_module(f"stepup.report.{module}").parse_args(argv)
+
+
+@pytest.mark.parametrize(
+    ("module", "inputs", "dest", "path_out"),
+    [
+        pytest.param(
+            "add_notes_pdf", ["doc.pdf", "notes.pdf"], "out/", "out/doc.pdf", marks=skip_pymupdf
+        ),
+        pytest.param(
+            "add_notes_pdf", ["doc.pdf", "notes.pdf"], "x.pdf", "x.pdf", marks=skip_pymupdf
+        ),
+        ("bibsane", ["refs.bib"], None, None),
+        ("bibsane", ["refs.bib"], "clean/", "clean/refs.bib"),
+        ("bibsane", ["refs.bib"], "clean.bib", "clean.bib"),
+        ("compile_typst", ["doc.typ"], None, "doc.pdf"),
+        ("compile_typst", ["doc.typ"], "out/", "out/doc.pdf"),
+        ("compile_typst", ["doc.typ"], "doc-{p}.png", "doc-{p}.png"),
+        ("convert_inkscape", ["fig.svg"], None, "fig.pdf"),
+        ("convert_inkscape", ["fig.svg"], "out/", "out/fig.pdf"),
+        ("convert_inkscape", ["fig.svg"], "fig.png", "fig.png"),
+        ("convert_markdown", ["doc.md"], None, "doc.html"),
+        ("convert_markdown", ["doc.md"], "out/", "out/doc.html"),
+        ("convert_weasyprint", ["doc.html"], None, "doc.pdf"),
+        ("convert_weasyprint", ["doc.html"], "out/", "out/doc.pdf"),
+        ("flatten_latex", ["doc.tex"], None, "doc-flat.tex"),
+        ("flatten_latex", ["doc.tex"], "out/", "out/doc.tex"),
+        ("flatten_latex", ["doc.tex"], "flat.tex", "flat.tex"),
+        pytest.param("nup_pdf", ["doc.pdf"], "out/", "out/doc.pdf", marks=skip_pymupdf),
+        pytest.param("raster_pdf", ["doc.pdf"], "out/", "out/doc.pdf", marks=skip_pymupdf),
+        pytest.param("raster_pdf", ["doc.pdf"], "p{p}.png", "p{p}.png", marks=skip_pymupdf),
+        ("unplot", ["plot.svg"], None, "plot.json"),
+        ("unplot", ["plot.svg"], "out/", "out/plot.json"),
+    ],
+)
+def test_dest(module: str, inputs: list[str], dest: str | None, path_out: str | None):
+    argv = inputs if dest is None else [*inputs, dest]
+    assert parse_args(module, argv).path_out == path_out
+
+
+@pytest.mark.parametrize(
+    ("module", "inputs", "suggestion"),
+    [
+        pytest.param("add_notes_pdf", ["doc.pdf", "notes.pdf"], "out/doc.pdf", marks=skip_pymupdf),
+        ("bibsane", ["refs.bib"], "out/refs.bib"),
+        ("compile_tectonic", ["doc.tex"], "out/doc.pdf"),
+        ("compile_typst", ["doc.typ"], "out/doc.pdf"),
+        ("convert_inkscape", ["fig.svg"], "out/fig.pdf"),
+        ("convert_markdown", ["doc.md"], "out/doc.html"),
+        ("convert_weasyprint", ["doc.html"], "out/doc.pdf"),
+        ("flatten_latex", ["doc.tex"], "out/doc.tex"),
+        pytest.param("nup_pdf", ["doc.pdf"], "out/doc.pdf", marks=skip_pymupdf),
+        pytest.param("raster_pdf", ["doc.pdf"], "out/doc.pdf", marks=skip_pymupdf),
+        ("unplot", ["plot.svg"], "out/plot.json"),
+    ],
+)
+def test_dest_existing_dir_without_slash(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
+    path_tmp: Path,
+    module: str,
+    inputs: list[str],
+    suggestion: str,
+):
+    monkeypatch.chdir(path_tmp)
+    Path("out").mkdir()
+    with pytest.raises(SystemExit) as excinfo:
+        parse_args(module, [*inputs, "out"])
+    assert excinfo.value.code == 2
+    message = f"The destination 'out' is a directory. Use 'out/' to write '{suggestion}'."
+    assert message in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("dest", [None, "out/"])
+def test_compile_tectonic_dest(dest: str | None):
+    argv = ["doc.tex"] if dest is None else ["doc.tex", dest]
+    assert parse_args("compile_tectonic", argv).dest == dest
+
+
+def test_compile_tectonic_dest_file(capsys: pytest.CaptureFixture):
+    with pytest.raises(SystemExit):
+        parse_args("compile_tectonic", ["doc.tex", "doc.pdf"])
+    assert "`dest` must be a directory ending with /, got doc.pdf." in capsys.readouterr().err
+
+
+def test_compile_tectonic_args():
+    args = parse_args("compile_tectonic", ["doc.tex", "out/", "--tectonic-args=-Z shell-escape"])
+    assert args.dest == "out/"
+    assert args.tectonic_args == "-Z shell-escape"
+
+
+def test_compile_typst_args():
+    argv = ["doc.typ", "doc.png", "--sysinp", "a=1", "b=2", "--typst-args=--ppi 300"]
+    args = parse_args("compile_typst", argv)
+    assert args.path_out == "doc.png"
+    assert args.sysinp == ["a=1", "b=2"]
+    assert args.typst_args == "--ppi 300"
+
+
+def test_convert_inkscape_args():
+    args = parse_args("convert_inkscape", ["fig.svg", "--inkscape=ink", "--inkscape-args=-T"])
+    assert args.path_out == "fig.pdf"
+    assert args.inkscape == "ink"
+    assert args.inkscape_args == "-T"
+
+
+@pytest.mark.parametrize("module", ["compile_tectonic", "compile_typst", "convert_inkscape"])
+def test_args_omitted(module: str):
+    path_src = {"compile_tectonic": "doc.tex", "compile_typst": "doc.typ"}.get(module, "fig.svg")
+    name = module.split("_")[1]
+    assert getattr(parse_args(module, [path_src]), f"{name}_args") is None
+
+
+@skip_pymupdf
+@pytest.mark.parametrize(
+    ("argv", "message"),
+    [
+        (["doc.pdf", "out.png", "--quality=80"], "--quality cannot be used with PNG output"),
+        (["doc.pdf", "out.pdf", "--resolution=0"], "--resolution must be strictly positive"),
+    ],
+)
+def test_raster_pdf_usage_error(capsys: pytest.CaptureFixture, argv: list[str], message: str):
+    with pytest.raises(SystemExit):
+        parse_args("raster_pdf", argv)
+    assert message in capsys.readouterr().err

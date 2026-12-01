@@ -2,8 +2,8 @@
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py
-   START │ sr-compile-typst --keep-deps lorem.typ lorem.html
- SUCCESS │ sr-compile-typst --keep-deps lorem.typ lorem.html
+   START │ sr-compile-typst lorem.typ lorem.html --keep-deps
+ SUCCESS │ sr-compile-typst lorem.typ lorem.html --keep-deps
 ──────────────────────────────── Standard error ────────────────────────────────
 (stripped)
 ────────────────────────────────────────────────────────────────────────────────

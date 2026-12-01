@@ -56,6 +56,16 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   of `compile_typst()` with an output other than `{stem}.pdf`,
   and of `compile_tectonic()`, `compile_typst()` and `convert_inkscape()` with extra arguments
   change accordingly, so these steps run again once.
+- The steps defined by the API functions of StepUp Report have commands
+  with the positional arguments first,
+  followed by long options in the form `--option=value`,
+  in the order of the arguments of the API function.
+  This changes the commands of `check_hrefs()` with `path_config`,
+  of `nup_pdf()` and `raster_pdf()` with options, which used short options,
+  of `compile_tectonic()` and `compile_typst()` with options, which came before the source file,
+  of `compile_latex()` with `maxrep` or `latex`,
+  and of `convert_inkscape()` with both `inkscape_args` and `path_step_info`,
+  so these steps run again once.
 - The commands of StepUp Report report an invalid argument as a usage error, without a traceback,
   e.g. a path with the wrong extension,
   with the same message as the API functions, which names the argument and the allowed extensions.
