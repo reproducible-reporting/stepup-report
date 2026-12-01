@@ -44,6 +44,35 @@ __all__ = (
 )
 
 
+def _split_args(args: str | Collection[str], name: str) -> Collection[str]:
+    """Get the extra arguments for an executable as separate words.
+
+    Parameters
+    ----------
+    args
+        A string, which is split like a shell command,
+        or a collection in which each item is one argument.
+    name
+        The name of the argument of the API function, used in the error message.
+
+    Returns
+    -------
+    words
+        One item for each argument of the executable.
+
+    Raises
+    ------
+    StepUpError
+        When `args` is a string that cannot be split like a shell command.
+    """
+    if not isinstance(args, str):
+        return args
+    try:
+        return shlex.split(args)
+    except ValueError as exc:
+        raise StepUpError(f"Cannot split `{name}` like a shell command ({exc}): {args!r}") from exc
+
+
 def add_notes_pdf(
     path_pdf: StrPath,
     path_notes: StrPath,
@@ -368,7 +397,7 @@ def compile_tectonic(
     workdir: StrPath = ".",
     tectonic: StrPath | None = None,
     keep_deps: bool | None = None,
-    tectonic_args: Collection[str] | None = None,
+    tectonic_args: str | Collection[str] | None = None,
     path_step_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
@@ -402,6 +431,9 @@ def compile_tectonic(
         of `${STEPUP_REPORT_TECTONIC_KEEP_DEPS}`, or `False` if the variable is not defined.
     tectonic_args
         Additional arguments for Tectonic.
+        A string is split like a shell command,
+        so a word with spaces or backslashes needs quotes inside the string.
+        In a collection, each item is one argument.
         When `None`, the `sr-compile-tectonic` command uses `${STEPUP_REPORT_TECTONIC_ARGS}`,
         split like a shell command, or no additional arguments if the variable is not defined.
     path_step_info
@@ -432,6 +464,8 @@ def compile_tectonic(
     PathError
         When `path_tex` does not have the extension `.tex`,
         or when `dest` is not `None` and does not end with a slash.
+    StepUpError
+        When `tectonic_args` is a string that cannot be split like a shell command.
 
     Notes
     -----
@@ -464,7 +498,8 @@ def compile_tectonic(
         else:
             parts.append("--no-keep-deps")
     if tectonic_args is not None:
-        parts.append(f"--tectonic-args={shlex.quote(shlex.join(tectonic_args))}")
+        words = _split_args(tectonic_args, "tectonic_args")
+        parts.append(f"--tectonic-args={shlex.quote(shlex.join(words))}")
     if su_path_step_info is not None:
         parts.append(f"--step-info={shq(su_path_step_info)}")
         paths_out.append(su_path_step_info)
@@ -490,7 +525,7 @@ def compile_typst(
     workdir: StrPath = ".",
     typst: StrPath | None = None,
     keep_deps: bool | None = None,
-    typst_args: Collection[str] | None = None,
+    typst_args: str | Collection[str] | None = None,
     path_step_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
@@ -550,6 +585,9 @@ def compile_typst(
         of `${STEPUP_REPORT_TYPST_KEEP_DEPS}`, or `False` if the variable is not defined.
     typst_args
         Additional arguments for Typst.
+        A string is split like a shell command,
+        so a word with spaces or backslashes needs quotes inside the string.
+        In a collection, each item is one argument.
         When `None`, the `sr-compile-typst` command uses `${STEPUP_REPORT_TYPST_ARGS}`,
         split like a shell command, or no additional arguments if the variable is not defined.
     path_step_info
@@ -582,7 +620,8 @@ def compile_typst(
         or when `dest` is a file without the extension `.pdf`, `.svg`, `.png` or `.html`.
     StepUpError
         When a key of `sysinp` is not a valid Python identifier,
-        or when a value of `sysinp` has an unsupported type.
+        when a value of `sysinp` has an unsupported type,
+        or when `typst_args` is a string that cannot be split like a shell command.
 
     Notes
     -----
@@ -635,7 +674,8 @@ def compile_typst(
         else:
             parts.append("--no-keep-deps")
     if typst_args is not None:
-        parts.append(f"--typst-args={shlex.quote(shlex.join(typst_args))}")
+        words = _split_args(typst_args, "typst_args")
+        parts.append(f"--typst-args={shlex.quote(shlex.join(words))}")
     if su_path_step_info is not None:
         parts.append(f"--step-info={shq(su_path_step_info)}")
         paths_out.append(su_path_step_info)
@@ -662,7 +702,7 @@ def convert_inkscape(
     dest: StrPath | None = None,
     *,
     inkscape: StrPath | None = None,
-    inkscape_args: Collection[str] | None = None,
+    inkscape_args: str | Collection[str] | None = None,
     path_step_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
@@ -684,7 +724,11 @@ def convert_inkscape(
         The path to the inkscape executable.
         Defaults to `${STEPUP_REPORT_INKSCAPE}` variable or `inkscape` if the variable is unset.
     inkscape_args
-        Additional arguments to pass to inkscape. E.g. `["-T"]` to convert text to glyphs in PDFs.
+        Additional arguments to pass to inkscape,
+        e.g. `"-T"` or `["-T"]` to convert text to glyphs in PDFs.
+        A string is split like a shell command,
+        so a word with spaces or backslashes needs quotes inside the string.
+        In a collection, each item is one argument.
         When `None`, the `sr-convert-inkscape` command uses
         `${STEPUP_REPORT_INKSCAPE_PDF_ARGS}` or `${STEPUP_REPORT_INKSCAPE_PNG_ARGS}`,
         depending on the extension of the output, split like a shell command,
@@ -714,6 +758,8 @@ def convert_inkscape(
     PathError
         When `path_svg` does not have the extension `.svg`,
         or when `dest` is a file without the extension `.pdf` or `.png`.
+    StepUpError
+        When `inkscape_args` is a string that cannot be split like a shell command.
 
     Notes
     -----
@@ -737,7 +783,8 @@ def convert_inkscape(
     if inkscape is not None:
         parts.append(f"--inkscape={shq(inkscape)}")
     if inkscape_args is not None:
-        parts.append(f"--inkscape-args={shlex.quote(shlex.join(inkscape_args))}")
+        words = _split_args(inkscape_args, "inkscape_args")
+        parts.append(f"--inkscape-args={shlex.quote(shlex.join(words))}")
     if su_path_step_info is not None:
         parts.append(f"--step-info={shq(su_path_step_info)}")
         paths_out.append(su_path_step_info)
@@ -913,7 +960,7 @@ def diff_latex(
     dest: StrPath,
     *,
     latexdiff: StrPath | None = None,
-    latexdiff_args: Collection[str] | None = None,
+    latexdiff_args: str | Collection[str] | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
@@ -935,6 +982,9 @@ def diff_latex(
         Defaults to `${STEPUP_REPORT_LATEXDIFF}` variable or `latexdiff` if the variable is unset.
     latexdiff_args
         Additional arguments for latexdiff.
+        A string is split like a shell command,
+        so a word with spaces or backslashes needs quotes inside the string.
+        In a collection, each item is one argument.
         Defaults to the value of `${STEPUP_REPORT_LATEXDIFF_ARGS}`, split like a shell command.
         If this variable is unset, the following default is used:
 
@@ -963,6 +1013,8 @@ def diff_latex(
     PathError
         When the output does not have the extension of `path_new`,
         or when the output is `path_new` itself.
+    StepUpError
+        When `latexdiff_args` is a string that cannot be split like a shell command.
 
     Notes
     -----
@@ -985,7 +1037,7 @@ def diff_latex(
         latexdiff_args = DEFAULT_LATEXDIFF_ARGS if value is None else shlex.split(value)
 
     parts = [shq(latexdiff)]
-    parts.extend(shlex.quote(latexdiff_arg) for latexdiff_arg in latexdiff_args)
+    parts.extend(shlex.quote(word) for word in _split_args(latexdiff_args, "latexdiff_args"))
     parts.extend([shq(su_path_old), shq(su_path_new), "--no-label", ">", shq(path_out)])
     return run(
         " ".join(parts),

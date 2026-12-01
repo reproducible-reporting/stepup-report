@@ -19,6 +19,14 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 
 ## [Unreleased][]
 
+### Added
+
+- The arguments `tectonic_args`, `typst_args`, `inkscape_args` and `latexdiff_args`
+  of `compile_tectonic()`, `compile_typst()`, `convert_inkscape()` and `diff_latex()`
+  also accept a string, which is split like a shell command,
+  e.g. `typst_args="--pages 2 --no-pdf-tags"`.
+  Before, a string was split into single characters.
+
 ### Changed
 
 - The argument `step_info=` of `compile_latex()`, `compile_tectonic()`, `compile_typst()`,

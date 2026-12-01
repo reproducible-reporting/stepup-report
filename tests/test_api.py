@@ -106,6 +106,49 @@ def test_no_extra_args(run_calls: list[RunCall], func, path_src: str, kwarg: str
     assert call_empty.command == f"{expected} --{kwarg.replace('_', '-')}=''"
 
 
+EXTRA_ARGS_CASES = [
+    (compile_tectonic, ["paper.tex"], "tectonic_args"),
+    (compile_typst, ["doc.typ"], "typst_args"),
+    (convert_inkscape, ["fig.svg"], "inkscape_args"),
+    (diff_latex, ["old.tex", "new.tex", "diff.tex"], "latexdiff_args"),
+]
+
+
+@pytest.mark.parametrize(("func", "paths", "kwarg"), EXTRA_ARGS_CASES)
+@pytest.mark.parametrize(
+    ("string", "words"),
+    [
+        ("--first 1 --second", ["--first", "1", "--second"]),
+        ("--font-path 'my fonts'", ["--font-path", "my fonts"]),
+        ("\n    --first 1\n    --second\n", ["--first", "1", "--second"]),
+        ("--first > *.log $HOME", ["--first", ">", "*.log", "$HOME"]),
+        ("", []),
+    ],
+)
+def test_extra_args_string(
+    run_calls: list[RunCall],
+    monkeypatch,
+    func,
+    paths: list[str],
+    kwarg: str,
+    string: str,
+    words: list[str],
+):
+    # Only diff_latex() reads its variable while planning, and an explicit value overrides it.
+    monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--from-variable")
+    func(*paths, **{kwarg: string})
+    func(*paths, **{kwarg: words})
+    call_string, call_words = run_calls
+    assert call_string.command == call_words.command
+
+
+@pytest.mark.parametrize(("func", "paths", "kwarg"), EXTRA_ARGS_CASES)
+def test_extra_args_unbalanced_quote(run_calls: list[RunCall], func, paths: list[str], kwarg: str):
+    with pytest.raises(StepUpError, match=f"Cannot split `{kwarg}`"):
+        func(*paths, **{kwarg: "--title=Toon's"})
+    assert run_calls == []
+
+
 def test_compile_typst_step_info(run_calls: list[RunCall]):
     compile_typst("doc.typ", path_step_info="doc.json")
     (call,) = run_calls
