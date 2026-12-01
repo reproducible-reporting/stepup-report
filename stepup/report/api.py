@@ -821,7 +821,7 @@ def convert_markdown(
     paths_css
         One local CSS file, or a list of such files, to be included in the HTML header.
         Note that one may also specify CSS files in the Markdown header.
-        The default is `${STEPUP_REPORT_MARKDOWN_CSS}`,
+        When `None`, `sr-convert-markdown` uses `${STEPUP_REPORT_MARKDOWN_CSS}`,
         or no CSS files when the variable is not set.
         The variable holds a list of files separated by `:`, or by `;` on Windows.
         An empty list ignores the variable,
