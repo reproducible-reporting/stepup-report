@@ -15,6 +15,7 @@ from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
+    check_positive_int,
     console_script,
     convert_env_var,
     filter_dependencies,
@@ -24,7 +25,7 @@ from stepup.core.extapi import (
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, check_extension
 
-from .arguments import check_positive, getenv_split_args, split_args
+from .arguments import getenv_split_args, split_args
 from .bibtex_log import parse_bibtex_log
 from .latex_deps import scan_latex_deps
 from .latex_log import ErrorInfo, parse_latex_log
@@ -236,7 +237,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     try:
         check_extension(args.tex, ".tex", "tex")
-        check_positive(args.maxrep, "--maxrep")
+        check_positive_int(args.maxrep, "--maxrep")
         if args.latex_args is not None:
             args.latex_args = split_args(args.latex_args, "--latex-args")
         if args.info is not None:

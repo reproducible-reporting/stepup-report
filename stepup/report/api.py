@@ -7,6 +7,7 @@ from collections.abc import Collection, Iterable, Mapping
 
 from stepup.core.api import run, shq, subs_env_vars
 from stepup.core.exceptions import PathError, StepUpError
+from stepup.core.extapi import check_non_negative_float, check_positive_int
 from stepup.core.path import (
     StrPath,
     check_extension,
@@ -17,9 +18,7 @@ from stepup.core.path import (
 from stepup.core.stepinfo import StepInfo
 
 from .arguments import (
-    check_non_negative,
     check_page_placeholders,
-    check_positive,
     format_sysinp,
     has_page_placeholder,
     make_path_out_flat,
@@ -343,7 +342,7 @@ def compile_latex(
         When `path_tex` does not have the extension `.tex`,
         or when `path_info` does not have the extension `.json`.
     StepUpError
-        When `maxrep` is not strictly positive,
+        When `maxrep` is not a strictly positive integer,
         or when `latex_args` is a string that cannot be split like a shell command.
 
     Notes
@@ -374,7 +373,7 @@ def compile_latex(
         su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
         su_path_info = subs_env(path_info, su_workdir)
     check_extension(su_path_tex, ".tex", "path_tex")
-    check_positive(maxrep, "maxrep")
+    check_positive_int(maxrep, "maxrep")
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
 
@@ -657,7 +656,7 @@ def compile_typst(
         when the name of a PDF or HTML file contains a page placeholder,
         or when `path_info` does not have the extension `.json`.
     StepUpError
-        When `resolution` is not strictly positive,
+        When `resolution` is not a strictly positive integer,
         when `sysinp` is not a mapping,
         when a key or a value of `sysinp` would not reach Typst unchanged,
         when a value of `sysinp` has an unsupported type,
@@ -679,7 +678,7 @@ def compile_typst(
     check_extension(su_path_typ, ".typ", "path_typ")
     path_out = make_path_out(su_path_typ, su_dest, ".pdf", [".svg", ".png", ".html"])
     check_page_placeholders(path_out, "dest")
-    check_positive(resolution, "resolution")
+    check_positive_int(resolution, "resolution")
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
 
@@ -1307,8 +1306,8 @@ def nup_pdf(
         when `dest` is a file without the extension `.pdf`,
         or when the output is `path_pdf` itself.
     StepUpError
-        When `nrow` or `ncol` is not strictly positive,
-        or when `margin` is negative or not finite.
+        When `nrow` or `ncol` is not a strictly positive integer,
+        or when `margin` is not a finite non-negative number.
 
     Notes
     -----
@@ -1322,9 +1321,9 @@ def nup_pdf(
         su_dest = subs_env(dest)
     check_extension(su_path_pdf, ".pdf", "path_pdf")
     path_out = make_path_out(su_path_pdf, su_dest, ".pdf")
-    check_positive(nrow, "nrow")
-    check_positive(ncol, "ncol")
-    check_non_negative(margin, "margin")
+    check_positive_int(nrow, "nrow")
+    check_positive_int(ncol, "ncol")
+    check_non_negative_float(margin, "margin")
     parts = ["sr-nup-pdf", shq(su_path_pdf), shq(path_out)]
     if nrow is not None:
         parts.append(f"--nrow={nrow}")
@@ -1408,7 +1407,7 @@ def raster_pdf(
         when the output is `path_pdf` itself,
         or when `path_info` does not have the extension `.json`.
     StepUpError
-        When `resolution` or `quality` is not strictly positive.
+        When `resolution` or `quality` is not a strictly positive integer.
 
     Notes
     -----
@@ -1423,8 +1422,8 @@ def raster_pdf(
         su_path_info = subs_env(path_info)
     check_extension(su_path_pdf, ".pdf", "path_pdf")
     path_out = make_path_out(su_path_pdf, su_dest, ".pdf", [".png"])
-    check_positive(resolution, "resolution")
-    check_positive(quality, "quality")
+    check_positive_int(resolution, "resolution")
+    check_positive_int(quality, "quality")
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
     parts = ["sr-raster-pdf", shq(su_path_pdf), shq(path_out)]

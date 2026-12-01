@@ -6,7 +6,6 @@ This module does not import slow packages such as PyMuPDF,
 so that it does not slow down a plan that uses StepUp Report.
 """
 
-import math
 import os
 import shlex
 from collections.abc import Collection, Mapping
@@ -24,9 +23,7 @@ from stepup.core.path import (
 )
 
 __all__ = (
-    "check_non_negative",
     "check_page_placeholders",
-    "check_positive",
     "check_sysinp",
     "format_sysinp",
     "getenv_split_args",
@@ -44,48 +41,6 @@ Typst defines them for SVG and PNG output, and `sr-raster-pdf` follows it for PN
 `{0p}` is the page number padded with zeros to the width of the number of pages,
 and `{t}` is the number of pages.
 """
-
-
-def check_positive(value: int | None, name: str):
-    """Check that an optional integer argument is strictly positive.
-
-    Parameters
-    ----------
-    value
-        The value of the argument, or `None` for the default.
-    name
-        The name of the argument, used in the error message.
-
-    Raises
-    ------
-    StepUpError
-        When `value` is not strictly positive.
-    """
-    if value is not None and value <= 0:
-        raise StepUpError(f"`{name}` must be strictly positive, got {value!r}.")
-
-
-def check_non_negative(value: float | None, name: str):
-    """Check that an optional number is finite and zero or positive.
-
-    These are the values accepted by
-    [`non_negative_float()`][stepup.core.converters.non_negative_float],
-    so that an argument and its environment variable have the same range.
-
-    Parameters
-    ----------
-    value
-        The value of the argument, or `None` for the default.
-    name
-        The name of the argument, used in the error message.
-
-    Raises
-    ------
-    StepUpError
-        When `value` is negative or not finite.
-    """
-    if value is not None and not (math.isfinite(value) and value >= 0):
-        raise StepUpError(f"`{name}` must be finite and non-negative, got {value!r}.")
 
 
 def split_args(args: str | Collection[str], name: str) -> Collection[str]:

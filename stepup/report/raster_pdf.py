@@ -17,13 +17,14 @@ from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
+    check_positive_int,
     console_script,
     convert_env_var,
     write_step_info,
 )
 from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
-from .arguments import check_positive, has_page_placeholder
+from .arguments import has_page_placeholder
 
 __all__ = ("main",)
 
@@ -100,8 +101,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(
             args.pdf, args.dest, ".pdf", [".png"], reject_existing_dir=True
         )
-        check_positive(args.resolution, "--resolution")
-        check_positive(args.quality, "--quality")
+        check_positive_int(args.resolution, "--resolution")
+        check_positive_int(args.quality, "--quality")
         if args.info is not None:
             check_extension(args.info, ".json", "--info")
     except StepUpError as exc:

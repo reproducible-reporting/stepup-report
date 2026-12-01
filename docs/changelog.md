@@ -201,8 +201,12 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   and at least one input of `cat_pdf()`.
   `unplot()` checks the extension `.svg` of its input, as `convert_inkscape()` does.
 - `compile_latex()`, `compile_typst()`, `nup_pdf()` and `raster_pdf()` and their commands reject
-  a `maxrep`, `resolution`, `nrow`, `ncol` or `quality` that is not strictly positive,
-  and `nup_pdf()` and `sr-nup-pdf` reject a `margin` that is negative or not finite.
+  a `maxrep`, `resolution`, `nrow`, `ncol` or `quality` that is not a strictly positive integer,
+  and `nup_pdf()` and `sr-nup-pdf` reject a `margin` that is not a finite non-negative number.
+  The API functions also reject a float or a boolean for these integers,
+  and a boolean or a string for `margin`, because they would end up in a command that fails.
+  This also holds for an option without effect,
+  e.g. `compile_typst("doc.typ", resolution=150.0)` for a PDF output now raises an error.
   Before, a `maxrep` of zero or less ran LaTeX zero times.
   The commands also reject such a value, or one that is not an integer,
   in `STEPUP_REPORT_TYPST_RESOLUTION`, `STEPUP_REPORT_NUP_NROW`, `STEPUP_REPORT_NUP_NCOL`,

@@ -303,7 +303,7 @@ def test_compile_typst_resolution_png_any_case(run_calls: list[RunCall]):
 
 
 def test_compile_typst_resolution_invalid_not_png(run_calls: list[RunCall]):
-    with pytest.raises(StepUpError, match="`resolution` must be strictly positive"):
+    with pytest.raises(StepUpError, match="`resolution` must be a strictly positive integer"):
         compile_typst("doc.typ", resolution=0)
     assert run_calls == []
 
@@ -673,7 +673,7 @@ def test_raster_pdf_step_info(run_calls: list[RunCall], dest: str, paths_out: li
     assert parse_call(call).info == "doc.json"
 
 
-@pytest.mark.parametrize("value", [0, -5])
+@pytest.mark.parametrize("value", [0, -5, 2.0, True])
 @pytest.mark.parametrize(
     ("func", "args", "name"),
     [
@@ -685,15 +685,15 @@ def test_raster_pdf_step_info(run_calls: list[RunCall], dest: str, paths_out: li
         pytest.param(raster_pdf, ("doc.pdf", "out/"), "quality", id="raster-quality"),
     ],
 )
-def test_not_positive(run_calls: list[RunCall], func, args: tuple, name: str, value: int):
-    with pytest.raises(StepUpError, match=f"`{name}` must be strictly positive"):
+def test_not_positive(run_calls: list[RunCall], func, args: tuple, name: str, value: object):
+    with pytest.raises(StepUpError, match=f"`{name}` must be a strictly positive integer"):
         func(*args, **{name: value})
     assert run_calls == []
 
 
-@pytest.mark.parametrize("value", [-1.0, float("nan"), float("inf")])
-def test_nup_pdf_margin_invalid(run_calls: list[RunCall], value: float):
-    with pytest.raises(StepUpError, match="`margin` must be finite and non-negative"):
+@pytest.mark.parametrize("value", [-1.0, float("nan"), float("inf"), True, "5"])
+def test_nup_pdf_margin_invalid(run_calls: list[RunCall], value: object):
+    with pytest.raises(StepUpError, match="`margin` must be a finite non-negative number"):
         nup_pdf("doc.pdf", "nup.pdf", margin=value)
     assert run_calls == []
 
@@ -714,7 +714,7 @@ def test_raster_pdf_png_quality(run_calls: list[RunCall], dest: str):
 
 
 def test_raster_pdf_png_quality_invalid(run_calls: list[RunCall]):
-    with pytest.raises(StepUpError, match="`quality` must be strictly positive"):
+    with pytest.raises(StepUpError, match="`quality` must be a strictly positive integer"):
         raster_pdf("doc.pdf", "doc.png", quality=0)
     assert run_calls == []
 

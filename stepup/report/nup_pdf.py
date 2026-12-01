@@ -10,10 +10,14 @@ import pymupdf
 
 from stepup.core.converters import non_negative_float, positive_int
 from stepup.core.exceptions import StepUpError
-from stepup.core.extapi import check_input_file, console_script, convert_env_var
+from stepup.core.extapi import (
+    check_input_file,
+    check_non_negative_float,
+    check_positive_int,
+    console_script,
+    convert_env_var,
+)
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
-
-from .arguments import check_non_negative, check_positive
 
 __all__ = ("main",)
 
@@ -85,9 +89,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     try:
         check_extension(args.pdf, ".pdf", "pdf")
         args.path_out = make_path_out(args.pdf, args.dest, ".pdf", reject_existing_dir=True)
-        check_positive(args.nrow, "--nrow")
-        check_positive(args.ncol, "--ncol")
-        check_non_negative(args.margin, "--margin")
+        check_positive_int(args.nrow, "--nrow")
+        check_positive_int(args.ncol, "--ncol")
+        check_non_negative_float(args.margin, "--margin")
         if args.page_format is not None:
             try:
                 known_page_format(args.page_format)

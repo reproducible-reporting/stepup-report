@@ -22,6 +22,7 @@ from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
+    check_positive_int,
     console_script,
     convert_env_var,
     filter_dependencies,
@@ -32,7 +33,6 @@ from stepup.core.path import Path, check_extension, lower_extension, make_path_o
 
 from .arguments import (
     check_page_placeholders,
-    check_positive,
     check_sysinp,
     getenv_split_args,
     has_page_placeholder,
@@ -197,7 +197,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             args.typ, args.dest, ".pdf", [".svg", ".png", ".html"], reject_existing_dir=True
         )
         check_page_placeholders(args.path_out, "dest")
-        check_positive(args.resolution, "--resolution")
+        check_positive_int(args.resolution, "--resolution")
         for keyval in args.sysinp:
             key, sep, value = keyval.partition("=")
             if sep == "":
