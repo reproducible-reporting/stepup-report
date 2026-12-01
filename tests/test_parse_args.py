@@ -118,7 +118,7 @@ def test_compile_tectonic_dest_without_slash(
     with pytest.raises(SystemExit) as excinfo:
         parse_args("compile_tectonic", ["doc.tex", dest])
     assert excinfo.value.code == 2
-    message = f"`dest` must be a directory ending with /, got {dest!r}."
+    message = f"`dest` must be a directory with a trailing slash, got {dest}."
     assert message in capsys.readouterr().err
 
 

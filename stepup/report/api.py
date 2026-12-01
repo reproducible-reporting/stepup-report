@@ -16,7 +16,7 @@ import shlex
 from collections.abc import Collection, Iterable, Mapping
 
 from stepup.core.api import run, shq, subs_env_vars
-from stepup.core.exceptions import PathError, StepUpError
+from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import check_non_negative_float, check_positive_int
 from stepup.core.path import (
     StrPath,
@@ -28,6 +28,7 @@ from stepup.core.path import (
 from stepup.core.stepinfo import StepInfo
 
 from .arguments import (
+    check_dest_dir,
     check_dest_not_input,
     check_page_placeholders,
     format_sysinp,
@@ -519,8 +520,7 @@ def compile_tectonic(
         su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
         su_path_info = subs_env(path_info, su_workdir)
     check_extension(su_path_tex, ".tex", "path_tex")
-    if not (su_dest is None or su_dest.endswith("/")):
-        raise PathError(f"`dest` must be a directory ending with /, got {str(su_dest)!r}.")
+    check_dest_dir(su_dest)
     path_out = make_path_out(su_path_tex, su_dest, ".pdf")
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")

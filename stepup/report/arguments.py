@@ -23,6 +23,7 @@ from stepup.core.path import (
 )
 
 __all__ = (
+    "check_dest_dir",
     "check_dest_not_input",
     "check_page_placeholders",
     "check_sysinp",
@@ -181,6 +182,28 @@ def format_sysinp(sysinp: Mapping[str, str | int | float | StrPath] | None) -> s
         check_sysinp(key, val_str, "sysinp")
         words.append(f"{shlex.quote(key)}={shlex.quote(val_str)}")
     return " ".join(words)
+
+
+def check_dest_dir(dest: StrPath | None, name: str = "dest"):
+    """Raise a `PathError` when an output destination is neither `None` nor a directory.
+
+    Parameters
+    ----------
+    dest
+        The output destination, which must be `None` or a directory with a trailing slash.
+    name
+        The name of the argument that holds `dest`, for the error message.
+
+    Raises
+    ------
+    PathError
+        When `dest` is not `None` and has no trailing slash.
+    """
+    if dest is None:
+        return
+    dest = coerce_str(dest)
+    if not dest.endswith("/"):
+        raise PathError(f"`{name}` must be a directory with a trailing slash, got {dest}.")
 
 
 def check_dest_not_input(paths_in: Collection[StrPath], dest: StrPath, name: str = "dest"):

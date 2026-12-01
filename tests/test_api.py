@@ -45,7 +45,7 @@ PYMUPDF_SCRIPTS = (
 
 @pytest.mark.parametrize("dest", ["other.pdf", "out"])
 def test_compile_tectonic_dest_without_slash(dest: str):
-    message = f"`dest` must be a directory ending with /, got '{dest}'."
+    message = f"`dest` must be a directory with a trailing slash, got {dest}."
     with pytest.raises(PathError, match=f"^{re.escape(message)}$"):
         compile_tectonic("paper.tex", dest)
 

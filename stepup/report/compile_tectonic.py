@@ -16,7 +16,7 @@ from collections.abc import Sequence
 
 from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean
-from stepup.core.exceptions import PathError, StepUpError
+from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
@@ -28,7 +28,7 @@ from stepup.core.extapi import (
 )
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
-from .arguments import getenv_split_args, split_args
+from .arguments import check_dest_dir, getenv_split_args, split_args
 
 __all__ = ("main",)
 
@@ -195,8 +195,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     try:
         check_extension(args.tex, ".tex", "tex")
-        if not (args.dest is None or args.dest.endswith("/")):
-            raise PathError(f"`dest` must be a directory ending with /, got {str(args.dest)!r}.")
+        check_dest_dir(args.dest)
         args.path_out = make_path_out(args.tex, args.dest, ".pdf")
         if args.tectonic_args is not None:
             args.tectonic_args = split_args(args.tectonic_args, "--tectonic-args")
