@@ -14,7 +14,13 @@ import pymupdf
 from stepup.core.api import amend
 from stepup.core.converters import positive_int
 from stepup.core.exceptions import ReportedError, StepUpError
-from stepup.core.extapi import check_input_file, console_script, convert_env_var
+from stepup.core.extapi import (
+    check_in_step,
+    check_input_file,
+    console_script,
+    convert_env_var,
+    write_step_info,
+)
 from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
 from .arguments import check_positive, has_page_placeholder
@@ -27,6 +33,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-raster-pdf` console script."""
     args = parse_args(argv)
     check_input_file(args.pdf, "pdf")
+    if args.info is not None:
+        check_in_step("--info")
     if args.resolution is None:
         args.resolution = convert_env_var("STEPUP_REPORT_RASTER_RESOLUTION", "100", positive_int)
     if args.extension == ".png":
@@ -37,6 +45,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         if args.quality is None:
             args.quality = convert_env_var("STEPUP_REPORT_RASTER_QUALITY", "50", positive_int)
         raster_pdf(args.pdf, args.path_out, args.resolution, args.quality)
+    if args.info is not None:
+        write_step_info(args.info)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -75,6 +85,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="The JPEG quality of the bitmap. "
         "The default is ${STEPUP_REPORT_RASTER_QUALITY}, or 50 when the variable is not set. "
         "Only used for PDF output.",
+    )
+    parser.add_argument(
+        "--info",
+        metavar="PATH",
+        type=Path,
+        help="Write a step info file with the dependencies of the step, "
+        "including the PNG files named with page placeholders, useful for archiving. "
+        "Only possible in a step of StepUp.",
     )
     args = parser.parse_args(argv)
     try:

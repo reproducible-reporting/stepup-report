@@ -1,0 +1,14 @@
+{
+  "command": "sr-convert-markdown sub/demo.md sub/demo.html --css page.css --info=current_step_info.json",
+  "inp": [
+    "page.css",
+    "sub/demo.css",
+    "sub/demo.md"
+  ],
+  "env": [],
+  "out": [
+    "sub/demo.html"
+  ],
+  "vol": [],
+  "workdir": "."
+}

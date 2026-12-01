@@ -38,6 +38,22 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   to declare inputs that are built by other steps before the compilation runs.
   For `convert_weasyprint()`, it also declares the files that WeasyPrint reads
   because of `weasyprint_args`, e.g. a style sheet given with `--stylesheet`.
+- `check_hrefs()`, `convert_inkscape()`, `convert_markdown()`, `diff_latex()`
+  and `flatten_latex()` also have an optional argument `inp`.
+  Every function of StepUp Report that detects inputs when its step runs now has it,
+  so that inputs built by other steps can be declared in advance,
+  e.g. the images of an SVG file or the files included in a LaTeX source.
+  This only improves scheduling,
+  because the step waits for such an input when it detects it.
+  The argument also declares files that the program reads because of `inkscape_args`
+  or `latexdiff_args`, e.g. the included files with `latexdiff --flatten`,
+  which are not detected.
+- `convert_markdown()`, `flatten_latex()` and `raster_pdf()` have an argument `path_info`,
+  as the other functions whose steps amend their dependencies,
+  and their commands have the matching option `--info`.
+  The step info file lists the local CSS files of the HTML output,
+  the files included in the LaTeX source,
+  or the PNG files with page placeholders in their names, respectively.
 - The maximum number of LaTeX runs of `compile_latex()` and `sr-compile-latex`
   defaults to the new variable `STEPUP_REPORT_LATEX_MAXREP`, or `5` when it is not set,
   as the other numeric options of StepUp Report take their default from a variable.

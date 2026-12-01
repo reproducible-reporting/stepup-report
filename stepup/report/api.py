@@ -183,6 +183,7 @@ def cat_pdf(
 def check_hrefs(
     path_src: StrPath,
     *,
+    inp: StrPath | Iterable[StrPath] = (),
     path_config: StrPath | None = None,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
@@ -193,6 +194,12 @@ def check_hrefs(
     ----------
     path_src
         The source Markdown, HTML or PDF to check.
+    inp
+        Additional inputs of the check, e.g. a figure that a hyper reference points to.
+        The local files that the hyper references point to are detected automatically
+        when the step runs,
+        so declaring them here is optional and only improves scheduling efficiency
+        when these inputs are the outputs of other steps.
     path_config
         The YAML configuration file for the `sr-check-hrefs` script.
         The default is `${STEPUP_REPORT_CHECK_HREFS_CONFIG}`,
@@ -223,6 +230,7 @@ def check_hrefs(
     """
     with subs_env_vars() as subs_env:
         su_path_src = subs_env(path_src)
+        su_inp = [subs_env(path) for path in coerce_paths(inp)]
         su_path_config = subs_env(path_config)
     check_extension(su_path_src, (".md", ".html", ".pdf"), "path_src")
     parts = ["sr-check-hrefs", shq(su_path_src)]
@@ -230,6 +238,7 @@ def check_hrefs(
     if su_path_config is not None:
         parts.append(f"--config={shq(su_path_config)}")
         paths_inp.append(su_path_config)
+    paths_inp.extend(su_inp)
     return run(" ".join(parts), inp=paths_inp, resources=resources, duration=duration)
 
 
@@ -697,6 +706,7 @@ def convert_inkscape(
     path_svg: StrPath,
     dest: StrPath | None = None,
     *,
+    inp: StrPath | Iterable[StrPath] = (),
     inkscape: StrPath | None = None,
     inkscape_args: str | Collection[str] | None = None,
     path_info: StrPath | None = None,
@@ -719,6 +729,12 @@ def convert_inkscape(
         When `dest` is a directory, the output has the name of `path_svg`,
         with the extension `.pdf`.
         A file must have the extension `.pdf` or `.png`, which selects the output format.
+    inp
+        Additional inputs of the conversion, e.g. a file that Inkscape reads
+        because of `inkscape_args`.
+        The images that the SVG file refers to are detected automatically when the step runs,
+        so declaring them here is optional and only improves scheduling efficiency
+        when these inputs are the outputs of other steps.
     inkscape
         The Inkscape executable, looked up in `PATH` unless it is a path.
         The default is `${STEPUP_REPORT_INKSCAPE}`, or `inkscape` when the variable is not set.
@@ -732,10 +748,12 @@ def convert_inkscape(
         `${STEPUP_REPORT_INKSCAPE_PDF_ARGS}` or `${STEPUP_REPORT_INKSCAPE_PNG_ARGS}`,
         depending on the extension of the output, split like a shell command,
         or no additional arguments when the variable is not set.
+        Files that Inkscape reads because of these arguments, e.g. with `--actions-file`,
+        are not detected, so they must be declared with `inp`.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
-        It lists the SVG file, the output and the files included in the figure.
+        It lists the SVG file, the files in `inp`, the output and the files included in the figure.
         The file is an output of the step, but it does not list itself.
         Pass it to `make_inventory()` of StepUp Data to archive these files.
     optional
@@ -774,6 +792,7 @@ def convert_inkscape(
     with subs_env_vars() as subs_env:
         su_path_svg = subs_env(path_svg)
         su_dest = subs_env(dest)
+        su_inp = [subs_env(path) for path in coerce_paths(inp)]
         su_path_info = subs_env(path_info)
     check_extension(su_path_svg, ".svg", "path_svg")
     path_out = make_path_out(su_path_svg, su_dest, ".pdf", [".png"])
@@ -789,7 +808,7 @@ def convert_inkscape(
         paths_out.append(su_path_info)
     return run(
         " ".join(parts),
-        inp=su_path_svg,
+        inp=[su_path_svg, *su_inp],
         out=paths_out,
         optional=optional,
         resources=resources,
@@ -801,7 +820,9 @@ def convert_markdown(
     path_md: StrPath,
     dest: StrPath | None = None,
     *,
+    inp: StrPath | Iterable[StrPath] = (),
     paths_css: StrPath | Iterable[StrPath] | None = None,
+    path_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
@@ -818,6 +839,12 @@ def convert_markdown(
         When `dest` is a directory, the output has the name of `path_md`,
         with the extension `.html`.
         A file must have the extension `.html`.
+    inp
+        Additional inputs of the conversion, e.g. a CSS file of the Markdown header
+        that another step builds.
+        The local CSS files of the Markdown header are detected automatically when the step runs,
+        so declaring them here is optional and only improves scheduling efficiency
+        when these inputs are the outputs of other steps.
     paths_css
         One local CSS file, or a list of such files, to be included in the HTML header.
         Note that one may also specify CSS files in the Markdown header.
@@ -826,6 +853,13 @@ def convert_markdown(
         The variable holds a list of files separated by `:`, or by `;` on Windows.
         An empty list ignores the variable,
         while the CSS files of the Markdown header are still included.
+    path_info
+        A JSON file to which the dependencies of the step are written
+        when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
+        It lists the Markdown file, the files in `inp`, the HTML file
+        and the local CSS files that the HTML file links to.
+        The file is an output of the step, but it does not list itself.
+        Pass it to `make_inventory()` of StepUp Data to archive these files.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -856,23 +890,29 @@ def convert_markdown(
     with subs_env_vars() as subs_env:
         su_path_md = subs_env(path_md)
         su_dest = subs_env(dest)
+        su_inp = [subs_env(path) for path in coerce_paths(inp)]
         su_paths_css = (
             None if paths_css is None else [subs_env(path) for path in coerce_paths(paths_css)]
         )
+        su_path_info = subs_env(path_info)
     check_extension(su_path_md, ".md", "path_md")
     path_out = make_path_out(su_path_md, su_dest, ".html")
-    paths_inp = [su_path_md]
+    paths_inp = [su_path_md, *su_inp]
     parts = ["sr-convert-markdown", shq(su_path_md), shq(path_out)]
+    paths_out = [path_out]
     if su_paths_css is not None:
         if len(su_paths_css) == 0:
             parts.append("--no-css")
         else:
             parts.append(f"--css {shq(su_paths_css)}")
             paths_inp.extend(su_paths_css)
+    if su_path_info is not None:
+        parts.append(f"--info={shq(su_path_info)}")
+        paths_out.append(su_path_info)
     return run(
         " ".join(parts),
         inp=paths_inp,
-        out=path_out,
+        out=paths_out,
         optional=optional,
         resources=resources,
         duration=duration,
@@ -992,6 +1032,7 @@ def diff_latex(
     path_new: StrPath,
     dest: StrPath,
     *,
+    inp: StrPath | Iterable[StrPath] = (),
     latexdiff: StrPath | None = None,
     latexdiff_args: str | Collection[str] | None = None,
     optional: bool = False,
@@ -1010,6 +1051,10 @@ def diff_latex(
         Output destination: a directory with a trailing slash, or a file.
         When `dest` is a directory, the output has the name of `path_new`.
         A file must have the extension of `path_new`.
+    inp
+        Additional inputs of latexdiff,
+        e.g. the files included by `path_old` and `path_new`
+        when `latexdiff_args` contains `--flatten`.
     latexdiff
         The latexdiff executable, looked up in `PATH` unless it is a path.
         The default is `${STEPUP_REPORT_LATEXDIFF}`, or `latexdiff` when the variable is not set.
@@ -1027,6 +1072,9 @@ def diff_latex(
         ```
 
         The option `--no-label` is always added because it is needed to make the file reproducible.
+        Files that latexdiff reads because of these arguments,
+        e.g. the included files with `--flatten`,
+        are not detected, so they must be declared with `inp`.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -1061,6 +1109,7 @@ def diff_latex(
         su_path_old = subs_env(path_old)
         su_path_new = subs_env(path_new)
         su_dest = subs_env(dest)
+        su_inp = [subs_env(path) for path in coerce_paths(inp)]
     extension = check_extension(su_path_new, (".tex", ".bbl"), "path_new")
     check_extension(su_path_old, extension, "path_old")
     path_out = make_path_out(su_path_new, su_dest, None)
@@ -1073,7 +1122,7 @@ def diff_latex(
         parts.append(f"--latexdiff-args={shlex.quote(shlex.join(words))}")
     return run(
         " ".join(parts),
-        inp=[su_path_old, su_path_new],
+        inp=[su_path_old, su_path_new, *su_inp],
         out=path_out,
         optional=optional,
         resources=resources,
@@ -1085,6 +1134,8 @@ def flatten_latex(
     path_tex: StrPath,
     dest: StrPath | None = None,
     *,
+    inp: StrPath | Iterable[StrPath] = (),
+    path_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
@@ -1100,6 +1151,19 @@ def flatten_latex(
         When `None`, the output is `{stem}-flat.tex` next to `path_tex`.
         When `dest` is a directory, the output has the name of `path_tex`.
         A file must have the extension `.tex`.
+    inp
+        Additional inputs of the LaTeX source, e.g. a table that another step generates.
+        The files included with `\input` and `\import` are detected automatically
+        when the step runs,
+        so declaring them here is optional and only improves scheduling efficiency
+        when these inputs are the outputs of other steps.
+    path_info
+        A JSON file to which the dependencies of the step are written
+        when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
+        It lists the main LaTeX source, the files in `inp`, the included files
+        and the flattened output.
+        The file is an output of the step, but it does not list itself.
+        Pass it to `make_inventory()` of StepUp Data to archive these files.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -1131,13 +1195,19 @@ def flatten_latex(
     with subs_env_vars() as subs_env:
         su_path_tex = subs_env(path_tex)
         su_dest = subs_env(dest)
+        su_inp = [subs_env(path) for path in coerce_paths(inp)]
+        su_path_info = subs_env(path_info)
     check_extension(su_path_tex, ".tex", "path_tex")
     path_out = make_path_out_flat(su_path_tex, su_dest)
     parts = ["sr-flatten-latex", shq(su_path_tex), shq(path_out)]
+    paths_out = [path_out]
+    if su_path_info is not None:
+        parts.append(f"--info={shq(su_path_info)}")
+        paths_out.append(su_path_info)
     return run(
         " ".join(parts),
-        inp=su_path_tex,
-        out=path_out,
+        inp=[su_path_tex, *su_inp],
+        out=paths_out,
         optional=optional,
         resources=resources,
         duration=duration,
@@ -1248,6 +1318,7 @@ def raster_pdf(
     *,
     resolution: int | None = None,
     quality: int | None = None,
+    path_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
@@ -1276,6 +1347,13 @@ def raster_pdf(
         The JPEG quality of the bitmap.
         The default is `${STEPUP_REPORT_RASTER_QUALITY}`, or `50` when the variable is not set.
         Only used for PDF output.
+    path_info
+        A JSON file to which the dependencies of the step are written
+        when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
+        It lists the input PDF and the outputs,
+        including the PNG files whose names are only known when the step runs.
+        The file is an output of the step, but it does not list itself.
+        Pass it to `make_inventory()` of StepUp Data to archive these files.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -1309,6 +1387,7 @@ def raster_pdf(
     with subs_env_vars() as subs_env:
         su_path_pdf = subs_env(path_pdf)
         su_dest = subs_env(dest)
+        su_path_info = subs_env(path_info)
     check_extension(su_path_pdf, ".pdf", "path_pdf")
     path_out = make_path_out(su_path_pdf, su_dest, ".pdf", [".png"])
     check_positive(resolution, "resolution")
@@ -1318,10 +1397,14 @@ def raster_pdf(
         parts.append(f"--resolution={resolution}")
     if quality is not None and lower_extension(path_out) == ".pdf":
         parts.append(f"--quality={quality}")
+    paths_out = [] if has_page_placeholder(path_out) else [path_out]
+    if su_path_info is not None:
+        parts.append(f"--info={shq(su_path_info)}")
+        paths_out.append(su_path_info)
     return run(
         " ".join(parts),
         inp=su_path_pdf,
-        out=[] if has_page_placeholder(path_out) else [path_out],
+        out=paths_out,
         optional=optional,
         resources=resources,
         duration=duration,

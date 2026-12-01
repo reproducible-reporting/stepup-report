@@ -134,26 +134,34 @@ def test_compile_tectonic_dest(run_calls: list[RunCall]):
 @pytest.mark.parametrize(
     ("func", "path_src"),
     [
+        (check_hrefs, "doc.md"),
         (compile_latex, "paper.tex"),
         (compile_tectonic, "paper.tex"),
         (compile_typst, "doc.typ"),
+        (convert_inkscape, "fig.svg"),
+        (convert_markdown, "doc.md"),
         (convert_weasyprint, "doc.html"),
+        (flatten_latex, "paper.tex"),
     ],
 )
 def test_inp(run_calls: list[RunCall], func, path_src: str):
-    func(path_src, inp=["fig.pdf", "sub/table.tex"])
+    func(path_src, inp=["extra.pdf", "sub/table.tex"])
     (call,) = run_calls
-    assert call.kwargs["inp"] == [path_src, "fig.pdf", "sub/table.tex"]
-    assert "fig.pdf" not in call.command
+    assert call.kwargs["inp"] == [path_src, "extra.pdf", "sub/table.tex"]
+    assert "extra.pdf" not in call.command
 
 
 @pytest.mark.parametrize(
     ("func", "path_src"),
     [
+        (check_hrefs, "doc.md"),
         (compile_latex, "paper.tex"),
         (compile_tectonic, "paper.tex"),
         (compile_typst, "doc.typ"),
+        (convert_inkscape, "fig.svg"),
+        (convert_markdown, "doc.md"),
         (convert_weasyprint, "doc.html"),
+        (flatten_latex, "paper.tex"),
     ],
 )
 def test_inp_single(run_calls: list[RunCall], func, path_src: str):
@@ -436,6 +444,24 @@ def test_diff_latex_options(run_calls: list[RunCall]):
     assert args.latexdiff_args == ["--type=CFONT", "--exclude-textcmd=a b"]
 
 
+def test_diff_latex_inp(run_calls: list[RunCall]):
+    diff_latex(
+        "old/paper.tex",
+        "new/paper.tex",
+        "diff.tex",
+        inp=["old/intro.tex", "new/intro.tex"],
+        latexdiff_args="--flatten",
+    )
+    (call,) = run_calls
+    assert call.kwargs["inp"] == [
+        "old/paper.tex",
+        "new/paper.tex",
+        "old/intro.tex",
+        "new/intro.tex",
+    ]
+    assert "intro" not in call.command
+
+
 def test_diff_latex_no_extra_args(run_calls: list[RunCall]):
     diff_latex("old.tex", "new.tex", "diff.tex", latexdiff_args=[])
     (call,) = run_calls
@@ -546,6 +572,16 @@ def test_convert_markdown_no_css(run_calls: list[RunCall], paths_css: list[StrPa
     assert parse_call(call).css == []
 
 
+def test_convert_markdown_step_info(run_calls: list[RunCall]):
+    convert_markdown("doc.md", paths_css="page.css", path_info="doc.json")
+    (call,) = run_calls
+    assert call.command == "sr-convert-markdown doc.md doc.html --css page.css --info=doc.json"
+    assert call.kwargs["out"] == ["doc.html", "doc.json"]
+    args = parse_call(call)
+    assert args.css == ["page.css"]
+    assert args.info == "doc.json"
+
+
 def test_convert_weasyprint_step_info(run_calls: list[RunCall]):
     convert_weasyprint("doc.html", path_info="doc.json")
     (call,) = run_calls
@@ -562,8 +598,18 @@ def test_flatten_latex_dest(run_calls: list[RunCall], dest: str | None, path_fla
     flatten_latex("sub/paper.tex", dest)
     (call,) = run_calls
     assert call.command == f"sr-flatten-latex sub/paper.tex {path_flat}"
-    assert call.kwargs["out"] == path_flat
-    assert parse_call(call).path_out == path_flat
+    assert call.kwargs["out"] == [path_flat]
+    args = parse_call(call)
+    assert args.path_out == path_flat
+    assert args.info is None
+
+
+def test_flatten_latex_step_info(run_calls: list[RunCall]):
+    flatten_latex("paper.tex", path_info="paper.json")
+    (call,) = run_calls
+    assert call.command == "sr-flatten-latex paper.tex paper-flat.tex --info=paper.json"
+    assert call.kwargs["out"] == ["paper-flat.tex", "paper.json"]
+    assert parse_call(call).info == "paper.json"
 
 
 def test_nup_pdf_dest_dir(run_calls: list[RunCall]):
@@ -612,6 +658,19 @@ def test_raster_pdf_png_placeholders(run_calls: list[RunCall]):
     args = parse_call(call)
     assert args.path_out == "doc-{p}.png"
     assert args.resolution == 50
+    assert args.info is None
+
+
+@pytest.mark.parametrize(
+    ("dest", "paths_out"),
+    [("out/", ["out/doc.pdf", "doc.json"]), ("doc-{p}.png", ["doc.json"])],
+)
+def test_raster_pdf_step_info(run_calls: list[RunCall], dest: str, paths_out: list[str]):
+    raster_pdf("doc.pdf", dest, quality=80, path_info="doc.json")
+    (call,) = run_calls
+    assert call.command.endswith(" --info=doc.json")
+    assert call.kwargs["out"] == paths_out
+    assert parse_call(call).info == "doc.json"
 
 
 @pytest.mark.parametrize("value", [0, -5])
@@ -826,7 +885,7 @@ def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
             {"paths_css": "${CSS}"},
             "sr-convert-markdown doc.md doc.html --css style.css",
             ["doc.md", "style.css"],
-            "doc.html",
+            ["doc.html"],
             {"MD", "CSS"},
             id="convert_markdown",
         ),
@@ -845,8 +904,8 @@ def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
             ("${SRC}",),
             {},
             "sr-flatten-latex doc.tex doc-flat.tex",
-            "doc.tex",
-            "doc-flat.tex",
+            ["doc.tex"],
+            ["doc-flat.tex"],
             {"SRC"},
             id="flatten_latex",
         ),
@@ -855,8 +914,8 @@ def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
             ("doc.tex", "${OUT}"),
             {},
             "sr-flatten-latex doc.tex out/doc.tex",
-            "doc.tex",
-            "out/doc.tex",
+            ["doc.tex"],
+            ["out/doc.tex"],
             {"OUT"},
             id="flatten_latex_dest",
         ),

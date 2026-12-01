@@ -8,8 +8,8 @@
  SUCCESS │ sr-raster-pdf smile.pdf rastered/smile.pdf
    START │ sr-raster-pdf smile.pdf rastered/smile.png --resolution=50
  SUCCESS │ sr-raster-pdf smile.pdf rastered/smile.png --resolution=50
-   START │ sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
- SUCCESS │ sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
+   START │ sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+ SUCCESS │ sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
 DIRECTOR │ Ran 5 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch
@@ -22,8 +22,8 @@ DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and 
  SUCCESS │ sr-raster-pdf smile.pdf rastered/smile.pdf
    START │ sr-raster-pdf smile.pdf rastered/smile.png --resolution=50
  SUCCESS │ sr-raster-pdf smile.pdf rastered/smile.png --resolution=50
-   START │ sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
- SUCCESS │ sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
+   START │ sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+ SUCCESS │ sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
 DIRECTOR │ Ran 3 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch

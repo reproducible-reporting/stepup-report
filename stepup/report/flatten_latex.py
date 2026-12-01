@@ -30,7 +30,7 @@ from typing import TextIO
 
 from stepup.core.api import amend
 from stepup.core.exceptions import PathError, ReportedError
-from stepup.core.extapi import check_input_file, console_script
+from stepup.core.extapi import check_in_step, check_input_file, console_script, write_step_info
 from stepup.core.path import Path, check_extension, to_slash
 
 from .arguments import make_path_out_flat
@@ -43,6 +43,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-flatten-latex` console script."""
     args = parse_args(argv)
     check_input_file(args.tex, "tex")
+    if args.info is not None:
+        check_in_step("--info")
     with tempfile.TemporaryDirectory("sr-latex-flat") as tmpdir:
         tmpdir = Path(tmpdir)
         path_flat_tmp = tmpdir / "flat.tex"
@@ -52,6 +54,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         if error is not None:
             raise ReportedError(error)
         path_flat_tmp.copy(args.path_out)
+    if args.info is not None:
+        write_step_info(args.info)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -76,6 +80,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "When omitted, the output is {stem}-flat.tex next to the input. "
         "When it is a directory, the output has the name of the input. "
         "A file must have the extension .tex.",
+    )
+    parser.add_argument(
+        "--info",
+        metavar="PATH",
+        type=Path,
+        help="Write a step info file with the dependencies of the step, "
+        r"including the files included with \input and \import, useful for archiving. "
+        "Only possible in a step of StepUp.",
     )
     args = parser.parse_args(argv)
     try:

@@ -1,0 +1,13 @@
+{
+  "command": "sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json",
+  "inp": [
+    "double.pdf"
+  ],
+  "env": [],
+  "out": [
+    "rastered/double-1-2.png",
+    "rastered/double-2-2.png"
+  ],
+  "vol": [],
+  "workdir": "."
+}

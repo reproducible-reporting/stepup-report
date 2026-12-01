@@ -1,0 +1,16 @@
+{
+  "command": "sr-flatten-latex article_structured.tex article.tex --info=current_step_info.json",
+  "inp": [
+    "article_structured.tex",
+    "part1.tex",
+    "part2.tex",
+    "part3.txt",
+    "sub/other.tex"
+  ],
+  "env": [],
+  "out": [
+    "article.tex"
+  ],
+  "vol": [],
+  "workdir": "."
+}

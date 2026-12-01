@@ -15,7 +15,7 @@ step:./plan.py
               source   file:plan.py
              product   file:smile.pdf
              product   step:sr-cat-pdf smile.pdf smile.pdf double.pdf
-             product   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
+             product   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
              product   step:sr-raster-pdf smile.pdf rastered/smile.pdf
              product   step:sr-raster-pdf smile.pdf rastered/smile.png --resolution=50
 
@@ -66,24 +66,31 @@ file:double.pdf
                state = BUILT
              creator   step:sr-cat-pdf smile.pdf smile.pdf double.pdf
               source   step:sr-cat-pdf smile.pdf smile.pdf double.pdf
-                sink   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
+                sink   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
 
-step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
+step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
              creator   step:./plan.py
               source   file:double.pdf
+             product   file:current_step_info.json
              product   file:rastered/double-1-2.png
              product   file:rastered/double-2-2.png
+                sink   file:current_step_info.json
                 sink   file:rastered/double-1-2.png [dynamic]
                 sink   file:rastered/double-2-2.png [dynamic]
 
+file:current_step_info.json
+               state = BUILT
+             creator   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+              source   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+
 file:rastered/double-1-2.png
                state = BUILT
-             creator   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
-              source   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
+             creator   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+              source   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
 
 file:rastered/double-2-2.png
                state = BUILT
-             creator   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
-              source   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50
+             creator   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+              source   step:sr-raster-pdf double.pdf 'rastered/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json

@@ -18,29 +18,39 @@ step:./plan.py
              product   file:part2.tex
              product   file:part3.txt
              product   file:sub/other.tex
-             product   step:sr-flatten-latex article_structured.tex article.tex
+             product   step:sr-flatten-latex article_structured.tex article.tex --info=current_step_info.json
 
 file:article_structured.tex
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-flatten-latex article_structured.tex article.tex
+                sink   step:sr-flatten-latex article_structured.tex article.tex --info=current_step_info.json
 
 file:part1.tex
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-flatten-latex article_structured.tex article.tex
+                sink   step:sr-flatten-latex article_structured.tex article.tex --info=current_step_info.json
 
 file:part2.tex
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-flatten-latex article_structured.tex article.tex
+                sink   step:sr-flatten-latex article_structured.tex article.tex --info=current_step_info.json
 
 file:part3.txt
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-flatten-latex article_structured.tex article.tex
+                sink   step:sr-flatten-latex article_structured.tex article.tex --info=current_step_info.json
 
-step:sr-flatten-latex article_structured.tex article.tex
+file:article.tex
+               state = BUILT
+             creator   step:sr-flatten-latex article_structured.tex article.tex --info=current_step_info.json
+              source   step:sr-flatten-latex article_structured.tex article.tex --info=current_step_info.json
+
+file:sub/other.tex
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-flatten-latex article_structured.tex article.tex --info=current_step_info.json
+
+step:sr-flatten-latex article_structured.tex article.tex --info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
              creator   step:./plan.py
@@ -50,14 +60,11 @@ step:sr-flatten-latex article_structured.tex article.tex
               source   file:part3.txt [dynamic]
               source   file:sub/other.tex [dynamic]
              product   file:article.tex
+             product   file:current_step_info.json
                 sink   file:article.tex
+                sink   file:current_step_info.json
 
-file:article.tex
+file:current_step_info.json
                state = BUILT
-             creator   step:sr-flatten-latex article_structured.tex article.tex
-              source   step:sr-flatten-latex article_structured.tex article.tex
-
-file:sub/other.tex
-               state = CONFIRMED
-             creator   step:./plan.py
-                sink   step:sr-flatten-latex article_structured.tex article.tex
+             creator   step:sr-flatten-latex article_structured.tex article.tex --info=current_step_info.json
+              source   step:sr-flatten-latex article_structured.tex article.tex --info=current_step_info.json

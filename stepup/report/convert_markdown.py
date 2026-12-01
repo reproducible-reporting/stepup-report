@@ -13,7 +13,7 @@ from mdit_py_plugins.front_matter import front_matter_plugin
 
 from stepup.core.api import amend, getenv
 from stepup.core.exceptions import PathError
-from stepup.core.extapi import check_input_file, console_script
+from stepup.core.extapi import check_in_step, check_input_file, console_script, write_step_info
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 from stepup.core.render_jinja import render_jinja_str
 
@@ -25,6 +25,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-convert-markdown` console script."""
     args = parse_args(argv)
     check_input_file(args.markdown, "markdown")
+    if args.info is not None:
+        check_in_step("--info")
     if args.css is None:
         args.css = getenv("STEPUP_REPORT_MARKDOWN_CSS", multi=True, back=True)
         amend(inp=args.css)
@@ -36,6 +38,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         open(args.path_out, "w", encoding="utf-8", newline="\n") as fh,
     ):
         fh.write(convert_markdown(fm.read(), args.css, args.path_out.parent))
+    if args.info is not None:
+        write_step_info(args.info)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -81,6 +85,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         dest="css",
         help="Ignore ${STEPUP_REPORT_MARKDOWN_CSS}. "
         "The CSS files of the Markdown header are still linked to.",
+    )
+    parser.add_argument(
+        "--info",
+        metavar="PATH",
+        type=Path,
+        help="Write a step info file with the dependencies of the step, "
+        "including the CSS files that the HTML file links to, useful for archiving. "
+        "Only possible in a step of StepUp.",
     )
     args = parser.parse_args(argv)
     try:

@@ -54,6 +54,9 @@ The figures of a document may have dependencies of their own.
 and [`convert_weasyprint()`][stepup.report.api.convert_weasyprint]
 also take a keyword argument `path_info`,
 which lists the images and style sheets used by an SVG or HTML file.
+[`convert_markdown()`][stepup.report.api.convert_markdown],
+[`flatten_latex()`][stepup.report.api.flatten_latex]
+and [`raster_pdf()`][stepup.report.api.raster_pdf] take it as well.
 
 ## Making a ZIP File with StepUp Data
 

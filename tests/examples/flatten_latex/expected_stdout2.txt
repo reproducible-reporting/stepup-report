@@ -1,11 +1,11 @@
  STARTUP │ Watching 2 directories
  STARTUP │ Checking 5 file(s) for changes
- UPDATED │ plan.py (digest c47e66d5 ➜ 09433907, size 230 ➜ 247)
+ UPDATED │ plan.py (digest c47e66d5 ➜ 07a8b6d5, size 230 ➜ 283)
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py
-   START │ sr-flatten-latex article_structured.tex article.tex
- SUCCESS │ sr-flatten-latex article_structured.tex article.tex
+   START │ sr-flatten-latex article_structured.tex article.tex --info=current_step_info.json
+ SUCCESS │ sr-flatten-latex article_structured.tex article.tex --info=current_step_info.json
 DIRECTOR │ Ran 2 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch
