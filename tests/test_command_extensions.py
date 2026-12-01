@@ -35,9 +35,9 @@ def wrong_output(path: str) -> str:
             wrong_input("notes"),
             marks=skip_pymupdf,
         ),
-        pytest.param("bibsane", ["refs.txt"], wrong_input("bib")),
-        pytest.param("bibsane", ["refs.bib", "--aux=paper.log"], wrong_input("--aux")),
-        pytest.param("bibsane", ["refs.bib", "clean.txt"], wrong_output("clean.txt")),
+        pytest.param("sanitize_bibtex", ["refs.txt"], wrong_input("bib")),
+        pytest.param("sanitize_bibtex", ["refs.bib", "--aux=paper.log"], wrong_input("--aux")),
+        pytest.param("sanitize_bibtex", ["refs.bib", "clean.txt"], wrong_output("clean.txt")),
         pytest.param(
             "cat_pdf", ["a.pdf", "b.txt", "out.pdf"], wrong_input("pdfs"), marks=skip_pymupdf
         ),

@@ -106,7 +106,7 @@ Changelog = "https://reproducible-reporting.github.io/stepup-report/changelog/"
 
 [project.scripts]
 sr-add-notes-pdf = "stepup.report.add_notes_pdf:main"
-sr-sanitize-bibtex = "stepup.report.bibsane:main"
+sr-sanitize-bibtex = "stepup.report.sanitize_bibtex:main"
 sr-cat-pdf = "stepup.report.cat_pdf:main"
 sr-check-hrefs = "stepup.report.check_hrefs:main"
 sr-compile-latex = "stepup.report.compile_latex:main"

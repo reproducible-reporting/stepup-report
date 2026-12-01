@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Unit tests for stepup.report.bibsane."""
+"""Unit tests for stepup.report.sanitize_bibtex."""
 
 import contextlib
 
@@ -9,8 +9,8 @@ from conftest import raises_reported_error
 
 from stepup.core.path import Path
 from stepup.core.pytest import overwrite_expected_requested
-from stepup.report.bibsane import brace_words
-from stepup.report.bibsane import main as bibsane_main
+from stepup.report.sanitize_bibtex import brace_words
+from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
 
 
 @pytest.mark.parametrize(
@@ -59,7 +59,7 @@ def test_example(name: str):
             open("current.out", "w", encoding="utf-8", newline="\n") as f_out,
             contextlib.redirect_stdout(f_out),
         ):
-            bibsane_main(args)
+            sanitize_bibtex_main(args)
 
         for suffix in ["out", "bib"]:
             path_expected = Path(f"expected.{suffix}")
@@ -98,12 +98,14 @@ def test_main_invalid_config(
     path_config = path_tmp / "bibsane.yaml"
     path_config.write_text(config, encoding="utf-8")
     with raises_reported_error(capsys, "sr-sanitize-bibtex", message):
-        bibsane_main([path_tmp / "input.bib", path_tmp / "out.bib", "--config", path_config])
+        sanitize_bibtex_main(
+            [path_tmp / "input.bib", path_tmp / "out.bib", "--config", path_config]
+        )
     assert not (path_tmp / "out.bib").exists()
 
 
 def test_main_parse_error(path_tmp: Path, capsys: pytest.CaptureFixture):
     Path("tests/bibparser/wrong/missing_comma.bib").copy(path_tmp / "input.bib")
     with raises_reported_error(capsys, "sr-sanitize-bibtex", "Unexpected"):
-        bibsane_main([path_tmp / "input.bib", path_tmp / "out.bib"])
+        sanitize_bibtex_main([path_tmp / "input.bib", path_tmp / "out.bib"])
     assert not (path_tmp / "out.bib").exists()

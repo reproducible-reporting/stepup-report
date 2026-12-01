@@ -1360,7 +1360,7 @@ def sanitize_bibtex(
     path_config
         The YAML configuration file for the `sr-sanitize-bibtex` script.
         When `None`, a minimal cleanup is performed,
-        with the defaults of [`BibsaneConfig`][stepup.report.bibsane.BibsaneConfig].
+        with the defaults of [`BibsaneConfig`][stepup.report.sanitize_bibtex.BibsaneConfig].
     optional
         When `True`, the step is only executed when needed by other steps.
     resources

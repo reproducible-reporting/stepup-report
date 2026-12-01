@@ -85,7 +85,8 @@ citation_policies:
 ```
 
 Everything above `citation_policies` consists of global settings.
-See [`BibsaneConfig`][stepup.report.bibsane.BibsaneConfig] for a full list of available settings.
+See [`BibsaneConfig`][stepup.report.sanitize_bibtex.BibsaneConfig]
+for a full list of available settings.
 
 Under `citation_policies` you can specify which keys are expected and allowed for each entry type.
 The `misc` entry type is a catchall for diverse citations,

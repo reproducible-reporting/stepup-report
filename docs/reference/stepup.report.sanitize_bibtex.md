@@ -1,5 +1,5 @@
 ---
-title: stepup.report.bibsane
+title: stepup.report.sanitize_bibtex
 description: >-
   Reference for BibsaneConfig,
   the configuration that controls how sanitize_bibtex() cleans up a BibTeX file.
@@ -10,7 +10,7 @@ SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 SPDX-License-Identifier: CC-BY-SA-4.0
 -->
 
-::: stepup.report.bibsane
+::: stepup.report.sanitize_bibtex
       options:
         show_root_heading: false
         members:

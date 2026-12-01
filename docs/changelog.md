@@ -61,8 +61,10 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 - **Breaking:** The command `sr-bibsane` is renamed to `sr-sanitize-bibtex`,
   after its API function `sanitize_bibtex()`, as for the other commands.
   This changes the command of every `sanitize_bibtex()` step, so these steps run again once.
-  The module `stepup.report.bibsane`, the class `BibsaneConfig`
-  and the field `bibsane` in a BibTeX entry keep their names.
+- **Breaking:** The module `stepup.report.bibsane` is renamed to `stepup.report.sanitize_bibtex`,
+  after its command, as for the other commands.
+  This affects code that imports the module or runs `python -m stepup.report.bibsane`.
+  The class `BibsaneConfig` and the field `bibsane` in a BibTeX entry keep their names.
 - **Breaking:** The command line of every command of StepUp Report resembles its API function.
   The positional arguments are named after what they are, e.g. `sr-nup-pdf pdf dest`,
   and the output is given by `dest`, which has the same meaning as in the API function.

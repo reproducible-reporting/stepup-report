@@ -28,9 +28,9 @@ def parse_args(module: str, argv: list[str]):
         pytest.param(
             "add_notes_pdf", ["doc.pdf", "notes.pdf"], "x.pdf", "x.pdf", marks=skip_pymupdf
         ),
-        ("bibsane", ["refs.bib"], None, None),
-        ("bibsane", ["refs.bib"], "clean/", "clean/refs.bib"),
-        ("bibsane", ["refs.bib"], "clean.bib", "clean.bib"),
+        ("sanitize_bibtex", ["refs.bib"], None, None),
+        ("sanitize_bibtex", ["refs.bib"], "clean/", "clean/refs.bib"),
+        ("sanitize_bibtex", ["refs.bib"], "clean.bib", "clean.bib"),
         ("compile_tectonic", ["doc.tex"], None, "doc.pdf"),
         ("compile_tectonic", ["doc.tex"], "out/", "out/doc.pdf"),
         ("compile_typst", ["doc.typ"], None, "doc.pdf"),
@@ -64,7 +64,7 @@ def test_dest(module: str, inputs: list[str], dest: str | None, path_out: str | 
     ("module", "inputs", "suggestion"),
     [
         pytest.param("add_notes_pdf", ["doc.pdf", "notes.pdf"], "out/doc.pdf", marks=skip_pymupdf),
-        ("bibsane", ["refs.bib"], "out/refs.bib"),
+        ("sanitize_bibtex", ["refs.bib"], "out/refs.bib"),
         ("compile_tectonic", ["doc.tex"], "out/doc.pdf"),
         ("compile_typst", ["doc.typ"], "out/doc.pdf"),
         ("convert_inkscape", ["fig.svg"], "out/fig.pdf"),
