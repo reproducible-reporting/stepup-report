@@ -4,7 +4,7 @@
 
 import argparse
 import sys
-from collections.abc import Collection, Sequence
+from collections.abc import Iterable, Sequence
 
 import yaml
 from markdown_it import MarkdownIt
@@ -91,7 +91,7 @@ HTML_TEMPLATE = """\
 
 def convert_markdown(
     text_md: str,
-    paths_css: str | Collection[str] = (),
+    paths_css: str | Iterable[str] = (),
     parent_html: str = "./",
 ) -> str:
     """Convert Markdown to HTML.

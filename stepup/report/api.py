@@ -4,7 +4,7 @@
 
 import os
 import shlex
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Iterable, Mapping
 
 from stepup.core.api import getenv, run, shq, subs_env_vars
 from stepup.core.exceptions import PathError, StepUpError
@@ -105,7 +105,7 @@ def add_notes_pdf(
 
 
 def cat_pdf(
-    paths_pdf: Collection[StrPath],
+    paths_pdf: StrPath | Iterable[StrPath],
     dest: StrPath,
     *,
     insert_blank: bool = False,
@@ -477,7 +477,7 @@ def compile_typst(
     path_typ: StrPath,
     dest: StrPath | None = None,
     *,
-    inp: StrPath | Collection[StrPath] = (),
+    inp: StrPath | Iterable[StrPath] = (),
     sysinp: Mapping[str, str | int | float | StrPath] | None = None,
     resolution: int | None = None,
     workdir: StrPath = "./",
@@ -748,7 +748,7 @@ def convert_markdown(
     path_md: StrPath,
     dest: StrPath | None = None,
     *,
-    paths_css: StrPath | Collection[StrPath] = (),
+    paths_css: StrPath | Iterable[StrPath] = (),
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
