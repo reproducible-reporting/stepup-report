@@ -51,6 +51,8 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
       and a value that starts with a dash must be written as `--typst-args=-X`.
       An empty value adds no extra arguments,
       while an omitted option falls back to the variable.
+    - The short options are removed, so only the long options remain,
+      e.g. `--resolution` instead of `-r` and `--config` instead of `-c`.
 
   The commands of `sanitize_bibtex()` and `compile_tectonic()` with a `dest`,
   of `compile_typst()` with an output other than `{stem}.pdf`,

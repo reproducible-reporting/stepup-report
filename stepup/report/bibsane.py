@@ -249,14 +249,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "A file must have the extension .bib.",
     )
     parser.add_argument(
-        "-a",
         "--aux",
         metavar="PATH",
         type=Path,
         help="The LaTeX aux file of your document. If given, unused entries will be dropped.",
     )
     parser.add_argument(
-        "-c", "--config", metavar="PATH", type=Path, help="An optional configuration file."
+        "--config", metavar="PATH", type=Path, help="An optional configuration file."
     )
     args = parser.parse_args(argv)
     try:

@@ -67,14 +67,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "and it must contain {p} or {0p} when the input has more than one page.",
     )
     parser.add_argument(
-        "-r",
         "--resolution",
         type=int,
         help="The resolution of the bitmap in dots per inch. "
         "The default is ${STEPUP_REPORT_RASTER_RESOLUTION} or 100 if the variable is not set.",
     )
     parser.add_argument(
-        "-q",
         "--quality",
         type=int,
         help="The JPEG quality of the bitmap, only for PDF output. "

@@ -151,7 +151,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("tex", type=Path, help="The main LaTeX source file.")
     parser.add_argument(
-        "-m",
         "--maxrep",
         default=5,
         type=int,

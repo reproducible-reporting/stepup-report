@@ -49,28 +49,24 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "A file must have the extension .pdf.",
     )
     parser.add_argument(
-        "-r",
         "--nrow",
         help="The number of rows. "
         "The default is ${STEPUP_REPORT_NUP_NROW} or 2 if the variable is not set.",
         type=int,
     )
     parser.add_argument(
-        "-c",
         "--ncol",
         help="The number of columns. "
         "The default is ${STEPUP_REPORT_NUP_NCOL} or 2 if the variable is not set.",
         type=int,
     )
     parser.add_argument(
-        "-m",
         "--margin",
         help="The margin in mm. "
         "The default is ${STEPUP_REPORT_NUP_MARGIN} or 10.0 if the variable is not set.",
         type=float,
     )
     parser.add_argument(
-        "-p",
         "--page-format",
         help="The output page format. "
         "The default is ${STEPUP_REPORT_NUP_PAGE_FORMAT} or A4-L if the variable is not set.",

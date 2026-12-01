@@ -144,7 +144,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "In a directory, the PDF has the name of the LaTeX source, with the extension .pdf.",
     )
     parser.add_argument(
-        "-m",
         "--maxrep",
         default=6,
         type=int,

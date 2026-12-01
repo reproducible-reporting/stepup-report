@@ -30,7 +30,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "dest", type=to_slash, help="The output file, which must have the extension .pdf."
     )
     parser.add_argument(
-        "-i",
         "--insert-blank",
         help="Insert a blank page after a PDF with an odd number of pages. "
         "The last page of each PDF is used to determine the size of the added blank page.",

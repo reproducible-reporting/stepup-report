@@ -42,7 +42,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "src", type=Path, help="The Markdown, HTML or PDF file whose hyper references are checked."
     )
     parser.add_argument(
-        "-c",
         "--config",
         dest="path_config",
         metavar="PATH",
