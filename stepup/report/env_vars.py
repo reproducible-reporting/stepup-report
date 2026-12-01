@@ -21,7 +21,6 @@ _PLAIN = (
     "STEPUP_REPORT_LATEX",
     "STEPUP_REPORT_LATEXDIFF",
     "STEPUP_REPORT_MARKDOWN_CSS",
-    "STEPUP_REPORT_NUP_PAGE_FORMAT",
     "STEPUP_REPORT_TECTONIC",
     "STEPUP_REPORT_TYPST",
     "STEPUP_REPORT_WEASYPRINT",
@@ -60,4 +59,7 @@ def env_vars() -> EnvVarRegistry:
     infos.update({name: EnvVarInfo(secret=False, validator=boolean) for name in _BOOLEAN})
     infos.update({name: EnvVarInfo(secret=False, validator=positive_int) for name in _POSITIVE_INT})
     infos["STEPUP_REPORT_NUP_MARGIN"] = EnvVarInfo(secret=False, validator=non_negative_float)
+    # `sr-nup-pdf` checks the page format with PyMuPDF,
+    # which is too slow to import for `stepup config`.
+    infos["STEPUP_REPORT_NUP_PAGE_FORMAT"] = EnvVarInfo(secret=False)
     return EnvVarRegistry("StepUp Report", infos)
