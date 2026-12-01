@@ -264,6 +264,7 @@ def compile_latex(
         with a `%REPREP inp` comment in the LaTeX source.
     workdir
         The working directory where the LaTeX command must be executed.
+        Relative paths in the other path arguments are relative to `workdir`.
     run_bibtex
         When `True`, BibTeX runs if the document uses bib files.
         When `False`, BibTeX never runs,
@@ -428,6 +429,7 @@ def compile_tectonic(
         when these inputs are the outputs of other steps.
     workdir
         The working directory where Tectonic must be executed.
+        Relative paths in the other path arguments are relative to `workdir`.
     tectonic
         The Tectonic executable, looked up in `PATH` unless it is a path.
         The default is `${STEPUP_REPORT_TECTONIC}`, or `tectonic` when the variable is not set.
@@ -572,6 +574,7 @@ def compile_typst(
         when these inputs are the outputs of other steps.
     workdir
         The working directory where Typst must be executed.
+        Relative paths in the other path arguments are relative to `workdir`.
     sysinp
         A mapping with the input arguments passed to `typst` with `--input key=val`.
         The keys must be non-empty strings without `=`,
