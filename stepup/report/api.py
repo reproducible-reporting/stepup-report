@@ -438,7 +438,7 @@ def compile_tectonic(
 
     !!! warning
 
-        This feature is only tested with Tectonic 0.17
+        This feature is only tested with Tectonic 0.17.
 
         Support for Tectonic in StepUp Report is experimental.
         Expect breaking changes in future releases.
@@ -576,7 +576,7 @@ def compile_typst(
 
     !!! warning
 
-        This feature is expected to work only with typst 0.15.
+        This feature is only tested with Typst 0.15.
 
         Support for Typst in StepUp Report is experimental.
         Expect breaking changes in future releases.
