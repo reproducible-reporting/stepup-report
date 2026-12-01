@@ -139,11 +139,11 @@ def convert_markdown(
     Parameters
     ----------
     text_md
-        The markdown source text.
+        The Markdown source text.
     paths_css
         Path of a local CSS file, or a list of multiple such paths,
-        to be included in the HTML header.
-        Note that one may also specify CSS file in the markdown header.
+        to link to in the HTML header.
+        Note that one may also specify CSS files in the Markdown header.
     parent_html
         The parent path of the HTML file.
         The CSS paths are rewritten to become relative to this parent path.

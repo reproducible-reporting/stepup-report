@@ -870,13 +870,13 @@ def convert_markdown(
         so declaring them here is optional and only improves scheduling efficiency
         when these inputs are the outputs of other steps.
     paths_css
-        One local CSS file, or a list of such files, to be included in the HTML header.
+        One local CSS file, or a list of such files, to link to in the HTML header.
         Note that one may also specify CSS files in the Markdown header.
         When `None`, `sr-convert-markdown` uses `${STEPUP_REPORT_MARKDOWN_CSS}`,
         or no CSS files when the variable is not set.
         The variable holds a list of files separated by `:`, or by `;` on Windows.
         An empty list ignores the variable,
-        while the CSS files of the Markdown header are still included.
+        while the CSS files of the Markdown header are still linked to.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
