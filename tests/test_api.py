@@ -470,6 +470,7 @@ def test_raster_pdf_png_placeholders(run_calls: list[RunCall]):
 @pytest.mark.parametrize(
     ("func", "args", "name"),
     [
+        pytest.param(compile_latex, ("paper.tex",), "maxrep", id="latex-maxrep"),
         pytest.param(compile_typst, ("doc.typ", "doc.png"), "resolution", id="typst-resolution"),
         pytest.param(nup_pdf, ("doc.pdf", "nup.pdf"), "nrow", id="nup-nrow"),
         pytest.param(nup_pdf, ("doc.pdf", "nup.pdf"), "ncol", id="nup-ncol"),
@@ -481,6 +482,19 @@ def test_not_positive(run_calls: list[RunCall], func, args: tuple, name: str, va
     with pytest.raises(StepUpError, match=f"`{name}` must be strictly positive"):
         func(*args, **{name: value})
     assert run_calls == []
+
+
+@pytest.mark.parametrize("value", [-1.0, float("nan"), float("inf")])
+def test_nup_pdf_margin_invalid(run_calls: list[RunCall], value: float):
+    with pytest.raises(StepUpError, match="`margin` must be finite and non-negative"):
+        nup_pdf("doc.pdf", "nup.pdf", margin=value)
+    assert run_calls == []
+
+
+def test_nup_pdf_margin_zero(run_calls: list[RunCall]):
+    nup_pdf("doc.pdf", "nup.pdf", margin=0.0)
+    (call,) = run_calls
+    assert call.command == "sr-nup-pdf doc.pdf nup.pdf --margin=0.0"
 
 
 def test_raster_pdf_png_quality():

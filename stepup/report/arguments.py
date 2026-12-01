@@ -6,6 +6,7 @@ This module does not import slow packages such as PyMuPDF,
 so that it does not slow down a plan that uses StepUp Report.
 """
 
+import math
 import shlex
 from collections.abc import Collection
 from typing import Any
@@ -16,6 +17,7 @@ from stepup.core.path import Path, StrPath, coerce_path, lower_suffix, make_path
 
 __all__ = (
     "DEFAULT_MAXREP",
+    "check_non_negative",
     "check_positive",
     "check_raster_args",
     "check_sysinp",
@@ -56,6 +58,29 @@ def check_positive(value: int | None, name: str):
     """
     if value is not None and value <= 0:
         raise StepUpError(f"`{name}` must be strictly positive, got {value!r}.")
+
+
+def check_non_negative(value: float | None, name: str):
+    """Check that an optional number is finite and zero or positive.
+
+    These are the values accepted by
+    [`non_negative_float()`][stepup.core.converters.non_negative_float],
+    so that an argument and its environment variable have the same range.
+
+    Parameters
+    ----------
+    value
+        The value of the argument, or `None` for the default.
+    name
+        The name of the argument, used in the error message.
+
+    Raises
+    ------
+    StepUpError
+        When `value` is negative or not finite.
+    """
+    if value is not None and not (math.isfinite(value) and value >= 0):
+        raise StepUpError(f"`{name}` must be finite and non-negative, got {value!r}.")
 
 
 def split_args(args: str | Collection[str], name: str) -> Collection[str]:

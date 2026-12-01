@@ -222,6 +222,7 @@ def test_args_unbalanced_quote(capsys: pytest.CaptureFixture, module: str):
 @pytest.mark.parametrize(
     ("module", "inputs", "name"),
     [
+        ("compile_latex", ["doc.tex"], "maxrep"),
         ("compile_typst", ["doc.typ", "doc.png"], "resolution"),
         pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "nrow", marks=skip_pymupdf),
         pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "ncol", marks=skip_pymupdf),
@@ -235,6 +236,19 @@ def test_not_positive(
     with pytest.raises(SystemExit):
         parse_args(module, [*inputs, f"--{name}={value}"])
     assert f"`{name}` must be strictly positive, got {value}." in capsys.readouterr().err
+
+
+@skip_pymupdf
+@pytest.mark.parametrize("value", ["-1", "nan", "inf"])
+def test_nup_pdf_margin_invalid(capsys: pytest.CaptureFixture, value: str):
+    with pytest.raises(SystemExit):
+        parse_args("nup_pdf", ["doc.pdf", "out.pdf", f"--margin={value}"])
+    assert "`margin` must be finite and non-negative" in capsys.readouterr().err
+
+
+@skip_pymupdf
+def test_nup_pdf_margin_zero():
+    assert parse_args("nup_pdf", ["doc.pdf", "out.pdf", "--margin=0"]).margin == 0.0
 
 
 @skip_pymupdf

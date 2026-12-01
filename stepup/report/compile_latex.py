@@ -13,7 +13,7 @@ from stepup.core.extapi import console_script, filter_dependencies, run_subproce
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, check_suffix
 
-from .arguments import DEFAULT_MAXREP, getenv_split_args, split_args
+from .arguments import DEFAULT_MAXREP, check_positive, getenv_split_args, split_args
 from .bibtex_log import parse_bibtex_log
 from .latex_deps import scan_latex_deps
 from .latex_log import parse_latex_log
@@ -188,6 +188,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     try:
         check_suffix(args.tex, ".tex", "tex")
+        check_positive(args.maxrep, "maxrep")
         if args.latex_args is not None:
             args.latex_args = split_args(args.latex_args, "--latex-args")
     except StepUpError as exc:

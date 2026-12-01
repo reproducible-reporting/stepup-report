@@ -19,6 +19,7 @@ from stepup.core.path import (
 from stepup.core.stepinfo import StepInfo
 from stepup.report.arguments import (
     DEFAULT_MAXREP,
+    check_non_negative,
     check_positive,
     check_raster_args,
     check_sysinp,
@@ -327,7 +328,8 @@ def compile_latex(
     PathError
         When `path_tex` does not have the extension `.tex`.
     StepUpError
-        When `latex_args` is a string that cannot be split like a shell command.
+        When `maxrep` is not strictly positive,
+        or when `latex_args` is a string that cannot be split like a shell command.
 
     Notes
     -----
@@ -357,6 +359,7 @@ def compile_latex(
         su_path_info = subs_env(path_info, su_workdir)
         su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
     check_suffix(su_path_tex, ".tex", "path_tex")
+    check_positive(maxrep, "maxrep")
 
     stem = su_path_tex[:-4]
     path_pdf = f"{stem}.pdf"
@@ -1189,7 +1192,8 @@ def nup_pdf(
         when `dest` is a file without the extension `.pdf`,
         or when the output is `path_pdf` itself.
     StepUpError
-        When `nrow` or `ncol` is not strictly positive.
+        When `nrow` or `ncol` is not strictly positive,
+        or when `margin` is negative or not finite.
 
     Notes
     -----
@@ -1205,6 +1209,7 @@ def nup_pdf(
     path_out = make_path_out(su_path_pdf, su_dest, ".pdf")
     check_positive(nrow, "nrow")
     check_positive(ncol, "ncol")
+    check_non_negative(margin, "margin")
     parts = ["sr-nup-pdf", shq(su_path_pdf), shq(path_out)]
     if nrow is not None:
         parts.append(f"--nrow={nrow}")

@@ -14,7 +14,7 @@ from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import console_script, convert_env_var
 from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
-from .arguments import check_positive
+from .arguments import check_non_negative, check_positive
 
 __all__ = ("main",)
 
@@ -82,6 +82,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(args.pdf, args.dest, ".pdf", reject_existing_dir=True)
         check_positive(args.nrow, "nrow")
         check_positive(args.ncol, "ncol")
+        check_non_negative(args.margin, "margin")
     except StepUpError as exc:
         parser.error(str(exc))
     return args
