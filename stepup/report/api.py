@@ -4,7 +4,7 @@
 
 import os
 import shlex
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 
 from stepup.core.api import getenv, run, shq, subs_env_vars
 from stepup.core.exceptions import PathError, StepUpError
@@ -478,7 +478,7 @@ def compile_typst(
     dest: StrPath | None = None,
     *,
     inp: StrPath | Collection[StrPath] = (),
-    sysinp: dict[str, str | int | float | StrPath] | None = None,
+    sysinp: Mapping[str, str | int | float | StrPath] | None = None,
     resolution: int | None = None,
     workdir: StrPath = "./",
     typst: StrPath | None = None,
@@ -522,11 +522,10 @@ def compile_typst(
         so specifying them here is optional and only improves scheduling efficiency
         when these inputs are the outputs of other steps.
     sysinp
-        A dictionary with the input arguments passed to `typst` with `--input key=val`.
-        Items are ignored when keys are not strings or when values
-        are not of type `str`, `int`, `float`, `path.Path` or `os.PathLike`
+        A mapping with the input arguments passed to `typst` with `--input key=val`.
+        The keys must be Python identifiers,
+        and the values must be of type `str`, `int`, `float`, `path.Path` or `os.PathLike`
         (e.g. `pathlib.Path`).
-        If a key is not a valid Python identifier, an exception is raised.
         These parameters are available in the document as `#sys.inputs.key`.
         One may also provide an object, which is converted into a `dict` with the `vars()` built-in.
     resolution
@@ -575,7 +574,8 @@ def compile_typst(
         When `path_typ` does not have the extension `.typ`,
         or when `dest` is a file without the extension `.pdf`, `.svg`, `.png` or `.html`.
     StepUpError
-        When a key of `sysinp` is not a valid Python identifier.
+        When a key of `sysinp` is not a valid Python identifier,
+        or when a value of `sysinp` has an unsupported type.
 
     Notes
     -----
@@ -601,17 +601,20 @@ def compile_typst(
     if not any(x in path_out for x in ("{p}", "{0p}", "{t}")):
         paths_out.append(path_out)
     if sysinp is not None:
-        if not isinstance(sysinp, dict):
+        if not isinstance(sysinp, Mapping):
             sysinp = vars(sysinp)
         if len(sysinp) > 0:
             parts.append("--sysinp")
             for key, val in sysinp.items():
-                if not isinstance(key, str):
-                    continue
+                if not (isinstance(key, str) and key.isidentifier()):
+                    raise StepUpError(
+                        f"A key of `sysinp` must be a Python identifier, got {key!r}."
+                    )
                 if not isinstance(val, str | int | float | os.PathLike):
-                    continue
-                if not key.isidentifier():
-                    raise StepUpError(f"A key of `sysinp` must be a Python identifier, got {key}.")
+                    raise StepUpError(
+                        "A value of `sysinp` must be a str, int, float or path, "
+                        f"got {type(val).__name__} for {key!r}."
+                    )
                 val = coerce_str(val) if isinstance(val, Path | os.PathLike) else str(val)
                 parts.append(f"{key}={shlex.quote(val)}")
     if resolution is not None:

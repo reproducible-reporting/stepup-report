@@ -4,6 +4,7 @@
 
 import pathlib
 import shlex
+import types
 from typing import Any
 
 import pytest
@@ -129,6 +130,12 @@ def test_compile_typst_options(run_calls: list[RunCall]):
         "--typst=my-typst --keep-deps --typst-args='--ppi 300' --step-info=doc.json"
     )
     assert call.kwargs["out"] == ["doc.png", "doc.deps.json", "doc.json"]
+
+
+def test_compile_typst_sysinp_mapping(run_calls: list[RunCall]):
+    compile_typst("doc.typ", sysinp=types.MappingProxyType({"n": 2}))
+    (call,) = run_calls
+    assert call.command == "sr-compile-typst doc.typ --sysinp n=2"
 
 
 def test_compile_tectonic_options(run_calls: list[RunCall]):
@@ -414,6 +421,8 @@ def test_path_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[st
     [
         pytest.param(cat_pdf, ([], "out.pdf"), {}, id="cat_pdf_empty"),
         pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a-b": 1}}, id="compile_typst"),
+        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {1: 1}}, id="typst_sysinp_key"),
+        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a": [1]}}, id="typst_sysinp_val"),
         pytest.param(raster_pdf, ("doc.pdf", "out/"), {"resolution": 0}, id="raster_pdf_res"),
         pytest.param(raster_pdf, ("doc.pdf", "out.png"), {"quality": 80}, id="raster_pdf_qual"),
     ],

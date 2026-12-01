@@ -108,6 +108,10 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   at least one input of `cat_pdf()`,
   and a strictly positive `resolution` in `raster_pdf()`.
   `unplot()` checks the extension `.svg` of its input, as `convert_inkscape()` does.
+- **Breaking:** `compile_typst()` raises a `StepUpError` for a key of `sysinp` that is not a string
+  and for a value of `sysinp` that is not a `str`, `int`, `float` or path,
+  instead of silently ignoring that item.
+  `sysinp` accepts any `Mapping`, not only a `dict`.
 
 ### Fixed
 
