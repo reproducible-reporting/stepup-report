@@ -17,7 +17,7 @@ from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to
 
 from .arguments import check_raster_args, getenv_positive_int, has_page_placeholder
 
-__all__ = ("main", "raster_pdf", "raster_png")
+__all__ = ("main",)
 
 
 def main(argv: Sequence[str] | None = None):

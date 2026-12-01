@@ -16,7 +16,7 @@ from stepup.core.exceptions import PathError
 from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 from stepup.core.render_jinja import render_jinja_str
 
-__all__ = ("convert_markdown", "main")
+__all__ = ("main",)
 
 
 def main(argv: Sequence[str] | None = None):

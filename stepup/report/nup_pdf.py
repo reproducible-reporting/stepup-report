@@ -14,7 +14,7 @@ from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
 from .arguments import check_positive, getenv_positive_int
 
-__all__ = ("main", "nup_pdf")
+__all__ = ("main",)
 
 
 def main(argv: Sequence[str] | None = None):

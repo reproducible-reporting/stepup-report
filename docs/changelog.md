@@ -152,6 +152,14 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   The step runs as a Python entry point, also in the forkserver when it is enabled,
   so it no longer needs a POSIX shell on Windows.
   The command of every `diff_latex()` step changes, so these steps run again once.
+- **Breaking:** The modules of the commands `sr-add-notes-pdf`, `sr-cat-pdf`, `sr-nup-pdf`,
+  `sr-raster-pdf` and `sr-convert-markdown` only export `main()` in `__all__`,
+  as the modules of the other commands already did.
+  Their worker functions, e.g. `cat_pdf()` in `stepup.report.cat_pdf`,
+  have the names of the API functions but other signatures,
+  so importing one of them in `plan.py` did the work while the plan was made,
+  instead of defining a step.
+  Use the API functions in `stepup.report.api` instead.
 
 ### Fixed
 

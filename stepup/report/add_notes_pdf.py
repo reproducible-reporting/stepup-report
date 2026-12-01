@@ -11,7 +11,7 @@ import pymupdf
 from stepup.core.exceptions import PathError
 from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
-__all__ = ("add_notes_pdf", "main")
+__all__ = ("main",)
 
 
 def main(argv: Sequence[str] | None = None):
