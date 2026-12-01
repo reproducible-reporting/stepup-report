@@ -1262,7 +1262,7 @@ def sanitize_bibtex(
         Path to the LaTeX aux file, if any.
         This is used to detect unused or missing citations.
     path_config
-        The YAML configuration file for the `sr-bibsane` script.
+        The YAML configuration file for the `sr-sanitize-bibtex` script.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -1301,7 +1301,7 @@ def sanitize_bibtex(
     if path_aux is not None:
         check_suffix(path_aux, ".aux", "path_aux")
 
-    parts = ["sr-bibsane", shq(path_bib)]
+    parts = ["sr-sanitize-bibtex", shq(path_bib)]
     paths_out = []
     if dest is not None:
         path_out = make_path_out(path_bib, dest, ".bib")

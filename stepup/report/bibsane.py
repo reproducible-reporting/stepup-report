@@ -232,7 +232,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         and with the loaded configuration in `config`.
     """
     parser = argparse.ArgumentParser(
-        prog="sr-bibsane",
+        prog="sr-sanitize-bibtex",
         description="Sanitize and clean up a BibTeX file.",
     )
     parser.add_argument("bib", type=Path, help="The BibTeX file to check and clean up.")
@@ -593,7 +593,7 @@ def write_output(entries: list[dict], fn_out: str, retcode: int) -> int:
     """
     if retcode == RETURN_CODE_CHANGED:
         # Write out a single BibTeX database.
-        with tempfile.TemporaryDirectory("sr-bibsane") as dn_tmp:
+        with tempfile.TemporaryDirectory("sr-sanitize-bibtex") as dn_tmp:
             fn_tmp = Path(dn_tmp) / "tmp.bib"
             with open(fn_tmp, "w", encoding="utf-8", newline="\n") as f:
                 f.write(format_bib(entries))

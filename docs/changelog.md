@@ -30,6 +30,11 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   e.g. `Paper.TEX` or `Fig.PNG`.
   `sr-convert-inkscape` renames the output of Inkscape to the name that the step declares,
   because Inkscape 1.4.4 writes the extension of the output in lower case.
+- **Breaking:** The command `sr-bibsane` is renamed to `sr-sanitize-bibtex`,
+  after its API function `sanitize_bibtex()`, as for the other commands.
+  This changes the command of every `sanitize_bibtex()` step, so these steps run again once.
+  The module `stepup.report.bibsane`, the class `BibsaneConfig`
+  and the field `bibsane` in a BibTeX entry keep their names.
 - **Breaking:** The command line of every command of StepUp Report resembles its API function.
   The positional arguments are named after what they are, e.g. `sr-nup-pdf pdf dest`,
   and the output is given by `dest`, which has the same meaning as in the API function.
@@ -38,7 +43,7 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   An explicit output file works as before.
   Apart from the names in `--help`, this changes the following command lines:
 
-    - `sr-bibsane bib [dest]` replaces the option `--out`,
+    - `sr-sanitize-bibtex bib [dest]` replaces the option `--out`,
       and cleans up the BibTeX file in place when `dest` is omitted.
     - `sr-compile-tectonic tex [dest]` replaces the option `--outdir`.
     - `sr-compile-typst typ [dest]` replaces the option `--out`.
@@ -90,7 +95,7 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   Before, they raised a plain `ValueError` with a traceback,
   except that `sr-bibsane` printed a message and returned exit code 2
   for an `--aux` file without the extension `.aux`.
-  `sr-bibsane` now checks this before it reads the BibTeX file.
+  `sr-sanitize-bibtex` now checks this before it reads the BibTeX file.
   The functions that these commands call in their modules raise a `PathError` instead,
   e.g. `raster_png()` in `stepup.report.raster_pdf`.
 - The `--help` of the commands uses `PATH` as the placeholder of an option with a path,

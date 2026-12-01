@@ -2,10 +2,10 @@
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py
-   START │ sr-bibsane references.bib --aux=paper.aux --config=bibsane.yaml
-    FAIL │ sr-bibsane references.bib --aux=paper.aux --config=bibsane.yaml
+   START │ sr-sanitize-bibtex references.bib --aux=paper.aux --config=bibsane.yaml
+    FAIL │ sr-sanitize-bibtex references.bib --aux=paper.aux --config=bibsane.yaml
 ──────────────────────────────── Failed command ────────────────────────────────
-sr-bibsane references.bib --aux=paper.aux --config=bibsane.yaml  # exit=1
+sr-sanitize-bibtex references.bib --aux=paper.aux --config=bibsane.yaml  # exit=1
 ──────────────────────────────── Invalid inputs ────────────────────────────────
 Input changed unexpectedly: references.bib (digest 240c3a42 ➜ 5d12dcdd, size 1644 ➜ 1585)
 ─────────────────────────────── Standard output ────────────────────────────────

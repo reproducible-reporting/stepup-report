@@ -449,14 +449,14 @@ def test_raster_pdf_png_quality_any_case():
 def test_sanitize_bibtex_in_place(run_calls: list[RunCall]):
     sanitize_bibtex("refs.bib", path_config="bibsane.yaml")
     (call,) = run_calls
-    assert call.command == "sr-bibsane refs.bib --config=bibsane.yaml"
+    assert call.command == "sr-sanitize-bibtex refs.bib --config=bibsane.yaml"
     assert call.kwargs["out"] == []
 
 
 def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
     sanitize_bibtex("refs.bib", "clean/")
     (call,) = run_calls
-    assert call.command == "sr-bibsane refs.bib clean/refs.bib"
+    assert call.command == "sr-sanitize-bibtex refs.bib clean/refs.bib"
     assert call.kwargs["out"] == ["clean/refs.bib"]
 
 

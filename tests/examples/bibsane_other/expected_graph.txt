@@ -17,24 +17,24 @@ step:./plan.py
              product   file:paper.aux
              product   file:references.bib
              product   step:cp -p cleaned.bib copy.bib
-             product   step:sr-bibsane references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
+             product   step:sr-sanitize-bibtex references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
 
 file:bibsane.yaml
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-bibsane references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
+                sink   step:sr-sanitize-bibtex references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
 
 file:paper.aux
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-bibsane references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
+                sink   step:sr-sanitize-bibtex references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
 
 file:references.bib
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-bibsane references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
+                sink   step:sr-sanitize-bibtex references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
 
-step:sr-bibsane references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
+step:sr-sanitize-bibtex references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
                state = SUCCEEDED
                 need = DEFAULT
              creator   step:./plan.py
@@ -46,8 +46,8 @@ step:sr-bibsane references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
 
 file:cleaned.bib
                state = BUILT
-             creator   step:sr-bibsane references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
-              source   step:sr-bibsane references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
+             creator   step:sr-sanitize-bibtex references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
+              source   step:sr-sanitize-bibtex references.bib cleaned.bib --aux=paper.aux --config=bibsane.yaml
                 sink   step:cp -p cleaned.bib copy.bib
 
 step:cp -p cleaned.bib copy.bib

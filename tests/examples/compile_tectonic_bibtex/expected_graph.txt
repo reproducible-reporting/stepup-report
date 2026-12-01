@@ -17,13 +17,13 @@ step:./plan.py
              product   file:bibsane.yaml
              product   file:paper.tex
              product   file:references.bib
-             product   step:sr-bibsane references.bib --config=bibsane.yaml
              product   step:sr-compile-tectonic paper.tex --step-info=current_step_info.json
+             product   step:sr-sanitize-bibtex references.bib --config=bibsane.yaml
 
 file:bibsane.yaml
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-bibsane references.bib --config=bibsane.yaml
+                sink   step:sr-sanitize-bibtex references.bib --config=bibsane.yaml
 
 file:paper.tex
                state = CONFIRMED
@@ -33,8 +33,8 @@ file:paper.tex
 file:references.bib
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-bibsane references.bib --config=bibsane.yaml
                 sink   step:sr-compile-tectonic paper.tex --step-info=current_step_info.json
+                sink   step:sr-sanitize-bibtex references.bib --config=bibsane.yaml
 
 step:sr-compile-tectonic paper.tex --step-info=current_step_info.json
                state = SUCCEEDED
@@ -61,7 +61,7 @@ file:paper.pdf
              creator   step:sr-compile-tectonic paper.tex --step-info=current_step_info.json
               source   step:sr-compile-tectonic paper.tex --step-info=current_step_info.json
 
-step:sr-bibsane references.bib --config=bibsane.yaml
+step:sr-sanitize-bibtex references.bib --config=bibsane.yaml
                state = SUCCEEDED
                 need = DEFAULT
              creator   step:./plan.py

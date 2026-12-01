@@ -34,7 +34,7 @@ It will then clean up the `.bib` file by removing unused entries,
 fixing common formatting issues, and checking for missing or malformed fields.
 
 The `sanitize_bibtex()` function also accepts a `path_config` argument
-to specify a YAML configuration file for `sr-bibsane`,
+to specify a YAML configuration file for `sr-sanitize-bibtex`,
 i.e. the script that actually implements the cleanup.
 (Without configuration file, a minimal cleanup is performed.)
 For example, you can create a `bibsane.yml` file with the following content
