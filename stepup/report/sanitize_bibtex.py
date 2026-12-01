@@ -130,19 +130,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     check_input_file(args.bib, "bib")
     if args.aux is not None:
         check_input_file(args.aux, "--aux")
+    if args.config is not None:
+        check_input_file(args.config, "--config")
+    config = BibsaneConfig.from_file(args.config)
 
     print("📂 Load", args.bib)
     with open(args.bib, encoding="utf-8") as f:
         entries = parse_bib(f.read())
     print(f"    Found {len(entries)} BibTeX entries")
 
-    if args.config.duplicate_key == DuplicatePolicy.FAIL:
+    if config.duplicate_key == DuplicatePolicy.FAIL:
         print("🔨 Checking for duplicate BibTeX entry keys")
         if not check_duplicate_keys(entries):
             print("    ❌ Stop early due to duplicate BibTeX entry keys")
             return RETURN_CODE_BROKEN
 
-    if args.config.duplicate_doi == DuplicatePolicy.FAIL:
+    if config.duplicate_doi == DuplicatePolicy.FAIL:
         print("🔨 Checking for duplicate DOIs")
         if not check_duplicate_dois(entries):
             print("    ❌ Stop early due to duplicate DOIs")
@@ -163,17 +166,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print("    ❌ Stop early due to missing citations")
                 return RETURN_CODE_BROKEN
 
-    if len(args.config.drop_entry_types) > 0:
+    if len(config.drop_entry_types) > 0:
         print("🔨 Drop irrelevant entry types")
-        drop_entry_types(entries, args.config.drop_entry_types)
+        drop_entry_types(entries, config.drop_entry_types)
         print(f"    {len(entries)} BibTeX entries left")
 
     # The default return code, assuming some changes are made but no errors found.
     retcode = RETURN_CODE_CHANGED
 
-    if len(args.config.citation_policies) > 0:
+    if len(config.citation_policies) > 0:
         print("🔨 Apply and check citation policies")
-        if not clean_entries(entries, args.config.citation_policies):
+        if not clean_entries(entries, config.citation_policies):
             retcode = RETURN_CODE_BROKEN
 
     # Check for potential problems that cannot be fixed automatically, not optional.
@@ -182,41 +185,41 @@ def main(argv: Sequence[str] | None = None) -> int:
         retcode = RETURN_CODE_BROKEN
 
     # Normalize the DOIs (lowercase and remove prefix)
-    if args.config.normalize_doi:
+    if config.normalize_doi:
         print("🔨 Normalize DOIs")
         valid_dois = normalize_doi(entries)
         if not valid_dois:
             retcode = RETURN_CODE_BROKEN
 
-    if args.config.normalize_whitespace:
+    if config.normalize_whitespace:
         print("🔨 Normalize whitespace")
         normalize_whitespace(entries)
 
-    if args.config.fix_page_double_hyphen:
+    if config.fix_page_double_hyphen:
         print("🔨 Fix double hyphen in page ranges")
         if not fix_page_double_hyphen(entries):
             retcode = RETURN_CODE_BROKEN
 
-    if args.config.abbreviate_journals:
+    if config.abbreviate_journals:
         print("🔨 Abbreviate journal names")
-        abbreviate_journal_iso(entries, args.config.custom_abbreviations)
+        abbreviate_journal_iso(entries, config.custom_abbreviations)
 
-    if args.config.normalize_braces:
+    if config.normalize_braces:
         print("🔨 Normalize braces in titles, booktitles and journal names")
         normalize_braces(entries)
 
-    if args.config.duplicate_key == DuplicatePolicy.MERGE:
+    if config.duplicate_key == DuplicatePolicy.MERGE:
         print("🔨 Merge references by BibTeX key")
         if merge_entries(entries, "__KEY__"):
             retcode = RETURN_CODE_BROKEN
         print(f"    {len(entries)} entries left")
-    if args.config.duplicate_doi == DuplicatePolicy.MERGE:
+    if config.duplicate_doi == DuplicatePolicy.MERGE:
         print("🔨 Merge references by DOI")
         if merge_entries(entries, "doi"):
             retcode = RETURN_CODE_BROKEN
         print(f"    {len(entries)} entries left")
 
-    if args.config.sort:
+    if config.sort:
         print("🔨 Sort by Year + Author + Title")
         sort_entries(entries)
 
@@ -234,8 +237,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     -------
     args
         The arguments, with the output file derived from `dest` in `path_out`,
-        which is `None` when the BibTeX file is cleaned up in place,
-        and with the loaded configuration in `config`.
+        which is `None` when the BibTeX file is cleaned up in place.
     """
     parser = argparse.ArgumentParser(
         prog="sr-sanitize-bibtex",
@@ -279,11 +281,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             if args.dest is None
             else make_path_out(args.bib, args.dest, ".bib", reject_existing_dir=True)
         )
-        if args.config is not None:
-            check_input_file(args.config, "--config")
     except PathError as exc:
         parser.error(str(exc))
-    args.config = BibsaneConfig.from_file(args.config)
     return args
 
 

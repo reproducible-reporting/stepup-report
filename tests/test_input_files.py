@@ -35,6 +35,7 @@ skip_pymupdf = pytest.mark.skipif(
         ),
         ("sanitize_bibtex", ["refs.bib"], "bib", "refs.bib"),
         ("sanitize_bibtex", ["refs.bib", "--aux", "doc.aux"], "--aux", "doc.aux"),
+        ("sanitize_bibtex", ["refs.bib", "--config", "bibsane.yaml"], "--config", "bibsane.yaml"),
         pytest.param("cat_pdf", ["a.pdf", "b.pdf", "out.pdf"], "pdfs", "b.pdf", marks=skip_pymupdf),
         ("check_hrefs", ["doc.md"], "src", "doc.md"),
         ("check_hrefs", ["doc.md", "--config", "hrefs.yaml"], "--config", "hrefs.yaml"),
@@ -75,17 +76,3 @@ def test_missing_input(
     ):
         main(argv)
     assert sorted(path_tmp.iterdir()) == existing
-
-
-def test_sanitize_bibtex_missing_config(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture, path_tmp: Path
-):
-    """The configuration file is loaded while the arguments are parsed, so it is checked there."""
-    monkeypatch.chdir(path_tmp)
-    Path("refs.bib").write_text("", encoding="utf-8")
-    main = importlib.import_module("stepup.report.sanitize_bibtex").main
-    with pytest.raises(SystemExit) as exc_info:
-        main(["refs.bib", "--config", "bibsane.yaml"])
-    assert exc_info.value.code == 2
-    message = "sr-sanitize-bibtex: error: `--config` must be an existing file, got bibsane.yaml.\n"
-    assert capsys.readouterr().err.endswith(message)

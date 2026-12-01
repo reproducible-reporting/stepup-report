@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 
 from stepup.core.exceptions import PathError, StepUpError
-from stepup.core.path import Path, StrPath
+from stepup.core.path import StrPath
 from stepup.core.pytest import RunCall, parse_command, record_run
 from stepup.report.api import (
     add_notes_pdf,
@@ -756,17 +756,14 @@ def test_compile_latex_suffix_any_case(run_calls: list[RunCall]):
     assert parse_call(call).tex == "Paper.TEX"
 
 
-def test_sanitize_bibtex_in_place(run_calls: list[RunCall], monkeypatch, path_tmp: Path):
-    monkeypatch.chdir(path_tmp)
+def test_sanitize_bibtex_in_place(run_calls: list[RunCall]):
     sanitize_bibtex("refs.bib", path_config="bibsane.yaml")
     (call,) = run_calls
     assert call.command == "sr-sanitize-bibtex refs.bib --config=bibsane.yaml"
     assert call.kwargs["out"] == []
-    # `sr-sanitize-bibtex` loads the configuration file while parsing the arguments.
-    Path("bibsane.yaml").write_text("sort: true\n", encoding="utf-8")
     args = parse_call(call)
     assert args.path_out is None
-    assert args.config.sort
+    assert args.config == "bibsane.yaml"
 
 
 def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
