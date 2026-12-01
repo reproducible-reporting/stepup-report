@@ -19,3 +19,7 @@ set +e; wait $PID; RETURNCODE=$?; set -e
 [[ -f plan.py ]] || exit 1
 [[ -f source/demo.md ]] || exit 1
 [[ -f source/demo.html ]] || exit 1
+[[ -f source/plain.html ]] || exit 1
+grep -qF '<link rel="stylesheet" href="../common/demo.css" />' source/demo.html
+grep -qF '<link rel="stylesheet" href="../common/page.css" />' source/demo.html
+if grep -qF '<link rel="stylesheet"' source/plain.html; then exit 1; fi

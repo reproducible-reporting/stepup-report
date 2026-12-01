@@ -14,15 +14,34 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:source/demo.md
+             product   file:source/plain.md
              product   st:common/
              product   step:sr-convert-markdown source/demo.md source/demo.html
-
-st:common/
-             creator   step:./plan.py
+             product   step:sr-convert-markdown source/plain.md source/plain.html --no-css
 
 file:source/demo.md
                state = CONFIRMED
              creator   step:./plan.py
+                sink   step:sr-convert-markdown source/demo.md source/demo.html
+
+file:source/plain.md
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-convert-markdown source/plain.md source/plain.html --no-css
+
+st:common/
+             creator   step:./plan.py
+             product   file:common/demo.css
+             product   file:common/page.css
+
+file:common/demo.css
+               state = CONFIRMED
+             creator   st:common/
+                sink   step:sr-convert-markdown source/demo.md source/demo.html
+
+file:common/page.css
+               state = CONFIRMED
+             creator   st:common/
                 sink   step:sr-convert-markdown source/demo.md source/demo.html
 
 step:sr-convert-markdown source/demo.md source/demo.html
@@ -30,6 +49,8 @@ step:sr-convert-markdown source/demo.md source/demo.html
                 need = DEFAULT
            using_env = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
+              source   file:common/demo.css [dynamic]
+              source   file:common/page.css [dynamic]
               source   file:source/demo.md
              product   file:source/demo.html
                 sink   file:source/demo.html
@@ -38,3 +59,16 @@ file:source/demo.html
                state = BUILT
              creator   step:sr-convert-markdown source/demo.md source/demo.html
               source   step:sr-convert-markdown source/demo.md source/demo.html
+
+step:sr-convert-markdown source/plain.md source/plain.html --no-css
+               state = SUCCEEDED
+                need = DEFAULT
+             creator   step:./plan.py
+              source   file:source/plain.md
+             product   file:source/plain.html
+                sink   file:source/plain.html
+
+file:source/plain.html
+               state = BUILT
+             creator   step:sr-convert-markdown source/plain.md source/plain.html --no-css
+              source   step:sr-convert-markdown source/plain.md source/plain.html --no-css

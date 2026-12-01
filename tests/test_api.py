@@ -425,11 +425,21 @@ def test_convert_markdown_css(
     assert args.css == expected
 
 
-def test_convert_markdown_without_css(run_calls: list[RunCall]):
+def test_convert_markdown_default_css(run_calls: list[RunCall]):
     convert_markdown("doc.md")
     (call,) = run_calls
     assert call.command == "sr-convert-markdown doc.md doc.html"
     assert call.kwargs["inp"] == ["doc.md"]
+    assert parse_args_markdown(shlex.split(call.command)[1:]).css is None
+
+
+@pytest.mark.parametrize("paths_css", [(), []])
+def test_convert_markdown_no_css(run_calls: list[RunCall], paths_css: list[StrPath]):
+    convert_markdown("doc.md", paths_css=paths_css)
+    (call,) = run_calls
+    assert call.command == "sr-convert-markdown doc.md doc.html --no-css"
+    assert call.kwargs["inp"] == ["doc.md"]
+    assert parse_args_markdown(shlex.split(call.command)[1:]).css == []
 
 
 def test_convert_weasyprint_step_info(run_calls: list[RunCall]):

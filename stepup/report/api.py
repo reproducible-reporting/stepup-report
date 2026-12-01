@@ -800,7 +800,7 @@ def convert_markdown(
     path_md: StrPath,
     dest: StrPath | None = None,
     *,
-    paths_css: StrPath | Iterable[StrPath] = (),
+    paths_css: StrPath | Iterable[StrPath] | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
@@ -823,6 +823,8 @@ def convert_markdown(
         The default is `${STEPUP_REPORT_MARKDOWN_CSS}`,
         or no CSS files when the variable is not set.
         The variable holds a list of files separated by `:`, or by `;` on Windows.
+        An empty list ignores the variable,
+        while the CSS files of the Markdown header are still included.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -853,14 +855,19 @@ def convert_markdown(
     with subs_env_vars() as subs_env:
         su_path_md = subs_env(path_md)
         su_dest = subs_env(dest)
-        su_paths_css = [subs_env(path) for path in coerce_paths(paths_css)]
+        su_paths_css = (
+            None if paths_css is None else [subs_env(path) for path in coerce_paths(paths_css)]
+        )
     check_extension(su_path_md, ".md", "path_md")
     path_out = make_path_out(su_path_md, su_dest, ".html")
     paths_inp = [su_path_md]
     parts = ["sr-convert-markdown", shq(su_path_md), shq(path_out)]
-    if len(su_paths_css) > 0:
-        parts.append(f"--css {shq(su_paths_css)}")
-        paths_inp.extend(su_paths_css)
+    if su_paths_css is not None:
+        if len(su_paths_css) == 0:
+            parts.append("--no-css")
+        else:
+            parts.append(f"--css {shq(su_paths_css)}")
+            paths_inp.extend(su_paths_css)
     return run(
         " ".join(parts),
         inp=paths_inp,

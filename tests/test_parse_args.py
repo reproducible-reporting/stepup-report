@@ -169,16 +169,28 @@ def test_compile_typst_sysinp_key():
 
 
 @pytest.mark.parametrize(
-    ("module", "path_src", "option", "attr"),
+    ("module", "path_src", "option", "attr", "default"),
     [
-        ("compile_typst", "doc.typ", "--sysinp", "sysinp"),
-        ("convert_markdown", "doc.md", "--css", "css"),
+        ("compile_typst", "doc.typ", "--sysinp", "sysinp", []),
+        ("convert_markdown", "doc.md", "--css", "css", None),
     ],
 )
-def test_args_repeated_option(module: str, path_src: str, option: str, attr: str):
+def test_args_repeated_option(
+    module: str, path_src: str, option: str, attr: str, default: list[str] | None
+):
     argv = [path_src, option, "a=1", "b=2", option, "c=3"]
     assert getattr(parse_args(module, argv), attr) == ["a=1", "b=2", "c=3"]
-    assert getattr(parse_args(module, [path_src]), attr) == []
+    assert getattr(parse_args(module, [path_src]), attr) == default
+
+
+def test_convert_markdown_no_css():
+    assert parse_args("convert_markdown", ["doc.md", "--no-css"]).css == []
+
+
+def test_convert_markdown_css_and_no_css(capsys: pytest.CaptureFixture):
+    with pytest.raises(SystemExit):
+        parse_args("convert_markdown", ["doc.md", "--css", "a.css", "--no-css"])
+    assert "not allowed with argument" in capsys.readouterr().err
 
 
 def test_diff_latex_args():

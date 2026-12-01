@@ -25,10 +25,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-convert-markdown` console script."""
     args = parse_args(argv)
     check_input_file(args.markdown, "markdown")
-    for path_css in args.css:
-        check_input_file(path_css, "--css")
-    if len(args.css) == 0:
+    if args.css is None:
         args.css = getenv("STEPUP_REPORT_MARKDOWN_CSS", multi=True, back=True)
+        amend(inp=args.css)
+    else:
+        for path_css in args.css:
+            check_input_file(path_css, "--css")
     with (
         open(args.markdown, encoding="utf-8") as fm,
         open(args.path_out, "w", encoding="utf-8", newline="\n") as fh,
@@ -59,18 +61,26 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "with the extension .html. "
         "A file must have the extension .html.",
     )
-    parser.add_argument(
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
         "--css",
         type=Path,
         nargs="+",
         action="extend",
         metavar="PATH",
-        default=[],
         help="Local CSS files to link to in the HTML header. "
         "This option takes one or more files and can be repeated. "
         "The default is ${STEPUP_REPORT_MARKDOWN_CSS}, "
         "or no CSS files when the variable is not set. "
         "The variable holds a list of files separated by a colon, or by a semicolon on Windows.",
+    )
+    group.add_argument(
+        "--no-css",
+        action="store_const",
+        const=[],
+        dest="css",
+        help="Ignore ${STEPUP_REPORT_MARKDOWN_CSS}. "
+        "The CSS files of the Markdown header are still linked to.",
     )
     args = parser.parse_args(argv)
     try:

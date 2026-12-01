@@ -100,6 +100,13 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   An empty collection now means no extra arguments, also when the variable is set,
   and adds an empty option such as `--typst-args=''` to the command.
   Before, an empty collection fell back to the variable.
+- **Breaking:** The argument `paths_css` of `convert_markdown()` defaults to `None`,
+  which lets the command fall back to `STEPUP_REPORT_MARKDOWN_CSS`.
+  An empty collection now ignores the variable,
+  and adds the new option `--no-css` of `sr-convert-markdown` to the command.
+  The CSS files given in the header of the Markdown file are still linked.
+  Before, an empty collection fell back to the variable,
+  so a plan could not turn off the CSS files of the variable for one document.
 - The steps defined by the API functions of StepUp Report have commands
   with the positional arguments first,
   followed by long options in the form `--option=value`,
@@ -223,6 +230,10 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   Before, it silently replaced them.
   The steps defined by the API functions were not affected,
   because their commands contain each of these options only once.
+- The CSS files that `sr-convert-markdown` takes from `STEPUP_REPORT_MARKDOWN_CSS`
+  are inputs of its step, as the files given with `--css` already were.
+  Before, a missing file of the variable went unnoticed,
+  and a file of the variable built by another step could be linked before it existed.
 - `compile_typst()` passes the output to `sr-compile-typst` for every output
   other than the default `{stem}.pdf`.
   Before, it omitted the output when it had the same stem as the source,

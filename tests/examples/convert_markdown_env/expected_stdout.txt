@@ -4,7 +4,9 @@
  SUCCESS │ ./plan.py
    START │ sr-convert-markdown source/demo.md source/demo.html
  SUCCESS │ sr-convert-markdown source/demo.md source/demo.html
-DIRECTOR │ Ran 2 job(s).
+   START │ sr-convert-markdown source/plain.md source/plain.html --no-css
+ SUCCESS │ sr-convert-markdown source/plain.md source/plain.html --no-css
+DIRECTOR │ Ran 3 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch
 DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and current_graph_dependency.dot
