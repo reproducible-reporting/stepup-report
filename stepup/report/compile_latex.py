@@ -13,6 +13,7 @@ from stepup.core.extapi import filter_dependencies, run_subprocess
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, check_suffix
 
+from .arguments import DEFAULT_MAXREP
 from .bibtex_log import parse_bibtex_log
 from .latex_deps import scan_latex_deps
 from .latex_log import parse_latex_log
@@ -152,7 +153,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("tex", type=Path, help="The main LaTeX source file.")
     parser.add_argument(
         "--maxrep",
-        default=5,
+        default=DEFAULT_MAXREP,
         type=int,
         help="The maximum number of LaTeX recompilations (not including the one for BibTeX).",
     )

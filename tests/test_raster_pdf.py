@@ -17,8 +17,9 @@ if sys.platform == "darwin":
 
 import pymupdf
 
+from stepup.core.exceptions import ConfigError
 from stepup.core.path import Path
-from stepup.report.raster_pdf import raster_png
+from stepup.report.raster_pdf import main, raster_png
 
 
 def make_pdf(path_pdf: Path, npage: int):
@@ -60,3 +61,14 @@ def test_raster_png_multi_without_placeholder(path_tmp: Path):
     make_pdf(path_pdf, 2)
     with pytest.raises(ValueError, match="2 pages"):
         raster_png(path_pdf, path_tmp / "doc-{t}.png", 36)
+
+
+@pytest.mark.parametrize("value", ["0", "-5", "high"])
+def test_main_invalid_env_resolution(monkeypatch: pytest.MonkeyPatch, path_tmp: Path, value: str):
+    monkeypatch.setenv("STEPUP_REPORT_RASTER_RESOLUTION", value)
+    path_pdf = path_tmp / "doc.pdf"
+    make_pdf(path_pdf, 1)
+    path_png = path_tmp / "doc.png"
+    with pytest.raises(ConfigError, match="STEPUP_REPORT_RASTER_RESOLUTION"):
+        main([path_pdf, path_png])
+    assert not path_png.exists()

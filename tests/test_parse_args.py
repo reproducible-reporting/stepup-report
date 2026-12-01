@@ -133,8 +133,8 @@ def test_args_omitted(module: str):
 @pytest.mark.parametrize(
     ("argv", "message"),
     [
-        (["doc.pdf", "out.png", "--quality=80"], "--quality cannot be used with PNG output"),
-        (["doc.pdf", "out.pdf", "--resolution=0"], "--resolution must be strictly positive"),
+        (["doc.pdf", "out.png", "--quality=80"], "`quality` cannot be used with PNG output"),
+        (["doc.pdf", "out.pdf", "--resolution=0"], "`resolution` must be strictly positive"),
     ],
 )
 def test_raster_pdf_usage_error(capsys: pytest.CaptureFixture, argv: list[str], message: str):

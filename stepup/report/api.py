@@ -18,6 +18,12 @@ from stepup.core.path import (
     make_path_out,
 )
 from stepup.core.stepinfo import StepInfo
+from stepup.report.arguments import (
+    DEFAULT_MAXREP,
+    check_raster_args,
+    has_page_placeholder,
+    make_path_out_flat,
+)
 
 __all__ = (
     "add_notes_pdf",
@@ -231,7 +237,7 @@ def compile_latex(
     path_tex: StrPath,
     *,
     run_bibtex: bool = True,
-    maxrep: int = 5,
+    maxrep: int = DEFAULT_MAXREP,
     workdir: StrPath = ".",
     latex: StrPath | None = None,
     bibtex: StrPath | None = None,
@@ -335,7 +341,7 @@ def compile_latex(
     paths_out = [path_pdf, f"{stem}.aux", f"{stem}.fls"]
     if not run_bibtex:
         parts.append("--no-run-bibtex")
-    if maxrep != 5:
+    if maxrep != DEFAULT_MAXREP:
         parts.append(f"--maxrep={maxrep}")
     if latex is not None:
         parts.append(f"--latex={shq(latex)}")
@@ -599,7 +605,7 @@ def compile_typst(
     if path_out != f"{stem}.pdf":
         parts.append(shq(path_out))
     paths_out = []
-    if not any(x in path_out for x in ("{p}", "{0p}", "{t}")):
+    if not has_page_placeholder(path_out):
         paths_out.append(path_out)
     if sysinp is not None:
         if not isinstance(sysinp, Mapping):
@@ -1043,10 +1049,7 @@ def flatten_latex(
         su_path_tex = subs_env(path_tex)
         su_dest = subs_env(dest)
     check_suffix(su_path_tex, ".tex", "path_tex")
-    if su_dest is None:
-        path_out = Path(f"{su_path_tex[:-4]}-flat.tex")
-    else:
-        path_out = make_path_out(su_path_tex, su_dest, ".tex")
+    path_out = make_path_out_flat(su_path_tex, su_dest)
     parts = ["sr-flatten-latex", shq(su_path_tex), shq(path_out)]
     return run(
         " ".join(parts),
@@ -1215,20 +1218,16 @@ def raster_pdf(
         su_dest = subs_env(dest)
     check_suffix(su_path_pdf, ".pdf", "path_pdf")
     path_out = make_path_out(su_path_pdf, su_dest, ".pdf", [".png"])
-    if resolution is not None and resolution <= 0:
-        raise StepUpError(f"`resolution` must be strictly positive, got {resolution}.")
-    if lower_suffix(path_out) == ".png" and quality is not None:
-        raise StepUpError("The JPEG quality cannot be used with PNG output.")
+    check_raster_args(path_out, resolution, quality)
     parts = ["sr-raster-pdf", shq(su_path_pdf), shq(path_out)]
     if resolution is not None:
         parts.append(f"--resolution={resolution}")
     if quality is not None:
         parts.append(f"--quality={quality}")
-    has_placeholder = any(p in path_out for p in ("{p}", "{0p}", "{t}"))
     return run(
         " ".join(parts),
         inp=su_path_pdf,
-        out=[] if has_placeholder else [path_out],
+        out=[] if has_page_placeholder(path_out) else [path_out],
         optional=optional,
         resources=resources,
         duration=duration,

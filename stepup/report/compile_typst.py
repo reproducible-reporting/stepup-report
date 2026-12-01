@@ -22,6 +22,7 @@ from stepup.core.exceptions import PathError
 from stepup.core.extapi import filter_dependencies, run_subprocess
 from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
+from .arguments import has_page_placeholder
 from .step_info import write_step_info
 
 __all__ = ("main",)
@@ -88,7 +89,7 @@ def main(argv: Sequence[str] | None = None):
 
     # Placeholders in the output path expand to several files,
     # whose names are only known after the compilation.
-    if any(p in args.path_out for p in ("{p}", "{0p}", "{t}")):
+    if has_page_placeholder(args.path_out):
         amend(out=out_paths)
 
     if cp.returncode != 0:

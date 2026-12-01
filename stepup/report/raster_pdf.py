@@ -12,30 +12,26 @@ from collections.abc import Sequence
 import pymupdf
 
 from stepup.core.api import amend, getenv
-from stepup.core.exceptions import PathError
+from stepup.core.converters import positive_int
+from stepup.core.exceptions import ConfigError, StepUpError
 from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
+from .arguments import check_raster_args, has_page_placeholder
+
 __all__ = ("main", "raster_pdf", "raster_png")
-
-
-PAGE_PLACEHOLDERS = ("{p}", "{0p}", "{t}")
-"""Placeholders in the name of a PNG output, which are replaced for each page.
-
-They have the same meaning as in the output name of Typst:
-`{p}` is the page number, starting from 1,
-`{0p}` is the page number padded with zeros to the width of the number of pages,
-and `{t}` is the number of pages.
-"""
 
 
 def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
     if args.resolution is None:
-        args.resolution = int(getenv("STEPUP_REPORT_RASTER_RESOLUTION", "100"))
+        try:
+            args.resolution = positive_int(getenv("STEPUP_REPORT_RASTER_RESOLUTION", "100"))
+        except StepUpError as exc:
+            raise ConfigError(f"Invalid value of STEPUP_REPORT_RASTER_RESOLUTION: {exc}") from exc
     if args.suffix == ".png":
         paths_png = raster_png(args.pdf, args.path_out, args.resolution)
-        if any(placeholder in args.path_out for placeholder in PAGE_PLACEHOLDERS):
+        if has_page_placeholder(args.path_out):
             amend(out=paths_png)
     else:
         if args.quality is None:
@@ -84,13 +80,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(
             args.pdf, args.dest, ".pdf", [".png"], reject_existing_dir=True
         )
-    except PathError as exc:
+        check_raster_args(args.path_out, args.resolution, args.quality)
+    except StepUpError as exc:
         parser.error(str(exc))
     args.suffix = lower_suffix(args.path_out)
-    if args.resolution is not None and args.resolution <= 0:
-        parser.error(f"--resolution must be strictly positive, got {args.resolution}")
-    if args.suffix == ".png" and args.quality is not None:
-        parser.error("--quality cannot be used with PNG output")
     return args
 
 
@@ -98,8 +91,6 @@ def raster_pdf(path_inp: str, path_out: str, resolution: int, quality: int):
     """Convert a PDF into a rasterized version."""
     check_suffix(path_inp, ".pdf", "path_inp")
     check_suffix(path_out, ".pdf", "path_out")
-    if resolution <= 0:
-        raise ValueError(f"The resolution must be strictly positive, got: {resolution}")
     with pymupdf.open(path_inp) as src:
         dst = pymupdf.open()
         for src_page in src:
@@ -123,7 +114,8 @@ def raster_png(path_inp: str, path_out: str, resolution: int) -> list[str]:
     path_inp
         The input PDF file.
     path_out
-        The output PNG file, whose name may contain the placeholders in `PAGE_PLACEHOLDERS`.
+        The output PNG file, whose name may contain the placeholders
+        in `PAGE_PLACEHOLDERS` of `stepup.report.arguments`.
         It must contain `{p}` or `{0p}` when the input has more than one page.
     resolution
         The resolution of the PNG files in dots per inch.
@@ -135,8 +127,6 @@ def raster_png(path_inp: str, path_out: str, resolution: int) -> list[str]:
     """
     check_suffix(path_inp, ".pdf", "path_inp")
     check_suffix(path_out, ".png", "path_out")
-    if resolution <= 0:
-        raise ValueError(f"The resolution must be strictly positive, got: {resolution}")
     paths_png = []
     with pymupdf.open(path_inp) as src:
         npage = len(src)
