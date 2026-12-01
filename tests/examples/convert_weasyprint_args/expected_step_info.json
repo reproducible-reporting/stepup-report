@@ -1,0 +1,15 @@
+{
+  "command": "sr-convert-weasyprint doc.html doc.pdf --weasyprint-args='--stylesheet extra.css' --info=current_step_info.json",
+  "inp": [
+    "doc.html",
+    "extra.css"
+  ],
+  "env": [
+    "STEPUP_REPORT_WEASYPRINT"
+  ],
+  "out": [
+    "doc.pdf"
+  ],
+  "vol": [],
+  "workdir": "."
+}

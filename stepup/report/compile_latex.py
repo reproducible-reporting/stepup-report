@@ -8,12 +8,12 @@ import sys
 from collections.abc import Sequence
 
 from stepup.core.api import amend, get_amended_info, getenv
-from stepup.core.exceptions import PathError
+from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import filter_dependencies, run_subprocess
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, check_suffix
 
-from .arguments import DEFAULT_MAXREP
+from .arguments import DEFAULT_MAXREP, getenv_split_args, split_args
 from .bibtex_log import parse_bibtex_log
 from .latex_deps import scan_latex_deps
 from .latex_log import parse_latex_log
@@ -25,6 +25,10 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-compile-latex` console script."""
     args = parse_args(argv)
+    if args.latex is None:
+        args.latex = getenv("STEPUP_REPORT_LATEX", "pdflatex")
+    if args.latex_args is None:
+        args.latex_args = getenv_split_args("STEPUP_REPORT_LATEX_ARGS")
 
     workdir, fn_tex = args.tex.splitpath()
     workdir = workdir.normpath()
@@ -47,9 +51,6 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     inp, bib, out, vol = scan_latex_deps(args.tex, do_amend=False)
 
-    if args.latex is None:
-        args.latex = getenv("STEPUP_REPORT_LATEX", "pdflatex")
-
     if len(bib) == 0:
         amend(inp=inp, out=out, vol=vol)
     elif args.run_bibtex:
@@ -57,6 +58,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     else:
         amend(inp=[*inp, path_bbl], out=out, vol=vol)
 
+    latex_words = [args.latex, "-recorder", "-interaction=errorstopmode", *args.latex_args]
     aux_digest_hist = []
     if len(bib) > 0 and args.run_bibtex:
         if args.bibtex is None:
@@ -64,9 +66,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
         # Run LaTeX once to generate the .aux file
         cp = run_subprocess(
-            f"{shlex.quote(args.latex)} -recorder -interaction=errorstopmode -draftmode {stem}",
-            workdir=workdir,
-            check=False,
+            shlex.join([*latex_words, "-draftmode", stem]), workdir=workdir, check=False
         )
         if cp.returncode != 0:
             path_log = Path(f"{path_stem}.log")
@@ -85,11 +85,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     # Keep running LaTeX until the .aux file converges.
     for _ in range(args.maxrep):
-        cp = run_subprocess(
-            f"{shlex.quote(args.latex)} -recorder -interaction=errorstopmode {stem}",
-            workdir=workdir,
-            check=False,
-        )
+        cp = run_subprocess(shlex.join([*latex_words, stem]), workdir=workdir, check=False)
         path_log = Path(f"{path_stem}.log")
         error_info = parse_latex_log(path_log)
         if cp.returncode != 0:
@@ -175,6 +171,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "The default is ${STEPUP_REPORT_BIBTEX} or bibtex if the variable is not defined.",
     )
     parser.add_argument(
+        "--latex-args",
+        metavar="ARGS",
+        help="Additional arguments for every run of LaTeX, split like a shell command. "
+        "A value that starts with a dash must be given as --latex-args=ARGS. "
+        "The default is ${STEPUP_REPORT_LATEX_ARGS}, if the variable is defined.",
+    )
+    parser.add_argument(
         "--info",
         metavar="PATH",
         type=Path,
@@ -184,7 +187,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     try:
         check_suffix(args.tex, ".tex", "tex")
-    except PathError as exc:
+        if args.latex_args is not None:
+            args.latex_args = split_args(args.latex_args, "--latex-args")
+    except StepUpError as exc:
         parser.error(str(exc))
     return args
 

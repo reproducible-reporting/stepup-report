@@ -6,7 +6,8 @@
     "style.css"
   ],
   "env": [
-    "STEPUP_REPORT_WEASYPRINT"
+    "STEPUP_REPORT_WEASYPRINT",
+    "STEPUP_REPORT_WEASYPRINT_ARGS"
   ],
   "out": [
     "doc.pdf"

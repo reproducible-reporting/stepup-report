@@ -244,6 +244,7 @@ def compile_latex(
     workdir: StrPath = ".",
     latex: StrPath | None = None,
     bibtex: StrPath | None = None,
+    latex_args: str | Collection[str] | None = None,
     path_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
@@ -280,6 +281,16 @@ def compile_latex(
     bibtex
         Path to the BibTeX executable.
         Defaults to `${STEPUP_REPORT_BIBTEX}` variable or `bibtex` if the variable is unset.
+    latex_args
+        Additional arguments for every run of LaTeX, e.g. `-shell-escape`,
+        which are placed before the name of the main LaTeX source.
+        A string is split like a shell command,
+        so a word with spaces or backslashes needs quotes inside the string.
+        In a collection, each item is one argument.
+        When `None`, the `sr-compile-latex` command uses `${STEPUP_REPORT_LATEX_ARGS}`,
+        split like a shell command, or no additional arguments if the variable is not defined.
+        Arguments that change the name or the location of the outputs,
+        such as `-jobname` or `-output-directory`, are not supported.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -315,6 +326,8 @@ def compile_latex(
     ------
     PathError
         When `path_tex` does not have the extension `.tex`.
+    StepUpError
+        When `latex_args` is a string that cannot be split like a shell command.
 
     Notes
     -----
@@ -359,6 +372,9 @@ def compile_latex(
         parts.append(f"--latex={shq(latex)}")
     if run_bibtex and bibtex is not None:
         parts.append(f"--bibtex={shq(bibtex)}")
+    if latex_args is not None:
+        words = split_args(latex_args, "latex_args")
+        parts.append(f"--latex-args={shlex.quote(shlex.join(words))}")
     if su_path_info is not None:
         parts.append(f"--info={shq(su_path_info)}")
         paths_out.append(su_path_info)
@@ -858,7 +874,9 @@ def convert_weasyprint(
     path_html: StrPath,
     dest: StrPath | None = None,
     *,
+    inp: StrPath | Iterable[StrPath] = (),
     weasyprint: StrPath | None = None,
+    weasyprint_args: str | Collection[str] | None = None,
     path_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
@@ -878,13 +896,29 @@ def convert_weasyprint(
         When `None`, the output is written next to `path_html`, with the extension `.pdf`.
         In a directory, the output has the name of `path_html`, with the extension `.pdf`.
         A file must have the extension `.pdf`.
+    inp
+        Additional inputs of the conversion, e.g. a style sheet given in `weasyprint_args`.
+        The images, style sheets and HTML files that the HTML file refers to
+        are detected automatically when the step runs,
+        so declaring them here is optional and only improves scheduling efficiency
+        when these inputs are the outputs of other steps.
     weasyprint
         The path to the weasyprint executable.
         Defaults to `${STEPUP_REPORT_WEASYPRINT}` variable or `weasyprint` if the variable is unset.
+    weasyprint_args
+        Additional arguments for WeasyPrint.
+        A string is split like a shell command,
+        so a word with spaces or backslashes needs quotes inside the string.
+        In a collection, each item is one argument.
+        When `None`, the `sr-convert-weasyprint` command uses `${STEPUP_REPORT_WEASYPRINT_ARGS}`,
+        split like a shell command, or no additional arguments if the variable is not defined.
+        Files that WeasyPrint reads because of these arguments, e.g. with `--stylesheet`,
+        are not detected, so they must be declared with `inp`.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
-        It lists the HTML file, the PDF, and the images and style sheets used by the HTML file.
+        It lists the HTML file, the files in `inp`, the PDF,
+        and the images and style sheets used by the HTML file.
         The file is an output of the step, but it does not list itself.
         Pass it to `make_inventory()` of StepUp Data to archive these files.
     optional
@@ -906,6 +940,8 @@ def convert_weasyprint(
     PathError
         When `path_html` does not have the extension `.html`,
         or when `dest` is a file without the extension `.pdf`.
+    StepUpError
+        When `weasyprint_args` is a string that cannot be split like a shell command.
 
     Notes
     -----
@@ -918,18 +954,22 @@ def convert_weasyprint(
         su_path_html = subs_env(path_html)
         su_dest = subs_env(dest)
         su_path_info = subs_env(path_info)
+        su_inp = [subs_env(path) for path in coerce_paths(inp)]
     check_suffix(su_path_html, ".html", "path_html")
     path_out = make_path_out(su_path_html, su_dest, ".pdf")
     parts = ["sr-convert-weasyprint", shq(su_path_html), shq(path_out)]
     paths_out = [path_out]
     if weasyprint is not None:
         parts.append(f"--weasyprint={shq(weasyprint)}")
+    if weasyprint_args is not None:
+        words = split_args(weasyprint_args, "weasyprint_args")
+        parts.append(f"--weasyprint-args={shlex.quote(shlex.join(words))}")
     if su_path_info is not None:
         parts.append(f"--info={shq(su_path_info)}")
         paths_out.append(su_path_info)
     return run(
         " ".join(parts),
-        inp=su_path_html,
+        inp=[su_path_html, *su_inp],
         out=paths_out,
         optional=optional,
         resources=resources,

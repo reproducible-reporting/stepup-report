@@ -9,7 +9,8 @@
   "env": [
     "STEPUP_PATH_FILTER",
     "STEPUP_REPORT_BIBTEX",
-    "STEPUP_REPORT_LATEX"
+    "STEPUP_REPORT_LATEX",
+    "STEPUP_REPORT_LATEX_ARGS"
   ],
   "out": [
     "sub/paper.aux",

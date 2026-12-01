@@ -37,6 +37,7 @@ step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_REPORT_WEASYPRINT [dynamic]
+                     = STEPUP_REPORT_WEASYPRINT_ARGS [dynamic]
              creator   step:./plan.py
               source   file:block.png [dynamic]
               source   file:doc.html

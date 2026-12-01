@@ -39,6 +39,7 @@ step:sr-compile-latex main.tex --info=current_step_info.json
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_LATEX [dynamic]
+                     = STEPUP_REPORT_LATEX_ARGS [dynamic]
              creator   step:./plan.py
               source   file:main.tex
              product   file:current_step_info.json

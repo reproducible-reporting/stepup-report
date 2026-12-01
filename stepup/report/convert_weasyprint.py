@@ -10,10 +10,11 @@ from collections.abc import Iterator, Sequence
 from defusedxml import ElementTree
 
 from stepup.core.api import amend, getenv
-from stepup.core.exceptions import PathError
+from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import run_subprocess
 from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
+from .arguments import getenv_split_args, split_args
 from .step_info import write_step_info
 
 __all__ = ("main",)
@@ -24,9 +25,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
     if args.weasyprint is None:
         args.weasyprint = getenv("STEPUP_REPORT_WEASYPRINT", "weasyprint")
+    if args.weasyprint_args is None:
+        args.weasyprint_args = getenv_split_args("STEPUP_REPORT_WEASYPRINT_ARGS")
     inp_paths = search_html_deps(args.html)
     amend(inp=inp_paths)
-    words = [args.weasyprint, args.html, args.path_out]
+    words = [args.weasyprint, *args.weasyprint_args, args.html, args.path_out]
     run_subprocess(shlex.join(words))
     if args.info is not None:
         write_step_info(args.info)
@@ -60,6 +63,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "The default is ${STEPUP_REPORT_WEASYPRINT} or weasyprint if the variable is not set.",
     )
     parser.add_argument(
+        "--weasyprint-args",
+        metavar="ARGS",
+        help="Additional arguments for WeasyPrint, split like a shell command. "
+        "A value that starts with a dash must be given as --weasyprint-args=ARGS. "
+        "The default is ${STEPUP_REPORT_WEASYPRINT_ARGS}, if the variable is defined.",
+    )
+    parser.add_argument(
         "--info",
         metavar="PATH",
         type=Path,
@@ -70,7 +80,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     try:
         check_suffix(args.html, ".html", "html")
         args.path_out = make_path_out(args.html, args.dest, ".pdf", reject_existing_dir=True)
-    except PathError as exc:
+        if args.weasyprint_args is not None:
+            args.weasyprint_args = split_args(args.weasyprint_args, "--weasyprint-args")
+    except StepUpError as exc:
         parser.error(str(exc))
     return args
 

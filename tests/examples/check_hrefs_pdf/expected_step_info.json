@@ -5,7 +5,8 @@
   ],
   "env": [
     "STEPUP_PATH_FILTER",
-    "STEPUP_REPORT_LATEX"
+    "STEPUP_REPORT_LATEX",
+    "STEPUP_REPORT_LATEX_ARGS"
   ],
   "out": [
     "main.aux",

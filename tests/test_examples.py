@@ -50,7 +50,7 @@ def has_weasyprint_libraries():
 
 
 @pytest.mark.skipif(not has_weasyprint_libraries(), reason="No libraries for WeasyPrint")
-@pytest.mark.parametrize("name", ["convert_weasyprint"])
+@pytest.mark.parametrize("name", ["convert_weasyprint", "convert_weasyprint_args"])
 @pytest.mark.asyncio
 async def test_weasyprint_example(path_tmp: Path, name: str):
     await run_example(Path("tests/examples") / name, path_tmp)
@@ -88,6 +88,7 @@ def has_texlive_2026():
         "check_hrefs_pdf",
         "diff_latex",
         "compile_lualatex_simple",
+        "compile_pdflatex_args",
         "compile_pdflatex_bbl",
         "compile_pdflatex_bibtex",
         "compile_pdflatex_input",

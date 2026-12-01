@@ -63,6 +63,22 @@ def test_compile_latex_no_bibtex(run_calls: list[RunCall]):
     assert call.command == "sr-compile-latex paper.tex --no-run-bibtex"
 
 
+def test_convert_weasyprint_options(run_calls: list[RunCall]):
+    convert_weasyprint(
+        "doc.html",
+        "out/",
+        weasyprint="my-weasyprint",
+        weasyprint_args="--pdf-variant pdf/a-3b",
+        path_info="doc.json",
+    )
+    (call,) = run_calls
+    assert call.command == (
+        "sr-convert-weasyprint doc.html out/doc.pdf --weasyprint=my-weasyprint "
+        "--weasyprint-args='--pdf-variant pdf/a-3b' --info=doc.json"
+    )
+    assert call.kwargs["out"] == ["out/doc.pdf", "doc.json"]
+
+
 def test_compile_tectonic_step_info(run_calls: list[RunCall]):
     compile_tectonic("paper.tex", path_info="paper.json")
     (call,) = run_calls
@@ -79,9 +95,14 @@ def test_compile_tectonic_dest(run_calls: list[RunCall]):
 
 @pytest.mark.parametrize(
     ("func", "path_src"),
-    [(compile_latex, "paper.tex"), (compile_tectonic, "paper.tex"), (compile_typst, "doc.typ")],
+    [
+        (compile_latex, "paper.tex"),
+        (compile_tectonic, "paper.tex"),
+        (compile_typst, "doc.typ"),
+        (convert_weasyprint, "doc.html"),
+    ],
 )
-def test_compile_inp(run_calls: list[RunCall], func, path_src: str):
+def test_inp(run_calls: list[RunCall], func, path_src: str):
     func(path_src, inp=["fig.pdf", "sub/table.tex"])
     (call,) = run_calls
     assert call.kwargs["inp"] == [path_src, "fig.pdf", "sub/table.tex"]
@@ -90,9 +111,14 @@ def test_compile_inp(run_calls: list[RunCall], func, path_src: str):
 
 @pytest.mark.parametrize(
     ("func", "path_src"),
-    [(compile_latex, "paper.tex"), (compile_tectonic, "paper.tex"), (compile_typst, "doc.typ")],
+    [
+        (compile_latex, "paper.tex"),
+        (compile_tectonic, "paper.tex"),
+        (compile_typst, "doc.typ"),
+        (convert_weasyprint, "doc.html"),
+    ],
 )
-def test_compile_inp_single(run_calls: list[RunCall], func, path_src: str):
+def test_inp_single(run_calls: list[RunCall], func, path_src: str):
     func(path_src, inp="fig.pdf")
     (call,) = run_calls
     assert call.kwargs["inp"] == [path_src, "fig.pdf"]
@@ -113,9 +139,16 @@ def test_compile_typst_args(run_calls: list[RunCall]):
 @pytest.mark.parametrize(
     ("func", "path_src", "kwarg", "expected"),
     [
+        (compile_latex, "paper.tex", "latex_args", "sr-compile-latex paper.tex"),
         (compile_tectonic, "paper.tex", "tectonic_args", "sr-compile-tectonic paper.tex"),
         (compile_typst, "doc.typ", "typst_args", "sr-compile-typst doc.typ doc.pdf"),
         (convert_inkscape, "fig.svg", "inkscape_args", "sr-convert-inkscape fig.svg fig.pdf"),
+        (
+            convert_weasyprint,
+            "doc.html",
+            "weasyprint_args",
+            "sr-convert-weasyprint doc.html doc.pdf",
+        ),
     ],
 )
 def test_no_extra_args(run_calls: list[RunCall], func, path_src: str, kwarg: str, expected: str):
@@ -128,9 +161,11 @@ def test_no_extra_args(run_calls: list[RunCall], func, path_src: str, kwarg: str
 
 
 EXTRA_ARGS_CASES = [
+    (compile_latex, ["paper.tex"], "latex_args"),
     (compile_tectonic, ["paper.tex"], "tectonic_args"),
     (compile_typst, ["doc.typ"], "typst_args"),
     (convert_inkscape, ["fig.svg"], "inkscape_args"),
+    (convert_weasyprint, ["doc.html"], "weasyprint_args"),
     (diff_latex, ["old.tex", "new.tex", "diff.tex"], "latexdiff_args"),
 ]
 
@@ -249,10 +284,18 @@ def test_compile_latex_without_step_info(run_calls: list[RunCall]):
 
 
 def test_compile_latex_options(run_calls: list[RunCall]):
-    compile_latex("paper.tex", maxrep=3, latex="lualatex", bibtex="biber", path_info="paper.json")
+    compile_latex(
+        "paper.tex",
+        maxrep=3,
+        latex="lualatex",
+        bibtex="biber",
+        latex_args=["-shell-escape", "-synctex=1"],
+        path_info="paper.json",
+    )
     (call,) = run_calls
     assert call.command == (
-        "sr-compile-latex paper.tex --maxrep=3 --latex=lualatex --bibtex=biber --info=paper.json"
+        "sr-compile-latex paper.tex --maxrep=3 --latex=lualatex --bibtex=biber "
+        "--latex-args='-shell-escape -synctex=1' --info=paper.json"
     )
 
 

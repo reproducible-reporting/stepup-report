@@ -41,10 +41,12 @@ def test_getenv_split_args_unbalanced_quote(monkeypatch: pytest.MonkeyPatch):
 @pytest.mark.parametrize(
     ("module", "name_src", "name_out", "name"),
     [
+        ("compile_latex", "doc.tex", None, "STEPUP_REPORT_LATEX_ARGS"),
         ("compile_tectonic", "doc.tex", None, "STEPUP_REPORT_TECTONIC_ARGS"),
         ("compile_typst", "doc.typ", None, "STEPUP_REPORT_TYPST_ARGS"),
         ("convert_inkscape", "fig.svg", "fig.pdf", "STEPUP_REPORT_INKSCAPE_PDF_ARGS"),
         ("convert_inkscape", "fig.svg", "fig.png", "STEPUP_REPORT_INKSCAPE_PNG_ARGS"),
+        ("convert_weasyprint", "doc.html", None, "STEPUP_REPORT_WEASYPRINT_ARGS"),
     ],
 )
 def test_main_env_args_unbalanced_quote(

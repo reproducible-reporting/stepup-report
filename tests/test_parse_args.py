@@ -110,6 +110,34 @@ def test_compile_tectonic_args():
     assert args.tectonic_args == ["-Z", "shell-escape"]
 
 
+def test_compile_latex_args():
+    args = parse_args("compile_latex", ["doc.tex", "--latex-args=-shell-escape -halt-on-error"])
+    assert args.latex_args == ["-shell-escape", "-halt-on-error"]
+    assert parse_args("compile_latex", ["doc.tex"]).latex_args is None
+
+
+def test_convert_weasyprint_args():
+    args = parse_args("convert_weasyprint", ["doc.html", "--weasyprint-args=--pdf-variant 'a b'"])
+    assert args.path_out == "doc.pdf"
+    assert args.weasyprint_args == ["--pdf-variant", "a b"]
+    assert parse_args("convert_weasyprint", ["doc.html"]).weasyprint_args is None
+
+
+@pytest.mark.parametrize(
+    ("module", "argv", "option"),
+    [
+        ("compile_latex", ["doc.tex"], "--latex-args"),
+        ("convert_weasyprint", ["doc.html"], "--weasyprint-args"),
+    ],
+)
+def test_extra_args_unbalanced_quote(
+    module: str, argv: list[str], option: str, capsys: pytest.CaptureFixture
+):
+    with pytest.raises(SystemExit):
+        parse_args(module, [*argv, f"{option}=Toon's"])
+    assert f"Cannot split `{option}` like a shell command" in capsys.readouterr().err
+
+
 def test_compile_typst_args():
     argv = ["doc.typ", "doc.png", "--sysinp", "a=1", "b=2", "--typst-args=--ppi 300"]
     args = parse_args("compile_typst", argv)

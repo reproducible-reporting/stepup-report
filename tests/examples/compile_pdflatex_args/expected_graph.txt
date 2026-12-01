@@ -1,0 +1,73 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:paper.tex
+             product   file:references.bib
+             product   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+
+file:paper.tex
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+
+file:references.bib
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+
+step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_BIBTEX [dynamic]
+                     = STEPUP_REPORT_LATEX [dynamic]
+             creator   step:./plan.py
+              source   file:paper.tex
+              source   file:references.bib [dynamic]
+             product   file:paper.aux
+             product   file:paper.bbl
+             product   file:paper.fls
+             product   file:paper.log
+             product   file:paper.pdf
+                sink   file:paper.aux
+                sink   file:paper.bbl [dynamic]
+                sink   file:paper.fls
+                sink   file:paper.log [dynamic]
+                sink   file:paper.pdf
+
+file:paper.aux
+               state = BUILT
+             creator   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+              source   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+
+file:paper.fls
+               state = BUILT
+             creator   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+              source   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+
+file:paper.pdf
+               state = BUILT
+             creator   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+              source   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+
+file:paper.bbl
+               state = BUILT
+             creator   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+              source   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+
+file:paper.log
+               state = VOLATILE
+             creator   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+              source   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'

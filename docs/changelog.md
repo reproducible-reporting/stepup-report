@@ -26,9 +26,18 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   also accept a string, which is split like a shell command,
   e.g. `typst_args="--pages 2 --no-pdf-tags"`.
   Before, a string was split into single characters.
-- `compile_latex()` and `compile_tectonic()` have an optional argument `inp`,
-  as `compile_typst()` already had,
+- `compile_latex()` has an argument `latex_args`
+  and `convert_weasyprint()` has an argument `weasyprint_args`,
+  for additional arguments of LaTeX and WeasyPrint, as `compile_tectonic()` has `tectonic_args`.
+  Their commands have the matching options `--latex-args` and `--weasyprint-args`,
+  which fall back to the new variables `STEPUP_REPORT_LATEX_ARGS`
+  and `STEPUP_REPORT_WEASYPRINT_ARGS` when omitted.
+  The arguments of `compile_latex()` are passed to every run of LaTeX.
+- `compile_latex()`, `compile_tectonic()` and `convert_weasyprint()`
+  have an optional argument `inp`, as `compile_typst()` already had,
   to declare inputs that are built by other steps before the compilation runs.
+  For `convert_weasyprint()`, it also declares the files that WeasyPrint reads
+  because of `weasyprint_args`, e.g. a style sheet given with `--stylesheet`.
 
 ### Changed
 
