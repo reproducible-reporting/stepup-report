@@ -15,7 +15,8 @@ from stepup.core.path import (
     make_path_out,
 )
 from stepup.core.stepinfo import StepInfo
-from stepup.report.arguments import (
+
+from .arguments import (
     DEFAULT_MAXREP,
     check_non_negative,
     check_positive,
