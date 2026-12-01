@@ -12,7 +12,7 @@ from stepup.core.api import getenv
 from stepup.core.converters import non_negative_float, positive_int
 from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import console_script, convert_env_var
-from stepup.core.path import Path, check_suffix, make_path_out, to_slash
+from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .arguments import check_non_negative, check_positive
 
@@ -78,7 +78,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     try:
-        check_suffix(args.pdf, ".pdf", "pdf")
+        check_extension(args.pdf, ".pdf", "pdf")
         args.path_out = make_path_out(args.pdf, args.dest, ".pdf", reject_existing_dir=True)
         check_positive(args.nrow, "nrow")
         check_positive(args.ncol, "ncol")
@@ -113,8 +113,8 @@ def nup_pdf(
     page_format
         A string describing the output page size.
     """
-    check_suffix(path_src, ".pdf", "path_src")
-    check_suffix(path_dst, ".pdf", "path_dst")
+    check_extension(path_src, ".pdf", "path_src")
+    check_extension(path_dst, ".pdf", "path_dst")
     src = pymupdf.open(path_src)
     # See https://github.com/pymupdf/PyMuPDF/issues/3635
     src.scrub()

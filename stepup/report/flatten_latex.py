@@ -31,7 +31,7 @@ from typing import TextIO
 from stepup.core.api import amend
 from stepup.core.exceptions import PathError, ReportedError
 from stepup.core.extapi import console_script
-from stepup.core.path import Path, check_suffix, to_slash
+from stepup.core.path import Path, check_extension, to_slash
 
 from .arguments import make_path_out_flat
 
@@ -77,7 +77,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     try:
-        check_suffix(args.tex, ".tex", "tex")
+        check_extension(args.tex, ".tex", "tex")
         args.path_out = make_path_out_flat(args.tex, args.dest, reject_existing_dir=True)
     except PathError as exc:
         parser.error(str(exc))

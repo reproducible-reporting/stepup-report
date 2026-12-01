@@ -10,7 +10,7 @@ import pymupdf
 
 from stepup.core.exceptions import PathError
 from stepup.core.extapi import console_script
-from stepup.core.path import Path, check_suffix, make_path_out, to_slash
+from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 __all__ = ("main",)
 
@@ -45,8 +45,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     try:
-        check_suffix(args.pdf, ".pdf", "pdf")
-        check_suffix(args.notes, ".pdf", "notes")
+        check_extension(args.pdf, ".pdf", "pdf")
+        check_extension(args.notes, ".pdf", "notes")
         args.path_out = make_path_out(args.pdf, args.dest, ".pdf", reject_existing_dir=True)
     except PathError as exc:
         parser.error(str(exc))
@@ -55,9 +55,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def add_notes_pdf(path_src: str, path_notes: str, path_dst: str):
     """Insert notes pages at every even page."""
-    check_suffix(path_src, ".pdf", "path_src")
-    check_suffix(path_notes, ".pdf", "path_notes")
-    check_suffix(path_dst, ".pdf", "path_dst")
+    check_extension(path_src, ".pdf", "path_src")
+    check_extension(path_notes, ".pdf", "path_notes")
+    check_extension(path_dst, ".pdf", "path_dst")
     src = pymupdf.open(path_src)
     # See https://github.com/pymupdf/PyMuPDF/issues/3635
     src.scrub()

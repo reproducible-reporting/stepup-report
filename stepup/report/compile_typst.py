@@ -20,7 +20,7 @@ from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean, positive_int
 from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import console_script, convert_env_var, filter_dependencies, run_subprocess
-from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
+from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
 from .arguments import (
     check_positive,
@@ -39,7 +39,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-compile-typst` console script."""
     args = parse_args(argv)
 
-    suffix = lower_suffix(args.path_out)
+    extension = lower_extension(args.path_out)
 
     if args.typst is None:
         args.typst = getenv("STEPUP_REPORT_TYPST", "typst")
@@ -47,11 +47,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     # Without an output argument, Typst derives the same output file from the source.
     if args.dest is not None:
         typst_args.append(args.path_out)
-    if suffix == ".png":
+    if extension == ".png":
         if args.resolution is None:
             args.resolution = convert_env_var("STEPUP_REPORT_TYPST_RESOLUTION", "144", positive_int)
         typst_args.append(f"--ppi={args.resolution}")
-    elif suffix == ".html":
+    elif extension == ".html":
         typst_args.append("--features=html")
     for keyval in args.sysinp:
         typst_args.append("--input")
@@ -177,7 +177,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     try:
-        check_suffix(args.typ, ".typ", "typ")
+        check_extension(args.typ, ".typ", "typ")
         args.path_out = make_path_out(
             args.typ, args.dest, ".pdf", [".svg", ".png", ".html"], reject_existing_dir=True
         )

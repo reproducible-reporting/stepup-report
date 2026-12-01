@@ -6,7 +6,7 @@ import re
 
 from stepup.core.api import amend
 from stepup.core.extapi import filter_dependencies
-from stepup.core.path import Path, lower_suffix
+from stepup.core.path import Path, lower_extension
 
 __all__ = ("scan_latex_deps",)
 
@@ -143,6 +143,6 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
     inp = filter_dependencies(inp)
     bib = filter_dependencies(bib)
     if do_amend:
-        amend(inp=[path for path in inp if lower_suffix(path) == ".tex"])
+        amend(inp=[path for path in inp if lower_extension(path) == ".tex"])
 
     return sorted(inp), sorted(bib), sorted(out), sorted(vol)

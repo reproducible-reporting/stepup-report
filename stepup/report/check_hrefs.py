@@ -16,7 +16,7 @@ from markdown_it import MarkdownIt
 from stepup.core.api import amend, getenv
 from stepup.core.exceptions import PathError, ReportedError
 from stepup.core.extapi import console_script
-from stepup.core.path import Path, check_suffix
+from stepup.core.path import Path, check_extension
 
 from .config_file import load_config_file
 
@@ -54,7 +54,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     try:
-        check_suffix(args.src, (".md", ".html", ".pdf"), "src")
+        check_extension(args.src, (".md", ".html", ".pdf"), "src")
     except PathError as exc:
         parser.error(str(exc))
     return args
@@ -82,10 +82,10 @@ class HRef:
 
 def collect_hrefs(path_src: str) -> list[HRef]:
     """Find all hyper references in one file."""
-    suffix = check_suffix(path_src, (".md", ".html", ".pdf"), "path_src")
-    if suffix == ".md":
+    extension = check_extension(path_src, (".md", ".html", ".pdf"), "path_src")
+    if extension == ".md":
         result = collect_hrefs_md(path_src)
-    elif suffix == ".html":
+    elif extension == ".html":
         result = collect_hrefs_html(path_src)
     else:
         result = collect_hrefs_pdf(path_src)

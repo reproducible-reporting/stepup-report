@@ -10,7 +10,7 @@ import pymupdf
 
 from stepup.core.exceptions import PathError
 from stepup.core.extapi import console_script
-from stepup.core.path import Path, check_suffix, to_slash
+from stepup.core.path import Path, check_extension, to_slash
 
 __all__ = ("main",)
 
@@ -41,8 +41,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     try:
         for path_pdf in args.pdfs:
-            check_suffix(path_pdf, ".pdf", "pdfs")
-        check_suffix(args.dest, ".pdf", "dest")
+            check_extension(path_pdf, ".pdf", "pdfs")
+        check_extension(args.dest, ".pdf", "dest")
     except PathError as exc:
         parser.error(str(exc))
     return args
@@ -66,8 +66,8 @@ def cat_pdf(
         The last page of each PDF is used to determine the size of the added blank page.
     """
     for path_src in paths_src:
-        check_suffix(path_src, ".pdf", "paths_src")
-    check_suffix(path_dst, ".pdf", "path_dst")
+        check_extension(path_src, ".pdf", "paths_src")
+    check_extension(path_dst, ".pdf", "path_dst")
     dst = pymupdf.open()
 
     for path_src in paths_src:

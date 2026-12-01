@@ -17,7 +17,7 @@ skip_pymupdf = pytest.mark.skipif(
 
 
 def wrong_input(name: str) -> str:
-    """The start of the message of `check_suffix()` for the argument `name`."""
+    """The start of the message of `check_extension()` for the argument `name`."""
     return f"`{name}` must have the extension "
 
 

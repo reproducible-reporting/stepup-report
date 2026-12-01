@@ -12,7 +12,7 @@ from defusedxml import ElementTree
 from stepup.core.api import amend, getenv
 from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import console_script, run_subprocess
-from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
+from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
 from .arguments import getenv_split_args, split_args
 from .step_info import write_step_info
@@ -80,7 +80,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     try:
-        check_suffix(args.html, ".html", "html")
+        check_extension(args.html, ".html", "html")
         args.path_out = make_path_out(args.html, args.dest, ".pdf", reject_existing_dir=True)
         if args.weasyprint_args is not None:
             args.weasyprint_args = split_args(args.weasyprint_args, "--weasyprint-args")
@@ -103,7 +103,7 @@ def search_html_deps(src: str) -> list[str]:
                 if not href.startswith("/"):
                     href = path_html.parent / href
                 implicit.append(href)
-                if lower_suffix(href) == ".html":
+                if lower_extension(href) == ".html":
                     todo.append(href)
         idep += 1
     return implicit

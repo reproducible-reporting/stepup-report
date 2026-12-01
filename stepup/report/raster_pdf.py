@@ -15,7 +15,7 @@ from stepup.core.api import amend
 from stepup.core.converters import positive_int
 from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import console_script, convert_env_var
-from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
+from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
 from .arguments import check_raster_args, has_page_placeholder
 
@@ -28,7 +28,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
     if args.resolution is None:
         args.resolution = convert_env_var("STEPUP_REPORT_RASTER_RESOLUTION", "100", positive_int)
-    if args.suffix == ".png":
+    if args.extension == ".png":
         paths_png = raster_png(args.pdf, args.path_out, args.resolution)
         if has_page_placeholder(args.path_out):
             amend(out=paths_png)
@@ -45,7 +45,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     -------
     args
         The arguments, with the output file derived from `dest` in `path_out`,
-        and its extension in lower case in `suffix`.
+        and its extension in lower case in `extension`.
     """
     parser = argparse.ArgumentParser(
         prog="sr-raster-pdf", description="Raster a PDF file, into a new PDF or PNG files."
@@ -74,21 +74,21 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     try:
-        check_suffix(args.pdf, ".pdf", "pdf")
+        check_extension(args.pdf, ".pdf", "pdf")
         args.path_out = make_path_out(
             args.pdf, args.dest, ".pdf", [".png"], reject_existing_dir=True
         )
         check_raster_args(args.path_out, args.resolution, args.quality)
     except StepUpError as exc:
         parser.error(str(exc))
-    args.suffix = lower_suffix(args.path_out)
+    args.extension = lower_extension(args.path_out)
     return args
 
 
 def raster_pdf(path_inp: str, path_out: str, resolution: int, quality: int):
     """Convert a PDF into a rasterized version."""
-    check_suffix(path_inp, ".pdf", "path_inp")
-    check_suffix(path_out, ".pdf", "path_out")
+    check_extension(path_inp, ".pdf", "path_inp")
+    check_extension(path_out, ".pdf", "path_out")
     with pymupdf.open(path_inp) as src:
         dst = pymupdf.open()
         for src_page in src:
@@ -123,8 +123,8 @@ def raster_png(path_inp: str, path_out: str, resolution: int) -> list[str]:
     paths_png
         The PNG files that were written, in the order of the pages.
     """
-    check_suffix(path_inp, ".pdf", "path_inp")
-    check_suffix(path_out, ".png", "path_out")
+    check_extension(path_inp, ".pdf", "path_inp")
+    check_extension(path_out, ".png", "path_out")
     paths_png = []
     with pymupdf.open(path_inp) as src:
         npage = len(src)

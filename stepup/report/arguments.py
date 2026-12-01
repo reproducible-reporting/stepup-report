@@ -13,7 +13,7 @@ from typing import Any
 
 from stepup.core.api import getenv
 from stepup.core.exceptions import ConfigError, StepUpError
-from stepup.core.path import Path, StrPath, coerce_path, lower_suffix, make_path_out
+from stepup.core.path import Path, StrPath, coerce_path, lower_extension, make_path_out
 
 __all__ = (
     "DEFAULT_MAXREP",
@@ -162,7 +162,7 @@ def check_raster_args(path_out: StrPath, resolution: int | None, quality: int | 
         or when `quality` is given for PNG output.
     """
     check_positive(resolution, "resolution")
-    if quality is not None and lower_suffix(path_out) == ".png":
+    if quality is not None and lower_extension(path_out) == ".png":
         raise StepUpError("`quality` cannot be used with PNG output.")
     check_positive(quality, "quality")
 

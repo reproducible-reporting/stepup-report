@@ -64,7 +64,7 @@ def test_scan_latex_deps(monkeypatch, path_tmp):
 
 
 def test_scan_latex_deps_amend_suffix_any_case(monkeypatch, path_tmp):
-    """A LaTeX source with the suffix `.tex` in any case is amended as an input."""
+    """A LaTeX source with the extension `.tex` in any case is amended as an input."""
     monkeypatch.chdir(path_tmp)
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\\input{Chapter.TEX}\n\\includegraphics{plot.pdf}\n")

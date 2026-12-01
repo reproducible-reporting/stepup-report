@@ -12,7 +12,7 @@ from defusedxml import ElementTree
 from stepup.core.api import amend, getenv
 from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import console_script, filter_dependencies, run_subprocess
-from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
+from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
 from .arguments import getenv_split_args, split_args
 from .step_info import write_step_info
@@ -26,11 +26,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
 
     path_out = args.path_out
-    suffix = lower_suffix(path_out)
+    extension = lower_extension(path_out)
     if args.inkscape is None:
         args.inkscape = getenv("STEPUP_REPORT_INKSCAPE", "inkscape")
     if args.inkscape_args is None:
-        name = f"STEPUP_REPORT_INKSCAPE_{suffix[1:].upper()}_ARGS"
+        name = f"STEPUP_REPORT_INKSCAPE_{extension[1:].upper()}_ARGS"
         args.inkscape_args = getenv_split_args(name)
     inp_paths = filter_dependencies(search_svg_deps(args.svg))
     amend(inp=inp_paths)
@@ -40,14 +40,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     # Inkscape 1.4.4 writes the extension of the export type in lower case,
     # e.g. `fig.png` for `--export-filename=fig.PNG`,
     # so the output is renamed to the spelling that the step declares.
-    path_export = Path(path_out.stripext() + suffix)
+    path_export = Path(path_out.stripext() + extension)
     words = [
         "SELF_CALL=x",
         args.inkscape,
         args.svg,
         *args.inkscape_args,
         f"--export-filename={path_export}",
-        f"--export-type={suffix[1:]}",
+        f"--export-type={extension[1:]}",
     ]
     run_subprocess(shlex.join(words))
     if path_export != path_out:
@@ -102,7 +102,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     try:
-        check_suffix(args.svg, ".svg", "svg")
+        check_extension(args.svg, ".svg", "svg")
         args.path_out = make_path_out(
             args.svg, args.dest, ".pdf", [".png"], reject_existing_dir=True
         )
@@ -127,7 +127,7 @@ def search_svg_deps(src: str) -> list[str]:
                 if not href.startswith("/"):
                     href = path_svg.parent / href
                 implicit.append(href)
-                if lower_suffix(href) == ".svg":
+                if lower_extension(href) == ".svg":
                     todo.append(href)
         idep += 1
     return implicit

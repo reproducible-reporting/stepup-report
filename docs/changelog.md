@@ -47,7 +47,7 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   which keep `step_info` for the returned `StepInfo` object.
   The option `--step-info` of their commands is renamed to `--info`,
   so the steps that write a step info file run again once.
-- The API functions and commands of StepUp Report recognize the suffix of a file in any case,
+- The API functions and commands of StepUp Report recognize the extension of a file in any case,
   e.g. `Paper.TEX` or `Fig.PNG`.
   `sr-convert-inkscape` renames the output of Inkscape to the name that the step declares,
   because Inkscape 1.4.4 writes the extension of the output in lower case.

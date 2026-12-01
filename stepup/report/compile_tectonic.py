@@ -18,7 +18,7 @@ from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean
 from stepup.core.exceptions import PathError, StepUpError
 from stepup.core.extapi import console_script, convert_env_var, filter_dependencies, run_subprocess
-from stepup.core.path import Path, check_suffix, make_path_out, to_slash
+from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .arguments import getenv_split_args, split_args
 from .step_info import write_step_info
@@ -176,7 +176,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     try:
-        check_suffix(args.tex, ".tex", "tex")
+        check_extension(args.tex, ".tex", "tex")
         make_path_out(args.tex, args.dest, ".pdf", reject_existing_dir=True)
         if not (args.dest is None or args.dest.endswith("/")):
             raise PathError(f"`dest` must be a directory ending with /, got {str(args.dest)!r}.")

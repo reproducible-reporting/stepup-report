@@ -19,7 +19,7 @@ from pyiso4.prefix_tree import PrefixTree
 from stepup.core.exceptions import PathError
 from stepup.core.extapi import console_script
 from stepup.core.hash import compute_file_digest
-from stepup.core.path import Path, check_suffix, make_path_out, to_slash
+from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .bibparser import format_bib, parse_bib
 from .config_file import load_config_file
@@ -262,9 +262,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     try:
-        check_suffix(args.bib, ".bib", "bib")
+        check_extension(args.bib, ".bib", "bib")
         if args.aux is not None:
-            check_suffix(args.aux, ".aux", "--aux")
+            check_extension(args.aux, ".aux", "--aux")
         args.path_out = (
             None
             if args.dest is None

@@ -520,7 +520,7 @@ def test_raster_pdf_png_quality():
     ],
 )
 def test_suffix_any_case(run_calls: list[RunCall], func, args: tuple):
-    """The suffixes of the paths are recognized in any case."""
+    """The extensions of the paths are recognized in any case."""
     func(*args)
     assert len(run_calls) == 1
 

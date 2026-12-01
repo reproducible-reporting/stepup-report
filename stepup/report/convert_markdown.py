@@ -14,7 +14,7 @@ from mdit_py_plugins.front_matter import front_matter_plugin
 from stepup.core.api import amend, getenv
 from stepup.core.exceptions import PathError
 from stepup.core.extapi import console_script
-from stepup.core.path import Path, check_suffix, make_path_out, to_slash
+from stepup.core.path import Path, check_extension, make_path_out, to_slash
 from stepup.core.render_jinja import render_jinja_str
 
 __all__ = ("main",)
@@ -71,7 +71,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     try:
-        check_suffix(args.markdown, ".md", "markdown")
+        check_extension(args.markdown, ".md", "markdown")
         args.path_out = make_path_out(args.markdown, args.dest, ".html", reject_existing_dir=True)
     except PathError as exc:
         parser.error(str(exc))

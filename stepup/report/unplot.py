@@ -16,7 +16,7 @@ from svg.path import parse_path
 
 from stepup.core.exceptions import PathError, ReportedError
 from stepup.core.extapi import console_script
-from stepup.core.path import Path, check_suffix, make_path_out, to_slash
+from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 __all__ = ("main",)
 
@@ -63,7 +63,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     try:
-        check_suffix(args.svg, ".svg", "svg")
+        check_extension(args.svg, ".svg", "svg")
         args.path_out = make_path_out(args.svg, args.dest, ".json", reject_existing_dir=True)
     except PathError as exc:
         parser.error(str(exc))

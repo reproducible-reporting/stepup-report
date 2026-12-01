@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from stepup.core.api import getenv
 from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import console_script, run_subprocess
-from stepup.core.path import Path, check_suffix, make_path_out, to_slash
+from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .arguments import getenv_split_args, split_args
 
@@ -81,10 +81,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     try:
-        suffix = check_suffix(args.new, (".tex", ".bbl"), "new")
-        check_suffix(args.old, suffix, "old")
+        extension = check_extension(args.new, (".tex", ".bbl"), "new")
+        check_extension(args.old, extension, "old")
         args.path_out = make_path_out(args.new, args.dest, None, reject_existing_dir=True)
-        check_suffix(args.path_out, suffix, "dest")
+        check_extension(args.path_out, extension, "dest")
         if args.latexdiff_args is not None:
             args.latexdiff_args = split_args(args.latexdiff_args, "--latexdiff-args")
     except StepUpError as exc:
