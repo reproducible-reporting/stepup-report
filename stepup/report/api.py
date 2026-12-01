@@ -143,7 +143,7 @@ def cat_pdf(
     paths_pdf
         The input PDF files.
     dest
-        The output file, which must have the extension `.pdf`.
+        Output destination: a file with the extension `.pdf`.
     insert_blank
         When `True`, a blank page is inserted after a PDF with an odd number of pages.
         The last page of each PDF determines the size of the blank page after it.
@@ -213,7 +213,8 @@ def check_hrefs(
     path_src
         The source Markdown, HTML or PDF to check.
     inp
-        Additional inputs of the check, e.g. a figure that a hyper reference points to.
+        Additional inputs of the check, e.g. a figure that a hyper reference points to
+        and that another step builds.
         The local files that the hyper references point to are detected automatically
         when the step runs, see [Detected Inputs][stepup.report.api--detected-inputs].
     path_config
@@ -283,7 +284,7 @@ def compile_latex(
     path_tex
         The main LaTeX source file.
     inp
-        Additional inputs of the compilation, e.g. figures or other LaTeX files.
+        Additional inputs of the compilation, e.g. a figure that another step builds.
         Such inputs are detected automatically by scanning the LaTeX sources
         and from the `.fls` file after the compilation,
         see [Detected Inputs][stepup.report.api--detected-inputs].
@@ -456,7 +457,7 @@ def compile_tectonic(
         When `dest` is a directory, the output has the name of `path_tex`,
         with the extension `.pdf`.
     inp
-        Additional inputs of the compilation, e.g. figures or other LaTeX files.
+        Additional inputs of the compilation, e.g. a figure that another step builds.
         Such inputs are detected automatically after the compilation,
         see [Detected Inputs][stepup.report.api--detected-inputs].
     workdir
@@ -605,7 +606,7 @@ def compile_typst(
         With placeholders, the names of the output files are only known when the step runs,
         so they are amended as outputs of the step.
     inp
-        Additional inputs of the compilation, e.g. images or other Typst files.
+        Additional inputs of the compilation, e.g. an image that another step builds.
         Such inputs are detected automatically after the compilation,
         see [Detected Inputs][stepup.report.api--detected-inputs].
     workdir

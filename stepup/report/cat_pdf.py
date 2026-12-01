@@ -31,7 +31,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("pdfs", nargs="+", type=Path, help="The PDF files to concatenate.")
     parser.add_argument(
-        "dest", type=to_slash, help="The output file, which must have the extension .pdf."
+        "dest", type=to_slash, help="Output destination: a file with the extension .pdf."
     )
     parser.add_argument(
         "--insert-blank",
