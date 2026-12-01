@@ -184,7 +184,9 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   a BibTeX file that `sr-sanitize-bibtex` cannot parse,
   an invalid configuration file of `sr-check-hrefs` or `sr-sanitize-bibtex`,
   and a PDF with several pages for `sr-raster-pdf` when the output has no `{p}` or `{0p}`.
-  The same holds for a failure of LaTeX, BibTeX, Tectonic or Typst,
+  The same holds for a failure of LaTeX, BibTeX, Tectonic, Typst, Inkscape, WeasyPrint
+  or latexdiff, for one of these programs that is not installed,
+  e.g. `sr-convert-weasyprint: error: Cannot start weasyprint: No such file or directory.`,
   and for an aux file that still changes after the last run of LaTeX.
   For a failure of LaTeX or BibTeX,
   `sr-compile-latex` puts the error extracted from the log file in the message,
