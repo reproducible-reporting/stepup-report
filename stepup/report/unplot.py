@@ -57,8 +57,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "dest",
         nargs="?",
         type=to_slash,
-        help="Output destination for the JSON file with the extracted data points: "
-        "omitted, a directory with a trailing slash, or a file. "
+        help="Output destination: omitted, a directory with a trailing slash, or a file. "
         "When omitted, the output is written next to the SVG file, with the extension .json. "
         "When it is a directory, the output has the name of the SVG file, "
         "with the extension .json. "

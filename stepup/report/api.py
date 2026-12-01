@@ -1437,7 +1437,7 @@ def sanitize_bibtex(
         When `None`, the original BibTeX file is overwritten when it needs a cleanup,
         which will drain the scheduler.
         You then check if the updated version is correct and rerun the build to approve.
-        When `dest` is a directory, the cleaned-up BibTeX file has the name of `path_bib`.
+        When `dest` is a directory, the output has the name of `path_bib`.
         A file must have the extension `.bib`.
         With a directory or a file, you can manually copy the cleaned-up file
         back to the original if you approve of the cleanup.

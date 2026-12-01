@@ -48,7 +48,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--config",
         metavar="PATH",
         type=Path,
-        help="Configuration YAML file. "
+        help="The YAML configuration file. "
         "When omitted, no substitutions are made and no remote URLs are accepted.",
     )
     args = parser.parse_args(argv)
