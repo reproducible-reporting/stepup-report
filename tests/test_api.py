@@ -52,10 +52,14 @@ def amend_calls(monkeypatch) -> list[dict[str, Any]]:
 def test_compile_latex_step_info(run_calls: list[RunCall]):
     compile_latex("paper.tex", path_step_info="info dir/paper.json")
     (call,) = run_calls
-    assert (
-        call.command == "sr-compile-latex paper.tex --run-bibtex --step-info='info dir/paper.json'"
-    )
+    assert call.command == "sr-compile-latex paper.tex --step-info='info dir/paper.json'"
     assert call.kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls", "info dir/paper.json"]
+
+
+def test_compile_latex_no_bibtex(run_calls: list[RunCall]):
+    compile_latex("paper.tex", run_bibtex=False, bibtex="biber")
+    (call,) = run_calls
+    assert call.command == "sr-compile-latex paper.tex --no-run-bibtex"
 
 
 def test_compile_tectonic_step_info(run_calls: list[RunCall]):
@@ -158,7 +162,7 @@ def test_compile_latex_options(run_calls: list[RunCall]):
     )
     (call,) = run_calls
     assert call.command == (
-        "sr-compile-latex paper.tex --run-bibtex --maxrep=3 --latex=lualatex --bibtex=biber "
+        "sr-compile-latex paper.tex --maxrep=3 --latex=lualatex --bibtex=biber "
         "--step-info=paper.json"
     )
 

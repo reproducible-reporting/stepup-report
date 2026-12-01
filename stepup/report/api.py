@@ -332,8 +332,8 @@ def compile_latex(
     parts = ["sr-compile-latex", shq(path_tex)]
     paths_inp = [path_tex]
     paths_out = [path_pdf, f"{stem}.aux", f"{stem}.fls"]
-    if run_bibtex:
-        parts.append("--run-bibtex")
+    if not run_bibtex:
+        parts.append("--no-run-bibtex")
     if maxrep != 5:
         parts.append(f"--maxrep={maxrep}")
     if latex is not None:

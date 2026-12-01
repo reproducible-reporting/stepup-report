@@ -17,24 +17,24 @@ step:./plan.py
              product   file:sub/references.bib
              product   file:sub/smile.pdf
              product   step:echo 'Hi there!' > generated.tex  # wd=sub
-             product   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
+             product   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
 
 file:sub/paper.tex
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
+                sink   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
 
 file:sub/references.bib
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
+                sink   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
 
 file:sub/smile.pdf
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
+                sink   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
 
-step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
+step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -60,23 +60,23 @@ step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.j
 
 file:current_step_info.json
                state = BUILT
-             creator   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
-              source   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
+             creator   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
+              source   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
 
 file:sub/paper.aux
                state = BUILT
-             creator   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
-              source   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
+             creator   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
+              source   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
 
 file:sub/paper.fls
                state = BUILT
-             creator   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
-              source   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
+             creator   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
+              source   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
 
 file:sub/paper.pdf
                state = BUILT
-             creator   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
-              source   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
+             creator   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
+              source   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
 
 step:echo 'Hi there!' > generated.tex  # wd=sub
                state = SUCCEEDED
@@ -89,14 +89,14 @@ file:sub/generated.tex
                state = BUILT
              creator   step:echo 'Hi there!' > generated.tex  # wd=sub
               source   step:echo 'Hi there!' > generated.tex  # wd=sub
-                sink   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
+                sink   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
 
 file:sub/paper.bbl
                state = BUILT
-             creator   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
-              source   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
+             creator   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
+              source   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
 
 file:sub/paper.log
                state = VOLATILE
-             creator   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
-              source   step:sr-compile-latex sub/paper.tex --run-bibtex --step-info=current_step_info.json
+             creator   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json
+              source   step:sr-compile-latex sub/paper.tex --step-info=current_step_info.json

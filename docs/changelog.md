@@ -58,6 +58,12 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   of `compile_typst()` with an output other than `{stem}.pdf`,
   and of `compile_tectonic()`, `compile_typst()` and `convert_inkscape()` with extra arguments
   change accordingly, so these steps run again once.
+- **Breaking:** `sr-compile-latex` runs BibTeX by default, as `compile_latex()` does,
+  and the option `--no-run-bibtex` turns this off.
+  Before, BibTeX only ran with the option `--run-bibtex`.
+  The command of `compile_latex()` contains `--no-run-bibtex` for `run_bibtex=False`
+  and no longer contains `--run-bibtex` otherwise,
+  so nearly every `compile_latex()` step runs again once.
 - The steps defined by the API functions of StepUp Report have commands
   with the positional arguments first,
   followed by long options in the form `--option=value`,

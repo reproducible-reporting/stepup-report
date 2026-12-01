@@ -163,10 +163,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--run-bibtex",
-        dest="run_bibtex",
-        default=False,
-        action="store_true",
-        help="Run bibtex.",
+        default=True,
+        action=argparse.BooleanOptionalAction,
+        help="Run BibTeX if the document uses bib files. "
+        "With --no-run-bibtex, BibTeX never runs and an existing bbl file is used instead.",
     )
     parser.add_argument(
         "--bibtex",

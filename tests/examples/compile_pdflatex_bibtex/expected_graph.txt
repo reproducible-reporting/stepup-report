@@ -18,7 +18,7 @@ step:./plan.py
              product   file:paper.tex
              product   file:references.bib
              product   step:sr-bibsane references.bib --aux=paper.aux --config=bibsane.yaml
-             product   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
+             product   step:sr-compile-latex paper.tex --step-info=current_step_info.json
 
 file:bibsane.yaml
                state = CONFIRMED
@@ -28,15 +28,15 @@ file:bibsane.yaml
 file:paper.tex
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
+                sink   step:sr-compile-latex paper.tex --step-info=current_step_info.json
 
 file:references.bib
                state = CONFIRMED
              creator   step:./plan.py
                 sink   step:sr-bibsane references.bib --aux=paper.aux --config=bibsane.yaml
-                sink   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
+                sink   step:sr-compile-latex paper.tex --step-info=current_step_info.json
 
-step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
+step:sr-compile-latex paper.tex --step-info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -60,24 +60,24 @@ step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
 
 file:current_step_info.json
                state = BUILT
-             creator   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
-              source   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
+             creator   step:sr-compile-latex paper.tex --step-info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --step-info=current_step_info.json
 
 file:paper.aux
                state = BUILT
-             creator   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
-              source   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
+             creator   step:sr-compile-latex paper.tex --step-info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --step-info=current_step_info.json
                 sink   step:sr-bibsane references.bib --aux=paper.aux --config=bibsane.yaml
 
 file:paper.fls
                state = BUILT
-             creator   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
-              source   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
+             creator   step:sr-compile-latex paper.tex --step-info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --step-info=current_step_info.json
 
 file:paper.pdf
                state = BUILT
-             creator   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
-              source   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
+             creator   step:sr-compile-latex paper.tex --step-info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --step-info=current_step_info.json
 
 step:sr-bibsane references.bib --aux=paper.aux --config=bibsane.yaml
                state = SUCCEEDED
@@ -89,10 +89,10 @@ step:sr-bibsane references.bib --aux=paper.aux --config=bibsane.yaml
 
 file:paper.bbl
                state = BUILT
-             creator   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
-              source   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
+             creator   step:sr-compile-latex paper.tex --step-info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --step-info=current_step_info.json
 
 file:paper.log
                state = VOLATILE
-             creator   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
-              source   step:sr-compile-latex paper.tex --run-bibtex --step-info=current_step_info.json
+             creator   step:sr-compile-latex paper.tex --step-info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --step-info=current_step_info.json
