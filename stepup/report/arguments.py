@@ -7,13 +7,21 @@ so that it does not slow down a plan that uses StepUp Report.
 """
 
 import math
+import os
 import shlex
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from typing import Any
 
 from stepup.core.api import getenv
 from stepup.core.exceptions import ConfigError, StepUpError
-from stepup.core.path import Path, StrPath, coerce_path, lower_extension, make_path_out
+from stepup.core.path import (
+    Path,
+    StrPath,
+    coerce_path,
+    coerce_str,
+    lower_extension,
+    make_path_out,
+)
 
 __all__ = (
     "DEFAULT_MAXREP",
@@ -21,6 +29,7 @@ __all__ = (
     "check_positive",
     "check_raster_args",
     "check_sysinp",
+    "format_sysinp",
     "getenv_split_args",
     "has_page_placeholder",
     "make_path_out_flat",
@@ -201,6 +210,47 @@ def check_sysinp(key: Any, value: str, name: str):
         raise StepUpError(
             f"A value of `{name}` cannot start or end with whitespace, got {value!r} for {key!r}."
         )
+
+
+def format_sysinp(sysinp: Mapping[str, str | int | float | StrPath] | None) -> list[str]:
+    """Check the inputs of a Typst document and format them as words of a command.
+
+    Parameters
+    ----------
+    sysinp
+        A mapping from keys to values of type `str`, `int`, `float`,
+        `path.Path` or `os.PathLike`, or `None` for no inputs.
+        Each pair must pass `check_sysinp()`.
+
+    Returns
+    -------
+    words
+        One shell-quoted `key=value` word for each pair, in the order of the mapping,
+        which `sr-compile-typst --sysinp` accepts.
+        The list is empty when `sysinp` is `None` or empty.
+
+    Raises
+    ------
+    StepUpError
+        When `sysinp` is not a mapping,
+        when a value has an unsupported type,
+        or when a pair would not reach Typst unchanged.
+    """
+    if sysinp is None:
+        return []
+    if not isinstance(sysinp, Mapping):
+        raise StepUpError(f"`sysinp` must be a mapping, got {type(sysinp).__name__}.")
+    words = []
+    for key, val in sysinp.items():
+        if not isinstance(val, str | int | float | os.PathLike):
+            raise StepUpError(
+                "A value of `sysinp` must be a str, int, float or path, "
+                f"got {type(val).__name__} for {key!r}."
+            )
+        val_str = coerce_str(val) if isinstance(val, Path | os.PathLike) else str(val)
+        check_sysinp(key, val_str, "sysinp")
+        words.append(f"{shlex.quote(key)}={shlex.quote(val_str)}")
+    return words
 
 
 def has_page_placeholder(path_out: str) -> bool:

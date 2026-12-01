@@ -9,7 +9,7 @@ from conftest import raises_reported_error
 
 from stepup.core.exceptions import ConfigError, StepUpError
 from stepup.core.path import Path
-from stepup.report.arguments import getenv_split_args, split_args
+from stepup.report.arguments import format_sysinp, getenv_split_args, split_args
 
 
 def test_split_args():
@@ -21,6 +21,28 @@ def test_split_args():
 def test_split_args_unbalanced_quote():
     with pytest.raises(StepUpError, match="Cannot split `foo_args` like a shell command"):
         split_args("--title=Toon's", "foo_args")
+
+
+def test_format_sysinp():
+    assert format_sysinp(None) == []
+    assert format_sysinp({}) == []
+    sysinp = {"n": 2, "x": 0.5, "title": "A B", "path": Path("sub/a b.txt"), "a-b": "x=y"}
+    assert format_sysinp(sysinp) == [
+        "n=2",
+        "x=0.5",
+        "title='A B'",
+        "path='sub/a b.txt'",
+        "a-b=x=y",
+    ]
+
+
+def test_format_sysinp_invalid():
+    with pytest.raises(StepUpError, match="`sysinp` must be a mapping, got list"):
+        format_sysinp([("a", 1)])
+    with pytest.raises(StepUpError, match="must be a str, int, float or path, got list for 'a'"):
+        format_sysinp({"a": [1]})
+    with pytest.raises(StepUpError, match="A key of `sysinp` cannot contain '='"):
+        format_sysinp({"a=b": 1})
 
 
 def test_getenv_split_args(monkeypatch: pytest.MonkeyPatch):

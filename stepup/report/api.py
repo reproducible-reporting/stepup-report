@@ -2,18 +2,15 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Application programming interface for StepUp Report."""
 
-import os
 import shlex
 from collections.abc import Collection, Iterable, Mapping
 
 from stepup.core.api import run, shq, subs_env_vars
 from stepup.core.exceptions import PathError, StepUpError
 from stepup.core.path import (
-    Path,
     StrPath,
     check_extension,
     coerce_paths,
-    coerce_str,
     make_path_out,
 )
 from stepup.core.stepinfo import StepInfo
@@ -22,7 +19,7 @@ from stepup.report.arguments import (
     check_non_negative,
     check_positive,
     check_raster_args,
-    check_sysinp,
+    format_sysinp,
     has_page_placeholder,
     make_path_out_flat,
     split_args,
@@ -657,20 +654,9 @@ def compile_typst(
     paths_out = []
     if not has_page_placeholder(path_out):
         paths_out.append(path_out)
-    if sysinp is not None:
-        if not isinstance(sysinp, Mapping):
-            raise StepUpError(f"`sysinp` must be a mapping, got {type(sysinp).__name__}.")
-        if len(sysinp) > 0:
-            parts.append("--sysinp")
-            for key, val in sysinp.items():
-                if not isinstance(val, str | int | float | os.PathLike):
-                    raise StepUpError(
-                        "A value of `sysinp` must be a str, int, float or path, "
-                        f"got {type(val).__name__} for {key!r}."
-                    )
-                val = coerce_str(val) if isinstance(val, Path | os.PathLike) else str(val)
-                check_sysinp(key, val, "sysinp")
-                parts.append(f"{shlex.quote(key)}={shlex.quote(val)}")
+    sysinp_words = format_sysinp(sysinp)
+    if len(sysinp_words) > 0:
+        parts.extend(["--sysinp", *sysinp_words])
     if resolution is not None:
         parts.append(f"--resolution={resolution}")
     if typst is not None:
