@@ -221,7 +221,7 @@ def make_path_out_flat(
     path_tex
         The main LaTeX source, whose extension is `.tex`, in any case.
     dest
-        Output destination: `None`, a directory (with a trailing slash) or a file.
+        Output destination: `None`, a directory with a trailing slash, or a file.
         When `None`, the output is `{stem}-flat.tex` next to `path_tex`.
         In a directory, the output has the name of `path_tex`.
     reject_existing_dir

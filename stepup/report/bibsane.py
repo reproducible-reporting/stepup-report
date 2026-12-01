@@ -243,7 +243,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "dest",
         nargs="?",
         type=to_slash,
-        help="Output destination: omitted, a directory (with a trailing slash) or a file. "
+        help="Output destination: omitted, a directory with a trailing slash, or a file. "
         "When omitted, the BibTeX file is overwritten with the cleaned up version "
         "(if any changes were needed), "
         "which will cause StepUp to drain the scheduler so you can inspect the changes "
