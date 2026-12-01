@@ -26,6 +26,17 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   following the conventions for the API functions of StepUp extensions,
   which keep `step_info` for the returned `StepInfo` object.
   The option `--step-info` of their commands keeps its name.
+- The API functions and commands of StepUp Report recognize the suffix of a file in any case,
+  e.g. `Paper.TEX` or `Fig.PNG`.
+  `sr-convert-inkscape` renames the output of Inkscape to the name that the step declares,
+  because Inkscape 1.4.4 writes the extension of the output in lower case.
+
+### Fixed
+
+- `sr-cat-pdf` reports an argument without the extension `.pdf` with a `ValueError`,
+  instead of failing with a `TypeError`.
+- `sr-convert-inkscape`, `sr-convert-weasyprint` and `sr-unplot` close the files they parse,
+  so that Python 3.15 no longer reports a `ResourceWarning` about an unclosed iterator.
 
 ## [4.3.0a0][] - 2026-11-25 {: #v4.3.0a0 }
 

@@ -11,7 +11,7 @@ from defusedxml import ElementTree
 
 from stepup.core.api import amend, getenv
 from stepup.core.extapi import filter_dependencies, run_subprocess
-from stepup.core.path import Path
+from stepup.core.path import Path, lower_suffix
 
 from .argparse_compat import parse_passthrough_args
 from .step_info import write_step_info
@@ -24,8 +24,9 @@ def main(argv: Sequence[str] | None = None):
     args = parse_args(argv)
 
     path_out = Path(args.path_out)
+    suffix = lower_suffix(path_out)
     allowed_extensions = [".pdf", ".png"]
-    if not any(path_out.endswith(ext) for ext in allowed_extensions):
+    if suffix not in allowed_extensions:
         raise ValueError(
             f"The output must have one of the following extensions: {allowed_extensions}"
         )
@@ -33,23 +34,29 @@ def main(argv: Sequence[str] | None = None):
         args.inkscape = getenv("STEPUP_REPORT_INKSCAPE", "inkscape")
     if len(args.inkscape_args) == 0:
         args.inkscape_args = shlex.split(
-            getenv(f"STEPUP_REPORT_INKSCAPE_{path_out.suffix[1:].upper()}_ARGS", "")
+            getenv(f"STEPUP_REPORT_INKSCAPE_{suffix[1:].upper()}_ARGS", "")
         )
     inp_paths = filter_dependencies(search_svg_deps(args.path_svg))
     amend(inp=inp_paths)
     # SELF_CALL=x works around an Inkscape bug that was observed up to Inkscape 1.4.4,
     # when multiple Inkscape processes are running in parallel.
     # See https://gitlab.com/inkscape/inkscape/-/work_items/4716
+    # Inkscape 1.4.4 writes the extension of the export type in lower case,
+    # e.g. `fig.png` for `--export-filename=fig.PNG`,
+    # so the output is renamed to the spelling that the step declares.
+    path_export = Path(path_out.stripext() + suffix)
     path_step_info = args.step_info
     args = [
         "SELF_CALL=x",
         args.inkscape,
         args.path_svg,
         *args.inkscape_args,
-        f"--export-filename={path_out}",
-        f"--export-type={path_out.suffix[1:]}",
+        f"--export-filename={path_export}",
+        f"--export-type={suffix[1:]}",
     ]
     run_subprocess(shlex.join(args))
+    if path_export != path_out:
+        path_export.replace(path_out)
     if path_step_info is not None:
         write_step_info(path_step_info)
 
@@ -99,24 +106,24 @@ def search_svg_deps(src: str) -> list[str]:
                 if not href.startswith("/"):
                     href = path_svg.parent / href
                 implicit.append(href)
-                if href.endswith(".svg"):
+                if lower_suffix(href) == ".svg":
                     todo.append(href)
         idep += 1
     return implicit
 
 
 def iter_svg_image_hrefs(path_svg: str) -> Iterator[str]:
-    parser = ElementTree.iterparse(path_svg, events=("start",))
-    for event, elem in parser:
-        if event == "start":
-            tag = elem.tag.rpartition("}")[2]
-            if tag == "image":
-                for key in "href", "{http://www.w3.org/1999/xlink}href":
-                    href = elem.attrib.get(key)
-                    if href is not None and "data:image" not in href:
-                        yield href
-                        break
-        elem.clear()
+    with open(path_svg, "rb") as fh:
+        for event, elem in ElementTree.iterparse(fh, events=("start",)):
+            if event == "start":
+                tag = elem.tag.rpartition("}")[2]
+                if tag == "image":
+                    for key in "href", "{http://www.w3.org/1999/xlink}href":
+                        href = elem.attrib.get(key)
+                        if href is not None and "data:image" not in href:
+                            yield href
+                            break
+            elem.clear()
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ from mdit_py_plugins.anchors import anchors_plugin
 from mdit_py_plugins.front_matter import front_matter_plugin
 
 from stepup.core.api import amend, getenv
-from stepup.core.path import Path
+from stepup.core.path import Path, lower_suffix
 from stepup.core.render_jinja import render_jinja_str
 
 __all__ = ("convert_markdown", "main")
@@ -21,7 +21,7 @@ __all__ = ("convert_markdown", "main")
 def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
-    if not args.markdown.endswith(".md"):
+    if lower_suffix(args.markdown) != ".md":
         raise ValueError("The markdown file must end with the .md extension.")
     if len(args.css) == 0:
         args.css = getenv("STEPUP_REPORT_MARKDOWN_CSS", multi=True, back=True)

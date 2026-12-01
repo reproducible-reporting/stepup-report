@@ -61,3 +61,17 @@ def test_scan_latex_deps(monkeypatch, path_tmp):
     assert set(bib) == bib_ref
     assert out == ["sideffect.txt"]
     assert vol == ["volatile.txt"]
+
+
+def test_scan_latex_deps_amend_suffix_any_case(monkeypatch, path_tmp):
+    """A LaTeX source with the suffix `.tex` in any case is amended as an input."""
+    monkeypatch.chdir(path_tmp)
+    with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\\input{Chapter.TEX}\n\\includegraphics{plot.pdf}\n")
+    with open("Chapter.TEX", "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("Text\n")
+    amended = []
+    monkeypatch.setattr("stepup.report.latex_deps.amend", lambda **kwargs: amended.append(kwargs))
+    inp, _, _, _ = scan_latex_deps("main.tex", "./")
+    assert inp == ["Chapter.TEX", "plot.pdf"]
+    assert amended[-1] == {"inp": ["Chapter.TEX"]}

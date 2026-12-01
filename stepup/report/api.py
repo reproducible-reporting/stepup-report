@@ -7,7 +7,7 @@ import shlex
 from collections.abc import Collection
 
 from stepup.core.api import getenv, run, shq, subs_env_vars
-from stepup.core.path import Path, StrPath, coerce_paths, coerce_str, make_path_out
+from stepup.core.path import Path, StrPath, coerce_paths, coerce_str, lower_suffix, make_path_out
 from stepup.core.stepinfo import StepInfo
 
 __all__ = (
@@ -108,7 +108,7 @@ def cat_pdf(
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
     """
-    if not coerce_str(dest).endswith(".pdf"):
+    if lower_suffix(dest) != ".pdf":
         raise ValueError(f"The output of cat_pdf must be a file with extension .pdf, got {dest}.")
     parts = [f"sr-cat-pdf {shq(paths_pdf)} {shq(dest)}"]
     if insert_blank:
@@ -249,7 +249,7 @@ def compile_latex(
         su_workdir = subs(workdir)
         path_tex = subs(path_tex, su_workdir)
         path_step_info = subs(path_step_info, su_workdir)
-    if not path_tex.endswith(".tex"):
+    if lower_suffix(path_tex) != ".tex":
         raise ValueError(f"The input of the latex command must end with .tex, got {path_tex}.")
 
     stem = path_tex[:-4]
@@ -351,7 +351,7 @@ def compile_tectonic(
         path_tex = subs(path_tex, su_workdir)
         path_step_info = subs(path_step_info, su_workdir)
         dest = subs(dest, su_workdir)
-    if not path_tex.endswith(".tex"):
+    if lower_suffix(path_tex) != ".tex":
         raise ValueError(f"The input of the tectonic command must end with .tex, got {path_tex}.")
     if not (dest is None or dest.endswith("/")):
         raise ValueError(
@@ -489,7 +489,7 @@ def compile_typst(
         path_typ = subs(path_typ, su_workdir)
         path_step_info = subs(path_step_info, su_workdir)
         dest = subs(dest, su_workdir)
-    if not path_typ.endswith(".typ"):
+    if lower_suffix(path_typ) != ".typ":
         raise ValueError(f"The input of the typst command must end with .typ, got {path_typ}.")
     path_out = make_path_out(path_typ, dest, ".pdf", [".svg", ".png", ".html"])
 
@@ -608,7 +608,7 @@ def convert_inkscape(
         path_svg = subs(path_svg)
         dest = subs(dest)
         path_step_info = subs(path_step_info)
-    if not path_svg.endswith(".svg"):
+    if lower_suffix(path_svg) != ".svg":
         raise ValueError("The SVG file must have extension .svg")
     path_out = make_path_out(path_svg, dest, ".pdf", [".png"])
     parts = ["sr-convert-inkscape", shq(path_svg), shq(path_out)]
@@ -671,7 +671,7 @@ def convert_markdown(
     with subs_env_vars() as subs:
         path_md = subs(path_md)
         dest = subs(dest)
-    if not path_md.endswith(".md"):
+    if lower_suffix(path_md) != ".md":
         raise ValueError("The Markdown file must have extension .md")
     path_html = make_path_out(path_md, dest, ".html")
     inp = [path_md]
@@ -738,7 +738,7 @@ def convert_weasyprint(
         path_html = subs(path_html)
         dest = subs(dest)
         path_step_info = subs(path_step_info)
-    if not path_html.endswith(".html"):
+    if lower_suffix(path_html) != ".html":
         raise ValueError("The HTML file must have extension .html")
     path_pdf = make_path_out(path_html, dest, ".pdf")
     parts = ["sr-convert-weasyprint", shq(path_html), shq(path_pdf)]
@@ -810,7 +810,7 @@ def diff_latex(
         Holds relevant information of the step, useful for defining follow-up steps.
     """
     path_diff = make_path_out(path_new, dest, None)
-    if path_diff.suffix != Path(path_new).suffix:
+    if lower_suffix(path_diff) != lower_suffix(path_new):
         raise ValueError(f"The output of diff_latex must have the extension of {path_new}.")
     if latexdiff is None:
         latexdiff = getenv("STEPUP_REPORT_LATEXDIFF", "latexdiff")
@@ -865,7 +865,7 @@ def flatten_latex(
     step_info
         Holds relevant information of the step, useful for defining follow-up steps.
     """
-    if not coerce_str(path_tex).endswith(".tex"):
+    if lower_suffix(path_tex) != ".tex":
         raise ValueError(f"The LaTeX source must have extension .tex, got {path_tex}.")
     if dest is None:
         path_flat = Path(f"{coerce_str(path_tex)[:-4]}-flat.tex")
@@ -998,7 +998,7 @@ def raster_pdf(
         Holds relevant information of the step, useful for defining follow-up steps.
     """
     path_out = make_path_out(path_pdf, dest, ".pdf", [".png"])
-    if path_out.suffix == ".png" and quality is not None:
+    if lower_suffix(path_out) == ".png" and quality is not None:
         raise ValueError("The JPEG quality cannot be used with PNG output.")
     parts = ["sr-raster-pdf", shq(path_pdf), shq(path_out)]
     if resolution is not None:
@@ -1063,7 +1063,7 @@ def sanitize_bibtex(
         path_config = subs(path_config)
         path_aux = subs(path_aux)
         dest = subs(dest)
-    if not path_bib.endswith(".bib"):
+    if lower_suffix(path_bib) != ".bib":
         raise ValueError("The BibTeX file must have extension .bib")
 
     parts = ["sr-bibsane", shq(path_bib)]

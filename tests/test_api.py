@@ -213,6 +213,40 @@ def test_raster_pdf_png_quality():
         raster_pdf("doc.pdf", "doc.png", quality=80)
 
 
+@pytest.mark.parametrize(
+    ("func", "args"),
+    [
+        pytest.param(add_notes_pdf, ("Doc.PDF", "Notes.PDF", "out/"), id="add_notes_pdf"),
+        pytest.param(cat_pdf, (["A.PDF", "b.pdf"], "Out.Pdf"), id="cat_pdf"),
+        pytest.param(compile_latex, ("Paper.TEX",), id="compile_latex"),
+        pytest.param(compile_tectonic, ("Paper.TEX",), id="compile_tectonic"),
+        pytest.param(compile_typst, ("Doc.TYP", "Doc.PNG"), id="compile_typst"),
+        pytest.param(convert_inkscape, ("Fig.SVG", "Fig.PNG"), id="convert_inkscape"),
+        pytest.param(convert_markdown, ("Doc.MD",), id="convert_markdown"),
+        pytest.param(convert_weasyprint, ("Doc.HTML",), id="convert_weasyprint"),
+        pytest.param(diff_latex, ("old/Paper.TEX", "new/Paper.TEX", "Diff.tex"), id="diff_latex"),
+        pytest.param(flatten_latex, ("Paper.TEX",), id="flatten_latex"),
+        pytest.param(raster_pdf, ("Doc.PDF", "Doc.PNG"), id="raster_pdf"),
+        pytest.param(sanitize_bibtex, ("Refs.BIB", "out/"), id="sanitize_bibtex"),
+    ],
+)
+def test_suffix_any_case(run_calls: list[RunCall], func, args: tuple):
+    """The suffixes of the paths are recognized in any case."""
+    func(*args)
+    assert len(run_calls) == 1
+
+
+def test_compile_latex_suffix_any_case(run_calls: list[RunCall]):
+    compile_latex("Paper.TEX")
+    (call,) = run_calls
+    assert call.kwargs["out"] == ["Paper.pdf", "Paper.aux", "Paper.fls"]
+
+
+def test_raster_pdf_png_quality_any_case():
+    with pytest.raises(ValueError, match="quality"):
+        raster_pdf("doc.pdf", "doc.PNG", quality=80)
+
+
 def test_sanitize_bibtex_in_place(run_calls: list[RunCall]):
     sanitize_bibtex("refs.bib", path_config="bibsane.yaml")
     (call,) = run_calls

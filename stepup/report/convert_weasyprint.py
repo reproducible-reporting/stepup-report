@@ -11,7 +11,7 @@ from defusedxml import ElementTree
 
 from stepup.core.api import amend, getenv
 from stepup.core.extapi import run_subprocess
-from stepup.core.path import Path
+from stepup.core.path import Path, lower_suffix
 
 from .step_info import write_step_info
 
@@ -21,7 +21,7 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
-    if not args.path_pdf.endswith(".pdf"):
+    if lower_suffix(args.path_pdf) != ".pdf":
         raise ValueError("The output must have a pdf extensions.")
     if args.weasyprint is None:
         args.weasyprint = getenv("STEPUP_REPORT_WEASYPRINT", "weasyprint")
@@ -69,30 +69,30 @@ def search_html_deps(src: str) -> list[str]:
                 if not href.startswith("/"):
                     href = path_html.parent / href
                 implicit.append(href)
-                if href.endswith(".html"):
+                if lower_suffix(href) == ".html":
                     todo.append(href)
         idep += 1
     return implicit
 
 
 def iter_html_hrefs(path_html: str) -> Iterator[str]:
-    parser = ElementTree.iterparse(path_html, events=("start",))
-    for event, elem in parser:
-        if event == "start":
-            tag = elem.tag.rpartition("}")[2]
-            if tag == "img":
-                for key in "src", "{http://www.w3.org/1999/xhtml}src":
-                    href = elem.attrib.get(key)
-                    if href is not None and "data:image" not in href:
-                        yield href
-                        break
-            elif tag == "link":
-                for key in "href", "{http://www.w3.org/1999/xhtml}href":
-                    href = elem.attrib.get(key)
-                    if href is not None and "data:image" not in href:
-                        yield href
-                        break
-        elem.clear()
+    with open(path_html, "rb") as fh:
+        for event, elem in ElementTree.iterparse(fh, events=("start",)):
+            if event == "start":
+                tag = elem.tag.rpartition("}")[2]
+                if tag == "img":
+                    for key in "src", "{http://www.w3.org/1999/xhtml}src":
+                        href = elem.attrib.get(key)
+                        if href is not None and "data:image" not in href:
+                            yield href
+                            break
+                elif tag == "link":
+                    for key in "href", "{http://www.w3.org/1999/xhtml}href":
+                        href = elem.attrib.get(key)
+                        if href is not None and "data:image" not in href:
+                            yield href
+                            break
+            elem.clear()
 
 
 if __name__ == "__main__":

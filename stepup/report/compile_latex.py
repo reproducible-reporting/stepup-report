@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from stepup.core.api import amend, get_amended_info, getenv
 from stepup.core.extapi import filter_dependencies, run_subprocess
 from stepup.core.hash import compute_file_digest
-from stepup.core.path import Path
+from stepup.core.path import Path, lower_suffix
 
 from .bibtex_log import parse_bibtex_log
 from .latex_deps import scan_latex_deps
@@ -26,7 +26,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     workdir, fn_tex = args.path_tex.splitpath()
     workdir = workdir.normpath()
-    if not fn_tex.endswith(".tex"):
+    if lower_suffix(fn_tex) != ".tex":
         raise ValueError("The LaTeX source must have extension .tex")
     # LaTeX runs in `workdir`, where it only needs `stem`.
     # Paths in this process are relative to the current directory and use `path_stem`.
@@ -116,7 +116,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     skip = {
         *amended.inp,
         *amended.out,
-        Path(f"{path_stem}.tex"),
+        args.path_tex.normpath(),
         path_aux,
         Path(f"{path_stem}.pdf"),
     }

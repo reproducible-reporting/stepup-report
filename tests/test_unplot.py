@@ -1,11 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Unit tests for stepup.report.unplot.
-
-The main function is deliberately not called in process.
-In Python 3.15, a direct call to `main` causes a
-`ResourceWarning: unclosed iterparse iterator`.
-"""
+"""Unit tests for stepup.report.unplot."""
 
 import json
 

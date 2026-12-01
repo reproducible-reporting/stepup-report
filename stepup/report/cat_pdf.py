@@ -8,6 +8,8 @@ from collections.abc import Sequence
 
 import pymupdf
 
+from stepup.core.path import lower_suffix
+
 __all__ = ("cat_pdf", "main")
 
 
@@ -53,10 +55,8 @@ def cat_pdf(
         The last page of each PDF is used to determine the size of the added blank page.
     """
     for path_pdf in [*paths_src, path_dst]:
-        if not path_pdf.endswith(".pdf"):
-            raise ValueError(
-                f"All arguments must have a `.pdf` extension, got: {path_pdf}", file=sys.stderr
-            )
+        if lower_suffix(path_pdf) != ".pdf":
+            raise ValueError(f"All arguments must have a `.pdf` extension, got: {path_pdf}")
     dst = pymupdf.open()
 
     for path_src in paths_src:

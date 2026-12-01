@@ -18,7 +18,7 @@ from pyiso4.ltwa import Abbreviate, Pattern
 from pyiso4.prefix_tree import PrefixTree
 
 from stepup.core.hash import compute_file_digest
-from stepup.core.path import Path
+from stepup.core.path import Path, lower_suffix
 
 from .bibparser import format_bib, parse_bib
 
@@ -142,7 +142,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return RETURN_CODE_BROKEN
 
     if args.aux is not None:
-        if not args.aux.endswith(".aux"):
+        if lower_suffix(args.aux) != ".aux":
             print("    ❌ Aux file has no extension .aux:", args.aux)
             return RETURN_CODE_BROKEN
         print("📂 Load", args.aux)

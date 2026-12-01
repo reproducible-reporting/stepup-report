@@ -38,6 +38,14 @@ def test_raster_png_single(path_tmp: Path):
         assert png[0].rect.width == 100
 
 
+def test_raster_png_suffix_any_case(path_tmp: Path):
+    path_pdf = path_tmp / "Doc.PDF"
+    make_pdf(path_pdf, 1)
+    path_png = path_tmp / "Doc.PNG"
+    assert raster_png(path_pdf, path_png, 72) == [path_png]
+    assert path_png.read_bytes().startswith(b"\x89PNG")
+
+
 def test_raster_png_placeholders(path_tmp: Path):
     path_pdf = path_tmp / "doc.pdf"
     make_pdf(path_pdf, 10)

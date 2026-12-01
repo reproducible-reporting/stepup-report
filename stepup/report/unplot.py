@@ -76,18 +76,18 @@ def load_pixel_data_svg(filename: str) -> tuple[list[Axis], dict[str, NDArray]]:
     """
     px_curves = {}
     axes = []
-    parser = iterparse(filename, events=("start",))
-    for event, elem in parser:
-        if event == "start":
-            tag = elem.tag.rpartition("}")[2]
-            if tag == "path":
-                if "axis" in elem.attrib:
-                    axes.append(parse_axis(elem))
-                elif "data" in elem.attrib:
-                    label = elem.attrib["data"]
-                    px_curve = parse_curve(elem)
-                    px_curves[label] = px_curve
-        elem.clear()
+    with open(filename, "rb") as fh:
+        for event, elem in iterparse(fh, events=("start",)):
+            if event == "start":
+                tag = elem.tag.rpartition("}")[2]
+                if tag == "path":
+                    if "axis" in elem.attrib:
+                        axes.append(parse_axis(elem))
+                    elif "data" in elem.attrib:
+                        label = elem.attrib["data"]
+                        px_curve = parse_curve(elem)
+                        px_curves[label] = px_curve
+            elem.clear()
 
     if len(axes) != 2:
         raise ValueError(f"Expecting two axes, got {len(axes)}")

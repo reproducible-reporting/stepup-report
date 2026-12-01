@@ -8,6 +8,8 @@ from collections.abc import Sequence
 
 import pymupdf
 
+from stepup.core.path import lower_suffix
+
 __all__ = ("add_notes_pdf", "main")
 
 
@@ -32,7 +34,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def add_notes_pdf(path_src: str, path_notes: str, path_dst: str):
     """Insert notes pages at every even page."""
     for path_pdf in path_src, path_notes, path_dst:
-        if not path_pdf.endswith(".pdf"):
+        if lower_suffix(path_pdf) != ".pdf":
             raise ValueError(f"All arguments must have a `.pdf` extension, got: {path_pdf}")
     src = pymupdf.open(path_src)
     # See https://github.com/pymupdf/PyMuPDF/issues/3635
