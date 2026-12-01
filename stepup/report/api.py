@@ -56,10 +56,11 @@ def add_notes_pdf(
     path_notes
         A single-page PDF document with a page suitable for taking notes.
     dest
-        The output PDF with notes pages inserted, or a directory with a trailing slash.
-        In a directory, the output has the same name as `path_pdf`.
+        Output destination: a directory with a trailing slash, or a file.
+        In a directory, the output has the name of `path_pdf`.
+        A file must have the extension `.pdf`.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -119,12 +120,12 @@ def cat_pdf(
     paths_pdf
         The input PDF files.
     dest
-        The concatenated PDF.
+        Output file, which must have the extension `.pdf`.
     insert_blank
-        Insert a blank page after a PDF with an odd number of pages.
-        The last page of each PDF is used to determine the size of the added blank page.
+        When `True`, a blank page is inserted after a PDF with an odd number of pages.
+        The last page of each PDF determines the size of the blank page after it.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -186,7 +187,7 @@ def check_hrefs(
     path_src
         The source Markdown, HTML or PDF to check.
     path_config
-        The configuration file.
+        The YAML configuration file for the `sr-check-hrefs` script.
         Defaults to `${STEPUP_REPORT_CHECK_HREFS_CONFIG}` variable
         or `check_hrefs.yaml` if it is not set.
     resources
@@ -238,15 +239,15 @@ def compile_latex(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    """Create a step for the compilation of a LaTeX source.
+    """Compile a LaTeX source to PDF.
 
     Parameters
     ----------
     path_tex
         The main tex source file.
     run_bibtex
-        By default, when bib files are used, BibTeX is invoked.
-        This can be overruled by setting this argument to False,
+        When `True`, BibTeX runs if the document uses bib files.
+        When `False`, BibTeX never runs,
         which is useful when recompiling sources with fixed bbl files.
     maxrep
         The maximum number of repetitions of the LaTeX command
@@ -279,7 +280,7 @@ def compile_latex(
         Pass it to `make_inventory()` of StepUp Data to archive these files,
         e.g. to send the sources of the document to a journal.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -366,7 +367,7 @@ def compile_tectonic(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    """Create a step for the compilation of a LaTeX source with Tectonic.
+    """Compile a LaTeX source to PDF with Tectonic.
 
     !!! warning
 
@@ -380,21 +381,22 @@ def compile_tectonic(
     path_tex
         The main LaTeX source file.
     dest
-        Output directory, with a trailing slash.
-        If `None`, the PDF is written in the directory of the LaTeX source.
+        Output destination: `None` or a directory with a trailing slash.
+        When `None`, the PDF is written next to `path_tex`, with the extension `.pdf`.
+        In a directory, the PDF has the name of `path_tex`, with the extension `.pdf`.
     workdir
-        The working directory where the LaTeX command must be executed.
+        The working directory where Tectonic must be executed.
     tectonic
         Path to the Tectonic executable.
         Defaults to `${STEPUP_REPORT_TECTONIC}` variable or `tectonic` if the variable is unset.
     keep_deps
-        If `True`, the dependency file is kept after the compilation.
-        When not set, the `sr-compile-tectonic` command will use the value
-        of the environment variable `STEPUP_REPORT_TECTONIC_KEEP_DEPS` or default to `False`
-        if the variable is not defined.
+        When `True`, the dependency file is kept after the compilation.
+        When `None`, the `sr-compile-tectonic` command uses the boolean value
+        of `${STEPUP_REPORT_TECTONIC_KEEP_DEPS}`, or `False` if the variable is not defined.
     tectonic_args
-        Additional arguments for tectonic.
-        The defaults is `${STEPUP_REPORT_TECTONIC_ARGS}`, if the environment variable is defined.
+        Additional arguments for Tectonic.
+        The default is `${STEPUP_REPORT_TECTONIC_ARGS}`, split like a shell command,
+        if the variable is defined.
     path_step_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -405,7 +407,7 @@ def compile_tectonic(
         Pass it to `make_inventory()` of StepUp Data to archive these files,
         e.g. to send the sources of the document to a journal.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -490,7 +492,7 @@ def compile_typst(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    """Create a step for the compilation of a Typst source.
+    """Compile a Typst source to PDF, SVG, PNG or HTML.
 
     !!! warning
 
@@ -507,15 +509,19 @@ def compile_typst(
     Parameters
     ----------
     path_typ
-        The main typst source file.
+        The main Typst source file.
     dest
-        Output destination: `None`, a directory or a file.
-        For SVG and PNG outputs, this argument must be specified with the desired extension.
-        If the output contains any of `{p}`, `{0p}` or `{t}`, the output paths are not
-        known a priori and will be amended.
+        Output destination: `None`, a directory with a trailing slash, or a file.
+        When `None`, the output is written next to `path_typ`, with the extension `.pdf`.
+        In a directory, the output has the name of `path_typ`, with the extension `.pdf`.
+        A file must have the extension `.pdf`, `.svg`, `.png` or `.html`,
+        which selects the output format.
+        When the name of the file contains any of `{p}`, `{0p}` or `{t}`,
+        the output paths are only known when the step runs,
+        so they are amended as outputs of the step.
     inp
-        Additional files that are inputs to the typst source, e.g. images or other typst files.
-        Note that these dependencies are detected automatically after the typst compilation,
+        Additional files that are inputs to the Typst source, e.g. images or other Typst files.
+        Note that these dependencies are detected automatically after the Typst compilation,
         so specifying them here is optional and only improves scheduling efficiency
         when these inputs are the outputs of other steps.
     sysinp
@@ -529,19 +535,20 @@ def compile_typst(
     resolution
         The resolution of the bitmap in dots per inch (dpi),
         only relevant for PNG output.
+        The default is `${STEPUP_REPORT_TYPST_RESOLUTION}` or 144 if the variable is not set.
     workdir
-        The working directory where the LaTeX command must be executed.
+        The working directory where Typst must be executed.
     typst
         Path to the Typst executable.
         Defaults to `${STEPUP_REPORT_TYPST}` variable or `typst` if the variable is unset.
     keep_deps
-        If `True`, the dependency file is kept after the compilation.
-        When not set, the `sr-compile-typst` command will use the value
-        of the environment variable `STEPUP_REPORT_TYPST_KEEP_DEPS` or default to `False`
-        if the variable is not defined.
+        When `True`, the dependency file is kept after the compilation.
+        When `None`, the `sr-compile-typst` command uses the boolean value
+        of `${STEPUP_REPORT_TYPST_KEEP_DEPS}`, or `False` if the variable is not defined.
     typst_args
-        Additional arguments for typst.
-        The defaults is `${STEPUP_REPORT_TYPST_ARGS}`, if the environment variable is defined.
+        Additional arguments for Typst.
+        The default is `${STEPUP_REPORT_TYPST_ARGS}`, split like a shell command,
+        if the variable is defined.
     path_step_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -552,7 +559,7 @@ def compile_typst(
         Pass it to `make_inventory()` of StepUp Data to archive these files,
         e.g. to send the sources of the document to a journal.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -664,8 +671,10 @@ def convert_inkscape(
         The input SVG figure.
         It may contain `<image>` tags referring to other files included in the figure.
     dest
-        Output destination: `None`, a directory or a file.
-        The output is a PDF file, unless `dest` is a file with extension `.png`.
+        Output destination: `None`, a directory with a trailing slash, or a file.
+        When `None`, the output is written next to `path_svg`, with the extension `.pdf`.
+        In a directory, the output has the name of `path_svg`, with the extension `.pdf`.
+        A file must have the extension `.pdf` or `.png`, which selects the output format.
     inkscape
         The path to the inkscape executable.
         Defaults to `${STEPUP_REPORT_INKSCAPE}` variable or `inkscape` if the variable is unset.
@@ -681,7 +690,7 @@ def convert_inkscape(
         The file is an output of the step, but it does not list itself.
         Pass it to `make_inventory()` of StepUp Data to archive these files.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -746,22 +755,24 @@ def convert_markdown(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    """Convert a markdown to HTML.
+    """Convert a Markdown file to HTML.
 
     Parameters
     ----------
     path_md
-        The markdown input file.
+        The Markdown input file.
     dest
-        Output destination: `None`, a directory or a file.
+        Output destination: `None`, a directory with a trailing slash, or a file.
+        When `None`, the output is written next to `path_md`, with the extension `.html`.
+        In a directory, the output has the name of `path_md`, with the extension `.html`.
+        A file must have the extension `.html`.
     paths_css
-        Path or multiple paths of a local CSS file, or a list of multiple such paths,
-        to be included in the HTML header.
-        Note that one may also specify CSS file in the markdown header.
+        One local CSS file, or a list of such files, to be included in the HTML header.
+        Note that one may also specify CSS files in the Markdown header.
         Defaults to `${STEPUP_REPORT_MARKDOWN_CSS}` if the variable is set,
         which is interpreted as a list of files separated by `:`, or by `;` on Windows.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -818,7 +829,7 @@ def convert_weasyprint(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    """Convert a HTML document to PDF with WeasyPrint.
+    """Convert an HTML document to PDF with WeasyPrint.
 
     WeasyPrint is not installed with StepUp Report.
     See the installation instructions for how to install it.
@@ -828,7 +839,10 @@ def convert_weasyprint(
     path_html
         The HTML input file.
     dest
-        Output destination: `None`, a directory or a file.
+        Output destination: `None`, a directory with a trailing slash, or a file.
+        When `None`, the output is written next to `path_html`, with the extension `.pdf`.
+        In a directory, the output has the name of `path_html`, with the extension `.pdf`.
+        A file must have the extension `.pdf`.
     weasyprint
         The path to the weasyprint executable.
         Defaults to `${STEPUP_REPORT_WEASYPRINT}` variable or `weasyprint` if the variable is unset.
@@ -839,7 +853,7 @@ def convert_weasyprint(
         The file is an output of the step, but it does not list itself.
         Pass it to `make_inventory()` of StepUp Data to archive these files.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -899,7 +913,7 @@ def diff_latex(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    r"""Create a step to run latexdiff.
+    r"""Mark up the differences between two LaTeX sources with latexdiff.
 
     Parameters
     ----------
@@ -908,11 +922,11 @@ def diff_latex(
     path_new
         The new tex or bbl source.
     dest
-        The diff output tex or bbl, or a directory with a trailing slash.
-        In a directory, the output has the same name as `path_new`.
-        A file must have the same extension as `path_new`.
+        Output destination: a directory with a trailing slash, or a file.
+        In a directory, the output has the name of `path_new`.
+        A file must have the extension of `path_new`.
     latexdiff
-        Path of the latexdiff  executable.
+        Path of the latexdiff executable.
         Defaults to `${STEPUP_REPORT_LATEXDIFF}` variable or `latexdiff` if the variable is unset.
     latexdiff_args
         Additional arguments for latexdiff.
@@ -926,7 +940,7 @@ def diff_latex(
 
         The option `--no-label` is always added because it is needed to make the file reproducible.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -994,11 +1008,12 @@ def flatten_latex(
     path_tex
         The main tex file to be converted.
     dest
-        Output destination: `None`, a directory or a file.
-        When `None`, the output is `{stem}-flat.tex` in the directory of `path_tex`.
-        In a directory, the output has the same name as `path_tex`.
+        Output destination: `None`, a directory with a trailing slash, or a file.
+        When `None`, the output is `{stem}-flat.tex` next to `path_tex`.
+        In a directory, the output has the name of `path_tex`.
+        A file must have the extension `.tex`.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -1062,8 +1077,9 @@ def nup_pdf(
     path_pdf
         The original PDF document (with normal pages).
     dest
-        The output PDF (with multiple pages per sheet), or a directory with a trailing slash.
-        In a directory, the output has the same name as `path_pdf`.
+        Output destination: a directory with a trailing slash, or a file.
+        In a directory, the output has the name of `path_pdf`.
+        A file must have the extension `.pdf`.
     nrow
         The number of rows on each output sheet.
         The default is `${STEPUP_REPORT_NUP_NROW}` or 2 if the variable is not set.
@@ -1077,7 +1093,7 @@ def nup_pdf(
         The output page format.
         The default is `${STEPUP_REPORT_NUP_PAGE_FORMAT}` or A4-L if the variable is not set.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -1145,9 +1161,9 @@ def raster_pdf(
     path_pdf
         The input PDF file.
     dest
-        A directory with a trailing slash or a file.
-        In a directory, the output is a PDF with the same name as `path_pdf`.
-        The output is a PDF file, unless `dest` is a file with extension `.png`.
+        Output destination: a directory with a trailing slash, or a file.
+        In a directory, the output is a PDF with the name of `path_pdf`.
+        A file must have the extension `.pdf` or `.png`, which selects the output format.
         A PNG file is written for every page,
         and its name may contain the placeholders `{p}` (the page number),
         `{0p}` (the page number padded with zeros) and `{t}` (the number of pages),
@@ -1164,7 +1180,7 @@ def raster_pdf(
         The default value is taken from `${STEPUP_REPORT_RASTER_QUALITY}`
         or 50 if the variable is not set.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -1236,19 +1252,21 @@ def sanitize_bibtex(
     path_bib
         Path to the BibTeX file to be sanitized.
     dest
-        If given, the cleaned-up BibTeX file is written to this file,
-        or to a file with the same name in this directory, when it has a trailing slash.
-        You can manually copy it back to the original if you approve of the cleanup.
-        If not given, the original BibTeX file is overwritten when it needs a cleanup,
+        Output destination: `None`, a directory with a trailing slash, or a file.
+        When `None`, the original BibTeX file is overwritten when it needs a cleanup,
         which will drain the scheduler.
         You then check if the updated version is correct and rerun the build to approve.
+        In a directory, the cleaned-up BibTeX file has the name of `path_bib`.
+        A file must have the extension `.bib`.
+        With a directory or a file, you can manually copy the cleaned-up file
+        back to the original if you approve of the cleanup.
     path_aux
         Path to the LaTeX aux file, if any.
         This is used to detect unused or missing citations.
     path_config
         The YAML configuration file for the `sr-bibsane` script.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -1323,9 +1341,12 @@ def unplot(
     path_svg
         The SVG file with paths to be converted back.
     dest
-        An output directory or file.
+        Output destination: `None`, a directory with a trailing slash, or a file.
+        When `None`, the output is written next to `path_svg`, with the extension `.json`.
+        In a directory, the output has the name of `path_svg`, with the extension `.json`.
+        A file must have the extension `.json`.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
