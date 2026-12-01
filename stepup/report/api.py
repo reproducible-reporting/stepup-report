@@ -739,8 +739,8 @@ def convert_inkscape(
         The Inkscape executable, looked up in `PATH` unless it is a path.
         The default is `${STEPUP_REPORT_INKSCAPE}`, or `inkscape` when the variable is not set.
     inkscape_args
-        Additional arguments to pass to inkscape,
-        e.g. `"-T"` or `["-T"]` to convert text to glyphs in PDFs.
+        Additional arguments for Inkscape,
+        e.g. `"-T"` or `["-T"]` to convert text to paths.
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a collection, each item is one argument.
