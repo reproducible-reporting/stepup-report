@@ -33,6 +33,7 @@ step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
            using_env = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_BIBTEX [dynamic]
                      = STEPUP_REPORT_LATEX [dynamic]
+                     = STEPUP_REPORT_LATEX_MAXREP [dynamic]
              creator   step:./plan.py
               source   file:paper.tex
               source   file:references.bib [dynamic]

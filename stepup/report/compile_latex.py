@@ -10,11 +10,13 @@ from collections.abc import Callable, Sequence
 from typing import NoReturn
 
 from stepup.core.api import amend, get_amended_info, getenv
+from stepup.core.converters import positive_int
 from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
     console_script,
+    convert_env_var,
     filter_dependencies,
     run_subprocess,
     write_step_info,
@@ -22,7 +24,7 @@ from stepup.core.extapi import (
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, check_extension
 
-from .arguments import DEFAULT_MAXREP, check_positive, getenv_split_args, split_args
+from .arguments import check_positive, getenv_split_args, split_args
 from .bibtex_log import parse_bibtex_log
 from .latex_deps import scan_latex_deps
 from .latex_log import ErrorInfo, parse_latex_log
@@ -37,6 +39,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     check_input_file(args.tex, "tex")
     if args.info is not None:
         check_in_step("--info")
+    if args.maxrep is None:
+        args.maxrep = convert_env_var("STEPUP_REPORT_LATEX_MAXREP", "5", positive_int)
     if args.latex is None:
         args.latex = getenv("STEPUP_REPORT_LATEX", "pdflatex")
     if args.latex_args is None:
@@ -196,12 +200,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--maxrep",
-        default=DEFAULT_MAXREP,
         type=int,
         help="The maximum number of LaTeX runs until the aux file stops changing, "
         "not counting the run before BibTeX. "
         "The step fails when the aux file still changes after these runs. "
-        f"The default is {DEFAULT_MAXREP}.",
+        "The default is ${STEPUP_REPORT_LATEX_MAXREP}, or 5 when the variable is not set.",
     )
     parser.add_argument(
         "--latex",

@@ -357,13 +357,21 @@ def test_compile_typst_out(run_calls: list[RunCall], dest: str | None, path_out:
 def test_compile_latex_without_step_info(run_calls: list[RunCall]):
     compile_latex("paper.tex")
     (call,) = run_calls
-    assert "--info" not in call.command
+    assert call.command == "sr-compile-latex paper.tex"
     assert call.kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls"]
     args = parse_call(call)
     assert args.tex == "paper.tex"
     assert args.run_bibtex
-    assert args.maxrep == 5
+    assert args.maxrep is None
     assert args.info is None
+
+
+def test_compile_latex_maxrep_explicit_default(run_calls: list[RunCall]):
+    # An explicit value overrides the variable, also when it equals the built-in default.
+    compile_latex("paper.tex", maxrep=5)
+    (call,) = run_calls
+    assert call.command == "sr-compile-latex paper.tex --maxrep=5"
+    assert parse_call(call).maxrep == 5
 
 
 def test_compile_latex_options(run_calls: list[RunCall]):

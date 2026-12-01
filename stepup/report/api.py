@@ -17,7 +17,6 @@ from stepup.core.path import (
 from stepup.core.stepinfo import StepInfo
 
 from .arguments import (
-    DEFAULT_MAXREP,
     check_non_negative,
     check_positive,
     format_sysinp,
@@ -240,7 +239,7 @@ def compile_latex(
     inp: StrPath | Iterable[StrPath] = (),
     workdir: StrPath = ".",
     run_bibtex: bool = True,
-    maxrep: int = DEFAULT_MAXREP,
+    maxrep: int | None = None,
     latex: StrPath | None = None,
     bibtex: StrPath | None = None,
     latex_args: str | Collection[str] | None = None,
@@ -274,6 +273,7 @@ def compile_latex(
         The maximum number of LaTeX runs until the aux file stops changing,
         not counting the run before BibTeX.
         The step fails when the aux file still changes after these runs.
+        The default is `${STEPUP_REPORT_LATEX_MAXREP}`, or `5` when the variable is not set.
     latex
         The LaTeX executable, looked up in `PATH` unless it is a path.
         Note that only PDF-producing LaTeX compilers are supported:
@@ -370,7 +370,7 @@ def compile_latex(
     paths_out = [path_pdf, f"{stem}.aux", f"{stem}.fls"]
     if not run_bibtex:
         parts.append("--no-run-bibtex")
-    if maxrep != DEFAULT_MAXREP:
+    if maxrep is not None:
         parts.append(f"--maxrep={maxrep}")
     if latex is not None:
         parts.append(f"--latex={shq(latex)}")

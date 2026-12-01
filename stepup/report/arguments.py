@@ -23,7 +23,6 @@ from stepup.core.path import (
 )
 
 __all__ = (
-    "DEFAULT_MAXREP",
     "check_non_negative",
     "check_positive",
     "check_sysinp",
@@ -34,9 +33,6 @@ __all__ = (
     "split_args",
 )
 
-
-DEFAULT_MAXREP = 5
-"""The default maximum number of repetitions of the LaTeX command."""
 
 PAGE_PLACEHOLDERS = ("{p}", "{0p}", "{t}")
 """Placeholders in the output path of a document, to write one file for each page.

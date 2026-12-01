@@ -38,6 +38,13 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   to declare inputs that are built by other steps before the compilation runs.
   For `convert_weasyprint()`, it also declares the files that WeasyPrint reads
   because of `weasyprint_args`, e.g. a style sheet given with `--stylesheet`.
+- The maximum number of LaTeX runs of `compile_latex()` and `sr-compile-latex`
+  defaults to the new variable `STEPUP_REPORT_LATEX_MAXREP`, or `5` when it is not set,
+  as the other numeric options of StepUp Report take their default from a variable.
+  The argument `maxrep` of `compile_latex()` defaults to `None`,
+  and an explicit value, including `5`, adds `--maxrep` to the command,
+  so that it overrides the variable.
+  Steps with an explicit `maxrep=5` therefore run again once.
 
 ### Changed
 

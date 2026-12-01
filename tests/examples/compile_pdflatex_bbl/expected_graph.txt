@@ -33,6 +33,7 @@ step:sr-compile-latex paper.tex --no-run-bibtex --info=current_step_info.json
            using_env = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_LATEX [dynamic]
                      = STEPUP_REPORT_LATEX_ARGS [dynamic]
+                     = STEPUP_REPORT_LATEX_MAXREP [dynamic]
              creator   step:./plan.py
               source   file:paper.bbl [dynamic]
               source   file:paper.tex
