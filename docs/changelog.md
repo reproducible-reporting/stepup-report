@@ -224,6 +224,10 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   `compile_typst()` leaves `resolution` out of the command unless the output is a PNG,
   so the steps of `compile_typst()` with `resolution` and another output format run again once.
   The value of an ignored option is still checked, e.g. `resolution=0` is always an error.
+- `compile_typst()` and `sr-compile-typst` reject page placeholders
+  in the name of a PDF or HTML file, e.g. `doc-{p}.pdf`,
+  for which Typst writes a single file with the braces in its name.
+  Placeholders remain allowed in the name of an SVG or PNG file.
 - **Breaking:** `compile_typst()` raises a `StepUpError` for a key of `sysinp` that is not a string
   and for a value of `sysinp` that is not a `str`, `int`, `float` or path,
   instead of silently ignoring that item.

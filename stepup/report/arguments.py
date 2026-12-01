@@ -13,17 +13,19 @@ from collections.abc import Collection, Mapping
 from typing import Any
 
 from stepup.core.api import getenv
-from stepup.core.exceptions import ConfigError, StepUpError
+from stepup.core.exceptions import ConfigError, PathError, StepUpError
 from stepup.core.path import (
     Path,
     StrPath,
     coerce_path,
     coerce_str,
+    lower_extension,
     make_path_out,
 )
 
 __all__ = (
     "check_non_negative",
+    "check_page_placeholders",
     "check_positive",
     "check_sysinp",
     "format_sysinp",
@@ -231,6 +233,28 @@ def has_page_placeholder(path_out: str) -> bool:
     The names of the files written to such a path are only known when the step runs.
     """
     return any(placeholder in path_out for placeholder in PAGE_PLACEHOLDERS)
+
+
+def check_page_placeholders(path_out: str, name: str):
+    """Raise a `PathError` when page placeholders are used in a file that is not SVG or PNG.
+
+    Parameters
+    ----------
+    path_out
+        The output file to check.
+    name
+        The name of the argument or option, used in the error message.
+
+    Raises
+    ------
+    PathError
+        When `path_out` contains one of the `PAGE_PLACEHOLDERS`
+        but has neither the extension `.svg` nor `.png`.
+    """
+    if has_page_placeholder(path_out) and lower_extension(path_out) not in (".svg", ".png"):
+        raise PathError(
+            f"`{name}` may only contain page placeholders for an SVG or PNG file, got {path_out}."
+        )
 
 
 def make_path_out_flat(

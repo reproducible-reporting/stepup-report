@@ -18,6 +18,7 @@ from stepup.core.stepinfo import StepInfo
 
 from .arguments import (
     check_non_negative,
+    check_page_placeholders,
     check_positive,
     format_sysinp,
     has_page_placeholder,
@@ -577,8 +578,10 @@ def compile_typst(
         with the extension `.pdf`.
         A file must have the extension `.pdf`, `.svg`, `.png` or `.html`,
         which selects the output format.
-        When the name of the file contains any of `{p}`, `{0p}` or `{t}`,
-        the output paths are only known when the step runs,
+        The name of an SVG or PNG file may contain the placeholders `{p}` (the page number),
+        `{0p}` (the page number padded with zeros) and `{t}` (the number of pages).
+        One of `{p}` and `{0p}` is required when the document has more than one page.
+        With placeholders, the names of the output files are only known when the step runs,
         so they are amended as outputs of the step.
     inp
         Additional files that are inputs to the Typst source, e.g. images or other Typst files.
@@ -641,7 +644,8 @@ def compile_typst(
     ------
     PathError
         When `path_typ` does not have the extension `.typ`,
-        or when `dest` is a file without the extension `.pdf`, `.svg`, `.png` or `.html`.
+        when `dest` is a file without the extension `.pdf`, `.svg`, `.png` or `.html`,
+        or when the name of a PDF or HTML file contains a page placeholder.
     StepUpError
         When `resolution` is not strictly positive,
         when `sysinp` is not a mapping,
@@ -664,6 +668,7 @@ def compile_typst(
         su_path_info = subs_env(path_info, su_workdir)
     check_extension(su_path_typ, ".typ", "path_typ")
     path_out = make_path_out(su_path_typ, su_dest, ".pdf", [".svg", ".png", ".html"])
+    check_page_placeholders(path_out, "dest")
     check_positive(resolution, "resolution")
 
     stem = su_path_typ[:-4]

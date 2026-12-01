@@ -756,6 +756,8 @@ def test_suffix_any_case(run_calls: list[RunCall], func, args: tuple):
         pytest.param(compile_latex, ("paper.typ",), {}, id="compile_latex"),
         pytest.param(compile_tectonic, ("paper.typ",), {}, id="compile_tectonic"),
         pytest.param(compile_typst, ("paper.tex",), {}, id="compile_typst"),
+        pytest.param(compile_typst, ("doc.typ", "doc-{p}.pdf"), {}, id="typst_pdf_placeholder"),
+        pytest.param(compile_typst, ("doc.typ", "doc-{t}.html"), {}, id="typst_html_placeholder"),
         pytest.param(compile_typst, ("paper.typ", "paper.jpg"), {}, id="compile_typst_dest"),
         pytest.param(convert_inkscape, ("fig.pdf",), {}, id="convert_inkscape"),
         pytest.param(convert_markdown, ("doc.txt",), {}, id="convert_markdown"),

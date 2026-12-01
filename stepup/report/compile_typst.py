@@ -31,6 +31,7 @@ from stepup.core.extapi import (
 from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
 from .arguments import (
+    check_page_placeholders,
     check_positive,
     check_sysinp,
     getenv_split_args,
@@ -139,7 +140,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "with the extension .pdf. "
         "A file must have the extension .pdf, .svg, .png or .html, "
         "which selects the output format. "
-        "The name of an SVG or PNG file may contain the page placeholders {p}, {0p} and {t}.",
+        "The name of an SVG or PNG file may contain the page placeholders {p}, {0p} and {t}, "
+        "and it must contain {p} or {0p} when the document has more than one page.",
     )
     parser.add_argument(
         "--sysinp",
@@ -194,6 +196,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(
             args.typ, args.dest, ".pdf", [".svg", ".png", ".html"], reject_existing_dir=True
         )
+        check_page_placeholders(args.path_out, "dest")
         check_positive(args.resolution, "--resolution")
         for keyval in args.sysinp:
             key, sep, value = keyval.partition("=")

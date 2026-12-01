@@ -170,6 +170,15 @@ def test_compile_typst_sysinp_invalid(keyval: str, message: str, capsys: pytest.
     assert message in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("dest", ["doc-{p}.pdf", "doc-{0p}.html", "doc-{t}.PDF"])
+def test_compile_typst_placeholder_not_svg_png(dest: str, capsys: pytest.CaptureFixture):
+    with pytest.raises(SystemExit) as excinfo:
+        parse_args("compile_typst", ["doc.typ", dest])
+    assert excinfo.value.code == 2
+    message = f"`dest` may only contain page placeholders for an SVG or PNG file, got {dest}."
+    assert message in capsys.readouterr().err
+
+
 def test_compile_typst_sysinp_key():
     args = parse_args("compile_typst", ["doc.typ", "--sysinp", "a-b=x=y", "two words="])
     assert args.sysinp == ["a-b=x=y", "two words="]
