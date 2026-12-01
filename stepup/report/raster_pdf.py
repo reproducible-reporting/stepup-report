@@ -20,8 +20,8 @@ from .arguments import check_raster_args, getenv_positive_int, has_page_placehol
 __all__ = ("main",)
 
 
-def main(argv: Sequence[str] | None = None):
-    """Main program."""
+def main(argv: Sequence[str] | None = None) -> None:
+    """Run the `sr-raster-pdf` console script."""
     args = parse_args(argv)
     if args.resolution is None:
         args.resolution = getenv_positive_int("STEPUP_REPORT_RASTER_RESOLUTION", "100")
@@ -33,11 +33,10 @@ def main(argv: Sequence[str] | None = None):
         if args.quality is None:
             args.quality = getenv_positive_int("STEPUP_REPORT_RASTER_QUALITY", "50")
         raster_pdf(args.pdf, args.path_out, args.resolution, args.quality)
-    return 0
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments.
+    """Parse and check the command-line arguments of `sr-raster-pdf`.
 
     Returns
     -------

@@ -17,8 +17,8 @@ from .arguments import check_positive, getenv_positive_int
 __all__ = ("main",)
 
 
-def main(argv: Sequence[str] | None = None):
-    """Main program."""
+def main(argv: Sequence[str] | None = None) -> None:
+    """Run the `sr-nup-pdf` console script."""
     args = parse_args(argv)
     if args.nrow is None:
         args.nrow = getenv_positive_int("STEPUP_REPORT_NUP_NROW", "2")
@@ -32,7 +32,7 @@ def main(argv: Sequence[str] | None = None):
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments.
+    """Parse and check the command-line arguments of `sr-nup-pdf`.
 
     Returns
     -------

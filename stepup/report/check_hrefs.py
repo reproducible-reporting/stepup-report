@@ -21,8 +21,8 @@ from stepup.core.path import Path, check_suffix
 __all__ = ("main",)
 
 
-def main(argv: Sequence[str] | None = None):
-    """Main program."""
+def main(argv: Sequence[str] | None = None) -> None:
+    """Run the `sr-check-hrefs` console script."""
     args = parse_args(argv)
     if args.config is None:
         args.config = getenv("STEPUP_REPORT_CHECK_HREFS_CONFIG", "check_hrefs.yaml", back=True)
@@ -34,7 +34,7 @@ def main(argv: Sequence[str] | None = None):
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments."""
+    """Parse and check the command-line arguments of `sr-check-hrefs`."""
     parser = argparse.ArgumentParser(
         prog="sr-check-hrefs", description="Check hyper references Markdown, HTML or PDF files."
     )

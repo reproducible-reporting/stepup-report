@@ -14,14 +14,14 @@ from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 __all__ = ("main",)
 
 
-def main(argv: Sequence[str] | None = None):
-    """Main program."""
+def main(argv: Sequence[str] | None = None) -> None:
+    """Run the `sr-add-notes-pdf` console script."""
     args = parse_args(argv)
     add_notes_pdf(args.pdf, args.notes, args.path_out)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments.
+    """Parse and check the command-line arguments of `sr-add-notes-pdf`.
 
     Returns
     -------

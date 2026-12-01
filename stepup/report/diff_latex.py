@@ -24,8 +24,8 @@ DEFAULT_LATEXDIFF_ARGS = (
 """The extra arguments for latexdiff when `${STEPUP_REPORT_LATEXDIFF_ARGS}` is not set."""
 
 
-def main(argv: Sequence[str] | None = None):
-    """Main program."""
+def main(argv: Sequence[str] | None = None) -> None:
+    """Run the `sr-diff-latex` console script."""
     args = parse_args(argv)
     if args.latexdiff is None:
         args.latexdiff = getenv("STEPUP_REPORT_LATEXDIFF", "latexdiff")
@@ -41,7 +41,7 @@ def main(argv: Sequence[str] | None = None):
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments.
+    """Parse and check the command-line arguments of `sr-diff-latex`.
 
     Returns
     -------

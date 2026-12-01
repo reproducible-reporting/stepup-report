@@ -19,21 +19,21 @@ from .step_info import write_step_info
 __all__ = ("main",)
 
 
-def main(argv: Sequence[str] | None = None):
-    """Main program."""
+def main(argv: Sequence[str] | None = None) -> None:
+    """Run the `sr-convert-weasyprint` console script."""
     args = parse_args(argv)
     if args.weasyprint is None:
         args.weasyprint = getenv("STEPUP_REPORT_WEASYPRINT", "weasyprint")
     inp_paths = search_html_deps(args.html)
     amend(inp=inp_paths)
-    popenargs = [args.weasyprint, args.html, args.path_out]
-    run_subprocess(shlex.join(popenargs))
+    words = [args.weasyprint, args.html, args.path_out]
+    run_subprocess(shlex.join(words))
     if args.step_info is not None:
         write_step_info(args.step_info)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments.
+    """Parse and check the command-line arguments of `sr-convert-weasyprint`.
 
     Returns
     -------

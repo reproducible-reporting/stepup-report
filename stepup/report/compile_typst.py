@@ -34,8 +34,8 @@ from .step_info import write_step_info
 __all__ = ("main",)
 
 
-def main(argv: Sequence[str] | None = None):
-    """Main program."""
+def main(argv: Sequence[str] | None = None) -> None:
+    """Run the `sr-compile-typst` console script."""
     args = parse_args(argv)
 
     suffix = lower_suffix(args.path_out)
@@ -106,7 +106,7 @@ def main(argv: Sequence[str] | None = None):
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments.
+    """Parse and check the command-line arguments of `sr-compile-typst`.
 
     Returns
     -------

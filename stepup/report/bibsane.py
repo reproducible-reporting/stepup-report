@@ -122,7 +122,16 @@ RETURN_CODE_BROKEN = 2
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Main program."""
+    """Run the `sr-sanitize-bibtex` console script.
+
+    Returns
+    -------
+    returncode
+        Zero when a file cleaned up in place needs no changes,
+        or when the cleaned file given by `dest` is written or already up to date.
+        One when the file cleaned up in place was changed, so that it can be checked.
+        Two when problems remain that must be fixed by hand, in which case nothing is written.
+    """
     args = parse_args(argv)
 
     print("📂 Load", args.bib)
@@ -222,7 +231,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments.
+    """Parse and check the command-line arguments of `sr-sanitize-bibtex`.
 
     Returns
     -------

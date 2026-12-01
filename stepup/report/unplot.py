@@ -20,8 +20,8 @@ from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 __all__ = ("main",)
 
 
-def main(argv: Sequence[str] | None = None):
-    """Main program."""
+def main(argv: Sequence[str] | None = None) -> None:
+    """Run the `sr-unplot` console script."""
     args = parse_args(argv)
     axes, px_curves = load_pixel_data_svg(args.svg)
     data = {
@@ -36,7 +36,7 @@ def main(argv: Sequence[str] | None = None):
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments.
+    """Parse and check the command-line arguments of `sr-unplot`.
 
     Returns
     -------

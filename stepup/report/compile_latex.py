@@ -23,7 +23,7 @@ __all__ = ("main",)
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    """Main program."""
+    """Run the `sr-compile-latex` console script."""
     args = parse_args(argv)
 
     workdir, fn_tex = args.tex.splitpath()
@@ -145,7 +145,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments."""
+    """Parse and check the command-line arguments of `sr-compile-latex`."""
     parser = argparse.ArgumentParser(
         prog="sr-compile-latex",
         description="Compile a LaTeX document and extract input and output info.",

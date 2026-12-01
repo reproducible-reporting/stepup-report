@@ -35,7 +35,7 @@ and the definition of `\@missingfileerror` quoted in it matches the same phrase.
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    """Main program."""
+    """Run the `sr-compile-tectonic` console script."""
     args = parse_args(argv)
 
     workdir, fn_tex = args.tex.splitpath()
@@ -130,7 +130,7 @@ def parse_makefile_rules(text: str) -> tuple[list[str], list[str]]:
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments."""
+    """Parse and check the command-line arguments of `sr-compile-tectonic`."""
     parser = argparse.ArgumentParser(
         prog="sr-compile-tectonic",
         description="Compile a LaTeX document with Tectonic and deduce input and output info.",

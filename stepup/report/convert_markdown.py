@@ -19,8 +19,8 @@ from stepup.core.render_jinja import render_jinja_str
 __all__ = ("main",)
 
 
-def main(argv: Sequence[str] | None = None):
-    """Main program."""
+def main(argv: Sequence[str] | None = None) -> None:
+    """Run the `sr-convert-markdown` console script."""
     args = parse_args(argv)
     if len(args.css) == 0:
         args.css = getenv("STEPUP_REPORT_MARKDOWN_CSS", multi=True, back=True)
@@ -32,7 +32,7 @@ def main(argv: Sequence[str] | None = None):
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments.
+    """Parse and check the command-line arguments of `sr-convert-markdown`.
 
     Returns
     -------

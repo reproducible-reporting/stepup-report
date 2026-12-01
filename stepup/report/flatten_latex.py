@@ -38,8 +38,8 @@ from .arguments import make_path_out_flat
 __all__ = ("main",)
 
 
-def main(argv: Sequence[str] | None = None):
-    """Main program."""
+def main(argv: Sequence[str] | None = None) -> None:
+    """Run the `sr-flatten-latex` console script."""
     args = parse_args(argv)
     with tempfile.TemporaryDirectory("sr-latex-flat") as tmpdir:
         tmpdir = Path(tmpdir)
@@ -54,7 +54,7 @@ def main(argv: Sequence[str] | None = None):
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments.
+    """Parse and check the command-line arguments of `sr-flatten-latex`.
 
     Returns
     -------

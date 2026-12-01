@@ -20,8 +20,8 @@ from .step_info import write_step_info
 __all__ = ("main",)
 
 
-def main(argv: Sequence[str] | None = None):
-    """Main program."""
+def main(argv: Sequence[str] | None = None) -> None:
+    """Run the `sr-convert-inkscape` console script."""
     args = parse_args(argv)
 
     path_out = args.path_out
@@ -40,8 +40,7 @@ def main(argv: Sequence[str] | None = None):
     # e.g. `fig.png` for `--export-filename=fig.PNG`,
     # so the output is renamed to the spelling that the step declares.
     path_export = Path(path_out.stripext() + suffix)
-    path_step_info = args.step_info
-    args = [
+    words = [
         "SELF_CALL=x",
         args.inkscape,
         args.svg,
@@ -49,15 +48,15 @@ def main(argv: Sequence[str] | None = None):
         f"--export-filename={path_export}",
         f"--export-type={suffix[1:]}",
     ]
-    run_subprocess(shlex.join(args))
+    run_subprocess(shlex.join(words))
     if path_export != path_out:
         path_export.replace(path_out)
-    if path_step_info is not None:
-        write_step_info(path_step_info)
+    if args.step_info is not None:
+        write_step_info(args.step_info)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments.
+    """Parse and check the command-line arguments of `sr-convert-inkscape`.
 
     Returns
     -------
