@@ -51,7 +51,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     Returns
     -------
     args
-        The arguments, with the output file derived from `dest` in `path_out`.
+        The arguments, with the output file derived from `dest` in `path_out`
+        and the words of `--weasyprint-args` in `weasyprint_args`, split like a shell command.
     """
     parser = argparse.ArgumentParser(
         prog="sr-convert-weasyprint",

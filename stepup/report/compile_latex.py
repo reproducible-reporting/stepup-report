@@ -185,7 +185,13 @@ def _report_failure(
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments of `sr-compile-latex`."""
+    """Parse and check the command-line arguments of `sr-compile-latex`.
+
+    Returns
+    -------
+    args
+        The arguments, with the words of `--latex-args` in `latex_args`, split like a shell command.
+    """
     parser = argparse.ArgumentParser(
         prog="sr-compile-latex",
         description="Compile a LaTeX source to PDF.",
@@ -220,7 +226,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--latex-args",
         metavar="ARGS",
-        help="Additional arguments for every run of LaTeX, split like a shell command. "
+        help="Additional arguments for every run of LaTeX, split like a shell command, "
+        "e.g. --latex-args=-shell-escape. "
         "A value that starts with a dash must be given as --latex-args=ARGS. "
         "The default is ${STEPUP_REPORT_LATEX_ARGS}, "
         "or no additional arguments when the variable is not set.",

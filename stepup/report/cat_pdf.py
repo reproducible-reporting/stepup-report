@@ -36,7 +36,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--insert-blank",
         help="Insert a blank page after a PDF with an odd number of pages. "
-        "The last page of each PDF is used to determine the size of the added blank page.",
+        "The last page of each PDF determines the size of the blank page after it.",
         default=False,
         action="store_true",
     )
@@ -66,7 +66,7 @@ def cat_pdf(
         The destination PDF filename.
     insert_blank
         Insert a blank page after a PDF with an odd number of pages.
-        The last page of each PDF is used to determine the size of the added blank page.
+        The last page of each PDF determines the size of the blank page after it.
     """
     for path_src in paths_src:
         check_extension(path_src, ".pdf", "paths_src")

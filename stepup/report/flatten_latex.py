@@ -83,8 +83,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         nargs="?",
         type=to_slash,
         help="Output destination: omitted, a directory with a trailing slash, or a file. "
-        "When omitted, the output is {stem}-flat.tex next to the input. "
-        "When it is a directory, the output has the name of the input. "
+        "When omitted, the output is {stem}-flat.tex next to the LaTeX source. "
+        "When it is a directory, the output has the name of the LaTeX source. "
         "A file must have the extension .tex.",
     )
     parser.add_argument(

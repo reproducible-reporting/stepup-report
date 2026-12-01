@@ -142,7 +142,7 @@ def cat_pdf(
     paths_pdf
         The input PDF files.
     dest
-        Output file, which must have the extension `.pdf`.
+        The output file, which must have the extension `.pdf`.
     insert_blank
         When `True`, a blank page is inserted after a PDF with an odd number of pages.
         The last page of each PDF determines the size of the blank page after it.
@@ -858,7 +858,7 @@ def convert_markdown(
     Parameters
     ----------
     path_md
-        The Markdown input file.
+        The input Markdown file.
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
         When `None`, the output is written next to `path_md`, with the extension `.html`.
@@ -970,7 +970,7 @@ def convert_weasyprint(
     Parameters
     ----------
     path_html
-        The HTML input file.
+        The input HTML file.
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
         When `None`, the output is written next to `path_html`, with the extension `.pdf`.
@@ -1092,7 +1092,7 @@ def diff_latex(
         The latexdiff executable, looked up in `PATH` unless it is a path.
         The default is `${STEPUP_REPORT_LATEXDIFF}`, or `latexdiff` when the variable is not set.
     latexdiff_args
-        Additional arguments for latexdiff.
+        Additional arguments for latexdiff, e.g. `--type=CFONT`.
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a collection, each item is one argument.
@@ -1559,7 +1559,7 @@ def unplot(
     Parameters
     ----------
     path_svg
-        The SVG file with paths to be converted back.
+        The SVG file with paths drawn on top of the bitmap plot.
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
         When `None`, the output is written next to `path_svg`, with the extension `.json`.
