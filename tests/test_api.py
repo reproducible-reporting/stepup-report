@@ -4,6 +4,7 @@
 
 import argparse
 import pathlib
+import re
 import shlex
 import sys
 import types
@@ -42,9 +43,11 @@ PYMUPDF_SCRIPTS = (
 )
 
 
-def test_compile_tectonic_dest_file():
-    with pytest.raises(PathError, match="must be a directory"):
-        compile_tectonic("paper.tex", "other.pdf")
+@pytest.mark.parametrize("dest", ["other.pdf", "out"])
+def test_compile_tectonic_dest_without_slash(dest: str):
+    message = f"`dest` must be a directory ending with /, got '{dest}'."
+    with pytest.raises(PathError, match=f"^{re.escape(message)}$"):
+        compile_tectonic("paper.tex", dest)
 
 
 @pytest.fixture

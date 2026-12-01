@@ -260,6 +260,9 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   `raster_pdf()` and `unplot()` rejected a path such as `${SRC}` for its extension,
   or a destination such as `${OUT}` with `OUT=out/` for being a directory.
   The docstring of every API function now has a `Notes` section about the substitution.
+- `sr-compile-tectonic` reports a `dest` without a trailing slash, e.g. `out`,
+  with the same message as `compile_tectonic()`.
+  Before, it first required the extension `.pdf`, which it then rejected for the missing slash.
 - `sr-cat-pdf` reports an argument without the extension `.pdf` with a `PathError`,
   instead of failing with a `TypeError`.
 - An unbalanced quote in extra arguments for an executable is reported with the name

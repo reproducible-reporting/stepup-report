@@ -65,7 +65,6 @@ def test_dest(module: str, inputs: list[str], dest: str | None, path_out: str | 
     [
         pytest.param("add_notes_pdf", ["doc.pdf", "notes.pdf"], "out/doc.pdf", marks=skip_pymupdf),
         ("sanitize_bibtex", ["refs.bib"], "out/refs.bib"),
-        ("compile_tectonic", ["doc.tex"], "out/doc.pdf"),
         ("compile_typst", ["doc.typ"], "out/doc.pdf"),
         ("convert_inkscape", ["fig.svg"], "out/fig.pdf"),
         ("convert_markdown", ["doc.md"], "out/doc.html"),
@@ -90,7 +89,7 @@ def test_dest_existing_dir_without_slash(
     with pytest.raises(SystemExit) as excinfo:
         parse_args(module, [*inputs, "out"])
     assert excinfo.value.code == 2
-    message = f"The destination 'out' is a directory. Use 'out/' to write '{suggestion}'."
+    message = f"`dest` must end with / for a directory, got out. Use out/ to write {suggestion}."
     assert message in capsys.readouterr().err
 
 
@@ -100,10 +99,18 @@ def test_compile_tectonic_dest(dest: str | None):
     assert parse_args("compile_tectonic", argv).dest == dest
 
 
-def test_compile_tectonic_dest_file(capsys: pytest.CaptureFixture):
-    with pytest.raises(SystemExit):
-        parse_args("compile_tectonic", ["doc.tex", "doc.pdf"])
-    assert "`dest` must be a directory ending with /, got 'doc.pdf'." in capsys.readouterr().err
+@pytest.mark.parametrize("dest", ["doc.pdf", "out", "existing"])
+def test_compile_tectonic_dest_without_slash(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture, path_tmp: Path, dest: str
+):
+    """The missing slash is reported, whatever the extension of `dest` and whether it exists."""
+    monkeypatch.chdir(path_tmp)
+    Path("existing").mkdir()
+    with pytest.raises(SystemExit) as excinfo:
+        parse_args("compile_tectonic", ["doc.tex", dest])
+    assert excinfo.value.code == 2
+    message = f"`dest` must be a directory ending with /, got {dest!r}."
+    assert message in capsys.readouterr().err
 
 
 def test_compile_tectonic_args():
