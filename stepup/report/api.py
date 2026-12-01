@@ -803,14 +803,14 @@ def convert_markdown(
         su_paths_css = [subs_env(path) for path in coerce_paths(paths_css)]
     check_suffix(su_path_md, ".md", "path_md")
     path_out = make_path_out(su_path_md, su_dest, ".html")
-    inp = [su_path_md]
+    paths_inp = [su_path_md]
     parts = ["sr-convert-markdown", shq(su_path_md), shq(path_out)]
     if len(su_paths_css) > 0:
         parts.append(f"--css {shq(su_paths_css)}")
-        inp.extend(su_paths_css)
+        paths_inp.extend(su_paths_css)
     return run(
         " ".join(parts),
-        inp=inp,
+        inp=paths_inp,
         out=path_out,
         optional=optional,
         resources=resources,
