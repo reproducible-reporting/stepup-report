@@ -11,12 +11,11 @@ from collections.abc import Sequence
 
 import pymupdf
 
-from stepup.core.api import amend, getenv
-from stepup.core.converters import positive_int
-from stepup.core.exceptions import ConfigError, StepUpError
+from stepup.core.api import amend
+from stepup.core.exceptions import StepUpError
 from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
-from .arguments import check_raster_args, has_page_placeholder
+from .arguments import check_raster_args, getenv_positive_int, has_page_placeholder
 
 __all__ = ("main", "raster_pdf", "raster_png")
 
@@ -25,17 +24,14 @@ def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
     if args.resolution is None:
-        try:
-            args.resolution = positive_int(getenv("STEPUP_REPORT_RASTER_RESOLUTION", "100"))
-        except StepUpError as exc:
-            raise ConfigError(f"Invalid value of STEPUP_REPORT_RASTER_RESOLUTION: {exc}") from exc
+        args.resolution = getenv_positive_int("STEPUP_REPORT_RASTER_RESOLUTION", "100")
     if args.suffix == ".png":
         paths_png = raster_png(args.pdf, args.path_out, args.resolution)
         if has_page_placeholder(args.path_out):
             amend(out=paths_png)
     else:
         if args.quality is None:
-            args.quality = int(getenv("STEPUP_REPORT_RASTER_QUALITY", "50"))
+            args.quality = getenv_positive_int("STEPUP_REPORT_RASTER_QUALITY", "50")
         raster_pdf(args.pdf, args.path_out, args.resolution, args.quality)
     return 0
 

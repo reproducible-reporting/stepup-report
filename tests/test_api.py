@@ -391,6 +391,23 @@ def test_raster_pdf_png_placeholders(run_calls: list[RunCall]):
     assert call.kwargs["out"] == []
 
 
+@pytest.mark.parametrize("value", [0, -5])
+@pytest.mark.parametrize(
+    ("func", "args", "name"),
+    [
+        pytest.param(compile_typst, ("doc.typ", "doc.png"), "resolution", id="typst-resolution"),
+        pytest.param(nup_pdf, ("doc.pdf", "nup.pdf"), "nrow", id="nup-nrow"),
+        pytest.param(nup_pdf, ("doc.pdf", "nup.pdf"), "ncol", id="nup-ncol"),
+        pytest.param(raster_pdf, ("doc.pdf", "out/"), "resolution", id="raster-resolution"),
+        pytest.param(raster_pdf, ("doc.pdf", "out/"), "quality", id="raster-quality"),
+    ],
+)
+def test_not_positive(run_calls: list[RunCall], func, args: tuple, name: str, value: int):
+    with pytest.raises(StepUpError, match=f"`{name}` must be strictly positive"):
+        func(*args, **{name: value})
+    assert run_calls == []
+
+
 def test_raster_pdf_png_quality():
     with pytest.raises(StepUpError, match="quality"):
         raster_pdf("doc.pdf", "doc.png", quality=80)

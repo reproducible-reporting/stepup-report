@@ -20,6 +20,7 @@ from stepup.core.path import (
 from stepup.core.stepinfo import StepInfo
 from stepup.report.arguments import (
     DEFAULT_MAXREP,
+    check_positive,
     check_raster_args,
     has_page_placeholder,
     make_path_out_flat,
@@ -619,7 +620,8 @@ def compile_typst(
         When `path_typ` does not have the extension `.typ`,
         or when `dest` is a file without the extension `.pdf`, `.svg`, `.png` or `.html`.
     StepUpError
-        When a key of `sysinp` is not a valid Python identifier,
+        When `resolution` is not strictly positive,
+        when a key of `sysinp` is not a valid Python identifier,
         when a value of `sysinp` has an unsupported type,
         or when `typst_args` is a string that cannot be split like a shell command.
 
@@ -638,6 +640,7 @@ def compile_typst(
         su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
     check_suffix(su_path_typ, ".typ", "path_typ")
     path_out = make_path_out(su_path_typ, su_dest, ".pdf", [".svg", ".png", ".html"])
+    check_positive(resolution, "resolution")
 
     stem = su_path_typ[:-4]
     parts = ["sr-compile-typst", shq(su_path_typ)]
@@ -1167,6 +1170,8 @@ def nup_pdf(
         When `path_pdf` does not have the extension `.pdf`,
         when `dest` is a file without the extension `.pdf`,
         or when the output is `path_pdf` itself.
+    StepUpError
+        When `nrow` or `ncol` is not strictly positive.
 
     Notes
     -----
@@ -1180,6 +1185,8 @@ def nup_pdf(
         su_dest = subs_env(dest)
     check_suffix(su_path_pdf, ".pdf", "path_pdf")
     path_out = make_path_out(su_path_pdf, su_dest, ".pdf")
+    check_positive(nrow, "nrow")
+    check_positive(ncol, "ncol")
     parts = ["sr-nup-pdf", shq(su_path_pdf), shq(path_out)]
     if nrow is not None:
         parts.append(f"--nrow={nrow}")
@@ -1255,7 +1262,7 @@ def raster_pdf(
         when `dest` is a file without the extension `.pdf` or `.png`,
         or when the output is `path_pdf` itself.
     StepUpError
-        When `resolution` is not strictly positive,
+        When `resolution` or `quality` is not strictly positive,
         or when `quality` is given for PNG output.
 
     Notes

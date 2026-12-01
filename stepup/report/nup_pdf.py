@@ -9,8 +9,10 @@ from collections.abc import Sequence
 import pymupdf
 
 from stepup.core.api import getenv
-from stepup.core.exceptions import PathError
+from stepup.core.exceptions import StepUpError
 from stepup.core.path import Path, check_suffix, make_path_out, to_slash
+
+from .arguments import check_positive, getenv_positive_int
 
 __all__ = ("main", "nup_pdf")
 
@@ -19,9 +21,9 @@ def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
     if args.nrow is None:
-        args.nrow = int(getenv("STEPUP_REPORT_NUP_NROW", "2"))
+        args.nrow = getenv_positive_int("STEPUP_REPORT_NUP_NROW", "2")
     if args.ncol is None:
-        args.ncol = int(getenv("STEPUP_REPORT_NUP_NCOL", "2"))
+        args.ncol = getenv_positive_int("STEPUP_REPORT_NUP_NCOL", "2")
     if args.margin is None:
         args.margin = float(getenv("STEPUP_REPORT_NUP_MARGIN", "10.0"))
     if args.page_format is None:
@@ -75,7 +77,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     try:
         check_suffix(args.pdf, ".pdf", "pdf")
         args.path_out = make_path_out(args.pdf, args.dest, ".pdf", reject_existing_dir=True)
-    except PathError as exc:
+        check_positive(args.nrow, "nrow")
+        check_positive(args.ncol, "ncol")
+    except StepUpError as exc:
         parser.error(str(exc))
     return args
 

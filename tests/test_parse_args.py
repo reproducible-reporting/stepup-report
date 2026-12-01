@@ -129,12 +129,30 @@ def test_args_omitted(module: str):
     assert getattr(parse_args(module, [path_src]), f"{name}_args") is None
 
 
+@pytest.mark.parametrize("value", ["0", "-5"])
+@pytest.mark.parametrize(
+    ("module", "inputs", "name"),
+    [
+        ("compile_typst", ["doc.typ", "doc.png"], "resolution"),
+        pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "nrow", marks=skip_pymupdf),
+        pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "ncol", marks=skip_pymupdf),
+        pytest.param("raster_pdf", ["doc.pdf", "out.pdf"], "resolution", marks=skip_pymupdf),
+        pytest.param("raster_pdf", ["doc.pdf", "out.pdf"], "quality", marks=skip_pymupdf),
+    ],
+)
+def test_not_positive(
+    capsys: pytest.CaptureFixture, module: str, inputs: list[str], name: str, value: str
+):
+    with pytest.raises(SystemExit):
+        parse_args(module, [*inputs, f"--{name}={value}"])
+    assert f"`{name}` must be strictly positive, got {value}." in capsys.readouterr().err
+
+
 @skip_pymupdf
 @pytest.mark.parametrize(
     ("argv", "message"),
     [
         (["doc.pdf", "out.png", "--quality=80"], "`quality` cannot be used with PNG output"),
-        (["doc.pdf", "out.pdf", "--resolution=0"], "`resolution` must be strictly positive"),
     ],
 )
 def test_raster_pdf_usage_error(capsys: pytest.CaptureFixture, argv: list[str], message: str):

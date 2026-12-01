@@ -64,11 +64,21 @@ def test_raster_png_multi_without_placeholder(path_tmp: Path):
 
 
 @pytest.mark.parametrize("value", ["0", "-5", "high"])
-def test_main_invalid_env_resolution(monkeypatch: pytest.MonkeyPatch, path_tmp: Path, value: str):
-    monkeypatch.setenv("STEPUP_REPORT_RASTER_RESOLUTION", value)
+@pytest.mark.parametrize(
+    ("name", "name_out"),
+    [
+        ("STEPUP_REPORT_RASTER_RESOLUTION", "out.png"),
+        ("STEPUP_REPORT_RASTER_QUALITY", "out.pdf"),
+    ],
+)
+def test_main_invalid_env(
+    monkeypatch: pytest.MonkeyPatch, path_tmp: Path, name: str, name_out: str, value: str
+):
+    monkeypatch.delenv("STEPUP_REPORT_RASTER_RESOLUTION", raising=False)
+    monkeypatch.setenv(name, value)
     path_pdf = path_tmp / "doc.pdf"
     make_pdf(path_pdf, 1)
-    path_png = path_tmp / "doc.png"
-    with pytest.raises(ConfigError, match="STEPUP_REPORT_RASTER_RESOLUTION"):
-        main([path_pdf, path_png])
-    assert not path_png.exists()
+    path_out = path_tmp / name_out
+    with pytest.raises(ConfigError, match=name):
+        main([path_pdf, path_out])
+    assert not path_out.exists()

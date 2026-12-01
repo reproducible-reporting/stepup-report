@@ -120,9 +120,17 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   and `raster_pdf()`,
   the extension `.md`, `.html` or `.pdf` of the source of `check_hrefs()`,
   the extension `.aux` of `path_aux` in `sanitize_bibtex()`,
-  at least one input of `cat_pdf()`,
-  and a strictly positive `resolution` in `raster_pdf()`.
+  and at least one input of `cat_pdf()`.
   `unplot()` checks the extension `.svg` of its input, as `convert_inkscape()` does.
+- `compile_typst()`, `nup_pdf()` and `raster_pdf()` and their commands reject
+  a `resolution`, `nrow`, `ncol` or `quality` that is not strictly positive.
+  The commands also reject such a value, or one that is not an integer,
+  in `STEPUP_REPORT_TYPST_RESOLUTION`, `STEPUP_REPORT_NUP_NROW`, `STEPUP_REPORT_NUP_NCOL`,
+  `STEPUP_REPORT_RASTER_QUALITY` and `STEPUP_REPORT_RASTER_RESOLUTION`,
+  and name the variable in the error message.
+  Before, only `resolution` of `raster_pdf()` was checked.
+  An invalid number of rows or columns ended in a traceback,
+  while an invalid resolution or quality could silently give a useless output.
 - **Breaking:** `compile_typst()` raises a `StepUpError` for a key of `sysinp` that is not a string
   and for a value of `sysinp` that is not a `str`, `int`, `float` or path,
   instead of silently ignoring that item.

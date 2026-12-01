@@ -1,15 +1,24 @@
 # SPDX-FileCopyrightText: 2026 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Checks and defaults that API functions share with their console scripts.
+"""Checks and defaults shared by the API functions and the console scripts.
 
 This module does not import slow packages such as PyMuPDF,
 so that it does not slow down a plan that uses StepUp Report.
 """
 
-from stepup.core.exceptions import StepUpError
+from stepup.core.api import getenv
+from stepup.core.converters import positive_int
+from stepup.core.exceptions import ConfigError, StepUpError
 from stepup.core.path import Path, StrPath, coerce_path, lower_suffix, make_path_out
 
-__all__ = ("DEFAULT_MAXREP", "check_raster_args", "has_page_placeholder", "make_path_out_flat")
+__all__ = (
+    "DEFAULT_MAXREP",
+    "check_positive",
+    "check_raster_args",
+    "getenv_positive_int",
+    "has_page_placeholder",
+    "make_path_out_flat",
+)
 
 
 DEFAULT_MAXREP = 5
@@ -23,6 +32,53 @@ Typst defines them for SVG and PNG output, and `sr-raster-pdf` follows it for PN
 `{0p}` is the page number padded with zeros to the width of the number of pages,
 and `{t}` is the number of pages.
 """
+
+
+def check_positive(value: int | None, name: str):
+    """Check that an optional integer argument is strictly positive.
+
+    Parameters
+    ----------
+    value
+        The value of the argument, or `None` for the default.
+    name
+        The name of the argument, used in the error message.
+
+    Raises
+    ------
+    StepUpError
+        When `value` is not strictly positive.
+    """
+    if value is not None and value <= 0:
+        raise StepUpError(f"`{name}` must be strictly positive, got {value}.")
+
+
+def getenv_positive_int(name: str, default: str) -> int:
+    """Get a strictly positive integer from an environment variable of a step.
+
+    The variable is added to the `env_deps` of the calling step.
+
+    Parameters
+    ----------
+    name
+        The name of the environment variable.
+    default
+        The value used when the variable is not set.
+
+    Returns
+    -------
+    number
+        The strictly positive integer.
+
+    Raises
+    ------
+    ConfigError
+        When the value is not an integer or is not strictly positive.
+    """
+    try:
+        return positive_int(getenv(name, default))
+    except StepUpError as exc:
+        raise ConfigError(f"Invalid value of {name}: {exc}") from exc
 
 
 def check_raster_args(path_out: StrPath, resolution: int | None, quality: int | None):
@@ -40,13 +96,13 @@ def check_raster_args(path_out: StrPath, resolution: int | None, quality: int | 
     Raises
     ------
     StepUpError
-        When `resolution` is not strictly positive,
+        When `resolution` or `quality` is not strictly positive,
         or when `quality` is given for PNG output.
     """
-    if resolution is not None and resolution <= 0:
-        raise StepUpError(f"`resolution` must be strictly positive, got {resolution}.")
+    check_positive(resolution, "resolution")
     if quality is not None and lower_suffix(path_out) == ".png":
         raise StepUpError("`quality` cannot be used with PNG output.")
+    check_positive(quality, "quality")
 
 
 def has_page_placeholder(path_out: str) -> bool:

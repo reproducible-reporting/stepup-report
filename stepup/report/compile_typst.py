@@ -18,11 +18,11 @@ from collections.abc import Sequence
 
 from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean
-from stepup.core.exceptions import PathError
+from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import filter_dependencies, run_subprocess
 from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
-from .arguments import has_page_placeholder
+from .arguments import check_positive, getenv_positive_int, has_page_placeholder
 from .step_info import write_step_info
 
 __all__ = ("main",)
@@ -42,7 +42,7 @@ def main(argv: Sequence[str] | None = None):
         typst_args.append(args.path_out)
     if suffix == ".png":
         if args.resolution is None:
-            args.resolution = int(getenv("STEPUP_REPORT_TYPST_RESOLUTION", "144"))
+            args.resolution = getenv_positive_int("STEPUP_REPORT_TYPST_RESOLUTION", "144")
         typst_args.append(f"--ppi={args.resolution}")
     elif suffix == ".html":
         typst_args.append("--features=html")
@@ -171,7 +171,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(
             args.typ, args.dest, ".pdf", [".svg", ".png", ".html"], reject_existing_dir=True
         )
-    except PathError as exc:
+        check_positive(args.resolution, "resolution")
+    except StepUpError as exc:
         parser.error(str(exc))
     return args
 
