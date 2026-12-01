@@ -7,7 +7,9 @@
     "part3.txt",
     "sub/other.tex"
   ],
-  "env": [],
+  "env": [
+    "STEPUP_PATH_FILTER"
+  ],
   "out": [
     "article.tex"
   ],

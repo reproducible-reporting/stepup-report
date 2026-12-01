@@ -13,7 +13,13 @@ from mdit_py_plugins.front_matter import front_matter_plugin
 
 from stepup.core.api import amend, getenv
 from stepup.core.exceptions import PathError
-from stepup.core.extapi import check_in_step, check_input_file, console_script, write_step_info
+from stepup.core.extapi import (
+    check_in_step,
+    check_input_file,
+    console_script,
+    filter_dependencies,
+    write_step_info,
+)
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 from stepup.core.render_jinja import render_jinja_str
 
@@ -159,7 +165,11 @@ def convert_markdown(
     paths_doc_css = meta.get("css", [])
     if isinstance(paths_doc_css, str):
         paths_doc_css = [paths_doc_css]
-    amend(inp=[parent_html / path_css for path_css in paths_doc_css if "://" not in path_css])
+    amend(
+        inp=filter_dependencies(
+            parent_html / path_css for path_css in paths_doc_css if "://" not in path_css
+        )
+    )
 
     if isinstance(paths_css, str):
         paths_css = [paths_css]

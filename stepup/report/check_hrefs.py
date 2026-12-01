@@ -15,7 +15,7 @@ from markdown_it import MarkdownIt
 
 from stepup.core.api import amend
 from stepup.core.exceptions import PathError, ReportedError
-from stepup.core.extapi import check_input_file, console_script
+from stepup.core.extapi import check_input_file, console_script, filter_dependencies
 from stepup.core.path import Path, StrPath, check_extension
 
 from .config_file import load_config_file
@@ -163,30 +163,37 @@ def make_url_substitutions(hrefs: list[HRef], subs: list[tuple[str, str]]):
 
 
 def check_hrefs(hrefs: list[HRef], root: Path, accept: set[str]):
-    """Check the hyper references."""
+    """Check the hyper references.
+
+    The local files that the hyper references point to are amended as inputs of the step,
+    as far as `${STEPUP_PATH_FILTER}` retains them.
+    The other local paths, including directories, must exist.
+    """
     seen = set()
     some_failed = False
+    local_paths = {}
     for href in hrefs:
         if href.url in seen:
             continue
-        some_failed |= check_href(href, root, accept)
         seen.add(href.url)
+        if href.url.startswith("mailto:"):
+            continue
+        if "://" in href.translated:
+            if href.translated not in accept:
+                print(f"FAILED LINK: {href.url}", file=sys.stderr)
+                some_failed = True
+            continue
+        local_paths.setdefault((root / Path(href.translated)).normpath(), href.url)
+    # A directory cannot be an input, so a link to one is only checked for its existence.
+    amend(inp=filter_dependencies(path for path in local_paths if not path.is_dir()))
+    # The amended files exist when amend() returns,
+    # but the paths that are not amended must be checked here.
+    for path, url in local_paths.items():
+        if not path.exists():
+            print(f"FAILED LINK: {url}", file=sys.stderr)
+            some_failed = True
     if some_failed:
         raise ReportedError("Some hyper references were invalid.")
-
-
-def check_href(href: HRef, root: Path, accept: set[str]) -> bool:
-    """Check a hyper reference and return True if an error was found."""
-    if href.url.startswith("mailto:"):
-        return False
-    if "://" in href.translated:
-        if href.translated in accept:
-            return False
-        print(f"FAILED LINK: {href.url}", file=sys.stderr)
-        return True
-    path = (root / Path(href.translated)).normpath()
-    amend(inp=path)
-    return False
 
 
 if __name__ == "__main__":

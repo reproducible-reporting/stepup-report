@@ -280,8 +280,17 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   a style sheet in `paths_css` of `convert_markdown()` (`--css`) the extension `.css`,
   and a configuration file in `path_config` of `check_hrefs()` and `sanitize_bibtex()`
   (`--config`) the extension `.yaml` or `.yml`.
+- `sr-check-hrefs`, `sr-convert-markdown`, `sr-convert-weasyprint` and `sr-flatten-latex`
+  pass the inputs they detect through `${STEPUP_PATH_FILTER}`,
+  as the other commands of StepUp Report already did.
+  By default, a detected file outside `${STEPUP_ROOT}` is therefore no longer an input of the step,
+  and the steps depend on `STEPUP_PATH_FILTER`, so they run again once.
+  `sr-check-hrefs` still reports a link to a missing file that the filter excludes.
 
 ### Fixed
+
+- `sr-check-hrefs` accepts a local link to an existing directory.
+  Before, it tried to make the directory an input of its step, which StepUp Core rejects.
 
 - A repeated option `--css` of `sr-convert-markdown` or `--sysinp` of `sr-compile-typst`
   adds its values to those of the earlier ones.

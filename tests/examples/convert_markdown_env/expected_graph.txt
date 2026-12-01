@@ -47,7 +47,8 @@ file:common/page.css
 step:sr-convert-markdown source/demo.md source/demo.html
                state = SUCCEEDED
                 need = DEFAULT
-           using_env = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
+           using_env = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:common/demo.css [dynamic]
               source   file:common/page.css [dynamic]
@@ -63,6 +64,7 @@ file:source/demo.html
 step:sr-convert-markdown source/plain.md source/plain.html --no-css
                state = SUCCEEDED
                 need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
              creator   step:./plan.py
               source   file:source/plain.md
              product   file:source/plain.html

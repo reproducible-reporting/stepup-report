@@ -6,6 +6,7 @@
     "style.css"
   ],
   "env": [
+    "STEPUP_PATH_FILTER",
     "STEPUP_REPORT_WEASYPRINT",
     "STEPUP_REPORT_WEASYPRINT_ARGS"
   ],

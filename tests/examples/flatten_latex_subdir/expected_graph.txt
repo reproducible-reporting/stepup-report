@@ -36,6 +36,7 @@ file:sub/part2.tex
 step:sr-flatten-latex sub/article_structured.tex sub/article.tex
                state = SUCCEEDED
                 need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
              creator   step:./plan.py
               source   file:sub/article_structured.tex
               source   file:sub/part1.tex [dynamic]

@@ -15,6 +15,7 @@ from stepup.core.extapi import (
     check_in_step,
     check_input_file,
     console_script,
+    filter_dependencies,
     run_subprocess,
     write_step_info,
 )
@@ -36,7 +37,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         args.weasyprint = getenv("STEPUP_REPORT_WEASYPRINT", "weasyprint")
     if args.weasyprint_args is None:
         args.weasyprint_args = getenv_split_args("STEPUP_REPORT_WEASYPRINT_ARGS")
-    inp_paths = search_html_deps(args.html)
+    inp_paths = filter_dependencies(search_html_deps(args.html))
     amend(inp=inp_paths)
     words = [args.weasyprint, *args.weasyprint_args, args.html, args.path_out]
     run_subprocess(shlex.join(words))

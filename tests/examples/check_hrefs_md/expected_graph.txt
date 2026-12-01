@@ -6,6 +6,7 @@ file:plan.py
                state = CONFIRMED
              creator   root:
                 sink   step:./plan.py
+                sink   step:sr-check-hrefs test.md --config=check_hrefs.yaml
 
 step:./plan.py
                state = SUCCEEDED
@@ -36,10 +37,12 @@ file:test.md
 step:sr-check-hrefs test.md --config=check_hrefs.yaml
                state = PENDING
                 need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
              creator   step:./plan.py
               source   (file:BROKEN.md) [dynamic]
               source   file:README.txt [dynamic]
               source   file:check_hrefs.yaml
+              source   file:plan.py [dynamic]
               source   file:test.md
 
 (file:BROKEN.md)

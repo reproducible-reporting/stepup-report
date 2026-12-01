@@ -30,7 +30,13 @@ from typing import TextIO
 
 from stepup.core.api import amend
 from stepup.core.exceptions import PathError, ReportedError
-from stepup.core.extapi import check_in_step, check_input_file, console_script, write_step_info
+from stepup.core.extapi import (
+    check_in_step,
+    check_input_file,
+    console_script,
+    filter_dependencies,
+    write_step_info,
+)
 from stepup.core.path import Path, check_extension, to_slash
 
 from .arguments import make_path_out_flat
@@ -50,7 +56,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         path_flat_tmp = tmpdir / "flat.tex"
         with open(path_flat_tmp, "w", encoding="utf-8", newline="\n") as fh_out:
             error, inp_paths = flatten_latex(args.tex, fh_out, args.path_out.parent)
-        amend(inp=inp_paths)
+        amend(inp=filter_dependencies(inp_paths))
         if error is not None:
             raise ReportedError(error)
         path_flat_tmp.copy(args.path_out)

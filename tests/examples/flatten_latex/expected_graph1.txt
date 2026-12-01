@@ -42,6 +42,7 @@ file:part3.txt
 step:sr-flatten-latex article_structured.tex article.tex
                state = PENDING
                 need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
              creator   step:./plan.py
               source   file:article_structured.tex
               source   file:part1.tex [dynamic]

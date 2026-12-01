@@ -36,6 +36,7 @@ file:sub/demo.md
 step:sr-convert-markdown sub/demo.md sub/demo.html --css page.css --info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
              creator   step:./plan.py
               source   file:page.css
               source   file:sub/demo.css [dynamic]

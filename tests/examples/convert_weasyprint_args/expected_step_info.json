@@ -5,6 +5,7 @@
     "extra.css"
   ],
   "env": [
+    "STEPUP_PATH_FILTER",
     "STEPUP_REPORT_WEASYPRINT"
   ],
   "out": [

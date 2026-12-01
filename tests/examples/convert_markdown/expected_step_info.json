@@ -5,7 +5,9 @@
     "sub/demo.css",
     "sub/demo.md"
   ],
-  "env": [],
+  "env": [
+    "STEPUP_PATH_FILTER"
+  ],
   "out": [
     "sub/demo.html"
   ],
