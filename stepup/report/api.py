@@ -237,9 +237,9 @@ def compile_latex(
     path_tex: StrPath,
     *,
     inp: StrPath | Iterable[StrPath] = (),
+    workdir: StrPath = ".",
     run_bibtex: bool = True,
     maxrep: int = DEFAULT_MAXREP,
-    workdir: StrPath = ".",
     latex: StrPath | None = None,
     bibtex: StrPath | None = None,
     latex_args: str | Collection[str] | None = None,
@@ -262,6 +262,8 @@ def compile_latex(
         when these inputs are the outputs of other steps.
         A file that the scanner cannot detect can also be declared
         with a `%REPREP inp` comment in the LaTeX source.
+    workdir
+        The working directory where the LaTeX command must be executed.
     run_bibtex
         When `True`, BibTeX runs if the document uses bib files.
         When `False`, BibTeX never runs,
@@ -269,8 +271,6 @@ def compile_latex(
     maxrep
         The maximum number of repetitions of the LaTeX command
         in case the aux file keeps changing.
-    workdir
-        The working directory where the LaTeX command must be executed.
     latex
         The LaTeX executable, looked up in `PATH` unless it is a path.
         Note that only PDF-producing LaTeX compilers are supported:
@@ -353,8 +353,8 @@ def compile_latex(
     with subs_env_vars() as subs_env:
         su_workdir = subs_env(workdir)
         su_path_tex = subs_env(path_tex, su_workdir)
-        su_path_info = subs_env(path_info, su_workdir)
         su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
+        su_path_info = subs_env(path_info, su_workdir)
     check_extension(su_path_tex, ".tex", "path_tex")
     check_positive(maxrep, "maxrep")
 
@@ -482,9 +482,9 @@ def compile_tectonic(
     with subs_env_vars() as subs_env:
         su_workdir = subs_env(workdir)
         su_path_tex = subs_env(path_tex, su_workdir)
-        su_path_info = subs_env(path_info, su_workdir)
         su_dest = subs_env(dest, su_workdir)
         su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
+        su_path_info = subs_env(path_info, su_workdir)
     check_extension(su_path_tex, ".tex", "path_tex")
     if not (su_dest is None or su_dest.endswith("/")):
         raise PathError(f"`dest` must be a directory ending with /, got {str(su_dest)!r}.")
@@ -526,9 +526,9 @@ def compile_typst(
     dest: StrPath | None = None,
     *,
     inp: StrPath | Iterable[StrPath] = (),
+    workdir: StrPath = ".",
     sysinp: Mapping[str, str | int | float | StrPath] | None = None,
     resolution: int | None = None,
-    workdir: StrPath = ".",
     typst: StrPath | None = None,
     keep_deps: bool | None = None,
     typst_args: str | Collection[str] | None = None,
@@ -569,6 +569,8 @@ def compile_typst(
         Note that these dependencies are detected automatically after the Typst compilation,
         so specifying them here is optional and only improves scheduling efficiency
         when these inputs are the outputs of other steps.
+    workdir
+        The working directory where Typst must be executed.
     sysinp
         A mapping with the input arguments passed to `typst` with `--input key=val`.
         The keys must be non-empty strings without `=`,
@@ -581,8 +583,6 @@ def compile_typst(
         The resolution of the bitmap in dots per inch (dpi),
         only relevant for PNG output.
         The default is `${STEPUP_REPORT_TYPST_RESOLUTION}`, or `144` when the variable is not set.
-    workdir
-        The working directory where Typst must be executed.
     typst
         The Typst executable, looked up in `PATH` unless it is a path.
         The default is `${STEPUP_REPORT_TYPST}`, or `typst` when the variable is not set.
@@ -642,9 +642,9 @@ def compile_typst(
     with subs_env_vars() as subs_env:
         su_workdir = subs_env(workdir)
         su_path_typ = subs_env(path_typ, su_workdir)
-        su_path_info = subs_env(path_info, su_workdir)
         su_dest = subs_env(dest, su_workdir)
         su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
+        su_path_info = subs_env(path_info, su_workdir)
     check_extension(su_path_typ, ".typ", "path_typ")
     path_out = make_path_out(su_path_typ, su_dest, ".pdf", [".svg", ".png", ".html"])
     check_positive(resolution, "resolution")
@@ -943,8 +943,8 @@ def convert_weasyprint(
     with subs_env_vars() as subs_env:
         su_path_html = subs_env(path_html)
         su_dest = subs_env(dest)
-        su_path_info = subs_env(path_info)
         su_inp = [subs_env(path) for path in coerce_paths(inp)]
+        su_path_info = subs_env(path_info)
     check_extension(su_path_html, ".html", "path_html")
     path_out = make_path_out(su_path_html, su_dest, ".pdf")
     parts = ["sr-convert-weasyprint", shq(su_path_html), shq(path_out)]
@@ -1362,9 +1362,9 @@ def sanitize_bibtex(
     """
     with subs_env_vars() as subs_env:
         su_path_bib = subs_env(path_bib)
-        su_path_config = subs_env(path_config)
-        su_path_aux = subs_env(path_aux)
         su_dest = subs_env(dest)
+        su_path_aux = subs_env(path_aux)
+        su_path_config = subs_env(path_config)
     check_extension(su_path_bib, ".bib", "path_bib")
     if su_path_aux is not None:
         check_extension(su_path_aux, ".aux", "path_aux")
