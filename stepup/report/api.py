@@ -87,16 +87,16 @@ def add_notes_pdf(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        path_pdf = subs(path_pdf)
-        path_notes = subs(path_notes)
-        dest = subs(dest)
-    check_suffix(path_pdf, ".pdf", "path_pdf")
-    check_suffix(path_notes, ".pdf", "path_notes")
-    path_out = make_path_out(path_pdf, dest, ".pdf")
+    with subs_env_vars() as subs_env:
+        su_path_pdf = subs_env(path_pdf)
+        su_path_notes = subs_env(path_notes)
+        su_dest = subs_env(dest)
+    check_suffix(su_path_pdf, ".pdf", "path_pdf")
+    check_suffix(su_path_notes, ".pdf", "path_notes")
+    path_out = make_path_out(su_path_pdf, su_dest, ".pdf")
     return run(
-        f"sr-add-notes-pdf {shq(path_pdf)} {shq(path_notes)} {shq(path_out)}",
-        inp=[path_pdf, path_notes],
+        f"sr-add-notes-pdf {shq(su_path_pdf)} {shq(su_path_notes)} {shq(path_out)}",
+        inp=[su_path_pdf, su_path_notes],
         out=path_out,
         optional=optional,
         resources=resources,
@@ -152,21 +152,21 @@ def cat_pdf(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        paths_pdf = [subs(path_pdf) for path_pdf in coerce_paths(paths_pdf)]
-        dest = subs(dest)
-    if len(paths_pdf) == 0:
+    with subs_env_vars() as subs_env:
+        su_paths_pdf = [subs_env(path_pdf) for path_pdf in coerce_paths(paths_pdf)]
+        su_dest = subs_env(dest)
+    if len(su_paths_pdf) == 0:
         raise StepUpError("`paths_pdf` must contain at least one PDF file.")
-    for path_pdf in paths_pdf:
+    for path_pdf in su_paths_pdf:
         check_suffix(path_pdf, ".pdf", "paths_pdf")
-    check_suffix(dest, ".pdf", "dest")
-    parts = [f"sr-cat-pdf {shq(paths_pdf)} {shq(dest)}"]
+    check_suffix(su_dest, ".pdf", "dest")
+    parts = [f"sr-cat-pdf {shq(su_paths_pdf)} {shq(su_dest)}"]
     if insert_blank:
         parts.append("--insert-blank")
     return run(
         " ".join(parts),
-        inp=paths_pdf,
-        out=dest,
+        inp=su_paths_pdf,
+        out=su_dest,
         optional=optional,
         resources=resources,
         duration=duration,
@@ -214,15 +214,15 @@ def check_hrefs(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        path_src = subs(path_src)
-        path_config = subs(path_config)
-    check_suffix(path_src, (".md", ".html", ".pdf"), "path_src")
-    parts = [f"sr-check-hrefs {shq(path_src)}"]
-    paths_inp = [path_src]
-    if path_config is not None:
-        parts.append(f"--config={shq(path_config)}")
-        paths_inp.append(path_config)
+    with subs_env_vars() as subs_env:
+        su_path_src = subs_env(path_src)
+        su_path_config = subs_env(path_config)
+    check_suffix(su_path_src, (".md", ".html", ".pdf"), "path_src")
+    parts = [f"sr-check-hrefs {shq(su_path_src)}"]
+    paths_inp = [su_path_src]
+    if su_path_config is not None:
+        parts.append(f"--config={shq(su_path_config)}")
+        paths_inp.append(su_path_config)
     return run(" ".join(parts), inp=paths_inp, resources=resources, duration=duration)
 
 
@@ -320,17 +320,17 @@ def compile_latex(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        su_workdir = subs(workdir)
-        path_tex = subs(path_tex, su_workdir)
-        path_step_info = subs(path_step_info, su_workdir)
-    check_suffix(path_tex, ".tex", "path_tex")
+    with subs_env_vars() as subs_env:
+        su_workdir = subs_env(workdir)
+        su_path_tex = subs_env(path_tex, su_workdir)
+        su_path_step_info = subs_env(path_step_info, su_workdir)
+    check_suffix(su_path_tex, ".tex", "path_tex")
 
-    stem = path_tex[:-4]
+    stem = su_path_tex[:-4]
     path_pdf = f"{stem}.pdf"
 
-    parts = ["sr-compile-latex", shq(path_tex)]
-    paths_inp = [path_tex]
+    parts = ["sr-compile-latex", shq(su_path_tex)]
+    paths_inp = [su_path_tex]
     paths_out = [path_pdf, f"{stem}.aux", f"{stem}.fls"]
     if not run_bibtex:
         parts.append("--no-run-bibtex")
@@ -340,9 +340,9 @@ def compile_latex(
         parts.append(f"--latex={shq(latex)}")
     if run_bibtex and bibtex is not None:
         parts.append(f"--bibtex={shq(bibtex)}")
-    if path_step_info is not None:
-        parts.append(f"--step-info={shq(path_step_info)}")
-        paths_out.append(path_step_info)
+    if su_path_step_info is not None:
+        parts.append(f"--step-info={shq(su_path_step_info)}")
+        paths_out.append(su_path_step_info)
     return run(
         " ".join(parts),
         inp=paths_inp,
@@ -433,20 +433,20 @@ def compile_tectonic(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        su_workdir = subs(workdir)
-        path_tex = subs(path_tex, su_workdir)
-        path_step_info = subs(path_step_info, su_workdir)
-        dest = subs(dest, su_workdir)
-    check_suffix(path_tex, ".tex", "path_tex")
-    if not (dest is None or dest.endswith("/")):
-        raise PathError(f"`dest` must be a directory ending with /, got {dest}.")
-    path_out = make_path_out(path_tex, dest, ".pdf")
+    with subs_env_vars() as subs_env:
+        su_workdir = subs_env(workdir)
+        su_path_tex = subs_env(path_tex, su_workdir)
+        su_path_step_info = subs_env(path_step_info, su_workdir)
+        su_dest = subs_env(dest, su_workdir)
+    check_suffix(su_path_tex, ".tex", "path_tex")
+    if not (su_dest is None or su_dest.endswith("/")):
+        raise PathError(f"`dest` must be a directory ending with /, got {su_dest}.")
+    path_out = make_path_out(su_path_tex, su_dest, ".pdf")
 
-    stem = path_tex[:-4]
-    parts = ["sr-compile-tectonic", shq(path_tex)]
-    if dest is not None:
-        parts.append(shq(dest))
+    stem = su_path_tex[:-4]
+    parts = ["sr-compile-tectonic", shq(su_path_tex)]
+    if su_dest is not None:
+        parts.append(shq(su_dest))
     if tectonic is not None:
         parts.append(f"--tectonic={shq(tectonic)}")
     paths_out = [path_out]
@@ -458,13 +458,13 @@ def compile_tectonic(
             parts.append("--no-keep-deps")
     if tectonic_args is not None:
         parts.append(f"--tectonic-args={shlex.quote(shlex.join(tectonic_args))}")
-    if path_step_info is not None:
-        parts.append(f"--step-info={shq(path_step_info)}")
-        paths_out.append(path_step_info)
+    if su_path_step_info is not None:
+        parts.append(f"--step-info={shq(su_path_step_info)}")
+        paths_out.append(su_path_step_info)
 
     return run(
         " ".join(parts),
-        inp=[path_tex],
+        inp=[su_path_tex],
         out=paths_out,
         workdir=workdir,
         optional=optional,
@@ -584,17 +584,17 @@ def compile_typst(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        su_workdir = subs(workdir)
-        path_typ = subs(path_typ, su_workdir)
-        path_step_info = subs(path_step_info, su_workdir)
-        dest = subs(dest, su_workdir)
-        inp = [subs(path_inp, su_workdir) for path_inp in coerce_paths(inp)]
-    check_suffix(path_typ, ".typ", "path_typ")
-    path_out = make_path_out(path_typ, dest, ".pdf", [".svg", ".png", ".html"])
+    with subs_env_vars() as subs_env:
+        su_workdir = subs_env(workdir)
+        su_path_typ = subs_env(path_typ, su_workdir)
+        su_path_step_info = subs_env(path_step_info, su_workdir)
+        su_dest = subs_env(dest, su_workdir)
+        su_inp = [subs_env(path_inp, su_workdir) for path_inp in coerce_paths(inp)]
+    check_suffix(su_path_typ, ".typ", "path_typ")
+    path_out = make_path_out(su_path_typ, su_dest, ".pdf", [".svg", ".png", ".html"])
 
-    stem = path_typ[:-4]
-    parts = ["sr-compile-typst", shq(path_typ)]
+    stem = su_path_typ[:-4]
+    parts = ["sr-compile-typst", shq(su_path_typ)]
     if path_out != f"{stem}.pdf":
         parts.append(shq(path_out))
     paths_out = []
@@ -629,13 +629,13 @@ def compile_typst(
             parts.append("--no-keep-deps")
     if typst_args is not None:
         parts.append(f"--typst-args={shlex.quote(shlex.join(typst_args))}")
-    if path_step_info is not None:
-        parts.append(f"--step-info={shq(path_step_info)}")
-        paths_out.append(path_step_info)
+    if su_path_step_info is not None:
+        parts.append(f"--step-info={shq(su_path_step_info)}")
+        paths_out.append(su_path_step_info)
 
     return run(
         " ".join(parts),
-        inp=[path_typ, *inp],
+        inp=[su_path_typ, *su_inp],
         out=paths_out,
         workdir=workdir,
         optional=optional,
@@ -719,24 +719,24 @@ def convert_inkscape(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        path_svg = subs(path_svg)
-        dest = subs(dest)
-        path_step_info = subs(path_step_info)
-    check_suffix(path_svg, ".svg", "path_svg")
-    path_out = make_path_out(path_svg, dest, ".pdf", [".png"])
-    parts = ["sr-convert-inkscape", shq(path_svg), shq(path_out)]
+    with subs_env_vars() as subs_env:
+        su_path_svg = subs_env(path_svg)
+        su_dest = subs_env(dest)
+        su_path_step_info = subs_env(path_step_info)
+    check_suffix(su_path_svg, ".svg", "path_svg")
+    path_out = make_path_out(su_path_svg, su_dest, ".pdf", [".png"])
+    parts = ["sr-convert-inkscape", shq(su_path_svg), shq(path_out)]
     paths_out = [path_out]
     if inkscape is not None:
         parts.append(f"--inkscape={shq(inkscape)}")
     if inkscape_args is not None:
         parts.append(f"--inkscape-args={shlex.quote(shlex.join(inkscape_args))}")
-    if path_step_info is not None:
-        parts.append(f"--step-info={shq(path_step_info)}")
-        paths_out.append(path_step_info)
+    if su_path_step_info is not None:
+        parts.append(f"--step-info={shq(su_path_step_info)}")
+        paths_out.append(su_path_step_info)
     return run(
         " ".join(parts),
-        inp=path_svg,
+        inp=su_path_svg,
         out=paths_out,
         optional=optional,
         resources=resources,
@@ -796,17 +796,17 @@ def convert_markdown(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        path_md = subs(path_md)
-        dest = subs(dest)
-        paths_css = [subs(path_css) for path_css in coerce_paths(paths_css)]
-    check_suffix(path_md, ".md", "path_md")
-    path_html = make_path_out(path_md, dest, ".html")
-    inp = [path_md]
-    parts = ["sr-convert-markdown", shq(path_md), shq(path_html)]
-    if len(paths_css) > 0:
-        parts.append(f"--css {shq(paths_css)}")
-        inp.extend(paths_css)
+    with subs_env_vars() as subs_env:
+        su_path_md = subs_env(path_md)
+        su_dest = subs_env(dest)
+        su_paths_css = [subs_env(path_css) for path_css in coerce_paths(paths_css)]
+    check_suffix(su_path_md, ".md", "path_md")
+    path_html = make_path_out(su_path_md, su_dest, ".html")
+    inp = [su_path_md]
+    parts = ["sr-convert-markdown", shq(su_path_md), shq(path_html)]
+    if len(su_paths_css) > 0:
+        parts.append(f"--css {shq(su_paths_css)}")
+        inp.extend(su_paths_css)
     return run(
         " ".join(parts),
         inp=inp,
@@ -877,22 +877,22 @@ def convert_weasyprint(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        path_html = subs(path_html)
-        dest = subs(dest)
-        path_step_info = subs(path_step_info)
-    check_suffix(path_html, ".html", "path_html")
-    path_pdf = make_path_out(path_html, dest, ".pdf")
-    parts = ["sr-convert-weasyprint", shq(path_html), shq(path_pdf)]
+    with subs_env_vars() as subs_env:
+        su_path_html = subs_env(path_html)
+        su_dest = subs_env(dest)
+        su_path_step_info = subs_env(path_step_info)
+    check_suffix(su_path_html, ".html", "path_html")
+    path_pdf = make_path_out(su_path_html, su_dest, ".pdf")
+    parts = ["sr-convert-weasyprint", shq(su_path_html), shq(path_pdf)]
     paths_out = [path_pdf]
     if weasyprint is not None:
         parts.append(f"--weasyprint={shq(weasyprint)}")
-    if path_step_info is not None:
-        parts.append(f"--step-info={shq(path_step_info)}")
-        paths_out.append(path_step_info)
+    if su_path_step_info is not None:
+        parts.append(f"--step-info={shq(su_path_step_info)}")
+        paths_out.append(su_path_step_info)
     return run(
         " ".join(parts),
-        inp=path_html,
+        inp=su_path_html,
         out=paths_out,
         optional=optional,
         resources=resources,
@@ -964,12 +964,12 @@ def diff_latex(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        path_old = subs(path_old)
-        path_new = subs(path_new)
-        dest = subs(dest)
-    path_diff = make_path_out(path_new, dest, None)
-    check_suffix(path_diff, lower_suffix(path_new), "dest")
+    with subs_env_vars() as subs_env:
+        su_path_old = subs_env(path_old)
+        su_path_new = subs_env(path_new)
+        su_dest = subs_env(dest)
+    path_diff = make_path_out(su_path_new, su_dest, None)
+    check_suffix(path_diff, lower_suffix(su_path_new), "dest")
     if latexdiff is None:
         latexdiff = getenv("STEPUP_REPORT_LATEXDIFF", "latexdiff")
 
@@ -979,10 +979,10 @@ def diff_latex(
 
     parts = [shq(latexdiff)]
     parts.extend(shlex.quote(latexdiff_arg) for latexdiff_arg in latexdiff_args)
-    parts.extend([shq([path_old, path_new]), "--no-label", ">", shq(path_diff)])
+    parts.extend([shq([su_path_old, su_path_new]), "--no-label", ">", shq(path_diff)])
     return run(
         " ".join(parts),
-        inp=[path_old, path_new],
+        inp=[su_path_old, su_path_new],
         out=path_diff,
         shell=True,
         optional=optional,
@@ -1038,17 +1038,17 @@ def flatten_latex(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        path_tex = subs(path_tex)
-        dest = subs(dest)
-    check_suffix(path_tex, ".tex", "path_tex")
-    if dest is None:
-        path_flat = Path(f"{path_tex[:-4]}-flat.tex")
+    with subs_env_vars() as subs_env:
+        su_path_tex = subs_env(path_tex)
+        su_dest = subs_env(dest)
+    check_suffix(su_path_tex, ".tex", "path_tex")
+    if su_dest is None:
+        path_flat = Path(f"{su_path_tex[:-4]}-flat.tex")
     else:
-        path_flat = make_path_out(path_tex, dest, ".tex")
+        path_flat = make_path_out(su_path_tex, su_dest, ".tex")
     return run(
-        f"sr-flatten-latex {shq(path_tex)} {shq(path_flat)}",
-        inp=path_tex,
+        f"sr-flatten-latex {shq(su_path_tex)} {shq(path_flat)}",
+        inp=su_path_tex,
         out=path_flat,
         optional=optional,
         resources=resources,
@@ -1118,12 +1118,12 @@ def nup_pdf(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        path_pdf = subs(path_pdf)
-        dest = subs(dest)
-    check_suffix(path_pdf, ".pdf", "path_pdf")
-    path_out = make_path_out(path_pdf, dest, ".pdf")
-    parts = ["sr-nup-pdf", shq(path_pdf), shq(path_out)]
+    with subs_env_vars() as subs_env:
+        su_path_pdf = subs_env(path_pdf)
+        su_dest = subs_env(dest)
+    check_suffix(su_path_pdf, ".pdf", "path_pdf")
+    path_out = make_path_out(su_path_pdf, su_dest, ".pdf")
+    parts = ["sr-nup-pdf", shq(su_path_pdf), shq(path_out)]
     if nrow is not None:
         parts.append(f"--nrow={nrow!s}")
     if ncol is not None:
@@ -1134,7 +1134,7 @@ def nup_pdf(
         parts.append(f"--page-format={shlex.quote(page_format)}")
     return run(
         " ".join(parts),
-        inp=path_pdf,
+        inp=su_path_pdf,
         out=path_out,
         optional=optional,
         resources=resources,
@@ -1208,16 +1208,16 @@ def raster_pdf(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        path_pdf = subs(path_pdf)
-        dest = subs(dest)
-    check_suffix(path_pdf, ".pdf", "path_pdf")
-    path_out = make_path_out(path_pdf, dest, ".pdf", [".png"])
+    with subs_env_vars() as subs_env:
+        su_path_pdf = subs_env(path_pdf)
+        su_dest = subs_env(dest)
+    check_suffix(su_path_pdf, ".pdf", "path_pdf")
+    path_out = make_path_out(su_path_pdf, su_dest, ".pdf", [".png"])
     if resolution is not None and resolution <= 0:
         raise StepUpError(f"`resolution` must be strictly positive, got {resolution}.")
     if lower_suffix(path_out) == ".png" and quality is not None:
         raise StepUpError("The JPEG quality cannot be used with PNG output.")
-    parts = ["sr-raster-pdf", shq(path_pdf), shq(path_out)]
+    parts = ["sr-raster-pdf", shq(su_path_pdf), shq(path_out)]
     if resolution is not None:
         parts.append(f"--resolution={resolution!s}")
     if quality is not None:
@@ -1225,7 +1225,7 @@ def raster_pdf(
     has_placeholder = any(p in path_out for p in ("{p}", "{0p}", "{t}"))
     return run(
         " ".join(parts),
-        inp=path_pdf,
+        inp=su_path_pdf,
         out=[] if has_placeholder else [path_out],
         optional=optional,
         resources=resources,
@@ -1292,28 +1292,28 @@ def sanitize_bibtex(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        path_bib = subs(path_bib)
-        path_config = subs(path_config)
-        path_aux = subs(path_aux)
-        dest = subs(dest)
-    check_suffix(path_bib, ".bib", "path_bib")
-    if path_aux is not None:
-        check_suffix(path_aux, ".aux", "path_aux")
+    with subs_env_vars() as subs_env:
+        su_path_bib = subs_env(path_bib)
+        su_path_config = subs_env(path_config)
+        su_path_aux = subs_env(path_aux)
+        su_dest = subs_env(dest)
+    check_suffix(su_path_bib, ".bib", "path_bib")
+    if su_path_aux is not None:
+        check_suffix(su_path_aux, ".aux", "path_aux")
 
-    parts = ["sr-sanitize-bibtex", shq(path_bib)]
+    parts = ["sr-sanitize-bibtex", shq(su_path_bib)]
     paths_out = []
-    if dest is not None:
-        path_out = make_path_out(path_bib, dest, ".bib")
+    if su_dest is not None:
+        path_out = make_path_out(su_path_bib, su_dest, ".bib")
         parts.append(shq(path_out))
         paths_out.append(path_out)
-    paths_inp = [path_bib]
-    if path_aux is not None:
-        parts.append(f"--aux={shq(path_aux)}")
-        paths_inp.append(path_aux)
-    if path_config is not None:
-        parts.append(f"--config={shq(path_config)}")
-        paths_inp.append(path_config)
+    paths_inp = [su_path_bib]
+    if su_path_aux is not None:
+        parts.append(f"--aux={shq(su_path_aux)}")
+        paths_inp.append(su_path_aux)
+    if su_path_config is not None:
+        parts.append(f"--config={shq(su_path_config)}")
+        paths_inp.append(su_path_config)
     return run(
         " ".join(parts),
         inp=paths_inp,
@@ -1370,15 +1370,15 @@ def unplot(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    with subs_env_vars() as subs:
-        path_svg = subs(path_svg)
-        dest = subs(dest)
-    check_suffix(path_svg, ".svg", "path_svg")
-    path_out = make_path_out(path_svg, dest, ".json")
-    command = f"sr-unplot {shq(path_svg)} {shq(path_out)}"
+    with subs_env_vars() as subs_env:
+        su_path_svg = subs_env(path_svg)
+        su_dest = subs_env(dest)
+    check_suffix(su_path_svg, ".svg", "path_svg")
+    path_out = make_path_out(su_path_svg, su_dest, ".json")
+    command = f"sr-unplot {shq(su_path_svg)} {shq(path_out)}"
     return run(
         command,
-        inp=path_svg,
+        inp=su_path_svg,
         out=path_out,
         optional=optional,
         resources=resources,
