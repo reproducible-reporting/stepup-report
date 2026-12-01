@@ -30,6 +30,20 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   e.g. `Paper.TEX` or `Fig.PNG`.
   `sr-convert-inkscape` renames the output of Inkscape to the name that the step declares,
   because Inkscape 1.4.4 writes the extension of the output in lower case.
+- The API functions raise a `PathError` for an invalid path argument
+  and a `StepUpError` for their other invalid arguments,
+  instead of a `ValueError`.
+  Both are subclasses of `ValueError`.
+  The docstring of every API function has a `Raises` section.
+- The API functions check the arguments that their commands check,
+  instead of defining a step that fails:
+  the extension `.pdf` of the inputs of `add_notes_pdf()`, `cat_pdf()`, `nup_pdf()`
+  and `raster_pdf()`,
+  the extension `.md`, `.html` or `.pdf` of the source of `check_hrefs()`,
+  the extension `.aux` of `path_aux` in `sanitize_bibtex()`,
+  at least one input of `cat_pdf()`,
+  and a strictly positive `resolution` in `raster_pdf()`.
+  `unplot()` checks the extension `.svg` of its input, as `convert_inkscape()` does.
 
 ### Fixed
 

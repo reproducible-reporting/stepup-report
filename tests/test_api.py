@@ -8,7 +8,8 @@ from typing import Any
 
 import pytest
 
-from stepup.core.path import PathError, StrPath
+from stepup.core.exceptions import PathError, StepUpError
+from stepup.core.path import StrPath
 from stepup.core.pytest import RunCall, record_run
 from stepup.report.api import (
     add_notes_pdf,
@@ -31,7 +32,7 @@ from stepup.report.convert_markdown import parse_args as parse_args_markdown
 
 
 def test_compile_tectonic_dest_file():
-    with pytest.raises(ValueError, match="must be a directory"):
+    with pytest.raises(PathError, match="must be a directory"):
         compile_tectonic("paper.tex", "other.pdf")
 
 
@@ -129,7 +130,7 @@ def test_diff_latex_dest_dir(run_calls: list[RunCall]):
 
 
 def test_diff_latex_dest_extension():
-    with pytest.raises(ValueError, match="extension"):
+    with pytest.raises(PathError, match="extension"):
         diff_latex("old.bbl", "new.bbl", "diff.tex")
 
 
@@ -141,7 +142,7 @@ def test_add_notes_pdf_dest_dir(run_calls: list[RunCall]):
 
 
 def test_cat_pdf_dest_dir():
-    with pytest.raises(ValueError, match=r"\.pdf"):
+    with pytest.raises(PathError, match=r"\.pdf"):
         cat_pdf(["a.pdf", "b.pdf"], "out/")
 
 
@@ -238,7 +239,7 @@ def test_raster_pdf_png_placeholders(run_calls: list[RunCall]):
 
 
 def test_raster_pdf_png_quality():
-    with pytest.raises(ValueError, match="quality"):
+    with pytest.raises(StepUpError, match="quality"):
         raster_pdf("doc.pdf", "doc.png", quality=80)
 
 
@@ -265,6 +266,63 @@ def test_suffix_any_case(run_calls: list[RunCall], func, args: tuple):
     assert len(run_calls) == 1
 
 
+@pytest.mark.parametrize(
+    ("func", "args", "kwargs"),
+    [
+        pytest.param(add_notes_pdf, ("doc.txt", "notes.pdf", "out/"), {}, id="add_notes_pdf"),
+        pytest.param(add_notes_pdf, ("doc.pdf", "notes.txt", "out/"), {}, id="add_notes_pdf_notes"),
+        pytest.param(add_notes_pdf, ("doc.pdf", "notes.pdf", "out.txt"), {}, id="add_notes_dest"),
+        pytest.param(add_notes_pdf, ("doc.pdf", "notes.pdf", "./"), {}, id="add_notes_same"),
+        pytest.param(cat_pdf, (["a.pdf", "b.txt"], "out.pdf"), {}, id="cat_pdf"),
+        pytest.param(cat_pdf, ("a.pdf", "out.txt"), {}, id="cat_pdf_dest"),
+        pytest.param(check_hrefs, ("doc.txt",), {}, id="check_hrefs"),
+        pytest.param(compile_latex, ("paper.typ",), {}, id="compile_latex"),
+        pytest.param(compile_tectonic, ("paper.typ",), {}, id="compile_tectonic"),
+        pytest.param(compile_typst, ("paper.tex",), {}, id="compile_typst"),
+        pytest.param(compile_typst, ("paper.typ", "paper.jpg"), {}, id="compile_typst_dest"),
+        pytest.param(convert_inkscape, ("fig.pdf",), {}, id="convert_inkscape"),
+        pytest.param(convert_markdown, ("doc.txt",), {}, id="convert_markdown"),
+        pytest.param(convert_markdown, ("doc.md", "doc.htm"), {}, id="convert_markdown_dest"),
+        pytest.param(convert_weasyprint, ("doc.htm",), {}, id="convert_weasyprint"),
+        pytest.param(convert_weasyprint, ("doc.html", "doc.ps"), {}, id="convert_weasyprint_dest"),
+        pytest.param(diff_latex, ("old.tex", "new.tex", "./"), {}, id="diff_latex_same"),
+        pytest.param(flatten_latex, ("paper.txt",), {}, id="flatten_latex"),
+        pytest.param(flatten_latex, ("paper.tex", "flat.txt"), {}, id="flatten_latex_dest"),
+        pytest.param(nup_pdf, ("doc.txt", "out/"), {}, id="nup_pdf"),
+        pytest.param(nup_pdf, ("doc.pdf", "out.png"), {}, id="nup_pdf_dest"),
+        pytest.param(raster_pdf, ("doc.txt", "out/"), {}, id="raster_pdf"),
+        pytest.param(raster_pdf, ("doc.pdf", "doc.jpg"), {}, id="raster_pdf_dest"),
+        pytest.param(sanitize_bibtex, ("refs.txt",), {}, id="sanitize_bibtex"),
+        pytest.param(sanitize_bibtex, ("refs.bib",), {"path_aux": "paper.log"}, id="bibtex_aux"),
+        pytest.param(sanitize_bibtex, ("refs.bib", "refs.bib"), {}, id="sanitize_bibtex_same"),
+        pytest.param(unplot, ("fig.png",), {}, id="unplot"),
+        pytest.param(unplot, ("fig.svg", "fig.csv"), {}, id="unplot_dest"),
+    ],
+)
+def test_path_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[str, Any]):
+    """An invalid path argument raises a `PathError` without defining a step."""
+    with pytest.raises(PathError):
+        func(*args, **kwargs)
+    assert run_calls == []
+
+
+@pytest.mark.parametrize(
+    ("func", "args", "kwargs"),
+    [
+        pytest.param(cat_pdf, ([], "out.pdf"), {}, id="cat_pdf_empty"),
+        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a-b": 1}}, id="compile_typst"),
+        pytest.param(raster_pdf, ("doc.pdf", "out/"), {"resolution": 0}, id="raster_pdf_res"),
+        pytest.param(raster_pdf, ("doc.pdf", "out.png"), {"quality": 80}, id="raster_pdf_qual"),
+    ],
+)
+def test_stepup_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[str, Any]):
+    """An invalid argument other than a path raises a `StepUpError`, which is no `PathError`."""
+    with pytest.raises(StepUpError) as excinfo:
+        func(*args, **kwargs)
+    assert not isinstance(excinfo.value, PathError)
+    assert run_calls == []
+
+
 def test_compile_latex_suffix_any_case(run_calls: list[RunCall]):
     compile_latex("Paper.TEX")
     (call,) = run_calls
@@ -272,7 +330,7 @@ def test_compile_latex_suffix_any_case(run_calls: list[RunCall]):
 
 
 def test_raster_pdf_png_quality_any_case():
-    with pytest.raises(ValueError, match="quality"):
+    with pytest.raises(StepUpError, match="quality"):
         raster_pdf("doc.pdf", "doc.PNG", quality=80)
 
 
