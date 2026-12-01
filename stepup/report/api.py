@@ -661,9 +661,9 @@ def compile_typst(
     paths_out = []
     if not has_page_placeholder(path_out):
         paths_out.append(path_out)
-    sysinp_words = format_sysinp(sysinp)
-    if len(sysinp_words) > 0:
-        parts.extend(["--sysinp", *sysinp_words])
+    sysinp_quoted = format_sysinp(sysinp)
+    if sysinp_quoted != "":
+        parts.append(f"--sysinp {sysinp_quoted}")
     if resolution is not None and lower_extension(path_out) == ".png":
         parts.append(f"--resolution={resolution}")
     if typst is not None:

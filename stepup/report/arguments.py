@@ -186,8 +186,8 @@ def check_sysinp(key: Any, value: str, name: str):
         )
 
 
-def format_sysinp(sysinp: Mapping[str, str | int | float | StrPath] | None) -> list[str]:
-    """Check the inputs of a Typst document and format them as words of a command.
+def format_sysinp(sysinp: Mapping[str, str | int | float | StrPath] | None) -> str:
+    """Check the inputs of a Typst document and format them as the values of `--sysinp`.
 
     Parameters
     ----------
@@ -198,10 +198,12 @@ def format_sysinp(sysinp: Mapping[str, str | int | float | StrPath] | None) -> l
 
     Returns
     -------
-    words
-        One shell-quoted `key=value` word for each pair, in the order of the mapping,
+    sysinp_quoted
+        One `key=value` word for each pair, in the order of the mapping, joined with spaces,
         which `sr-compile-typst --sysinp` accepts.
-        The list is empty when `sysinp` is `None` or empty.
+        The key and the value of each word are already shell-quoted,
+        so the string can be embedded in a command as it is.
+        The string is empty when `sysinp` is `None` or empty.
 
     Raises
     ------
@@ -211,7 +213,7 @@ def format_sysinp(sysinp: Mapping[str, str | int | float | StrPath] | None) -> l
         or when a pair would not reach Typst unchanged.
     """
     if sysinp is None:
-        return []
+        return ""
     if not isinstance(sysinp, Mapping):
         raise StepUpError(f"`sysinp` must be a mapping, got {type(sysinp).__name__}.")
     words = []
@@ -224,7 +226,7 @@ def format_sysinp(sysinp: Mapping[str, str | int | float | StrPath] | None) -> l
         val_str = coerce_str(val) if isinstance(val, Path | os.PathLike) else str(val)
         check_sysinp(key, val_str, "sysinp")
         words.append(f"{shlex.quote(key)}={shlex.quote(val_str)}")
-    return words
+    return " ".join(words)
 
 
 def has_page_placeholder(path_out: str) -> bool:

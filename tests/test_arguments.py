@@ -24,16 +24,10 @@ def test_split_args_unbalanced_quote():
 
 
 def test_format_sysinp():
-    assert format_sysinp(None) == []
-    assert format_sysinp({}) == []
+    assert format_sysinp(None) == ""
+    assert format_sysinp({}) == ""
     sysinp = {"n": 2, "x": 0.5, "title": "A B", "path": Path("sub/a b.txt"), "a-b": "x=y"}
-    assert format_sysinp(sysinp) == [
-        "n=2",
-        "x=0.5",
-        "title='A B'",
-        "path='sub/a b.txt'",
-        "a-b=x=y",
-    ]
+    assert format_sysinp(sysinp) == "n=2 x=0.5 title='A B' path='sub/a b.txt' a-b=x=y"
 
 
 def test_format_sysinp_invalid():
