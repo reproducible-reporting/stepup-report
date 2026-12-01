@@ -9,11 +9,12 @@ from collections.abc import Sequence
 import pymupdf
 
 from stepup.core.api import getenv
+from stepup.core.converters import non_negative_float, positive_int
 from stepup.core.exceptions import StepUpError
-from stepup.core.extapi import console_script
+from stepup.core.extapi import console_script, convert_env_var
 from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
-from .arguments import check_positive, getenv_positive_int
+from .arguments import check_positive
 
 __all__ = ("main",)
 
@@ -23,11 +24,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-nup-pdf` console script."""
     args = parse_args(argv)
     if args.nrow is None:
-        args.nrow = getenv_positive_int("STEPUP_REPORT_NUP_NROW", "2")
+        args.nrow = convert_env_var("STEPUP_REPORT_NUP_NROW", "2", positive_int)
     if args.ncol is None:
-        args.ncol = getenv_positive_int("STEPUP_REPORT_NUP_NCOL", "2")
+        args.ncol = convert_env_var("STEPUP_REPORT_NUP_NCOL", "2", positive_int)
     if args.margin is None:
-        args.margin = float(getenv("STEPUP_REPORT_NUP_MARGIN", "10.0"))
+        args.margin = convert_env_var("STEPUP_REPORT_NUP_MARGIN", "10.0", non_negative_float)
     if args.page_format is None:
         args.page_format = getenv("STEPUP_REPORT_NUP_PAGE_FORMAT", "A4-L")
     nup_pdf(args.pdf, args.path_out, args.nrow, args.ncol, args.margin, args.page_format)

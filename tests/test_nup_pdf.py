@@ -30,3 +30,14 @@ def test_main_invalid_env(
     # The input does not exist, because the variables are checked before it is read.
     with raises_reported_error(capsys, "sr-nup-pdf", name):
         main([path_tmp / "doc.pdf", path_tmp / "out.pdf"])
+
+
+@pytest.mark.parametrize("value", ["-1", "wide", "nan"])
+def test_main_invalid_env_margin(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture, path_tmp: Path, value: str
+):
+    monkeypatch.setenv("STEPUP_REPORT_NUP_MARGIN", value)
+    with raises_reported_error(
+        capsys, "sr-nup-pdf", "^Invalid value of STEPUP_REPORT_NUP_MARGIN: "
+    ):
+        main([path_tmp / "doc.pdf", path_tmp / "out.pdf", "--nrow=2", "--ncol=2"])

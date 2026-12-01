@@ -11,7 +11,6 @@ from collections.abc import Collection
 from typing import Any
 
 from stepup.core.api import getenv
-from stepup.core.converters import positive_int
 from stepup.core.exceptions import ConfigError, StepUpError
 from stepup.core.path import Path, StrPath, coerce_path, lower_suffix, make_path_out
 
@@ -20,7 +19,6 @@ __all__ = (
     "check_positive",
     "check_raster_args",
     "check_sysinp",
-    "getenv_positive_int",
     "getenv_split_args",
     "has_page_placeholder",
     "make_path_out_flat",
@@ -58,34 +56,6 @@ def check_positive(value: int | None, name: str):
     """
     if value is not None and value <= 0:
         raise StepUpError(f"`{name}` must be strictly positive, got {value!r}.")
-
-
-def getenv_positive_int(name: str, default: str) -> int:
-    """Get a strictly positive integer from an environment variable of a step.
-
-    The variable is added to the `env_deps` of the calling step.
-
-    Parameters
-    ----------
-    name
-        The name of the environment variable.
-    default
-        The value used when the variable is not set.
-
-    Returns
-    -------
-    number
-        The strictly positive integer.
-
-    Raises
-    ------
-    ConfigError
-        When the value is not an integer or is not strictly positive.
-    """
-    try:
-        return positive_int(getenv(name, default))
-    except StepUpError as exc:
-        raise ConfigError(f"Invalid value of {name}: {exc}") from exc
 
 
 def split_args(args: str | Collection[str], name: str) -> Collection[str]:

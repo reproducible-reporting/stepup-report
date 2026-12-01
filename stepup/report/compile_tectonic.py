@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean
 from stepup.core.exceptions import PathError, StepUpError
-from stepup.core.extapi import console_script, filter_dependencies, run_subprocess
+from stepup.core.extapi import console_script, convert_env_var, filter_dependencies, run_subprocess
 from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
 from .arguments import getenv_split_args, split_args
@@ -61,7 +61,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     # Prepare keep_deps argument
     do_amend_deps = False
     if args.keep_deps is None:
-        args.keep_deps = boolean(getenv("STEPUP_REPORT_TECTONIC_KEEP_DEPS", "0"))
+        args.keep_deps = convert_env_var("STEPUP_REPORT_TECTONIC_KEEP_DEPS", "0", boolean)
         if args.keep_deps:
             do_amend_deps = True
 

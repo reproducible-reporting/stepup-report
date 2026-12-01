@@ -17,15 +17,14 @@ import tempfile
 from collections.abc import Sequence
 
 from stepup.core.api import amend, getenv
-from stepup.core.converters import boolean
+from stepup.core.converters import boolean, positive_int
 from stepup.core.exceptions import StepUpError
-from stepup.core.extapi import console_script, filter_dependencies, run_subprocess
+from stepup.core.extapi import console_script, convert_env_var, filter_dependencies, run_subprocess
 from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
 from .arguments import (
     check_positive,
     check_sysinp,
-    getenv_positive_int,
     getenv_split_args,
     has_page_placeholder,
     split_args,
@@ -50,7 +49,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         typst_args.append(args.path_out)
     if suffix == ".png":
         if args.resolution is None:
-            args.resolution = getenv_positive_int("STEPUP_REPORT_TYPST_RESOLUTION", "144")
+            args.resolution = convert_env_var("STEPUP_REPORT_TYPST_RESOLUTION", "144", positive_int)
         typst_args.append(f"--ppi={args.resolution}")
     elif suffix == ".html":
         typst_args.append("--features=html")
@@ -63,7 +62,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     do_amend_deps = False
     if args.keep_deps is None:
-        args.keep_deps = boolean(getenv("STEPUP_REPORT_TYPST_KEEP_DEPS", "0"))
+        args.keep_deps = convert_env_var("STEPUP_REPORT_TYPST_KEEP_DEPS", "0", boolean)
         if args.keep_deps:
             do_amend_deps = True
 

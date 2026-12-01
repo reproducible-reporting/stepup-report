@@ -12,11 +12,12 @@ from collections.abc import Sequence
 import pymupdf
 
 from stepup.core.api import amend
+from stepup.core.converters import positive_int
 from stepup.core.exceptions import ReportedError, StepUpError
-from stepup.core.extapi import console_script
+from stepup.core.extapi import console_script, convert_env_var
 from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
-from .arguments import check_raster_args, getenv_positive_int, has_page_placeholder
+from .arguments import check_raster_args, has_page_placeholder
 
 __all__ = ("main",)
 
@@ -26,14 +27,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-raster-pdf` console script."""
     args = parse_args(argv)
     if args.resolution is None:
-        args.resolution = getenv_positive_int("STEPUP_REPORT_RASTER_RESOLUTION", "100")
+        args.resolution = convert_env_var("STEPUP_REPORT_RASTER_RESOLUTION", "100", positive_int)
     if args.suffix == ".png":
         paths_png = raster_png(args.pdf, args.path_out, args.resolution)
         if has_page_placeholder(args.path_out):
             amend(out=paths_png)
     else:
         if args.quality is None:
-            args.quality = getenv_positive_int("STEPUP_REPORT_RASTER_QUALITY", "50")
+            args.quality = convert_env_var("STEPUP_REPORT_RASTER_QUALITY", "50", positive_int)
         raster_pdf(args.pdf, args.path_out, args.resolution, args.quality)
 
 

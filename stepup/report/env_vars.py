@@ -8,7 +8,7 @@ so that `stepup config` lists them and checks the values of those that are parse
 
 import shlex
 
-from stepup.core.converters import boolean, positive_int
+from stepup.core.converters import boolean, non_negative_float, positive_int
 from stepup.core.env_vars import EnvVarInfo, EnvVarRegistry
 
 __all__ = ("env_vars",)
@@ -59,6 +59,5 @@ def env_vars() -> EnvVarRegistry:
     infos.update({name: EnvVarInfo(secret=False, validator=shlex.split) for name in _ARGS})
     infos.update({name: EnvVarInfo(secret=False, validator=boolean) for name in _BOOLEAN})
     infos.update({name: EnvVarInfo(secret=False, validator=positive_int) for name in _POSITIVE_INT})
-    # A margin of zero is valid, so the value is only checked as the code parses it.
-    infos["STEPUP_REPORT_NUP_MARGIN"] = EnvVarInfo(secret=False, validator=float)
+    infos["STEPUP_REPORT_NUP_MARGIN"] = EnvVarInfo(secret=False, validator=non_negative_float)
     return EnvVarRegistry("StepUp Report", infos)

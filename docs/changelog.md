@@ -132,6 +132,8 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   an invalid configuration file of `sr-check-hrefs` or `sr-sanitize-bibtex`,
   and a PDF with several pages for `sr-raster-pdf` when the output has no `{p}` or `{0p}`.
   With `STEPUP_DEBUG=1`, the traceback is shown instead.
+  The message for an invalid value of a variable names the variable,
+  and `STEPUP_REPORT_NUP_MARGIN` must be a finite number that is zero or positive.
   Before, these failures ended in a traceback.
   The message of `sr-flatten-latex` gives the reason and the line,
   which it printed before its traceback.

@@ -40,6 +40,34 @@ def test_getenv_split_args_unbalanced_quote(monkeypatch: pytest.MonkeyPatch):
 
 
 @pytest.mark.parametrize(
+    ("module", "name_src", "name"),
+    [
+        ("compile_tectonic", "doc.tex", "STEPUP_REPORT_TECTONIC_KEEP_DEPS"),
+        ("compile_typst", "doc.typ", "STEPUP_REPORT_TYPST_KEEP_DEPS"),
+    ],
+)
+def test_main_env_keep_deps_invalid(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
+    path_tmp: Path,
+    module: str,
+    name_src: str,
+    name: str,
+):
+    """An invalid boolean in a variable is reported with its name before the executable runs."""
+    commands = []
+    monkeypatch.setattr(
+        f"stepup.report.{module}.run_subprocess",
+        lambda command, **kwargs: commands.append(command),
+    )
+    monkeypatch.setenv(name, "maybe")
+    main = importlib.import_module(f"stepup.report.{module}").main
+    with raises_reported_error(capsys, main.prog, f"^Invalid value of {name}: not a boolean"):
+        main([path_tmp / name_src])
+    assert commands == []
+
+
+@pytest.mark.parametrize(
     ("module", "name_src", "name_out", "name"),
     [
         ("compile_latex", "doc.tex", None, "STEPUP_REPORT_LATEX_ARGS"),
