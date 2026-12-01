@@ -249,10 +249,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         nargs="?",
         type=to_slash,
         help="Output destination: omitted, a directory with a trailing slash, or a file. "
-        "When omitted, the BibTeX file is overwritten with the cleaned up version "
-        "(if any changes were needed), "
-        "which will cause StepUp to drain the scheduler so you can inspect the changes "
-        "and rebuild. "
+        "When omitted, the BibTeX file is overwritten when it needs a cleanup, "
+        "and the script then fails, so that the changes can be reviewed before the next build. "
         "When it is a directory, the output has the name of the BibTeX file. "
         "A file must have the extension .bib.",
     )
@@ -274,13 +272,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     try:
         check_extension(args.bib, ".bib", "bib")
-        if args.aux is not None:
-            check_extension(args.aux, ".aux", "--aux")
         args.path_out = (
             None
             if args.dest is None
             else make_path_out(args.bib, args.dest, ".bib", reject_existing_dir=True)
         )
+        if args.aux is not None:
+            check_extension(args.aux, ".aux", "--aux")
         if args.config is not None:
             check_extension(args.config, (".yaml", ".yml"), "--config")
     except PathError as exc:

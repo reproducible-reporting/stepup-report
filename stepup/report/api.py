@@ -1461,19 +1461,19 @@ def sanitize_bibtex(
 ) -> StepInfo:
     """Sanitize a BibTeX file.
 
+    When the cleaned-up file is written to `dest`, the original is left unchanged.
+    If you approve of the cleanup, you can copy the cleaned-up file back to the original by hand.
+
     Parameters
     ----------
     path_bib
         The BibTeX file to sanitize.
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
-        When `None`, the original BibTeX file is overwritten when it needs a cleanup,
-        which will drain the scheduler.
-        You then check if the updated version is correct and rerun the build to approve.
+        When `None`, `path_bib` is overwritten when it needs a cleanup,
+        and the step then fails, so that the changes can be reviewed before the next build.
         When `dest` is a directory, the output has the name of `path_bib`.
         A file must have the extension `.bib`.
-        With a directory or a file, you can manually copy the cleaned-up file
-        back to the original if you approve of the cleanup.
     path_aux
         The aux file of the LaTeX document, used to report unused entries
         and missing citations, of which the latter are an error.
@@ -1518,6 +1518,7 @@ def sanitize_bibtex(
         su_path_aux = subs_env(path_aux)
         su_path_config = subs_env(path_config)
     check_extension(su_path_bib, ".bib", "path_bib")
+    path_out = None if su_dest is None else make_path_out(su_path_bib, su_dest, ".bib")
     if su_path_aux is not None:
         check_extension(su_path_aux, ".aux", "path_aux")
     if su_path_config is not None:
@@ -1525,8 +1526,7 @@ def sanitize_bibtex(
 
     parts = ["sr-sanitize-bibtex", shq(su_path_bib)]
     paths_out = []
-    if su_dest is not None:
-        path_out = make_path_out(su_path_bib, su_dest, ".bib")
+    if path_out is not None:
         parts.append(shq(path_out))
         paths_out.append(path_out)
     paths_inp = [su_path_bib]

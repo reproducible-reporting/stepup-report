@@ -219,6 +219,13 @@ def test_auxiliary_extension(
     assert message in capsys.readouterr().err
 
 
+def test_sanitize_bibtex_dest_checked_first(capsys: pytest.CaptureFixture):
+    """`dest` is checked right after the BibTeX file, as in the other parsers."""
+    with pytest.raises(SystemExit):
+        parse_args("sanitize_bibtex", ["refs.bib", "out.txt", "--aux=p.log", "--config=c.toml"])
+    assert "`dest` must have" in capsys.readouterr().err
+
+
 def test_compile_typst_sysinp_key():
     args = parse_args("compile_typst", ["doc.typ", "--sysinp", "a-b=x=y", "two words="])
     assert args.sysinp == ["a-b=x=y", "two words="]

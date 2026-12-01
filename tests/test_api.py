@@ -867,6 +867,12 @@ def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
     assert parse_call(call).path_out == "clean/refs.bib"
 
 
+def test_sanitize_bibtex_dest_checked_first(run_calls: list[RunCall]):
+    """`dest` is checked right after the BibTeX file, as in the other functions."""
+    with pytest.raises(PathError, match="`dest` must have"):
+        sanitize_bibtex("refs.bib", "out.txt", path_aux="p.log", path_config="c.toml")
+
+
 @pytest.mark.parametrize(
     ("func", "args", "kwargs", "command", "inp", "out", "env"),
     [

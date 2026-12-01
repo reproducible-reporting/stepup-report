@@ -210,6 +210,10 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 - The `--help` of `sr-compile-latex`, `sr-nup-pdf` and `sr-sanitize-bibtex` says as much as
   the docstrings of their API functions about `--maxrep`, `--nrow`, `--ncol`, `--margin`,
   `--aux` and `--config`, including the default of `--maxrep`.
+  The docstring of `sanitize_bibtex()` and the `--help` of `sr-sanitize-bibtex`
+  describe `dest` with the same sentences,
+  and say that the step fails after the BibTeX file is overwritten,
+  so that the changes can be reviewed before the next build.
 
 - The API functions raise a `PathError` for an invalid path argument
   and a `StepUpError` for their other invalid arguments,
