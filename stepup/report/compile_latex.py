@@ -4,13 +4,16 @@
 
 import argparse
 import shlex
+import subprocess
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from typing import NoReturn
 
 from stepup.core.api import amend, get_amended_info, getenv
-from stepup.core.exceptions import StepUpError
+from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
     check_in_step,
+    check_input_file,
     console_script,
     filter_dependencies,
     run_subprocess,
@@ -22,7 +25,7 @@ from stepup.core.path import Path, check_extension
 from .arguments import DEFAULT_MAXREP, check_positive, getenv_split_args, split_args
 from .bibtex_log import parse_bibtex_log
 from .latex_deps import scan_latex_deps
-from .latex_log import parse_latex_log
+from .latex_log import ErrorInfo, parse_latex_log
 
 __all__ = ("main",)
 
@@ -31,6 +34,7 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-compile-latex` console script."""
     args = parse_args(argv)
+    check_input_file(args.tex, "tex")
     if args.info is not None:
         check_in_step("--info")
     if args.latex is None:
@@ -77,28 +81,19 @@ def main(argv: Sequence[str] | None = None) -> None:
             shlex.join([*latex_words, "-draftmode", stem]), workdir=workdir, check=False
         )
         if cp.returncode != 0:
-            path_log = Path(f"{path_stem}.log")
-            error_info = parse_latex_log(path_log)
-            error_info.print(path_log)
-            sys.exit(1)
+            _report_failure(cp, args.latex, Path(f"{path_stem}.log"), parse_latex_log)
 
         aux_digest_hist.append(compute_file_digest(path_aux))
 
         cp = run_subprocess(f"{shlex.quote(args.bibtex)} {stem}", workdir=workdir, check=False)
         if cp.returncode != 0:
-            path_blg = Path(f"{path_stem}.blg")
-            error_info = parse_bibtex_log(path_blg)
-            error_info.print(path_blg)
-            sys.exit(1)
+            _report_failure(cp, args.bibtex, Path(f"{path_stem}.blg"), parse_bibtex_log)
 
     # Keep running LaTeX until the .aux file converges.
     for _ in range(args.maxrep):
         cp = run_subprocess(shlex.join([*latex_words, stem]), workdir=workdir, check=False)
-        path_log = Path(f"{path_stem}.log")
-        error_info = parse_latex_log(path_log)
         if cp.returncode != 0:
-            error_info.print(path_log)
-            sys.exit(1)
+            _report_failure(cp, args.latex, Path(f"{path_stem}.log"), parse_latex_log)
         aux_digest_hist.append(compute_file_digest(path_aux))
         if len(aux_digest_hist) > 1 and aux_digest_hist[-1] == aux_digest_hist[-2]:
             break
@@ -146,6 +141,43 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     if args.info is not None:
         write_step_info(args.info, exclude=[path_fls])
+
+
+def _report_failure(
+    cp: subprocess.CompletedProcess,
+    program: str,
+    path_log: Path,
+    parse_log: Callable[[str], ErrorInfo],
+) -> NoReturn:
+    """Report a failed run of LaTeX or BibTeX, with the error found in its log file.
+
+    Parameters
+    ----------
+    cp
+        The result of the failed run.
+    program
+        The executable that was run.
+    path_log
+        The log file that the program writes.
+    parse_log
+        The function that extracts the error from the log file.
+
+    Raises
+    ------
+    ReportedError
+        When the program did not write the log file,
+        e.g. because it does not accept its arguments.
+        Its output is printed first, because it then holds the only explanation.
+    """
+    if not path_log.is_file():
+        print(cp.stdout, end="")
+        print(cp.stderr, end="", file=sys.stderr)
+        raise ReportedError(
+            f"{program} failed with exit status {cp.returncode} "
+            f"without writing the log file {path_log}."
+        )
+    parse_log(path_log).print(path_log)
+    sys.exit(1)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:

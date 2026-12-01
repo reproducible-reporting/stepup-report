@@ -6,6 +6,7 @@ import shlex
 import subprocess
 
 import pytest
+from conftest import raises_reported_error
 
 from stepup.core.path import Path
 from stepup.report.compile_latex import main
@@ -38,3 +39,21 @@ def test_main_latex_args(monkeypatch, path_tmp: Path, option: list[str], extra: 
     # The aux file converges after the second run.
     expected = ["pdflatex", "-recorder", "-interaction=errorstopmode", *extra, "doc"]
     assert commands == [expected, expected]
+
+
+def test_main_failure_without_log(monkeypatch, capsys, path_tmp: Path):
+    """The output of LaTeX is shown when it fails before it writes its log file."""
+
+    def fake_run_subprocess(command: str, workdir: str, check: bool):
+        return subprocess.CompletedProcess(command, 1, "", "Unknown option.\n")
+
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
+    monkeypatch.delenv("STEPUP_REPORT_LATEX_ARGS", raising=False)
+    path_tex = path_tmp / "doc.tex"
+    path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
+    message = (
+        f"^pdflatex failed with exit status 1 without writing the log file {path_tmp}/doc.log."
+    )
+    with raises_reported_error(capsys, "sr-compile-latex", message):
+        main([path_tex])

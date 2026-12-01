@@ -12,6 +12,13 @@ from stepup.core.path import Path
 from stepup.report.diff_latex import DEFAULT_LATEXDIFF_ARGS, main
 
 
+def write_inputs(*paths: Path):
+    """Write empty sources, which the fake latexdiff never reads."""
+    for path in paths:
+        path.parent.makedirs_p()
+        path.write_text("", encoding="utf-8")
+
+
 @pytest.fixture
 def commands(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
     """Replace latexdiff by a function that records its arguments."""
@@ -29,6 +36,7 @@ def commands(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
 
 def test_main_default(commands: list[list[str]], path_tmp: Path):
     """When the destination is a directory, the output has the name of the new source."""
+    write_inputs(path_tmp / "old/paper.tex", path_tmp / "new/paper.tex")
     main([path_tmp / "old/paper.tex", path_tmp / "new/paper.tex", f"{path_tmp}/"])
     assert commands == [
         [
@@ -46,6 +54,7 @@ def test_main_default(commands: list[list[str]], path_tmp: Path):
 def test_main_env_vars(commands: list[list[str]], monkeypatch, path_tmp: Path):
     monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF", "my latexdiff")
     monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--type=CFONT '--exclude-textcmd=a b'")
+    write_inputs(path_tmp / "old.bbl", path_tmp / "new.bbl")
     main([path_tmp / "old.bbl", path_tmp / "new.bbl", path_tmp / "diff.bbl"])
     assert commands[0][:3] == ["my latexdiff", "--type=CFONT", "--exclude-textcmd=a b"]
 
@@ -53,6 +62,7 @@ def test_main_env_vars(commands: list[list[str]], monkeypatch, path_tmp: Path):
 def test_main_options(commands: list[list[str]], monkeypatch, path_tmp: Path):
     monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF", "ignored")
     monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--ignored")
+    write_inputs(path_tmp / "old.tex", path_tmp / "new.tex")
     argv = [path_tmp / "old.tex", path_tmp / "new.tex", path_tmp / "diff.tex", "--latexdiff=ld"]
     main([*argv, "--latexdiff-args=--type=CFONT"])
     main([*argv, "--latexdiff-args="])
@@ -64,6 +74,7 @@ def test_main_env_args_unbalanced_quote(
     commands: list[list[str]], monkeypatch, capsys, path_tmp: Path
 ):
     monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--type='CFONT")
+    write_inputs(path_tmp / "old.tex", path_tmp / "new.tex")
     with raises_reported_error(
         capsys, "sr-diff-latex", "Cannot split STEPUP_REPORT_LATEXDIFF_ARGS"
     ):

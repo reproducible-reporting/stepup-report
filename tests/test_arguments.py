@@ -83,6 +83,7 @@ def test_main_env_keep_deps_invalid(
         lambda command, **kwargs: commands.append(command),
     )
     monkeypatch.setenv(name, "maybe")
+    (path_tmp / name_src).write_text("", encoding="utf-8")
     main = importlib.import_module(f"stepup.report.{module}").main
     with raises_reported_error(capsys, main.prog, f"^Invalid value of {name}: not a boolean"):
         main([path_tmp / name_src])
@@ -116,6 +117,7 @@ def test_main_env_args_unbalanced_quote(
         lambda command, **kwargs: commands.append(command),
     )
     monkeypatch.setenv(name, "--title=Toon's")
+    (path_tmp / name_src).write_text("", encoding="utf-8")
     argv = [path_tmp / name_src]
     if name_out is not None:
         argv.append(path_tmp / name_out)

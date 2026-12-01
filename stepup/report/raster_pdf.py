@@ -14,7 +14,7 @@ import pymupdf
 from stepup.core.api import amend
 from stepup.core.converters import positive_int
 from stepup.core.exceptions import ReportedError, StepUpError
-from stepup.core.extapi import console_script, convert_env_var
+from stepup.core.extapi import check_input_file, console_script, convert_env_var
 from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
 from .arguments import check_positive, has_page_placeholder
@@ -26,6 +26,7 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-raster-pdf` console script."""
     args = parse_args(argv)
+    check_input_file(args.pdf, "pdf")
     if args.resolution is None:
         args.resolution = convert_env_var("STEPUP_REPORT_RASTER_RESOLUTION", "100", positive_int)
     if args.extension == ".png":

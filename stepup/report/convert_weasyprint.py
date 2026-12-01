@@ -11,7 +11,13 @@ from defusedxml import ElementTree
 
 from stepup.core.api import amend, getenv
 from stepup.core.exceptions import StepUpError
-from stepup.core.extapi import check_in_step, console_script, run_subprocess, write_step_info
+from stepup.core.extapi import (
+    check_in_step,
+    check_input_file,
+    console_script,
+    run_subprocess,
+    write_step_info,
+)
 from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
 from .arguments import getenv_split_args, split_args
@@ -23,6 +29,7 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-convert-weasyprint` console script."""
     args = parse_args(argv)
+    check_input_file(args.html, "html")
     if args.info is not None:
         check_in_step("--info")
     if args.weasyprint is None:

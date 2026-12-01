@@ -21,6 +21,7 @@ from stepup.core.converters import boolean, positive_int
 from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import (
     check_in_step,
+    check_input_file,
     console_script,
     convert_env_var,
     filter_dependencies,
@@ -44,6 +45,7 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-compile-typst` console script."""
     args = parse_args(argv)
+    check_input_file(args.typ, "typ")
     if args.info is not None:
         check_in_step("--info")
 

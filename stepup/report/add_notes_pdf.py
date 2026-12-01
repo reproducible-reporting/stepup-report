@@ -9,7 +9,7 @@ from collections.abc import Sequence
 import pymupdf
 
 from stepup.core.exceptions import PathError
-from stepup.core.extapi import console_script
+from stepup.core.extapi import check_input_file, console_script
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 __all__ = ("main",)
@@ -19,6 +19,8 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-add-notes-pdf` console script."""
     args = parse_args(argv)
+    check_input_file(args.pdf, "pdf")
+    check_input_file(args.notes, "notes")
     add_notes_pdf(args.pdf, args.notes, args.path_out)
 
 

@@ -13,6 +13,7 @@ from stepup.core.api import amend, getenv
 from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import (
     check_in_step,
+    check_input_file,
     console_script,
     filter_dependencies,
     run_subprocess,
@@ -29,6 +30,7 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-convert-inkscape` console script."""
     args = parse_args(argv)
+    check_input_file(args.svg, "svg")
     if args.info is not None:
         check_in_step("--info")
 

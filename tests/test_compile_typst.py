@@ -27,6 +27,7 @@ def test_main_format_options(monkeypatch, path_tmp: Path, name_out: str, option:
     monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
     for name in "TYPST", "TYPST_ARGS", "TYPST_KEEP_DEPS", "TYPST_RESOLUTION":
         monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    (path_tmp / "Doc.TYP").write_text("", encoding="utf-8")
     main([path_tmp / "Doc.TYP", path_tmp / name_out])
     (argv,) = commands
     assert option in argv
@@ -48,6 +49,7 @@ def test_main_typst_args(monkeypatch, path_tmp: Path, option: list[str], extra: 
     for name in "TYPST", "TYPST_KEEP_DEPS":
         monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
     monkeypatch.setenv("STEPUP_REPORT_TYPST_ARGS", "--font-path 'env fonts'")
+    (path_tmp / "doc.typ").write_text("", encoding="utf-8")
     main([path_tmp / "doc.typ", *option])
     (argv,) = commands
     assert argv[3 : argv.index("--deps")] == extra
@@ -62,6 +64,7 @@ def test_main_invalid_env_resolution(monkeypatch, capsys, path_tmp: Path, value:
     )
     monkeypatch.delenv("STEPUP_REPORT_TYPST", raising=False)
     monkeypatch.setenv("STEPUP_REPORT_TYPST_RESOLUTION", value)
+    (path_tmp / "doc.typ").write_text("", encoding="utf-8")
     with raises_reported_error(capsys, "sr-compile-typst", "STEPUP_REPORT_TYPST_RESOLUTION"):
         main([path_tmp / "doc.typ", path_tmp / "doc.png"])
     assert commands == []

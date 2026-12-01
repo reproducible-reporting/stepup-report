@@ -11,7 +11,7 @@ import pymupdf
 from stepup.core.api import getenv
 from stepup.core.converters import non_negative_float, positive_int
 from stepup.core.exceptions import StepUpError
-from stepup.core.extapi import console_script, convert_env_var
+from stepup.core.extapi import check_input_file, console_script, convert_env_var
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .arguments import check_non_negative, check_positive
@@ -23,6 +23,7 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-nup-pdf` console script."""
     args = parse_args(argv)
+    check_input_file(args.pdf, "pdf")
     if args.nrow is None:
         args.nrow = convert_env_var("STEPUP_REPORT_NUP_NROW", "2", positive_int)
     if args.ncol is None:

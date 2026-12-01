@@ -27,7 +27,8 @@ def test_main_invalid_env(
     for other in "STEPUP_REPORT_NUP_NROW", "STEPUP_REPORT_NUP_NCOL":
         monkeypatch.delenv(other, raising=False)
     monkeypatch.setenv(name, value)
-    # The input does not exist, because the variables are checked before it is read.
+    # The input is empty, which fails when it is read, so the variables are checked before.
+    (path_tmp / "doc.pdf").write_text("", encoding="utf-8")
     with raises_reported_error(capsys, "sr-nup-pdf", name):
         main([path_tmp / "doc.pdf", path_tmp / "out.pdf"])
 
@@ -37,6 +38,7 @@ def test_main_invalid_env_margin(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture, path_tmp: Path, value: str
 ):
     monkeypatch.setenv("STEPUP_REPORT_NUP_MARGIN", value)
+    (path_tmp / "doc.pdf").write_text("", encoding="utf-8")
     with raises_reported_error(
         capsys, "sr-nup-pdf", "^Invalid value of STEPUP_REPORT_NUP_MARGIN: "
     ):

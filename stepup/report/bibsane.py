@@ -17,7 +17,7 @@ from pyiso4.ltwa import Abbreviate, Pattern
 from pyiso4.prefix_tree import PrefixTree
 
 from stepup.core.exceptions import PathError
-from stepup.core.extapi import console_script
+from stepup.core.extapi import check_input_file, console_script
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
@@ -127,6 +127,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         Two when problems remain that must be fixed by hand, in which case nothing is written.
     """
     args = parse_args(argv)
+    check_input_file(args.bib, "bib")
+    if args.aux is not None:
+        check_input_file(args.aux, "--aux")
 
     print("📂 Load", args.bib)
     with open(args.bib, encoding="utf-8") as f:
@@ -276,6 +279,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             if args.dest is None
             else make_path_out(args.bib, args.dest, ".bib", reject_existing_dir=True)
         )
+        if args.config is not None:
+            check_input_file(args.config, "--config")
     except PathError as exc:
         parser.error(str(exc))
     args.config = BibsaneConfig.from_file(args.config)

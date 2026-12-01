@@ -15,7 +15,7 @@ from markdown_it import MarkdownIt
 
 from stepup.core.api import amend, getenv
 from stepup.core.exceptions import PathError, ReportedError
-from stepup.core.extapi import console_script
+from stepup.core.extapi import check_input_file, console_script
 from stepup.core.path import Path, check_extension
 
 from .config_file import load_config_file
@@ -27,9 +27,12 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-check-hrefs` console script."""
     args = parse_args(argv)
+    check_input_file(args.src, "src")
     if args.config is None:
         args.config = getenv("STEPUP_REPORT_CHECK_HREFS_CONFIG", "check_hrefs.yaml", back=True)
         amend(inp=args.config)
+    else:
+        check_input_file(args.config, "--config")
     config = load_config(args.config)
     hrefs = collect_hrefs(args.src)
     make_url_substitutions(hrefs, config.subs)

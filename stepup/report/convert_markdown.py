@@ -13,7 +13,7 @@ from mdit_py_plugins.front_matter import front_matter_plugin
 
 from stepup.core.api import amend, getenv
 from stepup.core.exceptions import PathError
-from stepup.core.extapi import console_script
+from stepup.core.extapi import check_input_file, console_script
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 from stepup.core.render_jinja import render_jinja_str
 
@@ -24,6 +24,9 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-convert-markdown` console script."""
     args = parse_args(argv)
+    check_input_file(args.markdown, "markdown")
+    for path_css in args.css:
+        check_input_file(path_css, "--css")
     if len(args.css) == 0:
         args.css = getenv("STEPUP_REPORT_MARKDOWN_CSS", multi=True, back=True)
     with (
@@ -123,7 +126,7 @@ def convert_markdown(
     tokens = md.parse(text_md)
     body = md.renderer.render(tokens, md.options, {})
     meta = {}
-    if tokens[0].type == "front_matter":
+    if len(tokens) > 0 and tokens[0].type == "front_matter":
         meta = yaml.safe_load(tokens[0].content)
 
     parent_html = Path(parent_html)

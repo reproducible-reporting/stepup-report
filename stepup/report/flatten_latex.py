@@ -30,7 +30,7 @@ from typing import TextIO
 
 from stepup.core.api import amend
 from stepup.core.exceptions import PathError, ReportedError
-from stepup.core.extapi import console_script
+from stepup.core.extapi import check_input_file, console_script
 from stepup.core.path import Path, check_extension, to_slash
 
 from .arguments import make_path_out_flat
@@ -42,6 +42,7 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-flatten-latex` console script."""
     args = parse_args(argv)
+    check_input_file(args.tex, "tex")
     with tempfile.TemporaryDirectory("sr-latex-flat") as tmpdir:
         tmpdir = Path(tmpdir)
         path_flat_tmp = tmpdir / "flat.tex"

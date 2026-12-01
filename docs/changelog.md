@@ -255,6 +255,27 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 - The `--help` of `sr-sanitize-bibtex` and the tutorial on sanitizing BibTeX files
   no longer claim that `--aux` drops the unused entries.
   They are only reported, as the docstring of `sanitize_bibtex()` says.
+- The commands of StepUp Report check that their input files exist before the work starts,
+  with `check_input_file()` of StepUp Core,
+  and report a missing one as a message of the form
+  ``sr-compile-latex: error: `tex` must be an existing file, got paper.tex.``
+  This only matters when a command is run by hand,
+  because StepUp only runs a step when its inputs exist.
+  Before, most commands ended in a `FileNotFoundError` with a traceback,
+  `sr-compile-latex` reported that the log file of LaTeX was missing,
+  and `sr-diff-latex` ended in a `CalledProcessError` of latexdiff.
+  The checked files are the positional inputs of each command,
+  `--aux` and `--config` of `sr-sanitize-bibtex`, `--config` of `sr-check-hrefs`
+  and `--css` of `sr-convert-markdown`.
+  A URL given with `--css` is therefore reported as a missing file,
+  instead of being left out of the HTML file without notice.
+- `sr-convert-markdown` converts an empty Markdown file,
+  instead of failing with an `IndexError`.
+- When LaTeX or BibTeX fails without writing its log file,
+  e.g. because of an option that it does not accept,
+  `sr-compile-latex` shows the output of the program
+  and reports which program failed with which exit status,
+  instead of a `FileNotFoundError` about the missing log file.
 
 ## [4.3.0a0][] - 2026-11-25 {: #v4.3.0a0 }
 
