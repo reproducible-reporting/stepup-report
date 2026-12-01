@@ -11,6 +11,7 @@ from stepup.core.path import (
     StrPath,
     check_extension,
     coerce_paths,
+    lower_extension,
     make_path_out,
 )
 from stepup.core.stepinfo import StepInfo
@@ -18,7 +19,6 @@ from stepup.report.arguments import (
     DEFAULT_MAXREP,
     check_non_negative,
     check_positive,
-    check_raster_args,
     format_sysinp,
     has_page_placeholder,
     make_path_out_flat,
@@ -279,6 +279,7 @@ def compile_latex(
     bibtex
         The BibTeX executable, looked up in `PATH` unless it is a path.
         The default is `${STEPUP_REPORT_BIBTEX}`, or `bibtex` when the variable is not set.
+        Only used when `run_bibtex` is `True`.
     latex_args
         Additional arguments for every run of LaTeX, e.g. `-shell-escape`,
         which are placed before the name of the main LaTeX source.
@@ -580,9 +581,9 @@ def compile_typst(
         These parameters are available in the document as `#sys.inputs.at("key")`,
         or as `#sys.inputs.key` when the key is a Typst identifier.
     resolution
-        The resolution of the bitmap in dots per inch (dpi),
-        only relevant for PNG output.
+        The resolution of the bitmap in dots per inch (dpi).
         The default is `${STEPUP_REPORT_TYPST_RESOLUTION}`, or `144` when the variable is not set.
+        Only used for PNG output.
     typst
         The Typst executable, looked up in `PATH` unless it is a path.
         The default is `${STEPUP_REPORT_TYPST}`, or `typst` when the variable is not set.
@@ -657,7 +658,7 @@ def compile_typst(
     sysinp_words = format_sysinp(sysinp)
     if len(sysinp_words) > 0:
         parts.extend(["--sysinp", *sysinp_words])
-    if resolution is not None:
+    if resolution is not None and lower_extension(path_out) == ".png":
         parts.append(f"--resolution={resolution}")
     if typst is not None:
         parts.append(f"--typst={shq(typst)}")
@@ -1247,8 +1248,9 @@ def raster_pdf(
         The resolution of the bitmap in dots per inch (dpi).
         The default is `${STEPUP_REPORT_RASTER_RESOLUTION}`, or `100` when the variable is not set.
     quality
-        The JPEG quality of the bitmap, only for PDF output.
+        The JPEG quality of the bitmap.
         The default is `${STEPUP_REPORT_RASTER_QUALITY}`, or `50` when the variable is not set.
+        Only used for PDF output.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -1270,8 +1272,7 @@ def raster_pdf(
         when `dest` is a file without the extension `.pdf` or `.png`,
         or when the output is `path_pdf` itself.
     StepUpError
-        When `resolution` or `quality` is not strictly positive,
-        or when `quality` is given for PNG output.
+        When `resolution` or `quality` is not strictly positive.
 
     Notes
     -----
@@ -1285,11 +1286,12 @@ def raster_pdf(
         su_dest = subs_env(dest)
     check_extension(su_path_pdf, ".pdf", "path_pdf")
     path_out = make_path_out(su_path_pdf, su_dest, ".pdf", [".png"])
-    check_raster_args(path_out, resolution, quality)
+    check_positive(resolution, "resolution")
+    check_positive(quality, "quality")
     parts = ["sr-raster-pdf", shq(su_path_pdf), shq(path_out)]
     if resolution is not None:
         parts.append(f"--resolution={resolution}")
-    if quality is not None:
+    if quality is not None and lower_extension(path_out) == ".pdf":
         parts.append(f"--quality={quality}")
     return run(
         " ".join(parts),

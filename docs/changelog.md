@@ -166,6 +166,13 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   Before, only `resolution` of `raster_pdf()` was checked.
   An invalid number of rows or columns ended in a traceback,
   while an invalid resolution or quality could silently give a useless output.
+- An option that has no effect for a step is ignored and left out of its command,
+  following the guideline of StepUp Core for extensions.
+  `raster_pdf()` and `sr-raster-pdf` accept `quality` for PNG output,
+  instead of raising an error.
+  `compile_typst()` leaves `resolution` out of the command unless the output is a PNG,
+  so the steps of `compile_typst()` with `resolution` and another output format run again once.
+  The value of an ignored option is still checked, e.g. `resolution=0` is always an error.
 - **Breaking:** `compile_typst()` raises a `StepUpError` for a key of `sysinp` that is not a string
   and for a value of `sysinp` that is not a `str`, `int`, `float` or path,
   instead of silently ignoring that item.

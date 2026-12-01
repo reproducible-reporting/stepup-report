@@ -228,6 +228,25 @@ def test_compile_typst_options(run_calls: list[RunCall]):
     assert call.kwargs["out"] == ["doc.png", "doc.deps.json", "doc.json"]
 
 
+@pytest.mark.parametrize("dest", ["doc.pdf", "doc.svg", "doc.html"])
+def test_compile_typst_resolution_not_png(run_calls: list[RunCall], dest: str):
+    compile_typst("doc.typ", dest, resolution=300)
+    (call,) = run_calls
+    assert call.command == f"sr-compile-typst doc.typ {dest}"
+
+
+def test_compile_typst_resolution_png_any_case(run_calls: list[RunCall]):
+    compile_typst("doc.typ", "doc.PNG", resolution=300)
+    (call,) = run_calls
+    assert call.command == "sr-compile-typst doc.typ doc.PNG --resolution=300"
+
+
+def test_compile_typst_resolution_invalid_not_png(run_calls: list[RunCall]):
+    with pytest.raises(StepUpError, match="`resolution` must be strictly positive"):
+        compile_typst("doc.typ", resolution=0)
+    assert run_calls == []
+
+
 def test_compile_typst_sysinp_mapping(run_calls: list[RunCall]):
     compile_typst("doc.typ", sysinp=types.MappingProxyType({"n": 2}))
     (call,) = run_calls
@@ -497,9 +516,17 @@ def test_nup_pdf_margin_zero(run_calls: list[RunCall]):
     assert call.command == "sr-nup-pdf doc.pdf nup.pdf --margin=0.0"
 
 
-def test_raster_pdf_png_quality():
-    with pytest.raises(StepUpError, match="quality"):
-        raster_pdf("doc.pdf", "doc.png", quality=80)
+@pytest.mark.parametrize("dest", ["doc.png", "doc.PNG"])
+def test_raster_pdf_png_quality(run_calls: list[RunCall], dest: str):
+    raster_pdf("doc.pdf", dest, quality=80)
+    (call,) = run_calls
+    assert call.command == f"sr-raster-pdf doc.pdf {dest}"
+
+
+def test_raster_pdf_png_quality_invalid(run_calls: list[RunCall]):
+    with pytest.raises(StepUpError, match="`quality` must be strictly positive"):
+        raster_pdf("doc.pdf", "doc.png", quality=0)
+    assert run_calls == []
 
 
 @pytest.mark.parametrize(
@@ -582,7 +609,7 @@ def test_path_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[st
         ),
         pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a": [1]}}, id="typst_sysinp_val"),
         pytest.param(raster_pdf, ("doc.pdf", "out/"), {"resolution": 0}, id="raster_pdf_res"),
-        pytest.param(raster_pdf, ("doc.pdf", "out.png"), {"quality": 80}, id="raster_pdf_qual"),
+        pytest.param(raster_pdf, ("doc.pdf", "out.png"), {"quality": 0}, id="raster_pdf_qual"),
     ],
 )
 def test_stepup_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[str, Any]):
@@ -597,11 +624,6 @@ def test_compile_latex_suffix_any_case(run_calls: list[RunCall]):
     compile_latex("Paper.TEX")
     (call,) = run_calls
     assert call.kwargs["out"] == ["Paper.pdf", "Paper.aux", "Paper.fls"]
-
-
-def test_raster_pdf_png_quality_any_case():
-    with pytest.raises(StepUpError, match="quality"):
-        raster_pdf("doc.pdf", "doc.PNG", quality=80)
 
 
 def test_sanitize_bibtex_in_place(run_calls: list[RunCall]):

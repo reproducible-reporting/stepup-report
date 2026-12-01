@@ -151,8 +151,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--resolution",
         type=int,
-        help="The resolution in DPI for PNG output. "
-        "The default is ${STEPUP_REPORT_TYPST_RESOLUTION}, or 144 when the variable is not set.",
+        help="The resolution of the bitmap in dots per inch. "
+        "The default is ${STEPUP_REPORT_TYPST_RESOLUTION}, or 144 when the variable is not set. "
+        "Only used for PNG output.",
     )
     parser.add_argument(
         "--typst",

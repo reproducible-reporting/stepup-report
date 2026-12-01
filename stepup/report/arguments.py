@@ -19,7 +19,6 @@ from stepup.core.path import (
     StrPath,
     coerce_path,
     coerce_str,
-    lower_extension,
     make_path_out,
 )
 
@@ -27,7 +26,6 @@ __all__ = (
     "DEFAULT_MAXREP",
     "check_non_negative",
     "check_positive",
-    "check_raster_args",
     "check_sysinp",
     "format_sysinp",
     "getenv_split_args",
@@ -150,30 +148,6 @@ def getenv_split_args(name: str, default: Collection[str] = ()) -> Collection[st
         return shlex.split(value)
     except ValueError as exc:
         raise ConfigError(f"Cannot split {name} like a shell command ({exc}): {value!r}") from exc
-
-
-def check_raster_args(path_out: StrPath, resolution: int | None, quality: int | None):
-    """Check the arguments of the rasterization of a PDF.
-
-    Parameters
-    ----------
-    path_out
-        The output file, whose extension selects the output format.
-    resolution
-        The resolution in dots per inch, or `None` for the default.
-    quality
-        The JPEG quality, or `None` for the default.
-
-    Raises
-    ------
-    StepUpError
-        When `resolution` or `quality` is not strictly positive,
-        or when `quality` is given for PNG output.
-    """
-    check_positive(resolution, "resolution")
-    if quality is not None and lower_extension(path_out) == ".png":
-        raise StepUpError("`quality` cannot be used with PNG output.")
-    check_positive(quality, "quality")
 
 
 def check_sysinp(key: Any, value: str, name: str):

@@ -176,7 +176,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--bibtex",
         help="The BibTeX executable, looked up in PATH unless it is a path. "
-        "The default is ${STEPUP_REPORT_BIBTEX}, or bibtex when the variable is not set.",
+        "The default is ${STEPUP_REPORT_BIBTEX}, or bibtex when the variable is not set. "
+        "Only used with --run-bibtex.",
     )
     parser.add_argument(
         "--latex-args",

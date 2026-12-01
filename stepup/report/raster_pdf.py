@@ -17,7 +17,7 @@ from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import console_script, convert_env_var
 from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
-from .arguments import check_raster_args, has_page_placeholder
+from .arguments import check_positive, has_page_placeholder
 
 __all__ = ("main",)
 
@@ -69,8 +69,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--quality",
         type=int,
-        help="The JPEG quality of the bitmap, only for PDF output. "
-        "The default is ${STEPUP_REPORT_RASTER_QUALITY}, or 50 when the variable is not set.",
+        help="The JPEG quality of the bitmap. "
+        "The default is ${STEPUP_REPORT_RASTER_QUALITY}, or 50 when the variable is not set. "
+        "Only used for PDF output.",
     )
     args = parser.parse_args(argv)
     try:
@@ -78,7 +79,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(
             args.pdf, args.dest, ".pdf", [".png"], reject_existing_dir=True
         )
-        check_raster_args(args.path_out, args.resolution, args.quality)
+        check_positive(args.resolution, "resolution")
+        check_positive(args.quality, "quality")
     except StepUpError as exc:
         parser.error(str(exc))
     args.extension = lower_extension(args.path_out)

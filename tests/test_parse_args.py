@@ -252,10 +252,15 @@ def test_nup_pdf_margin_zero():
 
 
 @skip_pymupdf
+def test_raster_pdf_png_quality():
+    assert parse_args("raster_pdf", ["doc.pdf", "out.png", "--quality=80"]).quality == 80
+
+
+@skip_pymupdf
 @pytest.mark.parametrize(
     ("argv", "message"),
     [
-        (["doc.pdf", "out.png", "--quality=80"], "`quality` cannot be used with PNG output"),
+        (["doc.pdf", "out.png", "--quality=0"], "`quality` must be strictly positive, got 0."),
     ],
 )
 def test_raster_pdf_usage_error(capsys: pytest.CaptureFixture, argv: list[str], message: str):
