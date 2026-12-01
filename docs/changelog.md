@@ -121,6 +121,22 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   `sr-sanitize-bibtex` now checks this before it reads the BibTeX file.
   The functions that these commands call in their modules raise a `PathError` instead,
   e.g. `raster_png()` in `stepup.report.raster_pdf`.
+- The commands of StepUp Report report a failure that the user can fix
+  as a message of the form `sr-unplot: error: ...` with exit status 1, without a traceback,
+  both in a step and when they are run by hand.
+  This covers an invalid value of a variable `STEPUP_REPORT_*`,
+  invalid hyper references found by `sr-check-hrefs`,
+  an SVG file without suitable axes or curves for `sr-unplot`,
+  a LaTeX file that `sr-flatten-latex` cannot flatten,
+  a BibTeX file that `sr-sanitize-bibtex` cannot parse,
+  an invalid configuration file of `sr-check-hrefs` or `sr-sanitize-bibtex`,
+  and a PDF with several pages for `sr-raster-pdf` when the output has no `{p}` or `{0p}`.
+  With `STEPUP_DEBUG=1`, the traceback is shown instead.
+  Before, these failures ended in a traceback.
+  The message of `sr-flatten-latex` gives the reason and the line,
+  which it printed before its traceback.
+  The message for an invalid configuration file names each value that is wrong.
+  An empty configuration file of `sr-check-hrefs` is accepted, as one of `sr-sanitize-bibtex` is.
 - The `--help` of the commands uses `PATH` as the placeholder of an option with a path,
   and gives the defaults from the variables of `--resolution` and `--quality` of `sr-raster-pdf`
   and of `--keep-deps` of `sr-compile-tectonic`.

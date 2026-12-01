@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean
 from stepup.core.exceptions import PathError, StepUpError
-from stepup.core.extapi import filter_dependencies, run_subprocess
+from stepup.core.extapi import console_script, filter_dependencies, run_subprocess
 from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
 from .arguments import getenv_split_args, split_args
@@ -34,6 +34,7 @@ and the definition of `\@missingfileerror` quoted in it matches the same phrase.
 """
 
 
+@console_script("sr-compile-tectonic")
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-compile-tectonic` console script."""
     args = parse_args(argv)

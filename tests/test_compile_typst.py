@@ -6,8 +6,8 @@ import shlex
 import subprocess
 
 import pytest
+from conftest import raises_reported_error
 
-from stepup.core.exceptions import ConfigError
 from stepup.core.path import Path
 from stepup.report.compile_typst import main
 
@@ -54,7 +54,7 @@ def test_main_typst_args(monkeypatch, path_tmp: Path, option: list[str], extra: 
 
 
 @pytest.mark.parametrize("value", ["0", "-5", "high"])
-def test_main_invalid_env_resolution(monkeypatch, path_tmp: Path, value: str):
+def test_main_invalid_env_resolution(monkeypatch, capsys, path_tmp: Path, value: str):
     commands = []
     monkeypatch.setattr(
         "stepup.report.compile_typst.run_subprocess",
@@ -62,6 +62,6 @@ def test_main_invalid_env_resolution(monkeypatch, path_tmp: Path, value: str):
     )
     monkeypatch.delenv("STEPUP_REPORT_TYPST", raising=False)
     monkeypatch.setenv("STEPUP_REPORT_TYPST_RESOLUTION", value)
-    with pytest.raises(ConfigError, match="STEPUP_REPORT_TYPST_RESOLUTION"):
+    with raises_reported_error(capsys, "sr-compile-typst", "STEPUP_REPORT_TYPST_RESOLUTION"):
         main([path_tmp / "doc.typ", path_tmp / "doc.png"])
     assert commands == []

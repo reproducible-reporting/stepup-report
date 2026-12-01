@@ -12,7 +12,8 @@ from collections.abc import Sequence
 import pymupdf
 
 from stepup.core.api import amend
-from stepup.core.exceptions import StepUpError
+from stepup.core.exceptions import ReportedError, StepUpError
+from stepup.core.extapi import console_script
 from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
 from .arguments import check_raster_args, getenv_positive_int, has_page_placeholder
@@ -20,6 +21,7 @@ from .arguments import check_raster_args, getenv_positive_int, has_page_placehol
 __all__ = ("main",)
 
 
+@console_script("sr-raster-pdf")
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-raster-pdf` console script."""
     args = parse_args(argv)
@@ -126,7 +128,7 @@ def raster_png(path_inp: str, path_out: str, resolution: int) -> list[str]:
     with pymupdf.open(path_inp) as src:
         npage = len(src)
         if npage > 1 and not ("{p}" in path_out or "{0p}" in path_out):
-            raise ValueError(
+            raise ReportedError(
                 f"The input has {npage} pages, so the output must contain {{p}} or {{0p}}, "
                 f"got {str(path_out)!r}."
             )

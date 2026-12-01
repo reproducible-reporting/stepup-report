@@ -6,8 +6,8 @@ import shlex
 import subprocess
 
 import pytest
+from conftest import raises_reported_error
 
-from stepup.core.exceptions import ConfigError
 from stepup.core.path import Path
 from stepup.report.diff_latex import DEFAULT_LATEXDIFF_ARGS, main
 
@@ -60,8 +60,12 @@ def test_main_options(commands: list[list[str]], monkeypatch, path_tmp: Path):
     assert commands[1][:2] == ["ld", path_tmp / "old.tex"]
 
 
-def test_main_env_args_unbalanced_quote(commands: list[list[str]], monkeypatch, path_tmp: Path):
+def test_main_env_args_unbalanced_quote(
+    commands: list[list[str]], monkeypatch, capsys, path_tmp: Path
+):
     monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--type='CFONT")
-    with pytest.raises(ConfigError, match="Cannot split STEPUP_REPORT_LATEXDIFF_ARGS"):
+    with raises_reported_error(
+        capsys, "sr-diff-latex", "Cannot split STEPUP_REPORT_LATEXDIFF_ARGS"
+    ):
         main([path_tmp / "old.tex", path_tmp / "new.tex", path_tmp / "diff.tex"])
     assert commands == []

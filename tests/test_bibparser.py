@@ -6,6 +6,7 @@ import json
 
 import pytest
 
+from stepup.core.exceptions import ReportedError
 from stepup.core.pytest import overwrite_expected_requested
 from stepup.report.bibparser import BibtexParseError, format_bib, parse_bib
 
@@ -57,5 +58,6 @@ def test_wrong(name: str) -> None:
     """Test bibparser on an example that should raise an error."""
     with open(f"tests/bibparser/wrong/{name}.bib", encoding="utf-8") as fp:
         text = fp.read()
-    with pytest.raises(BibtexParseError):
+    with pytest.raises(BibtexParseError) as exc_info:
         parse_bib(text)
+    assert isinstance(exc_info.value, ReportedError)

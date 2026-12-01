@@ -13,15 +13,16 @@ from collections.abc import Collection, Sequence
 
 import attrs
 import cattrs
-import yaml
 from pyiso4.ltwa import Abbreviate, Pattern
 from pyiso4.prefix_tree import PrefixTree
 
 from stepup.core.exceptions import PathError
+from stepup.core.extapi import console_script
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
 from .bibparser import format_bib, parse_bib
+from .config_file import load_config_file
 
 __all__ = ("BibsaneConfig", "main")
 
@@ -103,16 +104,8 @@ class BibsaneConfig:
         if fn_yaml is None:
             config = cls(Path.cwd())
         else:
-            with open(fn_yaml, encoding="utf-8") as f:
-                data = yaml.safe_load(f)
-                if data is None:
-                    data = {}
-                elif not isinstance(data, dict):
-                    raise ValueError(
-                        f"Invalid BibSane config file: expected a mapping at top level.({fn_yaml})"
-                    )
-                data.setdefault("root", Path(fn_yaml).parent)
-                config = cattrs.structure(data, cls)
+            defaults = {"root": Path(fn_yaml).parent}
+            config = load_config_file(fn_yaml, cls, cattrs.global_converter, defaults)
         return config
 
 
@@ -121,6 +114,7 @@ RETURN_CODE_CHANGED = 1
 RETURN_CODE_BROKEN = 2
 
 
+@console_script("sr-sanitize-bibtex")
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the `sr-sanitize-bibtex` console script.
 

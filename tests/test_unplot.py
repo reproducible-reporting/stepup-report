@@ -5,8 +5,12 @@
 import json
 
 import numpy as np
-from conftest import run_tool
+import pytest
+from conftest import raises_reported_error, run_tool
 from numpy.testing import assert_allclose
+
+from stepup.core.path import Path
+from stepup.report.unplot import main
 
 
 def test_bearing_speed_effect(path_tmp):
@@ -81,3 +85,45 @@ def test_simple(path_tmp):
     assert y.shape == (4,)
     assert_allclose(x, [1, 1, 10, 10], atol=1e-3)
     assert_allclose(y, [-1, 1, 1, -1], atol=1e-3)
+
+
+SVG_TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg">
+<path id="x" d="M 0,0 L 10,0" axis="x" low="0" high="1" scale="linear" units="m" />
+{paths}
+</svg>
+"""
+
+PATH_Y = '<path id="y" d="{d}" axis="y" {attrs} units="s" />'
+PATH_CURVE = '<path id="c" d="M 1,1 L 2,2" data="curve" />'
+
+
+@pytest.mark.parametrize(
+    ("paths", "message"),
+    [
+        ("", "Expecting two axes in .*, got 1."),
+        (PATH_Y.format(d="M 0,0 L 0,10", attrs='low="0" high="1" scale="linear"'), "No curve"),
+        (
+            PATH_Y.format(d="M 0,0 L 0,10", attrs='high="1"') + PATH_CURVE,
+            "The axis 'y' has no attribute low, scale.",
+        ),
+        (
+            PATH_Y.format(d="M 0,0 L 0,10 L 5,5", attrs='low="0" high="1" scale="log"')
+            + PATH_CURVE,
+            "The axis 'y' must have two nodes, got 3.",
+        ),
+        (
+            PATH_Y.format(d="M 0,0 L 0,10", attrs='low="0" high="1" scale="cubic"') + PATH_CURVE,
+            "The axis 'y' has an invalid attribute: 'scale' must be in",
+        ),
+        (
+            PATH_Y.format(d="M 0,0 L 0,10", attrs='low="zero" high="1" scale="log"') + PATH_CURVE,
+            "The axis 'y' has an invalid attribute: could not convert",
+        ),
+    ],
+)
+def test_main_error(path_tmp: Path, capsys: pytest.CaptureFixture, paths: str, message: str):
+    path_svg = path_tmp / "plot.svg"
+    path_svg.write_text(SVG_TEMPLATE.format(paths=paths), encoding="utf-8")
+    with raises_reported_error(capsys, "sr-unplot", message):
+        main([path_svg])
+    assert not (path_tmp / "plot.json").exists()

@@ -17,11 +17,13 @@ from importlib import resources
 from lark import Lark, Token, Transformer
 from lark.exceptions import LarkError
 
+from stepup.core.exceptions import ReportedError
+
 __all__ = ("BibtexParseError", "format_bib", "parse_bib")
 
 
-class BibtexParseError(RuntimeError):
-    pass
+class BibtexParseError(ReportedError, RuntimeError):
+    """The BibTeX input cannot be parsed."""
 
 
 class BibTransformer(Transformer):

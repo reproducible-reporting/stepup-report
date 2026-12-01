@@ -22,7 +22,6 @@ commands are contained within a single line.
 """
 
 import argparse
-import enum
 import re
 import sys
 import tempfile
@@ -30,7 +29,8 @@ from collections.abc import Sequence
 from typing import TextIO
 
 from stepup.core.api import amend
-from stepup.core.exceptions import PathError
+from stepup.core.exceptions import PathError, ReportedError
+from stepup.core.extapi import console_script
 from stepup.core.path import Path, check_suffix, to_slash
 
 from .arguments import make_path_out_flat
@@ -38,6 +38,7 @@ from .arguments import make_path_out_flat
 __all__ = ("main",)
 
 
+@console_script("sr-flatten-latex")
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-flatten-latex` console script."""
     args = parse_args(argv)
@@ -45,12 +46,11 @@ def main(argv: Sequence[str] | None = None) -> None:
         tmpdir = Path(tmpdir)
         path_flat_tmp = tmpdir / "flat.tex"
         with open(path_flat_tmp, "w", encoding="utf-8", newline="\n") as fh_out:
-            status, inp_paths = flatten_latex(args.tex, fh_out, args.path_out.parent)
+            error, inp_paths = flatten_latex(args.tex, fh_out, args.path_out.parent)
         amend(inp=inp_paths)
-        if status == FlattenStatus.SUCCESS:
-            path_flat_tmp.copy(args.path_out)
-        else:
-            raise RuntimeError(f"Flattening failed with status {status.name}. ")
+        if error is not None:
+            raise ReportedError(error)
+        path_flat_tmp.copy(args.path_out)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -84,15 +84,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return args
 
 
-class FlattenStatus(enum.Enum):
-    SUCCESS = 0
-    FILE_NOT_FOUND = 1
-    ILL_FORMATTED = 2
-
-
 def flatten_latex(
     path_tex: str, fh_out: TextIO, out_root: str, tex_root: str | None = None
-) -> tuple[FlattenStatus, list[str]]:
+) -> tuple[str | None, list[str]]:
     """Write a flattened LaTeX file.
 
     Parameters
@@ -109,15 +103,15 @@ def flatten_latex(
 
     Returns
     -------
-    success
-        True when successful.
+    error
+        A message that explains why the file could not be flattened, or `None` when it could.
     inp_paths
-        A list of additional inputs used.
+        A list of additional inputs used, up to the one that could not be flattened.
     """
     inp_paths = []
     path_tex = Path(path_tex)
     tex_root = path_tex.parent.normpath() if tex_root is None else Path(tex_root)
-    status = FlattenStatus.SUCCESS
+    error = None
     with open(path_tex, encoding="utf-8") as fh:
         for iline, line in enumerate(fh):
             # Reduce line to standard form
@@ -127,15 +121,14 @@ def flatten_latex(
             # Try to find input or import
             sub_path_tex = None
             new_root = tex_root
+            location = f"on line {iline + 1} of {str(path_tex)!r}"
             if r"\input{" in stripped:
                 if stripped.startswith(r"\input{") and stripped.endswith("}"):
                     sub_path_tex = tex_root / stripped[7:-1]
                     if sub_path_tex.suffix == "":
                         sub_path_tex = sub_path_tex.with_suffix(".tex")
-                    if not sub_path_tex.is_file():
-                        status = FlattenStatus.FILE_NOT_FOUND
                 else:
-                    status = FlattenStatus.ILL_FORMATTED
+                    error = f"Could not parse '{stripped}' {location}."
             elif r"\import{" in stripped:
                 if stripped.startswith(r"\import{") and "}{" in stripped and stripped.endswith("}"):
                     new_root, sub_path_tex = stripped[8:-1].split("}{")
@@ -143,37 +136,24 @@ def flatten_latex(
                     sub_path_tex = new_root / sub_path_tex
                     if sub_path_tex.suffix == "":
                         sub_path_tex = sub_path_tex.with_suffix(".tex")
-                    if not sub_path_tex.is_file():
-                        status = FlattenStatus.FILE_NOT_FOUND
                 else:
-                    status = FlattenStatus.ILL_FORMATTED
+                    error = f"Could not parse '{stripped}' {location}."
 
             # Handle result
-            if isinstance(sub_path_tex, str):
+            if sub_path_tex is not None:
                 inp_paths.append(sub_path_tex)
-            if status != FlattenStatus.SUCCESS:
-                if status == FlattenStatus.FILE_NOT_FOUND:
-                    print(
-                        f"Could not locate input file '{sub_path_tex}' "
-                        f"on line {iline + 1} in '{path_tex}'",
-                        file=sys.stderr,
-                    )
-                elif status == FlattenStatus.ILL_FORMATTED:
-                    print(
-                        f"Could not parse '{stripped}' on line {iline + 1} in '{path_tex}'",
-                        file=sys.stderr,
-                    )
-                else:
-                    print("Unknown error", file=sys.stderr)
+                if not sub_path_tex.is_file():
+                    error = f"Could not locate the input file {str(sub_path_tex)!r} {location}."
+            if error is not None:
                 break
-            if isinstance(sub_path_tex, str):
-                status, sub_inp_paths = flatten_latex(sub_path_tex, fh_out, out_root, new_root)
+            if sub_path_tex is not None:
+                error, sub_inp_paths = flatten_latex(sub_path_tex, fh_out, out_root, new_root)
                 inp_paths.extend(sub_inp_paths)
-                if status != FlattenStatus.SUCCESS:
+                if error is not None:
                     break
             else:
                 fh_out.write(rewrite_line(line, tex_root, out_root))
-    return status, inp_paths
+    return error, inp_paths
 
 
 RE_REWRITE = re.compile(

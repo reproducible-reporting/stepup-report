@@ -13,12 +13,14 @@ from mdit_py_plugins.front_matter import front_matter_plugin
 
 from stepup.core.api import amend, getenv
 from stepup.core.exceptions import PathError
+from stepup.core.extapi import console_script
 from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 from stepup.core.render_jinja import render_jinja_str
 
 __all__ = ("main",)
 
 
+@console_script("sr-convert-markdown")
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-convert-markdown` console script."""
     args = parse_args(argv)

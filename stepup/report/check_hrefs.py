@@ -10,17 +10,20 @@ from collections.abc import Sequence
 import attrs
 import cattrs.preconf.pyyaml
 import pymupdf
-import yaml
 from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
 from stepup.core.api import amend, getenv
-from stepup.core.exceptions import PathError
+from stepup.core.exceptions import PathError, ReportedError
+from stepup.core.extapi import console_script
 from stepup.core.path import Path, check_suffix
+
+from .config_file import load_config_file
 
 __all__ = ("main",)
 
 
+@console_script("sr-check-hrefs")
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-check-hrefs` console script."""
     args = parse_args(argv)
@@ -65,9 +68,7 @@ class Config:
 
 def load_config(path_config) -> Config:
     converter = cattrs.preconf.pyyaml.PyyamlConverter(forbid_extra_keys=True)
-    with open(path_config, encoding="utf-8") as fh:
-        state = yaml.safe_load(fh)
-        return converter.structure(state, Config)
+    return load_config_file(path_config, Config, converter)
 
 
 @attrs.define
@@ -141,7 +142,7 @@ def check_hrefs(hrefs: list[HRef], root: Path, accept: set[str]):
         some_failed |= check_href(href, root, accept)
         seen.add(href.url)
     if some_failed:
-        raise ValueError("Some hyper references were invalid.")
+        raise ReportedError("Some hyper references were invalid.")
 
 
 def check_href(href: HRef, root: Path, accept: set[str]) -> bool:

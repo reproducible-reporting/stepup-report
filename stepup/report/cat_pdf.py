@@ -9,11 +9,13 @@ from collections.abc import Sequence
 import pymupdf
 
 from stepup.core.exceptions import PathError
+from stepup.core.extapi import console_script
 from stepup.core.path import Path, check_suffix, to_slash
 
 __all__ = ("main",)
 
 
+@console_script("sr-cat-pdf")
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-cat-pdf` console script."""
     args = parse_args(argv)

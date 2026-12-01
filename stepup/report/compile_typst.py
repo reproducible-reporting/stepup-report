@@ -19,7 +19,7 @@ from collections.abc import Sequence
 from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean
 from stepup.core.exceptions import StepUpError
-from stepup.core.extapi import filter_dependencies, run_subprocess
+from stepup.core.extapi import console_script, filter_dependencies, run_subprocess
 from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
 from .arguments import (
@@ -35,6 +35,7 @@ from .step_info import write_step_info
 __all__ = ("main",)
 
 
+@console_script("sr-compile-typst")
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-compile-typst` console script."""
     args = parse_args(argv)

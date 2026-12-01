@@ -11,13 +11,14 @@ This module is therefore skipped on macOS before `pymupdf` is imported.
 import sys
 
 import pytest
+from conftest import raises_reported_error
 
 if sys.platform == "darwin":
     pytest.skip("Importing pymupdf in a pytest worker segfaults on macOS", allow_module_level=True)
 
 import pymupdf
 
-from stepup.core.exceptions import ConfigError
+from stepup.core.exceptions import ReportedError
 from stepup.core.path import Path
 from stepup.report.raster_pdf import main, raster_png
 
@@ -59,7 +60,7 @@ def test_raster_png_placeholders(path_tmp: Path):
 def test_raster_png_multi_without_placeholder(path_tmp: Path):
     path_pdf = path_tmp / "doc.pdf"
     make_pdf(path_pdf, 2)
-    with pytest.raises(ValueError, match="2 pages"):
+    with pytest.raises(ReportedError, match="2 pages"):
         raster_png(path_pdf, path_tmp / "doc-{t}.png", 36)
 
 
@@ -72,13 +73,18 @@ def test_raster_png_multi_without_placeholder(path_tmp: Path):
     ],
 )
 def test_main_invalid_env(
-    monkeypatch: pytest.MonkeyPatch, path_tmp: Path, name: str, name_out: str, value: str
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
+    path_tmp: Path,
+    name: str,
+    name_out: str,
+    value: str,
 ):
     monkeypatch.delenv("STEPUP_REPORT_RASTER_RESOLUTION", raising=False)
     monkeypatch.setenv(name, value)
     path_pdf = path_tmp / "doc.pdf"
     make_pdf(path_pdf, 1)
     path_out = path_tmp / name_out
-    with pytest.raises(ConfigError, match=name):
+    with raises_reported_error(capsys, "sr-raster-pdf", name):
         main([path_pdf, path_out])
     assert not path_out.exists()

@@ -9,7 +9,7 @@ from collections.abc import Sequence
 
 from stepup.core.api import amend, get_amended_info, getenv
 from stepup.core.exceptions import StepUpError
-from stepup.core.extapi import filter_dependencies, run_subprocess
+from stepup.core.extapi import console_script, filter_dependencies, run_subprocess
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, check_suffix
 
@@ -22,6 +22,7 @@ from .step_info import write_step_info
 __all__ = ("main",)
 
 
+@console_script("sr-compile-latex")
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-compile-latex` console script."""
     args = parse_args(argv)

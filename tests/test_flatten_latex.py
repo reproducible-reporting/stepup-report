@@ -5,9 +5,10 @@
 import sys
 
 import pytest
+from conftest import raises_reported_error
 
 from stepup.core.path import Path
-from stepup.report.flatten_latex import flatten_latex, rewrite_line
+from stepup.report.flatten_latex import flatten_latex, main, rewrite_line
 
 MAIN_TEX = r"""
 \begin{document}
@@ -90,3 +91,26 @@ if sys.platform == "win32":
 def test_rewrite_line_absolute(path):
     line = rf"\includegraphics[width=5cm]{{{path}}}"
     assert rewrite_line(line, Path("sub"), "flat") == line
+
+
+@pytest.mark.parametrize(
+    ("line", "message"),
+    [
+        (r"\input{missing}", "Could not locate the input file '{root}/missing.tex' on line 2"),
+        (r"\input{table} extra", r"Could not parse '\input{{table}}extra' on line 2"),
+        (r"\import{sub}", r"Could not parse '\import{{sub}}' on line 2"),
+    ],
+)
+def test_latex_flat_error(path_tmp: Path, line: str, message: str):
+    (path_tmp / "table.tex").write_text(TABLE_TEX, encoding="utf-8")
+    (path_tmp / "main.tex").write_text(f"First line.\n{line}\n", encoding="utf-8")
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error == f"{message.format(root=path_tmp)} of '{path_tmp}/main.tex'."
+
+
+def test_main_error(path_tmp: Path, capsys: pytest.CaptureFixture):
+    (path_tmp / "main.tex").write_text("First line.\n\\input{table} extra\n", encoding="utf-8")
+    with raises_reported_error(capsys, "sr-flatten-latex", "Could not parse .* on line 2 of"):
+        main([path_tmp / "main.tex", path_tmp / "flat.tex"])
+    assert not (path_tmp / "flat.tex").exists()

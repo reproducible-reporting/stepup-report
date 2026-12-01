@@ -5,6 +5,7 @@
 import contextlib
 
 import pytest
+from conftest import raises_reported_error
 
 from stepup.core.path import Path
 from stepup.core.pytest import overwrite_expected_requested
@@ -43,7 +44,7 @@ from stepup.report.bibsane import main as bibsane_main
         "strip-braces",
     ],
 )
-def test_example(name):
+def test_example(name: str):
     args = ["input.bib", "current.bib"]
     with contextlib.chdir(f"tests/bibsane/{name}"):
         path_config = Path("bibsane.yaml")
@@ -81,3 +82,28 @@ def test_brace_word():
     assert brace_words("word WORD") == "word {WORD}"
     assert brace_words("This is CamelCase") == "This is {CamelCase}"
     assert brace_words("Chemical formula CO2") == "Chemical formula {CO2}"
+
+
+@pytest.mark.parametrize(
+    ("config", "message"),
+    [
+        ("- sort\n", "Expecting a mapping at the top level of .*bibsane.yaml', got list."),
+        ("duplicate_key: maybe\n", "invalid value for type, expected DuplicatePolicy"),
+    ],
+)
+def test_main_invalid_config(
+    path_tmp: Path, capsys: pytest.CaptureFixture, config: str, message: str
+):
+    Path("tests/bibsane/minimal/input.bib").copy(path_tmp / "input.bib")
+    path_config = path_tmp / "bibsane.yaml"
+    path_config.write_text(config, encoding="utf-8")
+    with raises_reported_error(capsys, "sr-sanitize-bibtex", message):
+        bibsane_main([path_tmp / "input.bib", path_tmp / "out.bib", "--config", path_config])
+    assert not (path_tmp / "out.bib").exists()
+
+
+def test_main_parse_error(path_tmp: Path, capsys: pytest.CaptureFixture):
+    Path("tests/bibparser/wrong/missing_comma.bib").copy(path_tmp / "input.bib")
+    with raises_reported_error(capsys, "sr-sanitize-bibtex", "Unexpected"):
+        bibsane_main([path_tmp / "input.bib", path_tmp / "out.bib"])
+    assert not (path_tmp / "out.bib").exists()

@@ -14,12 +14,14 @@ from defusedxml.ElementTree import iterparse
 from numpy.typing import NDArray
 from svg.path import parse_path
 
-from stepup.core.exceptions import PathError
+from stepup.core.exceptions import PathError, ReportedError
+from stepup.core.extapi import console_script
 from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
 __all__ = ("main",)
 
 
+@console_script("sr-unplot")
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-unplot` console script."""
     args = parse_args(argv)
@@ -114,26 +116,28 @@ def load_pixel_data_svg(filename: str) -> tuple[list[Axis], dict[str, NDArray]]:
             elem.clear()
 
     if len(axes) != 2:
-        raise ValueError(f"Expecting two axes, got {len(axes)}")
+        raise ReportedError(f"Expecting two axes in {str(filename)!r}, got {len(axes)}.")
     if len(px_curves) == 0:
-        raise ValueError("No curve with data points found.")
+        raise ReportedError(f"No curve with data points found in {str(filename)!r}.")
     return axes, px_curves
 
 
 def parse_axis(path: Element) -> Axis:
     """Convert an SVG Path to an x- or y-axis."""
-    id_ = path.attrib["id"]
+    id_ = path.attrib.get("id")
+    names = ("axis", "low", "high", "scale", "units")
+    missing = [name for name in names if name not in path.attrib]
+    if len(missing) > 0:
+        raise ReportedError(f"The axis {id_!r} has no attribute {', '.join(missing)}.")
     nodes = extract_svg_path(path.attrib["d"])
     if len(nodes) != 2:
-        raise ValueError(f"Expected two nodes, got {len(nodes)} ({id_})")
-    label = path.attrib.get("axis")
-    if label is None:
-        raise ValueError(f"An axis has no required axis attribute ({id_})")
-    low = path.attrib["low"]
-    high = path.attrib["high"]
-    scale = path.attrib["scale"]
-    units = path.attrib["units"]
-    return Axis(nodes[0], nodes[1], label, low, high, scale, units)
+        raise ReportedError(f"The axis {id_!r} must have two nodes, got {len(nodes)}.")
+    try:
+        return Axis(nodes[0], nodes[1], *(path.attrib[name] for name in names))
+    except ValueError as exc:
+        # Only the first argument holds the message.
+        # The validators of attrs pass the attribute, the options and the value as well.
+        raise ReportedError(f"The axis {id_!r} has an invalid attribute: {exc.args[0]}") from exc
 
 
 def parse_curve(path: Element) -> NDArray:

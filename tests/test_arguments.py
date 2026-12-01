@@ -5,6 +5,7 @@
 import importlib
 
 import pytest
+from conftest import raises_reported_error
 
 from stepup.core.exceptions import ConfigError, StepUpError
 from stepup.core.path import Path
@@ -51,6 +52,7 @@ def test_getenv_split_args_unbalanced_quote(monkeypatch: pytest.MonkeyPatch):
 )
 def test_main_env_args_unbalanced_quote(
     monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
     path_tmp: Path,
     module: str,
     name_src: str,
@@ -67,6 +69,7 @@ def test_main_env_args_unbalanced_quote(
     argv = [path_tmp / name_src]
     if name_out is not None:
         argv.append(path_tmp / name_out)
-    with pytest.raises(ConfigError, match=f"Cannot split {name}"):
-        importlib.import_module(f"stepup.report.{module}").main(argv)
+    main = importlib.import_module(f"stepup.report.{module}").main
+    with raises_reported_error(capsys, main.prog, f"Cannot split {name}"):
+        main(argv)
     assert commands == []

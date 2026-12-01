@@ -10,6 +10,7 @@ import pymupdf
 
 from stepup.core.api import getenv
 from stepup.core.exceptions import StepUpError
+from stepup.core.extapi import console_script
 from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
 from .arguments import check_positive, getenv_positive_int
@@ -17,6 +18,7 @@ from .arguments import check_positive, getenv_positive_int
 __all__ = ("main",)
 
 
+@console_script("sr-nup-pdf")
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-nup-pdf` console script."""
     args = parse_args(argv)

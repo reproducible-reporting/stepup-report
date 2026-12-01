@@ -9,7 +9,7 @@ from collections.abc import Sequence
 
 from stepup.core.api import getenv
 from stepup.core.exceptions import StepUpError
-from stepup.core.extapi import run_subprocess
+from stepup.core.extapi import console_script, run_subprocess
 from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
 from .arguments import getenv_split_args, split_args
@@ -24,6 +24,7 @@ DEFAULT_LATEXDIFF_ARGS = (
 """The extra arguments for latexdiff when `${STEPUP_REPORT_LATEXDIFF_ARGS}` is not set."""
 
 
+@console_script("sr-diff-latex")
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-diff-latex` console script."""
     args = parse_args(argv)
