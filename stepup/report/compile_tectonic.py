@@ -144,12 +144,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "In a directory, the PDF has the name of the LaTeX source, with the extension .pdf.",
     )
     parser.add_argument(
-        "--maxrep",
-        default=6,
-        type=int,
-        help="The maximum number of LaTeX recompilations (not including the one for BibTeX).",
-    )
-    parser.add_argument(
         "--tectonic",
         help="The Tectonic executable. "
         "The default is ${STEPUP_REPORT_TECTONIC} or tectonic if the variable is not defined.",

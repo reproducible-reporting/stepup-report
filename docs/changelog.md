@@ -53,6 +53,8 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
       while an omitted option falls back to the variable.
     - The short options are removed, so only the long options remain,
       e.g. `--resolution` instead of `-r` and `--config` instead of `-c`.
+    - `sr-compile-tectonic` no longer has the option `--maxrep`, which had no effect,
+      because Tectonic repeats the compilation itself.
 
   The commands of `sanitize_bibtex()` and `compile_tectonic()` with a `dest`,
   of `compile_typst()` with an output other than `{stem}.pdf`,
