@@ -154,12 +154,12 @@ def cat_pdf(
     at the time this function is called, not when the step is executed.
     """
     with subs_env_vars() as subs_env:
-        su_paths_pdf = [subs_env(path_pdf) for path_pdf in coerce_paths(paths_pdf)]
+        su_paths_pdf = [subs_env(path) for path in coerce_paths(paths_pdf)]
         su_dest = subs_env(dest)
     if len(su_paths_pdf) == 0:
         raise StepUpError("`paths_pdf` must contain at least one PDF file.")
-    for path_pdf in su_paths_pdf:
-        check_suffix(path_pdf, ".pdf", "paths_pdf")
+    for path in su_paths_pdf:
+        check_suffix(path, ".pdf", "paths_pdf")
     check_suffix(su_dest, ".pdf", "dest")
     parts = ["sr-cat-pdf", shq(su_paths_pdf), shq(su_dest)]
     if insert_blank:
@@ -590,7 +590,7 @@ def compile_typst(
         su_path_typ = subs_env(path_typ, su_workdir)
         su_path_step_info = subs_env(path_step_info, su_workdir)
         su_dest = subs_env(dest, su_workdir)
-        su_inp = [subs_env(path_inp, su_workdir) for path_inp in coerce_paths(inp)]
+        su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
     check_suffix(su_path_typ, ".typ", "path_typ")
     path_out = make_path_out(su_path_typ, su_dest, ".pdf", [".svg", ".png", ".html"])
 
@@ -800,18 +800,18 @@ def convert_markdown(
     with subs_env_vars() as subs_env:
         su_path_md = subs_env(path_md)
         su_dest = subs_env(dest)
-        su_paths_css = [subs_env(path_css) for path_css in coerce_paths(paths_css)]
+        su_paths_css = [subs_env(path) for path in coerce_paths(paths_css)]
     check_suffix(su_path_md, ".md", "path_md")
-    path_html = make_path_out(su_path_md, su_dest, ".html")
+    path_out = make_path_out(su_path_md, su_dest, ".html")
     inp = [su_path_md]
-    parts = ["sr-convert-markdown", shq(su_path_md), shq(path_html)]
+    parts = ["sr-convert-markdown", shq(su_path_md), shq(path_out)]
     if len(su_paths_css) > 0:
         parts.append(f"--css {shq(su_paths_css)}")
         inp.extend(su_paths_css)
     return run(
         " ".join(parts),
         inp=inp,
-        out=path_html,
+        out=path_out,
         optional=optional,
         resources=resources,
         duration=duration,
@@ -883,9 +883,9 @@ def convert_weasyprint(
         su_dest = subs_env(dest)
         su_path_step_info = subs_env(path_step_info)
     check_suffix(su_path_html, ".html", "path_html")
-    path_pdf = make_path_out(su_path_html, su_dest, ".pdf")
-    parts = ["sr-convert-weasyprint", shq(su_path_html), shq(path_pdf)]
-    paths_out = [path_pdf]
+    path_out = make_path_out(su_path_html, su_dest, ".pdf")
+    parts = ["sr-convert-weasyprint", shq(su_path_html), shq(path_out)]
+    paths_out = [path_out]
     if weasyprint is not None:
         parts.append(f"--weasyprint={shq(weasyprint)}")
     if su_path_step_info is not None:
@@ -969,8 +969,8 @@ def diff_latex(
         su_path_old = subs_env(path_old)
         su_path_new = subs_env(path_new)
         su_dest = subs_env(dest)
-    path_diff = make_path_out(su_path_new, su_dest, None)
-    check_suffix(path_diff, lower_suffix(su_path_new), "dest")
+    path_out = make_path_out(su_path_new, su_dest, None)
+    check_suffix(path_out, lower_suffix(su_path_new), "dest")
     if latexdiff is None:
         latexdiff = getenv("STEPUP_REPORT_LATEXDIFF", "latexdiff")
 
@@ -980,11 +980,11 @@ def diff_latex(
 
     parts = [shq(latexdiff)]
     parts.extend(shlex.quote(latexdiff_arg) for latexdiff_arg in latexdiff_args)
-    parts.extend([shq(su_path_old), shq(su_path_new), "--no-label", ">", shq(path_diff)])
+    parts.extend([shq(su_path_old), shq(su_path_new), "--no-label", ">", shq(path_out)])
     return run(
         " ".join(parts),
         inp=[su_path_old, su_path_new],
-        out=path_diff,
+        out=path_out,
         shell=True,
         optional=optional,
         resources=resources,
@@ -1044,14 +1044,14 @@ def flatten_latex(
         su_dest = subs_env(dest)
     check_suffix(su_path_tex, ".tex", "path_tex")
     if su_dest is None:
-        path_flat = Path(f"{su_path_tex[:-4]}-flat.tex")
+        path_out = Path(f"{su_path_tex[:-4]}-flat.tex")
     else:
-        path_flat = make_path_out(su_path_tex, su_dest, ".tex")
-    parts = ["sr-flatten-latex", shq(su_path_tex), shq(path_flat)]
+        path_out = make_path_out(su_path_tex, su_dest, ".tex")
+    parts = ["sr-flatten-latex", shq(su_path_tex), shq(path_out)]
     return run(
         " ".join(parts),
         inp=su_path_tex,
-        out=path_flat,
+        out=path_out,
         optional=optional,
         resources=resources,
         duration=duration,
@@ -1127,11 +1127,11 @@ def nup_pdf(
     path_out = make_path_out(su_path_pdf, su_dest, ".pdf")
     parts = ["sr-nup-pdf", shq(su_path_pdf), shq(path_out)]
     if nrow is not None:
-        parts.append(f"--nrow={nrow!s}")
+        parts.append(f"--nrow={nrow}")
     if ncol is not None:
-        parts.append(f"--ncol={ncol!s}")
+        parts.append(f"--ncol={ncol}")
     if margin is not None:
-        parts.append(f"--margin={margin!s}")
+        parts.append(f"--margin={margin}")
     if page_format is not None:
         parts.append(f"--page-format={shlex.quote(page_format)}")
     return run(
@@ -1221,9 +1221,9 @@ def raster_pdf(
         raise StepUpError("The JPEG quality cannot be used with PNG output.")
     parts = ["sr-raster-pdf", shq(su_path_pdf), shq(path_out)]
     if resolution is not None:
-        parts.append(f"--resolution={resolution!s}")
+        parts.append(f"--resolution={resolution}")
     if quality is not None:
-        parts.append(f"--quality={quality!s}")
+        parts.append(f"--quality={quality}")
     has_placeholder = any(p in path_out for p in ("{p}", "{0p}", "{t}"))
     return run(
         " ".join(parts),
