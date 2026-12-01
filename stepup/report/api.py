@@ -63,7 +63,7 @@ def add_notes_pdf(
         A single-page PDF document with a page suitable for taking notes.
     dest
         Output destination: a directory with a trailing slash, or a file.
-        In a directory, the output has the name of `path_pdf`.
+        When `dest` is a directory, the output has the name of `path_pdf`.
         A file must have the extension `.pdf`.
     optional
         When `True`, the step is only executed when needed by other steps.
@@ -253,7 +253,7 @@ def compile_latex(
     Parameters
     ----------
     path_tex
-        The main tex source file.
+        The main LaTeX source file.
     inp
         Additional files that are inputs to the LaTeX source, e.g. figures or other tex files.
         Note that these dependencies are detected automatically by scanning the LaTeX sources
@@ -420,8 +420,9 @@ def compile_tectonic(
         The main LaTeX source file.
     dest
         Output destination: `None` or a directory with a trailing slash.
-        When `None`, the PDF is written next to `path_tex`, with the extension `.pdf`.
-        In a directory, the PDF has the name of `path_tex`, with the extension `.pdf`.
+        When `None`, the output is written next to `path_tex`, with the extension `.pdf`.
+        When `dest` is a directory, the output has the name of `path_tex`,
+        with the extension `.pdf`.
     inp
         Additional files that are inputs to the LaTeX source, e.g. figures or other tex files.
         Note that these dependencies are detected automatically after the Tectonic compilation,
@@ -561,7 +562,8 @@ def compile_typst(
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
         When `None`, the output is written next to `path_typ`, with the extension `.pdf`.
-        In a directory, the output has the name of `path_typ`, with the extension `.pdf`.
+        When `dest` is a directory, the output has the name of `path_typ`,
+        with the extension `.pdf`.
         A file must have the extension `.pdf`, `.svg`, `.png` or `.html`,
         which selects the output format.
         When the name of the file contains any of `{p}`, `{0p}` or `{t}`,
@@ -710,7 +712,8 @@ def convert_inkscape(
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
         When `None`, the output is written next to `path_svg`, with the extension `.pdf`.
-        In a directory, the output has the name of `path_svg`, with the extension `.pdf`.
+        When `dest` is a directory, the output has the name of `path_svg`,
+        with the extension `.pdf`.
         A file must have the extension `.pdf` or `.png`, which selects the output format.
     inkscape
         The Inkscape executable, looked up in `PATH` unless it is a path.
@@ -808,7 +811,8 @@ def convert_markdown(
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
         When `None`, the output is written next to `path_md`, with the extension `.html`.
-        In a directory, the output has the name of `path_md`, with the extension `.html`.
+        When `dest` is a directory, the output has the name of `path_md`,
+        with the extension `.html`.
         A file must have the extension `.html`.
     paths_css
         One local CSS file, or a list of such files, to be included in the HTML header.
@@ -888,7 +892,8 @@ def convert_weasyprint(
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
         When `None`, the output is written next to `path_html`, with the extension `.pdf`.
-        In a directory, the output has the name of `path_html`, with the extension `.pdf`.
+        When `dest` is a directory, the output has the name of `path_html`,
+        with the extension `.pdf`.
         A file must have the extension `.pdf`.
     inp
         Additional inputs of the conversion, e.g. a style sheet given in `weasyprint_args`.
@@ -992,7 +997,7 @@ def diff_latex(
         The new tex or bbl source.
     dest
         Output destination: a directory with a trailing slash, or a file.
-        In a directory, the output has the name of `path_new`.
+        When `dest` is a directory, the output has the name of `path_new`.
         A file must have the extension of `path_new`.
     latexdiff
         The latexdiff executable, looked up in `PATH` unless it is a path.
@@ -1078,11 +1083,11 @@ def flatten_latex(
     Parameters
     ----------
     path_tex
-        The main tex file to be converted.
+        The main LaTeX source file.
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
         When `None`, the output is `{stem}-flat.tex` next to `path_tex`.
-        In a directory, the output has the name of `path_tex`.
+        When `dest` is a directory, the output has the name of `path_tex`.
         A file must have the extension `.tex`.
     optional
         When `True`, the step is only executed when needed by other steps.
@@ -1148,7 +1153,7 @@ def nup_pdf(
         The original PDF document (with normal pages).
     dest
         Output destination: a directory with a trailing slash, or a file.
-        In a directory, the output has the name of `path_pdf`.
+        When `dest` is a directory, the output has the name of `path_pdf`.
         A file must have the extension `.pdf`.
     nrow
         The number of rows on each output sheet.
@@ -1238,7 +1243,7 @@ def raster_pdf(
         The input PDF file.
     dest
         Output destination: a directory with a trailing slash, or a file.
-        In a directory, the output is a PDF with the name of `path_pdf`.
+        When `dest` is a directory, the output is a PDF with the name of `path_pdf`.
         A file must have the extension `.pdf` or `.png`, which selects the output format.
         A PNG file is written for every page,
         and its name may contain the placeholders `{p}` (the page number),
@@ -1321,21 +1326,23 @@ def sanitize_bibtex(
     Parameters
     ----------
     path_bib
-        Path to the BibTeX file to be sanitized.
+        The BibTeX file to sanitize.
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
         When `None`, the original BibTeX file is overwritten when it needs a cleanup,
         which will drain the scheduler.
         You then check if the updated version is correct and rerun the build to approve.
-        In a directory, the cleaned-up BibTeX file has the name of `path_bib`.
+        When `dest` is a directory, the cleaned-up BibTeX file has the name of `path_bib`.
         A file must have the extension `.bib`.
         With a directory or a file, you can manually copy the cleaned-up file
         back to the original if you approve of the cleanup.
     path_aux
-        Path to the LaTeX aux file, if any.
-        This is used to detect unused or missing citations.
+        The aux file of the LaTeX document, used to detect unused or missing citations.
+        When `None`, the citations are not checked.
     path_config
         The YAML configuration file for the `sr-sanitize-bibtex` script.
+        When `None`, a minimal cleanup is performed,
+        with the defaults of [`BibsaneConfig`][stepup.report.bibsane.BibsaneConfig].
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -1414,7 +1421,8 @@ def unplot(
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
         When `None`, the output is written next to `path_svg`, with the extension `.json`.
-        In a directory, the output has the name of `path_svg`, with the extension `.json`.
+        When `dest` is a directory, the output has the name of `path_svg`,
+        with the extension `.json`.
         A file must have the extension `.json`.
     optional
         When `True`, the step is only executed when needed by other steps.

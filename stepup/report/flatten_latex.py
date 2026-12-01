@@ -65,14 +65,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         prog="sr-flatten-latex",
         description="Flatten input and import commands in a LaTeX file.",
     )
-    parser.add_argument("tex", type=Path, help="The top-level LaTeX file.")
+    parser.add_argument("tex", type=Path, help="The main LaTeX source file.")
     parser.add_argument(
         "dest",
         nargs="?",
         type=to_slash,
         help="Output destination: omitted, a directory with a trailing slash, or a file. "
         "When omitted, the output is {stem}-flat.tex next to the input. "
-        "In a directory, the output has the name of the input. "
+        "When it is a directory, the output has the name of the input. "
         "A file must have the extension .tex.",
     )
     args = parser.parse_args(argv)

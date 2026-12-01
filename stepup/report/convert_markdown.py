@@ -52,7 +52,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Output destination: omitted, a directory with a trailing slash, or a file. "
         "When omitted, the output is written next to the Markdown file, "
         "with the extension .html. "
-        "In a directory, the output has the name of the Markdown file, "
+        "When it is a directory, the output has the name of the Markdown file, "
         "with the extension .html. "
         "A file must have the extension .html.",
     )

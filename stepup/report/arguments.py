@@ -247,7 +247,7 @@ def make_path_out_flat(
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
         When `None`, the output is `{stem}-flat.tex` next to `path_tex`.
-        In a directory, the output has the name of `path_tex`.
+        When `dest` is a directory, the output has the name of `path_tex`.
     reject_existing_dir
         When `True`, reject a `dest` without a trailing slash that is an existing directory,
         see [`make_path_out()`][stepup.core.path.make_path_out].

@@ -58,7 +58,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Output destination for the JSON file with the extracted data points: "
         "omitted, a directory with a trailing slash, or a file. "
         "When omitted, the output is written next to the SVG file, with the extension .json. "
-        "In a directory, the output has the name of the SVG file, with the extension .json. "
+        "When it is a directory, the output has the name of the SVG file, "
+        "with the extension .json. "
         "A file must have the extension .json.",
     )
     args = parser.parse_args(argv)

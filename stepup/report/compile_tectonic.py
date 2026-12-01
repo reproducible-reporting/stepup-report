@@ -150,8 +150,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         nargs="?",
         type=to_slash,
         help="Output destination: omitted or a directory with a trailing slash. "
-        "When omitted, the PDF is written next to the LaTeX source. "
-        "In a directory, the PDF has the name of the LaTeX source, with the extension .pdf.",
+        "When omitted, the output is written next to the LaTeX source, with the extension .pdf. "
+        "When it is a directory, the output has the name of the LaTeX source, "
+        "with the extension .pdf.",
     )
     parser.add_argument(
         "--tectonic",

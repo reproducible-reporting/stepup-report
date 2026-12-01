@@ -248,7 +248,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "(if any changes were needed), "
         "which will cause StepUp to drain the scheduler so you can inspect the changes "
         "and rebuild. "
-        "In a directory, the output has the name of the BibTeX file. "
+        "When it is a directory, the output has the name of the BibTeX file. "
         "A file must have the extension .bib.",
     )
     parser.add_argument(

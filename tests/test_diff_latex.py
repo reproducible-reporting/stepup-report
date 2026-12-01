@@ -28,7 +28,7 @@ def commands(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
 
 
 def test_main_default(commands: list[list[str]], path_tmp: Path):
-    """In a directory, the output has the name of the new source."""
+    """When the destination is a directory, the output has the name of the new source."""
     main([path_tmp / "old/paper.tex", path_tmp / "new/paper.tex", f"{path_tmp}/"])
     assert commands == [
         [

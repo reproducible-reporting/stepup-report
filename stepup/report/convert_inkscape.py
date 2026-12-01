@@ -82,7 +82,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=to_slash,
         help="Output destination: omitted, a directory with a trailing slash, or a file. "
         "When omitted, the output is written next to the SVG file, with the extension .pdf. "
-        "In a directory, the output has the name of the SVG file, with the extension .pdf. "
+        "When it is a directory, the output has the name of the SVG file, with the extension .pdf. "
         "A file must have the extension .pdf or .png, which selects the output format.",
     )
     parser.add_argument(

@@ -55,8 +55,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         nargs="?",
         type=to_slash,
         help="Output destination: omitted, a directory with a trailing slash, or a file. "
-        "When omitted, the PDF is written next to the HTML file. "
-        "In a directory, the PDF has the name of the HTML file, with the extension .pdf. "
+        "When omitted, the output is written next to the HTML file, with the extension .pdf. "
+        "When it is a directory, the output has the name of the HTML file, "
+        "with the extension .pdf. "
         "A file must have the extension .pdf.",
     )
     parser.add_argument(

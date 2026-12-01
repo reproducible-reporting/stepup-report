@@ -55,7 +55,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "dest",
         type=to_slash,
         help="Output destination: a directory with a trailing slash, or a file. "
-        "In a directory, the output is a PDF with the name of the input PDF. "
+        "When it is a directory, the output is a PDF with the name of the input PDF. "
         "A file must have the extension .pdf or .png, which selects the output format. "
         "The name of a PNG file may contain the page placeholders {p}, {0p} and {t}, "
         "and it must contain {p} or {0p} when the input has more than one page.",

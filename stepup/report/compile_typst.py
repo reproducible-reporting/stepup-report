@@ -133,7 +133,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=to_slash,
         help="Output destination: omitted, a directory with a trailing slash, or a file. "
         "When omitted, the output is written next to the Typst source, with the extension .pdf. "
-        "In a directory, the output has the name of the Typst source, with the extension .pdf. "
+        "When it is a directory, the output has the name of the Typst source, "
+        "with the extension .pdf. "
         "A file must have the extension .pdf, .svg, .png or .html, "
         "which selects the output format. "
         "The name of an SVG or PNG file may contain the page placeholders {p}, {0p} and {t}.",
