@@ -33,7 +33,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="sr-nup-pdf", description="Put multiple pages per sheet using a fixed layout."
     )
-    parser.add_argument("path_src", help="The source pdf to which notes should be added.")
+    parser.add_argument("path_src", help="The source pdf whose pages are combined.")
     parser.add_argument("path_dst", help="The output pdf.")
     parser.add_argument(
         "-r",

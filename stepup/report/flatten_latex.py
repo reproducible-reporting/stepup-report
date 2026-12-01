@@ -71,7 +71,7 @@ class FlattenStatus(enum.Enum):
 def flatten_latex(
     path_tex: str, fh_out: TextIO, out_root: str, tex_root: str | None = None
 ) -> tuple[FlattenStatus, list[str]]:
-    """Write a flattened LaTeX file
+    """Write a flattened LaTeX file.
 
     Parameters
     ----------
