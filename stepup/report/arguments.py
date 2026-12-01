@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Checks and defaults shared by the API functions and the console scripts.
+"""Checks and defaults of arguments, shared by the API functions and the console scripts.
 
 This module does not import slow packages such as PyMuPDF,
 so that it does not slow down a plan that uses StepUp Report.
