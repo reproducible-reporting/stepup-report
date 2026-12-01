@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Script to insert a notes page after every page of a PDF file."""
+"""Insert a notes page after every page of a PDF file."""
 
 import argparse
 import sys

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""StepUp Report wrapper for Typst.
+"""Compile a Typst source to PDF, SVG, PNG or HTML.
 
 This wrapper extracts relevant information from a Typst build
 to inform StepUp of input files used or needed.

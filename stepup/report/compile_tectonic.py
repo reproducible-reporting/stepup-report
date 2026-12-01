@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""StepUp Report wrapper for the Tectonic LaTeX compiler.
+"""Compile a LaTeX source to PDF with Tectonic.
 
 The Tectonic command-line interface deviates quite a bit from the usual LaTeX compilers,
 so it is easier to have a separate wrapper for it.

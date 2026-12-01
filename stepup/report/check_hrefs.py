@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Offline checker for hyper references."""
+"""Check hyper references in a Markdown, HTML or PDF file.
+
+The check is offline, so a remote URL is valid only when the configuration accepts it.
+"""
 
 import argparse
 import re

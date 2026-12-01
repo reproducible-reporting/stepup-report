@@ -252,6 +252,13 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   in `quality`, `--quality` and `STEPUP_REPORT_RASTER_QUALITY`.
   Before, such a value gave the same output as 100.
 
+- `sr-convert-markdown` and `stepup config` reject a file in `STEPUP_REPORT_MARKDOWN_CSS`
+  that does not have the extension `.css`,
+  as `convert_markdown()` and `--css` already did for their CSS files.
+  `stepup config` skips files with a shell variable,
+  whose extension `sr-convert-markdown` checks after the substitution.
+  Before, the HTML file silently linked to such a file as a style sheet.
+
 - `cat_pdf()` and `sr-cat-pdf` reject an output file that is also one of the inputs,
   after normalization and ignoring case, as the other commands with a single input already did.
   Before, `sr-cat-pdf a.pdf b.pdf a.pdf` silently overwrote `a.pdf`.
@@ -388,7 +395,8 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   so that Python 3.15 no longer reports a `ResourceWarning` about an unclosed iterator.
 - The option `--info` of `sr-compile-latex`, `sr-compile-tectonic`, `sr-compile-typst`,
   `sr-convert-inkscape` and `sr-convert-weasyprint` is refused before the work starts
-  when the script is run by hand, with the message `--info can only be used in a step of StepUp.`
+  when the script is run by hand,
+  with the message `` `--info` can only be used in a step of StepUp. ``
   Before, the script did the work and then failed with a `TypeError`.
   The step info files are written by `write_step_info()` of StepUp Core,
   which StepUp Notebook uses as well.

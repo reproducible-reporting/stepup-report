@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""StepUp Report wrapper for LaTeX."""
+"""Compile a LaTeX source to PDF."""
 
 import argparse
 import shlex

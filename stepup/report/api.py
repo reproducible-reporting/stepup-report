@@ -165,7 +165,7 @@ def cat_pdf(
     ------
     PathError
         When a file in `paths_pdf` or `dest` does not have the extension `.pdf`,
-        or when `dest` is one of `paths_pdf`, after normalization and ignoring case.
+        or when `dest` is one of `paths_pdf`.
     StepUpError
         When `paths_pdf` is empty.
 
@@ -1505,10 +1505,10 @@ def sanitize_bibtex(
     ------
     PathError
         When `path_bib` does not have the extension `.bib`,
-        when `path_aux` does not have the extension `.aux`,
-        when `path_config` does not have the extension `.yaml` or `.yml`,
         when `dest` is a file without the extension `.bib`,
-        or when the output is `path_bib` itself.
+        when the output is `path_bib` itself,
+        when `path_aux` does not have the extension `.aux`,
+        or when `path_config` does not have the extension `.yaml` or `.yml`.
 
     Notes
     -----

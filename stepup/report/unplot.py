@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Extract data points from plots."""
+"""Extract data points from axes and curves traced over a plot in an SVG file."""
 
 import argparse
 import json

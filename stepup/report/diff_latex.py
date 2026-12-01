@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Wrapper for latexdiff, which marks up the differences between two LaTeX sources."""
+"""Mark up the differences between two LaTeX sources with latexdiff."""
 
 import argparse
 import shlex

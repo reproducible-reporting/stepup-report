@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Markdown to HTML conversion."""
+"""Convert a Markdown file to HTML."""
 
 import argparse
 import sys

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Raster all pages in a PDF, into a new PDF or into PNG files.
+"""Render the pages of a PDF into a new PDF with JPEG bitmaps, or into PNG files.
 
 A rasterized PDF is mainly intended to impede (the quality of) unauthorized copies.
 """

@@ -1,23 +1,21 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-r"""Recursively flatten a LaTeX file.
+r"""Flatten a LaTeX source by substituting the files included with `\input` and `\import`.
 
-The following commands are expanded:
-
-- ``\input``: standard LaTeX command
-- ``\import``: like ``\input``, but capable of handling directory changes.
-
+The included files are flattened recursively.
+The command `\import{dir}{file}` is like `\input`,
+except that paths in the included file are relative to `dir`.
 The following commands are rewritten to be consistent with the location of the flattened output:
 
-- ``\includegraphics``
-- ``\thebibliography``
-- ``\verbatiminput``
+- `\includegraphics`
+- `\thebibliography`
+- `\verbatiminput`
 
 This script is intentionally somewhat limited.
-It expects that ``\input`` and ``\import`` commands are the only ones present on their line,
+It expects that `\input` and `\import` commands are the only ones present on their line,
 to avoid ambiguities.
 If this is not the case, the script will fail.
-The script also assumes the ``\includgraphics``, ``\thebibliography`` and ``\verbatiminput``
+The script also assumes the `\includegraphics`, `\thebibliography` and `\verbatiminput`
 commands are contained within a single line.
 """
 
