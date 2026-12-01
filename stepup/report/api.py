@@ -1,6 +1,16 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Application programming interface for StepUp Report."""
+"""Application programming interface for StepUp Report.
+
+## Detected Inputs
+
+Several functions define steps that detect some of their inputs when they run,
+e.g. the images of an SVG file or the files included in a LaTeX source,
+and amend them as inputs of the step.
+Declaring such an input with `inp` is optional.
+When another step builds the input, declaring it lets the step wait for that input,
+instead of starting too early and being started again once the input is built.
+"""
 
 import shlex
 from collections.abc import Collection, Iterable, Mapping
@@ -202,9 +212,7 @@ def check_hrefs(
     inp
         Additional inputs of the check, e.g. a figure that a hyper reference points to.
         The local files that the hyper references point to are detected automatically
-        when the step runs,
-        so declaring them here is optional and only improves scheduling efficiency
-        when these inputs are the outputs of other steps.
+        when the step runs, see [Detected Inputs][stepup.report.api--detected-inputs].
     path_config
         The YAML configuration file for the `sr-check-hrefs` script.
         When `None`, no substitutions are made and no remote URLs are accepted,
@@ -272,11 +280,10 @@ def compile_latex(
     path_tex
         The main LaTeX source file.
     inp
-        Additional files that are inputs to the LaTeX source, e.g. figures or other tex files.
-        Note that these dependencies are detected automatically by scanning the LaTeX sources
+        Additional inputs of the compilation, e.g. figures or other LaTeX files.
+        Such inputs are detected automatically by scanning the LaTeX sources
         and from the `.fls` file after the compilation,
-        so specifying them here is optional and only improves scheduling efficiency
-        when these inputs are the outputs of other steps.
+        see [Detected Inputs][stepup.report.api--detected-inputs].
         A file that the scanner cannot detect can also be declared
         with a `%REPREP inp` comment in the LaTeX source.
     workdir
@@ -446,10 +453,9 @@ def compile_tectonic(
         When `dest` is a directory, the output has the name of `path_tex`,
         with the extension `.pdf`.
     inp
-        Additional files that are inputs to the LaTeX source, e.g. figures or other tex files.
-        Note that these dependencies are detected automatically after the Tectonic compilation,
-        so specifying them here is optional and only improves scheduling efficiency
-        when these inputs are the outputs of other steps.
+        Additional inputs of the compilation, e.g. figures or other LaTeX files.
+        Such inputs are detected automatically after the compilation,
+        see [Detected Inputs][stepup.report.api--detected-inputs].
     workdir
         The working directory where Tectonic must be executed.
         Relative paths in the other path arguments are relative to `workdir`.
@@ -597,10 +603,9 @@ def compile_typst(
         With placeholders, the names of the output files are only known when the step runs,
         so they are amended as outputs of the step.
     inp
-        Additional files that are inputs to the Typst source, e.g. images or other Typst files.
-        Note that these dependencies are detected automatically after the Typst compilation,
-        so specifying them here is optional and only improves scheduling efficiency
-        when these inputs are the outputs of other steps.
+        Additional inputs of the compilation, e.g. images or other Typst files.
+        Such inputs are detected automatically after the compilation,
+        see [Detected Inputs][stepup.report.api--detected-inputs].
     workdir
         The working directory where Typst must be executed.
         Relative paths in the other path arguments are relative to `workdir`.
@@ -737,8 +742,6 @@ def convert_inkscape(
 ) -> StepInfo:
     """Convert an SVG figure to PDF or PNG with Inkscape.
 
-    Images linked in the SVG file, recursively, are inputs of the step.
-
     Parameters
     ----------
     path_svg
@@ -753,9 +756,9 @@ def convert_inkscape(
     inp
         Additional inputs of the conversion, e.g. a file that Inkscape reads
         because of `inkscape_args`.
-        The images that the SVG file refers to are detected automatically when the step runs,
-        so declaring them here is optional and only improves scheduling efficiency
-        when these inputs are the outputs of other steps.
+        The images that the SVG file refers to, recursively,
+        are detected automatically when the step runs,
+        see [Detected Inputs][stepup.report.api--detected-inputs].
     inkscape
         The Inkscape executable, looked up in `PATH` unless it is a path.
         The default is `${STEPUP_REPORT_INKSCAPE}`, or `inkscape` when the variable is not set.
@@ -802,9 +805,7 @@ def convert_inkscape(
 
     Notes
     -----
-    Images and other files referenced by the SVG are detected automatically
-    and amended as inputs of the step.
-    This scan may be a bit slow in case of large files.
+    The scan of the SVG file for images may be slow for large files.
 
     Environment variables in all path arguments are substituted immediately,
     and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
@@ -866,9 +867,8 @@ def convert_markdown(
     inp
         Additional inputs of the conversion, e.g. a CSS file of the Markdown header
         that another step builds.
-        The local CSS files of the Markdown header are detected automatically when the step runs,
-        so declaring them here is optional and only improves scheduling efficiency
-        when these inputs are the outputs of other steps.
+        The local CSS files of the Markdown header are detected automatically
+        when the step runs, see [Detected Inputs][stepup.report.api--detected-inputs].
     paths_css
         One local CSS file, or a list of such files, to link to in the HTML header.
         Note that one may also specify CSS files in the Markdown header.
@@ -980,8 +980,7 @@ def convert_weasyprint(
         Additional inputs of the conversion, e.g. a style sheet given in `weasyprint_args`.
         The images, style sheets and HTML files that the HTML file refers to
         are detected automatically when the step runs,
-        so declaring them here is optional and only improves scheduling efficiency
-        when these inputs are the outputs of other steps.
+        see [Detected Inputs][stepup.report.api--detected-inputs].
     weasyprint
         The WeasyPrint executable, looked up in `PATH` unless it is a path.
         The default is `${STEPUP_REPORT_WEASYPRINT}`, or `weasyprint` when the variable is not set.
@@ -1187,9 +1186,7 @@ def flatten_latex(
     inp
         Additional inputs of the LaTeX source, e.g. a table that another step generates.
         The files included with `\input` and `\import` are detected automatically
-        when the step runs,
-        so declaring them here is optional and only improves scheduling efficiency
-        when these inputs are the outputs of other steps.
+        when the step runs, see [Detected Inputs][stepup.report.api--detected-inputs].
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
