@@ -21,6 +21,7 @@ from stepup.report.arguments import (
     DEFAULT_MAXREP,
     check_positive,
     check_raster_args,
+    check_sysinp,
     has_page_placeholder,
     make_path_out_flat,
     split_args,
@@ -537,11 +538,12 @@ def compile_typst(
         when these inputs are the outputs of other steps.
     sysinp
         A mapping with the input arguments passed to `typst` with `--input key=val`.
-        The keys must be Python identifiers,
+        The keys must be non-empty strings without `=`,
         and the values must be of type `str`, `int`, `float`, `path.Path` or `os.PathLike`
         (e.g. `pathlib.Path`).
-        These parameters are available in the document as `#sys.inputs.key`.
-        One may also provide an object, which is converted into a `dict` with the `vars()` built-in.
+        Neither may start or end with whitespace, which Typst would strip.
+        These parameters are available in the document as `#sys.inputs.at("key")`,
+        or as `#sys.inputs.key` when the key is a Typst identifier.
     resolution
         The resolution of the bitmap in dots per inch (dpi),
         only relevant for PNG output.
@@ -592,7 +594,8 @@ def compile_typst(
         or when `dest` is a file without the extension `.pdf`, `.svg`, `.png` or `.html`.
     StepUpError
         When `resolution` is not strictly positive,
-        when a key of `sysinp` is not a valid Python identifier,
+        when `sysinp` is not a mapping,
+        when a key or a value of `sysinp` would not reach Typst unchanged,
         when a value of `sysinp` has an unsupported type,
         or when `typst_args` is a string that cannot be split like a shell command.
 
@@ -620,21 +623,18 @@ def compile_typst(
         paths_out.append(path_out)
     if sysinp is not None:
         if not isinstance(sysinp, Mapping):
-            sysinp = vars(sysinp)
+            raise StepUpError(f"`sysinp` must be a mapping, got {type(sysinp).__name__}.")
         if len(sysinp) > 0:
             parts.append("--sysinp")
             for key, val in sysinp.items():
-                if not (isinstance(key, str) and key.isidentifier()):
-                    raise StepUpError(
-                        f"A key of `sysinp` must be a Python identifier, got {key!r}."
-                    )
                 if not isinstance(val, str | int | float | os.PathLike):
                     raise StepUpError(
                         "A value of `sysinp` must be a str, int, float or path, "
                         f"got {type(val).__name__} for {key!r}."
                     )
                 val = coerce_str(val) if isinstance(val, Path | os.PathLike) else str(val)
-                parts.append(f"{key}={shlex.quote(val)}")
+                check_sysinp(key, val, "sysinp")
+                parts.append(f"{shlex.quote(key)}={shlex.quote(val)}")
     if resolution is not None:
         parts.append(f"--resolution={resolution}")
     if typst is not None:

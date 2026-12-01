@@ -24,6 +24,7 @@ from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to
 
 from .arguments import (
     check_positive,
+    check_sysinp,
     getenv_positive_int,
     getenv_split_args,
     has_page_placeholder,
@@ -136,7 +137,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         metavar="KEY=VALUE",
         default=[],
         help="Inputs that are passed to Typst with --input KEY=VALUE. "
-        "This option takes one or more pairs and can be repeated.",
+        "This option takes one or more pairs and can be repeated. "
+        "KEY must not be empty, and neither KEY nor VALUE may start or end with whitespace.",
     )
     parser.add_argument(
         "--resolution",
@@ -179,6 +181,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             args.typ, args.dest, ".pdf", [".svg", ".png", ".html"], reject_existing_dir=True
         )
         check_positive(args.resolution, "resolution")
+        for keyval in args.sysinp:
+            key, sep, value = keyval.partition("=")
+            if sep == "":
+                raise StepUpError(f"`--sysinp` must be KEY=VALUE, got {keyval!r}.")
+            check_sysinp(key, value, "--sysinp")
         if args.typst_args is not None:
             args.typst_args = split_args(args.typst_args, "--typst-args")
     except StepUpError as exc:

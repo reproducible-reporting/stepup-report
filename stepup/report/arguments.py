@@ -8,6 +8,7 @@ so that it does not slow down a plan that uses StepUp Report.
 
 import shlex
 from collections.abc import Collection
+from typing import Any
 
 from stepup.core.api import getenv
 from stepup.core.converters import positive_int
@@ -18,6 +19,7 @@ __all__ = (
     "DEFAULT_MAXREP",
     "check_positive",
     "check_raster_args",
+    "check_sysinp",
     "getenv_positive_int",
     "getenv_split_args",
     "has_page_placeholder",
@@ -168,6 +170,42 @@ def check_raster_args(path_out: StrPath, resolution: int | None, quality: int | 
     if quality is not None and lower_suffix(path_out) == ".png":
         raise StepUpError("`quality` cannot be used with PNG output.")
     check_positive(quality, "quality")
+
+
+def check_sysinp(key: Any, value: str, name: str):
+    """Check that Typst receives a key and a value of `--input key=value` unchanged.
+
+    Typst 0.15 splits the pair at the first `=`
+    and strips leading and trailing whitespace from the key and the value.
+    It requires a non-empty key, but not an identifier,
+    because a document can read any key with `sys.inputs.at("key")`.
+
+    Parameters
+    ----------
+    key
+        The key of the input.
+    value
+        The value of the input, as it appears on the command line.
+    name
+        The name of the argument or the option, used in the error message.
+
+    Raises
+    ------
+    StepUpError
+        When `key` is not a non-empty string,
+        when `key` contains `=`,
+        or when `key` or `value` starts or ends with whitespace.
+    """
+    if not isinstance(key, str) or key == "":
+        raise StepUpError(f"A key of `{name}` must be a non-empty string, got {key!r}.")
+    if "=" in key:
+        raise StepUpError(f"A key of `{name}` cannot contain '=', got {key!r}.")
+    if key.strip() != key:
+        raise StepUpError(f"A key of `{name}` cannot start or end with whitespace, got {key!r}.")
+    if value.strip() != value:
+        raise StepUpError(
+            f"A value of `{name}` cannot start or end with whitespace, got {value!r} for {key!r}."
+        )
 
 
 def has_page_placeholder(path_out: str) -> bool:

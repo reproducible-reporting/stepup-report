@@ -119,6 +119,26 @@ def test_compile_typst_args():
 
 
 @pytest.mark.parametrize(
+    ("keyval", "message"),
+    [
+        ("a", "`--sysinp` must be KEY=VALUE, got 'a'."),
+        ("=1", "A key of `--sysinp` must be a non-empty string, got ''."),
+        (" a=1", "A key of `--sysinp` cannot start or end with whitespace, got ' a'."),
+        ("a=1 ", "A value of `--sysinp` cannot start or end with whitespace, got '1 ' for 'a'."),
+    ],
+)
+def test_compile_typst_sysinp_invalid(keyval: str, message: str, capsys: pytest.CaptureFixture):
+    with pytest.raises(SystemExit):
+        parse_args("compile_typst", ["doc.typ", "--sysinp", keyval])
+    assert message in capsys.readouterr().err
+
+
+def test_compile_typst_sysinp_key():
+    args = parse_args("compile_typst", ["doc.typ", "--sysinp", "a-b=x=y", "two words="])
+    assert args.sysinp == ["a-b=x=y", "two words="]
+
+
+@pytest.mark.parametrize(
     ("module", "path_src", "option", "attr"),
     [
         ("compile_typst", "doc.typ", "--sysinp", "sysinp"),

@@ -137,7 +137,14 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 - **Breaking:** `compile_typst()` raises a `StepUpError` for a key of `sysinp` that is not a string
   and for a value of `sysinp` that is not a `str`, `int`, `float` or path,
   instead of silently ignoring that item.
-  `sysinp` accepts any `Mapping`, not only a `dict`.
+  `sysinp` accepts any `Mapping`, not only a `dict`,
+  but no longer other objects, which were converted with `vars()`.
+- The keys of `sysinp` in `compile_typst()` need not be Python identifiers,
+  because a document can read any key with `sys.inputs.at("key")`.
+  **Breaking:** `compile_typst()` and `sr-compile-typst --sysinp` reject an empty key,
+  a key with `=`, and a key or a value that starts or ends with whitespace,
+  because Typst would split or strip them.
+  `sr-compile-typst` also rejects an item of `--sysinp` without `=`.
 - **Breaking:** `diff_latex()` raises a `PathError`
   when `path_new` does not have the extension `.tex` or `.bbl`,
   or when `path_old` does not have the extension of `path_new`.

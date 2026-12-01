@@ -178,6 +178,13 @@ def test_compile_typst_sysinp_mapping(run_calls: list[RunCall]):
     assert call.command == "sr-compile-typst doc.typ doc.pdf --sysinp n=2"
 
 
+def test_compile_typst_sysinp_key(run_calls: list[RunCall]):
+    """A key need not be an identifier, because Typst reads it with `sys.inputs.at()`."""
+    compile_typst("doc.typ", sysinp={"a-b": 1, "two words": "x=y"})
+    (call,) = run_calls
+    assert call.command == "sr-compile-typst doc.typ doc.pdf --sysinp a-b=1 'two words'=x=y"
+
+
 def test_compile_tectonic_options(run_calls: list[RunCall]):
     compile_tectonic(
         "paper.tex",
@@ -487,8 +494,14 @@ def test_path_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[st
     ("func", "args", "kwargs"),
     [
         pytest.param(cat_pdf, ([], "out.pdf"), {}, id="cat_pdf_empty"),
-        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a-b": 1}}, id="compile_typst"),
+        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"": 1}}, id="compile_typst"),
         pytest.param(compile_typst, ("doc.typ",), {"sysinp": {1: 1}}, id="typst_sysinp_key"),
+        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a=b": 1}}, id="typst_sysinp_eq"),
+        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a ": 1}}, id="typst_sysinp_ks"),
+        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a": " 1"}}, id="typst_sysinp_vs"),
+        pytest.param(
+            compile_typst, ("doc.typ",), {"sysinp": types.SimpleNamespace(a=1)}, id="typst_ns"
+        ),
         pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a": [1]}}, id="typst_sysinp_val"),
         pytest.param(raster_pdf, ("doc.pdf", "out/"), {"resolution": 0}, id="raster_pdf_res"),
         pytest.param(raster_pdf, ("doc.pdf", "out.png"), {"quality": 80}, id="raster_pdf_qual"),
