@@ -17,11 +17,17 @@ from collections.abc import Sequence
 from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean
 from stepup.core.exceptions import PathError, StepUpError
-from stepup.core.extapi import console_script, convert_env_var, filter_dependencies, run_subprocess
+from stepup.core.extapi import (
+    check_in_step,
+    console_script,
+    convert_env_var,
+    filter_dependencies,
+    run_subprocess,
+    write_step_info,
+)
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .arguments import getenv_split_args, split_args
-from .step_info import write_step_info
 
 __all__ = ("main",)
 
@@ -38,6 +44,8 @@ and the definition of `\@missingfileerror` quoted in it matches the same phrase.
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-compile-tectonic` console script."""
     args = parse_args(argv)
+    if args.info is not None:
+        check_in_step("--info")
 
     workdir, fn_tex = args.tex.splitpath()
     workdir = workdir.normpath()
@@ -172,7 +180,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         metavar="PATH",
         type=Path,
         help="Write a step info file with the dependencies of the step, "
-        "except for a kept dependency file, useful for archiving.",
+        "except for a kept dependency file, useful for archiving. "
+        "Only possible in a step of StepUp.",
     )
     args = parser.parse_args(argv)
     try:

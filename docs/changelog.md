@@ -236,6 +236,12 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   and `STEPUP_REPORT_LATEXDIFF_ARGS`, which raise a `ConfigError`.
 - `sr-convert-inkscape`, `sr-convert-weasyprint` and `sr-unplot` close the files they parse,
   so that Python 3.15 no longer reports a `ResourceWarning` about an unclosed iterator.
+- The option `--info` of `sr-compile-latex`, `sr-compile-tectonic`, `sr-compile-typst`,
+  `sr-convert-inkscape` and `sr-convert-weasyprint` is refused before the work starts
+  when the script is run by hand, with the message `--info can only be used in a step of StepUp.`
+  Before, the script did the work and then failed with a `TypeError`.
+  The step info files are written by `write_step_info()` of StepUp Core,
+  which StepUp Notebook uses as well.
 
 ## [4.3.0a0][] - 2026-11-25 {: #v4.3.0a0 }
 

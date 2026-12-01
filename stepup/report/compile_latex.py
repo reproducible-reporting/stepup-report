@@ -9,7 +9,13 @@ from collections.abc import Sequence
 
 from stepup.core.api import amend, get_amended_info, getenv
 from stepup.core.exceptions import StepUpError
-from stepup.core.extapi import console_script, filter_dependencies, run_subprocess
+from stepup.core.extapi import (
+    check_in_step,
+    console_script,
+    filter_dependencies,
+    run_subprocess,
+    write_step_info,
+)
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, check_extension
 
@@ -17,7 +23,6 @@ from .arguments import DEFAULT_MAXREP, check_positive, getenv_split_args, split_
 from .bibtex_log import parse_bibtex_log
 from .latex_deps import scan_latex_deps
 from .latex_log import parse_latex_log
-from .step_info import write_step_info
 
 __all__ = ("main",)
 
@@ -26,6 +31,8 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-compile-latex` console script."""
     args = parse_args(argv)
+    if args.info is not None:
+        check_in_step("--info")
     if args.latex is None:
         args.latex = getenv("STEPUP_REPORT_LATEX", "pdflatex")
     if args.latex_args is None:
@@ -183,8 +190,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--info",
         metavar="PATH",
         type=Path,
-        help="Write a step info file with the inputs and outputs of the step, "
-        "except for the fls file, useful for archiving.",
+        help="Write a step info file with the dependencies of the step, "
+        "except for the fls file, useful for archiving. "
+        "Only possible in a step of StepUp.",
     )
     args = parser.parse_args(argv)
     try:

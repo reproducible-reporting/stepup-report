@@ -11,11 +11,10 @@ from defusedxml import ElementTree
 
 from stepup.core.api import amend, getenv
 from stepup.core.exceptions import StepUpError
-from stepup.core.extapi import console_script, run_subprocess
+from stepup.core.extapi import check_in_step, console_script, run_subprocess, write_step_info
 from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
 from .arguments import getenv_split_args, split_args
-from .step_info import write_step_info
 
 __all__ = ("main",)
 
@@ -24,6 +23,8 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-convert-weasyprint` console script."""
     args = parse_args(argv)
+    if args.info is not None:
+        check_in_step("--info")
     if args.weasyprint is None:
         args.weasyprint = getenv("STEPUP_REPORT_WEASYPRINT", "weasyprint")
     if args.weasyprint_args is None:
@@ -76,7 +77,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         metavar="PATH",
         type=Path,
         help="Write a step info file with the dependencies of the step, "
-        "including the images and style sheets of the HTML file, useful for archiving.",
+        "including the images and style sheets of the HTML file, useful for archiving. "
+        "Only possible in a step of StepUp.",
     )
     args = parser.parse_args(argv)
     try:
