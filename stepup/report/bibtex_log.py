@@ -7,7 +7,7 @@ from .latex_log import DEFAULT_MESSAGE, ErrorInfo
 __all__ = ("parse_bibtex_log",)
 
 
-def parse_bibtex_log(path_blg: str) -> ErrorInfo | None:
+def parse_bibtex_log(path_blg: str) -> ErrorInfo:
     """Parse a BibTeX log file.
 
     Parameters
@@ -18,9 +18,10 @@ def parse_bibtex_log(path_blg: str) -> ErrorInfo | None:
     Returns
     -------
     error_info
-        Structured info for printing error, or None
+        The error found in the log file,
+        with a message that explains how to proceed when no error could be isolated.
     """
-    last_src = "(could not detect source file)"
+    last_src = None
     error = False
     recorded = []
     with open(path_blg, encoding="utf-8", errors="ignore") as fh:

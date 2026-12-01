@@ -59,6 +59,27 @@ def test_main_failure_without_log(monkeypatch, capsys, path_tmp: Path):
         main([path_tex])
 
 
+def test_main_failure_with_log(monkeypatch, capsys, path_tmp: Path):
+    """The error extracted from the log file is the message of the reported error."""
+
+    def fake_run_subprocess(command: str, workdir: str, check: bool):
+        log = "(./doc.tex\n! Undefined control sequence.\nl.3 \\foo\n\n"
+        (Path(workdir) / "doc.log").write_text(log, encoding="utf-8")
+        return subprocess.CompletedProcess(command, 1, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
+    monkeypatch.delenv("STEPUP_REPORT_LATEX_ARGS", raising=False)
+    path_tex = path_tmp / "doc.tex"
+    path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
+    message = (
+        f"^LaTeX error in ./doc.tex, see {path_tmp}/doc.log:\n"
+        "! Undefined control sequence.\nl.3 \\\\foo\n"
+    )
+    with raises_reported_error(capsys, "sr-compile-latex", message):
+        main([path_tex])
+
+
 @pytest.mark.parametrize(
     ("env", "option", "nrun"),
     [
@@ -67,7 +88,9 @@ def test_main_failure_without_log(monkeypatch, capsys, path_tmp: Path):
         ("3", ["--maxrep=2"], 2),
     ],
 )
-def test_main_maxrep(monkeypatch, path_tmp: Path, env: str | None, option: list[str], nrun: int):
+def test_main_maxrep(
+    monkeypatch, capsys, path_tmp: Path, env: str | None, option: list[str], nrun: int
+):
     """An omitted `--maxrep` falls back to the variable, or to 5 when it is not set."""
     commands = []
 
@@ -88,9 +111,9 @@ def test_main_maxrep(monkeypatch, path_tmp: Path, env: str | None, option: list[
         monkeypatch.setenv("STEPUP_REPORT_LATEX_MAXREP", env)
     path_tex = path_tmp / "doc.tex"
     path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
-    with pytest.raises(SystemExit) as exc_info:
+    message = f"^The aux file {path_tmp}/doc.aux still changes after {nrun} LaTeX runs. "
+    with raises_reported_error(capsys, "sr-compile-latex", message):
         main([path_tex, *option])
-    assert exc_info.value.code == 1
     assert len(commands) == nrun
 
 

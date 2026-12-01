@@ -68,3 +68,17 @@ def test_main_invalid_env_resolution(monkeypatch, capsys, path_tmp: Path, value:
     with raises_reported_error(capsys, "sr-compile-typst", "STEPUP_REPORT_TYPST_RESOLUTION"):
         main([path_tmp / "doc.typ", path_tmp / "doc.png"])
     assert commands == []
+
+
+def test_main_failure(monkeypatch, capsys, path_tmp: Path):
+    """A failing Typst is reported with its exit status."""
+
+    def fake_run_subprocess(command: str, check: bool):
+        return subprocess.CompletedProcess(command, 2, "", "error: unknown variable\n")
+
+    monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
+    for name in "TYPST", "TYPST_ARGS", "TYPST_KEEP_DEPS":
+        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    (path_tmp / "doc.typ").write_text("", encoding="utf-8")
+    with raises_reported_error(capsys, "sr-compile-typst", r"^typst failed with exit status 2\.$"):
+        main([path_tmp / "doc.typ"])

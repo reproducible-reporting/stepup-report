@@ -16,7 +16,7 @@ from collections.abc import Sequence
 
 from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean
-from stepup.core.exceptions import StepUpError
+from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
@@ -109,7 +109,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     amend(inp=inp_paths)
 
     if cp.returncode != 0:
-        sys.exit(cp.returncode)
+        raise ReportedError(f"{args.tectonic} failed with exit status {cp.returncode}.")
 
     if args.info is not None:
         write_step_info(args.info, exclude=[path_dep] if args.keep_deps else [])

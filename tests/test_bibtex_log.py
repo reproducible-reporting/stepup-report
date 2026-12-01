@@ -53,7 +53,7 @@ def test_parse_bibtex_log2(tmpdir):
     with local_file(BIBTEX_BLG2, "bibtex.blg", tmpdir):
         error_info = parse_bibtex_log("bibtex.blg")
     assert error_info.program == "BibTeX"
-    assert error_info.src == "(could not detect source file)"
+    assert error_info.src is None
     assert error_info.message == DEFAULT_MESSAGE.format(path="bibtex.blg")
 
 

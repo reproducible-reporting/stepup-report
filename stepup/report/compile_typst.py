@@ -18,7 +18,7 @@ from collections.abc import Sequence
 
 from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean, positive_int
-from stepup.core.exceptions import StepUpError
+from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
@@ -111,7 +111,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         amend(out=out_paths)
 
     if cp.returncode != 0:
-        sys.exit(cp.returncode)
+        raise ReportedError(f"{args.typst} failed with exit status {cp.returncode}.")
 
     if args.info is not None:
         write_step_info(args.info, exclude=[path_deps] if args.keep_deps else [])

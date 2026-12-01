@@ -184,6 +184,16 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   a BibTeX file that `sr-sanitize-bibtex` cannot parse,
   an invalid configuration file of `sr-check-hrefs` or `sr-sanitize-bibtex`,
   and a PDF with several pages for `sr-raster-pdf` when the output has no `{p}` or `{0p}`.
+  The same holds for a failure of LaTeX, BibTeX, Tectonic or Typst,
+  and for an aux file that still changes after the last run of LaTeX.
+  For a failure of LaTeX or BibTeX,
+  `sr-compile-latex` puts the error extracted from the log file in the message,
+  without the ANSI color codes it printed before.
+  `sr-compile-tectonic` and `sr-compile-typst` report the failure after the output of the program
+  and exit with status 1 instead of the exit status of the program.
+  For an aux file that still changes,
+  the message names the aux file and the ways to raise `maxrep`,
+  instead of listing the digests of the aux file.
   With `STEPUP_DEBUG=1`, the traceback is shown instead.
   The message for an invalid value of a variable names the variable,
   and `STEPUP_REPORT_NUP_MARGIN` must be a finite number that is zero or positive.

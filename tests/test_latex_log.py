@@ -64,7 +64,7 @@ def test_parse_latex_log2(tmpdir):
     with local_file(LATEX_LOG2, "article.log", tmpdir):
         error_info = parse_latex_log("article.log")
     assert error_info.program == "LaTeX"
-    assert error_info.src == "(could not detect source file)"
+    assert error_info.src is None
     assert error_info.message == DEFAULT_MESSAGE.format(path="article.log")
 
 

@@ -3,7 +3,6 @@
 r"""Identification of errors in LaTeX logs."""
 
 import re
-import sys
 
 import attrs
 
@@ -12,24 +11,42 @@ __all__ = ("DEFAULT_MESSAGE", "ErrorInfo", "parse_latex_log")
 
 @attrs.define
 class ErrorInfo:
+    """An error extracted from the log file of LaTeX or BibTeX."""
+
     program: str = attrs.field(validator=attrs.validators.instance_of(str))
+    """The name of the program that wrote the log file."""
+
     src: str | None = attrs.field(
         default=None,
         validator=attrs.validators.optional(attrs.validators.instance_of(str)),
     )
+    """The source file in which the error occurred, or `None` when it could not be detected."""
+
     message: str | None = attrs.field(
         default=None,
         validator=attrs.validators.optional(attrs.validators.instance_of(str)),
     )
+    """The error message extracted from the log file."""
 
-    def print(self, log: str | None = None):
-        print(f"\033[1;31;40m{self.program} ERROR\033[0;0m", file=sys.stderr)
-        if log is not None:
-            print(f"\033[1;35;40mLog file:\033[0;0m {log}", file=sys.stderr)
-        if self.src is not None:
-            print(f"\033[1;35;40mSource file:\033[0;0m {self.src}", file=sys.stderr)
+    def describe(self, path_log: str) -> str:
+        """Describe the error in plain text, suitable for a `ReportedError`.
+
+        Parameters
+        ----------
+        path_log
+            The log file from which the error was extracted.
+
+        Returns
+        -------
+        text
+            A header line with the program, the source file and the log file,
+            followed by the message on the next lines.
+        """
+        where = "" if self.src is None else f" in {self.src}"
+        text = f"{self.program} error{where}, see {path_log}:"
         if self.message is not None:
-            print(self.message, file=sys.stderr)
+            text += "\n" + self.message.rstrip()
+        return text
 
 
 DEFAULT_MESSAGE = """\
@@ -57,10 +74,10 @@ class LatexSourceStack:
     unmatched: bool = attrs.field(init=False, default=False)
 
     @property
-    def current(self) -> str:
-        """The current file to which the error message belongs."""
+    def current(self) -> str | None:
+        """The current file to which the error message belongs, or `None` when unknown."""
         if len(self.stack) == 0:
-            return "(could not detect source file)"
+            return None
         return self.stack[-1]
 
     def feed(self, line: str):
@@ -97,21 +114,22 @@ class LatexSourceStack:
                 self.stack.append(bracket[1:])
 
 
-def parse_latex_log(path_log: str) -> ErrorInfo | None:
+def parse_latex_log(path_log: str) -> ErrorInfo:
     """Parse a LaTeX log file.
 
     Parameters
     ----------
     path_log
-        The log file
+        The log file.
 
     Returns
     -------
     error_info
-        Structured info for printing error, or None
+        The error found in the log file,
+        with a message that explains how to proceed when no error could be isolated.
     """
     lss = LatexSourceStack()
-    src = "(could not detect source file)"
+    src = None
     record = False
     found_line = False
     recorded = []

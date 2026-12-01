@@ -103,14 +103,11 @@ def main(argv: Sequence[str] | None = None) -> None:
         if len(aux_digest_hist) > 1 and aux_digest_hist[-1] == aux_digest_hist[-2]:
             break
     else:
-        print(
-            f"\033[1;31;40mAux file did not converge in {args.maxrep} iterations!\033[0;0m",
-            file=sys.stderr,
+        raise ReportedError(
+            f"The aux file {path_aux} still changes after {args.maxrep} LaTeX runs. "
+            "Increase the `maxrep` argument of compile_latex(), the --maxrep option "
+            "or the STEPUP_REPORT_LATEX_MAXREP environment variable."
         )
-        print(path_aux, file=sys.stderr)
-        for digest in aux_digest_hist:
-            print(digest.hex(), file=sys.stderr)
-        sys.exit(1)
 
     # Look for input files and output files from the fls file.
     # Relative paths in the fls file are relative to `workdir`.
@@ -170,9 +167,12 @@ def _report_failure(
     Raises
     ------
     ReportedError
+        Always, with the error extracted from the log file.
         When the program did not write the log file,
-        e.g. because it does not accept its arguments.
-        Its output is printed first, because it then holds the only explanation.
+        e.g. because it does not accept its arguments,
+        the message says so instead,
+        and the output of the program is printed first,
+        because it then holds the only explanation.
     """
     if not path_log.is_file():
         print(cp.stdout, end="")
@@ -181,8 +181,7 @@ def _report_failure(
             f"{program} failed with exit status {cp.returncode} "
             f"without writing the log file {path_log}."
         )
-    parse_log(path_log).print(path_log)
-    sys.exit(1)
+    raise ReportedError(parse_log(path_log).describe(path_log))
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
