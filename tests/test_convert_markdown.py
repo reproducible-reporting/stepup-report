@@ -2,8 +2,50 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.convert_markdown."""
 
-from stepup.report.convert_markdown import convert_markdown
+import os
+
+from conftest import raises_reported_error
+
+from stepup.core.path import Path
+from stepup.report.convert_markdown import convert_markdown, main
 
 
 def test_convert_empty():
     assert "<body>" in convert_markdown("", (), ".")
+
+
+def test_main_env_css(monkeypatch, path_tmp: Path):
+    """Without `--css`, the HTML file links to the CSS files of the variable."""
+    (path_tmp / "doc.md").write_text("# Title\n", encoding="utf-8")
+    (path_tmp / "a.css").write_text("", encoding="utf-8")
+    (path_tmp / "b.CSS").write_text("", encoding="utf-8")
+    monkeypatch.setenv(
+        "STEPUP_REPORT_MARKDOWN_CSS", f"{path_tmp}/a.css{os.pathsep}{path_tmp}/b.CSS"
+    )
+    main([path_tmp / "doc.md"])
+    html = (path_tmp / "doc.html").read_text(encoding="utf-8")
+    assert '<link rel="stylesheet" href="a.css" />' in html
+    assert '<link rel="stylesheet" href="b.CSS" />' in html
+
+
+def test_main_env_css_invalid(monkeypatch, capsys, path_tmp: Path):
+    (path_tmp / "doc.md").write_text("# Title\n", encoding="utf-8")
+    monkeypatch.setenv(
+        "STEPUP_REPORT_MARKDOWN_CSS", f"{path_tmp}/a.css{os.pathsep}{path_tmp}/b.txt"
+    )
+    with raises_reported_error(
+        capsys, "sr-convert-markdown", "Invalid value of STEPUP_REPORT_MARKDOWN_CSS: .*b.txt"
+    ):
+        main([path_tmp / "doc.md"])
+    assert not (path_tmp / "doc.html").exists()
+
+
+def test_main_env_css_substituted(monkeypatch, capsys, path_tmp: Path):
+    """The extension of a file with a shell variable is checked after the substitution."""
+    (path_tmp / "doc.md").write_text("# Title\n", encoding="utf-8")
+    monkeypatch.setenv("CSS", f"{path_tmp}/a.txt")
+    monkeypatch.setenv("STEPUP_REPORT_MARKDOWN_CSS", "${CSS}")
+    with raises_reported_error(
+        capsys, "sr-convert-markdown", "Invalid value of STEPUP_REPORT_MARKDOWN_CSS: .*a.txt"
+    ):
+        main([path_tmp / "doc.md"])

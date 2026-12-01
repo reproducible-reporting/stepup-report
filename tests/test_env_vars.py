@@ -34,6 +34,7 @@ def test_stepup_config(path_tmp: Path):
 
 def test_stepup_config_invalid(path_tmp: Path):
     env = {
+        "STEPUP_REPORT_MARKDOWN_CSS": "style.txt",
         "STEPUP_REPORT_NUP_NROW": "0",
         "STEPUP_REPORT_RASTER_QUALITY": "101",
         "STEPUP_REPORT_TECTONIC_ARGS": "'unbalanced",
@@ -41,8 +42,9 @@ def test_stepup_config_invalid(path_tmp: Path):
     }
     cp = run_stepup_config(path_tmp, env)
     assert cp.returncode != 0
+    assert '#   STEPUP_REPORT_MARKDOWN_CSS = "style.txt"  <-- ERROR: ' in cp.stdout
     assert '#   STEPUP_REPORT_NUP_NROW = "0"  <-- ERROR: ' in cp.stdout
     assert '#   STEPUP_REPORT_RASTER_QUALITY = "101"  <-- ERROR: ' in cp.stdout
     assert "#   STEPUP_REPORT_TECTONIC_ARGS = " in cp.stdout
     assert '#   STEPUP_REPORT_TYPST_KEEP_DEPS = "maybe"  <-- ERROR: ' in cp.stdout
-    assert cp.stdout.count("<-- ERROR") == 4
+    assert cp.stdout.count("<-- ERROR") == 5

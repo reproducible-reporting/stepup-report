@@ -12,7 +12,7 @@ from mdit_py_plugins.anchors import anchors_plugin
 from mdit_py_plugins.front_matter import front_matter_plugin
 
 from stepup.core.api import amend, getenv
-from stepup.core.exceptions import PathError
+from stepup.core.exceptions import ConfigError, PathError
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
@@ -22,6 +22,8 @@ from stepup.core.extapi import (
 )
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 from stepup.core.render_jinja import render_jinja_str
+
+from .converters import css_files
 
 __all__ = ("main",)
 
@@ -35,6 +37,10 @@ def main(argv: Sequence[str] | None = None) -> None:
         check_in_step("--info")
     if args.css is None:
         args.css = getenv("STEPUP_REPORT_MARKDOWN_CSS", multi=True, back=True)
+        try:
+            css_files(args.css)
+        except ValueError as exc:
+            raise ConfigError(f"Invalid value of STEPUP_REPORT_MARKDOWN_CSS: {exc}") from exc
         amend(inp=args.css)
     else:
         for path_css in args.css:

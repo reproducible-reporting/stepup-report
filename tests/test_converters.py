@@ -2,10 +2,12 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.converters."""
 
+import os
+
 import pytest
 
 from stepup.core.exceptions import StepUpError
-from stepup.report.converters import jpeg_quality
+from stepup.report.converters import css_files, jpeg_quality
 
 
 @pytest.mark.parametrize(("value", "quality"), [("1", 1), ("80", 80), (100, 100)])
@@ -26,3 +28,27 @@ def test_jpeg_quality_invalid(value: str | int, message: str):
     with pytest.raises(StepUpError) as excinfo:
         jpeg_quality(value)
     assert str(excinfo.value) == message
+
+
+@pytest.mark.parametrize(
+    ("value", "paths"),
+    [
+        ("", []),
+        ("a.css", ["a.css"]),
+        (f" a.css {os.pathsep}{os.pathsep}dir/b.CSS", ["a.css", "dir/b.CSS"]),
+        (f"${{CSS}}{os.pathsep}${{DIR}}/a.css", ["${CSS}", "${DIR}/a.css"]),
+        (["a.css", "b.css"], ["a.css", "b.css"]),
+    ],
+)
+def test_css_files(value: str | list[str], paths: list[str]):
+    assert css_files(value) == paths
+
+
+@pytest.mark.parametrize(
+    ("value", "path"),
+    [("a.txt", "a.txt"), (f"a.css{os.pathsep}style", "style"), (["a.css", "b.html"], "b.html")],
+)
+def test_css_files_invalid(value: str | list[str], path: str):
+    with pytest.raises(StepUpError) as excinfo:
+        css_files(value)
+    assert str(excinfo.value) == f"must contain only files with the extension `.css`, got {path!r}"

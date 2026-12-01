@@ -11,7 +11,7 @@ import shlex
 from stepup.core.converters import boolean, non_negative_float, positive_int
 from stepup.core.env_vars import EnvVarInfo, EnvVarRegistry
 
-from .converters import jpeg_quality
+from .converters import css_files, jpeg_quality
 
 __all__ = ("env_vars",)
 
@@ -22,7 +22,6 @@ _PLAIN = (
     "STEPUP_REPORT_INKSCAPE",
     "STEPUP_REPORT_LATEX",
     "STEPUP_REPORT_LATEXDIFF",
-    "STEPUP_REPORT_MARKDOWN_CSS",
     "STEPUP_REPORT_TECTONIC",
     "STEPUP_REPORT_TYPST",
     "STEPUP_REPORT_WEASYPRINT",
@@ -60,6 +59,7 @@ def env_vars() -> EnvVarRegistry:
     infos.update({name: EnvVarInfo(secret=False, validator=boolean) for name in _BOOLEAN})
     infos.update({name: EnvVarInfo(secret=False, validator=positive_int) for name in _POSITIVE_INT})
     infos["STEPUP_REPORT_RASTER_QUALITY"] = EnvVarInfo(secret=False, validator=jpeg_quality)
+    infos["STEPUP_REPORT_MARKDOWN_CSS"] = EnvVarInfo(secret=False, validator=css_files)
     infos["STEPUP_REPORT_NUP_MARGIN"] = EnvVarInfo(secret=False, validator=non_negative_float)
     # `sr-nup-pdf` checks the page format with PyMuPDF,
     # which is too slow to import for `stepup config`.
