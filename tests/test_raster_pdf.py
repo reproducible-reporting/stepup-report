@@ -64,12 +64,16 @@ def test_raster_png_multi_without_placeholder(path_tmp: Path):
         raster_png(path_pdf, path_tmp / "doc-{t}.png", 36)
 
 
-@pytest.mark.parametrize("value", ["0", "-5", "high"])
 @pytest.mark.parametrize(
-    ("name", "name_out"),
+    ("name", "name_out", "value"),
     [
-        ("STEPUP_REPORT_RASTER_RESOLUTION", "out.png"),
-        ("STEPUP_REPORT_RASTER_QUALITY", "out.pdf"),
+        ("STEPUP_REPORT_RASTER_RESOLUTION", "out.png", "0"),
+        ("STEPUP_REPORT_RASTER_RESOLUTION", "out.png", "-5"),
+        ("STEPUP_REPORT_RASTER_RESOLUTION", "out.png", "high"),
+        ("STEPUP_REPORT_RASTER_QUALITY", "out.pdf", "0"),
+        ("STEPUP_REPORT_RASTER_QUALITY", "out.pdf", "-5"),
+        ("STEPUP_REPORT_RASTER_QUALITY", "out.pdf", "high"),
+        ("STEPUP_REPORT_RASTER_QUALITY", "out.pdf", "101"),
     ],
 )
 def test_main_invalid_env(

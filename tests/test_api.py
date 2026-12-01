@@ -737,6 +737,19 @@ def test_raster_pdf_png_quality_invalid(run_calls: list[RunCall]):
     assert run_calls == []
 
 
+def test_raster_pdf_quality_max(run_calls: list[RunCall]):
+    raster_pdf("doc.pdf", "out.pdf", quality=100)
+    (call,) = run_calls
+    assert parse_call(call).quality == 100
+
+
+@pytest.mark.parametrize("dest", ["out.pdf", "out.png"])
+def test_raster_pdf_quality_too_large(run_calls: list[RunCall], dest: str):
+    with pytest.raises(StepUpError, match=r"`quality` must be at most 100, got 101\."):
+        raster_pdf("doc.pdf", dest, quality=101)
+    assert run_calls == []
+
+
 @pytest.mark.parametrize(
     ("func", "args"),
     [

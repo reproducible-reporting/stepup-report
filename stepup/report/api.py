@@ -30,6 +30,7 @@ from stepup.core.stepinfo import StepInfo
 
 from .arguments import (
     check_dest_dir,
+    check_jpeg_quality,
     check_page_placeholders,
     format_sysinp,
     has_page_placeholder,
@@ -1379,7 +1380,7 @@ def raster_pdf(
         The resolution of the bitmap in dots per inch (dpi).
         The default is `${STEPUP_REPORT_RASTER_RESOLUTION}`, or `100` when the variable is not set.
     quality
-        The JPEG quality of the bitmap.
+        The JPEG quality of the bitmap, from 1 to 100.
         The default is `${STEPUP_REPORT_RASTER_QUALITY}`, or `50` when the variable is not set.
         Only used for PDF output.
     path_info
@@ -1411,7 +1412,8 @@ def raster_pdf(
         when the output is `path_pdf` itself,
         or when `path_info` does not have the extension `.json`.
     StepUpError
-        When `resolution` or `quality` is not a strictly positive integer.
+        When `resolution` is not a strictly positive integer,
+        or when `quality` is not an integer from 1 to 100.
 
     Notes
     -----
@@ -1427,7 +1429,7 @@ def raster_pdf(
     check_extension(su_path_pdf, ".pdf", "path_pdf")
     path_out = make_path_out(su_path_pdf, su_dest, ".pdf", [".png"])
     check_positive_int(resolution, "resolution")
-    check_positive_int(quality, "quality")
+    check_jpeg_quality(quality, "quality")
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
     parts = ["sr-raster-pdf", shq(su_path_pdf), shq(path_out)]

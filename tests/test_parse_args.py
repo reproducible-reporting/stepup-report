@@ -382,6 +382,10 @@ def test_raster_pdf_png_quality():
             ["doc.pdf", "out.png", "--quality=0"],
             "`--quality` must be a strictly positive integer, got 0.",
         ),
+        (
+            ["doc.pdf", "out.pdf", "--quality=101"],
+            "`--quality` must be at most 100, got 101.",
+        ),
     ],
 )
 def test_raster_pdf_usage_error(capsys: pytest.CaptureFixture, argv: list[str], message: str):

@@ -24,7 +24,8 @@ from stepup.core.extapi import (
 )
 from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
-from .arguments import has_page_placeholder
+from .arguments import check_jpeg_quality, has_page_placeholder
+from .converters import jpeg_quality
 
 __all__ = ("main",)
 
@@ -44,7 +45,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             amend(out=paths_png)
     else:
         if args.quality is None:
-            args.quality = convert_env_var("STEPUP_REPORT_RASTER_QUALITY", "50", positive_int)
+            args.quality = convert_env_var("STEPUP_REPORT_RASTER_QUALITY", "50", jpeg_quality)
         raster_pdf(args.pdf, args.path_out, args.resolution, args.quality)
     if args.info is not None:
         write_step_info(args.info)
@@ -83,7 +84,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--quality",
         type=int,
-        help="The JPEG quality of the bitmap. "
+        help="The JPEG quality of the bitmap, from 1 to 100. "
         "The default is ${STEPUP_REPORT_RASTER_QUALITY}, or 50 when the variable is not set. "
         "Only used for PDF output.",
     )
@@ -102,7 +103,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             args.pdf, args.dest, ".pdf", [".png"], reject_existing_dir=True
         )
         check_positive_int(args.resolution, "--resolution")
-        check_positive_int(args.quality, "--quality")
+        check_jpeg_quality(args.quality, "--quality")
         if args.info is not None:
             check_extension(args.info, ".json", "--info")
     except StepUpError as exc:

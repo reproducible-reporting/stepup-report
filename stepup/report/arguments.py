@@ -13,6 +13,7 @@ from typing import Any
 
 from stepup.core.api import getenv
 from stepup.core.exceptions import ConfigError, PathError, StepUpError
+from stepup.core.extapi import check_positive_int
 from stepup.core.path import (
     Path,
     StrPath,
@@ -22,8 +23,11 @@ from stepup.core.path import (
     make_path_out,
 )
 
+from .converters import JPEG_QUALITY_MAX
+
 __all__ = (
     "check_dest_dir",
+    "check_jpeg_quality",
     "check_page_placeholders",
     "check_sysinp",
     "format_sysinp",
@@ -181,6 +185,27 @@ def format_sysinp(sysinp: Mapping[str, str | int | float | StrPath] | None) -> s
         check_sysinp(key, val_str, "sysinp")
         words.append(f"{shlex.quote(key)}={shlex.quote(val_str)}")
     return " ".join(words)
+
+
+def check_jpeg_quality(value: Any, name: str):
+    """Check that an optional argument is a JPEG quality, an integer from 1 to 100.
+
+    Parameters
+    ----------
+    value
+        The value of the argument, or `None` for the default.
+    name
+        The name of the argument or the option, used in the error message.
+
+    Raises
+    ------
+    StepUpError
+        When `value` is not `None` and not an integer from 1 to 100,
+        e.g. a float or a boolean.
+    """
+    check_positive_int(value, name)
+    if value is not None and value > JPEG_QUALITY_MAX:
+        raise StepUpError(f"`{name}` must be at most {JPEG_QUALITY_MAX}, got {value!r}.")
 
 
 def check_dest_dir(dest: StrPath | None, name: str = "dest"):
