@@ -66,8 +66,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--latexdiff",
-        help="The latexdiff executable. "
-        "The default is ${STEPUP_REPORT_LATEXDIFF} or latexdiff if the variable is not set.",
+        help="The latexdiff executable, looked up in PATH unless it is a path. "
+        "The default is ${STEPUP_REPORT_LATEXDIFF}, or latexdiff when the variable is not set.",
     )
     parser.add_argument(
         "--latexdiff-args",
@@ -75,8 +75,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Additional arguments for latexdiff, split like a shell command, "
         "e.g. --latexdiff-args=--type=CFONT. "
         "A value that starts with a dash must be given as --latexdiff-args=ARGS. "
-        "The default is ${STEPUP_REPORT_LATEXDIFF_ARGS}, if the variable is defined, "
-        f"or else {shlex.join(DEFAULT_LATEXDIFF_ARGS)}. "
+        "The default is ${STEPUP_REPORT_LATEXDIFF_ARGS}, "
+        f"or {shlex.join(DEFAULT_LATEXDIFF_ARGS)} when the variable is not set. "
         "The option --no-label is always added, to make the output reproducible.",
     )
     args = parser.parse_args(argv)

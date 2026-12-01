@@ -60,15 +60,16 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--weasyprint",
-        help="The WeasyPrint executable. "
-        "The default is ${STEPUP_REPORT_WEASYPRINT} or weasyprint if the variable is not set.",
+        help="The WeasyPrint executable, looked up in PATH unless it is a path. "
+        "The default is ${STEPUP_REPORT_WEASYPRINT}, or weasyprint when the variable is not set.",
     )
     parser.add_argument(
         "--weasyprint-args",
         metavar="ARGS",
         help="Additional arguments for WeasyPrint, split like a shell command. "
         "A value that starts with a dash must be given as --weasyprint-args=ARGS. "
-        "The default is ${STEPUP_REPORT_WEASYPRINT_ARGS}, if the variable is defined.",
+        "The default is ${STEPUP_REPORT_WEASYPRINT_ARGS}, "
+        "or no additional arguments when the variable is not set.",
     )
     parser.add_argument(
         "--info",

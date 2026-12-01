@@ -64,13 +64,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--resolution",
         type=int,
         help="The resolution of the bitmap in dots per inch. "
-        "The default is ${STEPUP_REPORT_RASTER_RESOLUTION} or 100 if the variable is not set.",
+        "The default is ${STEPUP_REPORT_RASTER_RESOLUTION}, or 100 when the variable is not set.",
     )
     parser.add_argument(
         "--quality",
         type=int,
         help="The JPEG quality of the bitmap, only for PDF output. "
-        "The default is ${STEPUP_REPORT_RASTER_QUALITY} or 50 if the variable is not set.",
+        "The default is ${STEPUP_REPORT_RASTER_QUALITY}, or 50 when the variable is not set.",
     )
     args = parser.parse_args(argv)
     try:

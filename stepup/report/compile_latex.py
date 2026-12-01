@@ -163,20 +163,21 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--latex",
-        help="The LaTeX executable. "
-        "The default is ${STEPUP_REPORT_LATEX} or pdflatex if the variable is not defined.",
+        help="The LaTeX executable, looked up in PATH unless it is a path. "
+        "The default is ${STEPUP_REPORT_LATEX}, or pdflatex when the variable is not set.",
     )
     parser.add_argument(
         "--bibtex",
-        help="The BibTeX executable. "
-        "The default is ${STEPUP_REPORT_BIBTEX} or bibtex if the variable is not defined.",
+        help="The BibTeX executable, looked up in PATH unless it is a path. "
+        "The default is ${STEPUP_REPORT_BIBTEX}, or bibtex when the variable is not set.",
     )
     parser.add_argument(
         "--latex-args",
         metavar="ARGS",
         help="Additional arguments for every run of LaTeX, split like a shell command. "
         "A value that starts with a dash must be given as --latex-args=ARGS. "
-        "The default is ${STEPUP_REPORT_LATEX_ARGS}, if the variable is defined.",
+        "The default is ${STEPUP_REPORT_LATEX_ARGS}, "
+        "or no additional arguments when the variable is not set.",
     )
     parser.add_argument(
         "--info",

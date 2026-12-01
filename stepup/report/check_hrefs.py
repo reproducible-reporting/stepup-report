@@ -49,8 +49,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         metavar="PATH",
         type=Path,
         help="Configuration YAML file. "
-        "The default is ${STEPUP_REPORT_CHECK_HREFS_CONFIG} "
-        "or check_hrefs.yaml if it is not set.",
+        "The default is ${STEPUP_REPORT_CHECK_HREFS_CONFIG}, "
+        "or check_hrefs.yaml when the variable is not set.",
     )
     args = parser.parse_args(argv)
     try:

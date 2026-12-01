@@ -147,15 +147,15 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--tectonic",
-        help="The Tectonic executable. "
-        "The default is ${STEPUP_REPORT_TECTONIC} or tectonic if the variable is not defined.",
+        help="The Tectonic executable, looked up in PATH unless it is a path. "
+        "The default is ${STEPUP_REPORT_TECTONIC}, or tectonic when the variable is not set.",
     )
     parser.add_argument(
         "--keep-deps",
-        help="Keep the dependency file after the compilation. "
-        "The default is to use a temporary file, which is removed after it is processed. "
-        "Defaults to the boolean value of ${STEPUP_REPORT_TECTONIC_KEEP_DEPS}, "
-        "or False if the variable is not defined.",
+        help="Keep the dependency file after the compilation, "
+        "instead of a temporary file that is removed after it is processed. "
+        "The default is the boolean value of ${STEPUP_REPORT_TECTONIC_KEEP_DEPS}, "
+        "or False when the variable is not set.",
         action=argparse.BooleanOptionalAction,
         default=None,
     )
@@ -164,7 +164,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         metavar="ARGS",
         help="Additional arguments for Tectonic, split like a shell command. "
         "A value that starts with a dash must be given as --tectonic-args=ARGS. "
-        "The default is ${STEPUP_REPORT_TECTONIC_ARGS}, if the variable is defined.",
+        "The default is ${STEPUP_REPORT_TECTONIC_ARGS}, "
+        "or no additional arguments when the variable is not set.",
     )
     parser.add_argument(
         "--info",

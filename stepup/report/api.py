@@ -198,8 +198,8 @@ def check_hrefs(
         The source Markdown, HTML or PDF to check.
     path_config
         The YAML configuration file for the `sr-check-hrefs` script.
-        Defaults to `${STEPUP_REPORT_CHECK_HREFS_CONFIG}` variable
-        or `check_hrefs.yaml` if it is not set.
+        The default is `${STEPUP_REPORT_CHECK_HREFS_CONFIG}`,
+        or `check_hrefs.yaml` when the variable is not set.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -275,21 +275,21 @@ def compile_latex(
     workdir
         The working directory where the LaTeX command must be executed.
     latex
-        Path to the LaTeX executable.
+        The LaTeX executable, looked up in `PATH` unless it is a path.
         Note that only PDF-producing LaTeX compilers are supported:
         `pdflatex`, `xelatex` or `lualatex`.
-        Defaults to `${STEPUP_REPORT_LATEX}` variable or `pdflatex` if the variable is unset.
+        The default is `${STEPUP_REPORT_LATEX}`, or `pdflatex` when the variable is not set.
     bibtex
-        Path to the BibTeX executable.
-        Defaults to `${STEPUP_REPORT_BIBTEX}` variable or `bibtex` if the variable is unset.
+        The BibTeX executable, looked up in `PATH` unless it is a path.
+        The default is `${STEPUP_REPORT_BIBTEX}`, or `bibtex` when the variable is not set.
     latex_args
         Additional arguments for every run of LaTeX, e.g. `-shell-escape`,
         which are placed before the name of the main LaTeX source.
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a collection, each item is one argument.
-        When `None`, the `sr-compile-latex` command uses `${STEPUP_REPORT_LATEX_ARGS}`,
-        split like a shell command, or no additional arguments if the variable is not defined.
+        When `None`, `sr-compile-latex` uses `${STEPUP_REPORT_LATEX_ARGS}`,
+        split like a shell command, or no additional arguments when the variable is not set.
         Arguments that change the name or the location of the outputs,
         such as `-jobname` or `-output-directory`, are not supported.
     path_info
@@ -431,19 +431,19 @@ def compile_tectonic(
     workdir
         The working directory where Tectonic must be executed.
     tectonic
-        Path to the Tectonic executable.
-        Defaults to `${STEPUP_REPORT_TECTONIC}` variable or `tectonic` if the variable is unset.
+        The Tectonic executable, looked up in `PATH` unless it is a path.
+        The default is `${STEPUP_REPORT_TECTONIC}`, or `tectonic` when the variable is not set.
     keep_deps
         When `True`, the dependency file is kept after the compilation.
-        When `None`, the `sr-compile-tectonic` command uses the boolean value
-        of `${STEPUP_REPORT_TECTONIC_KEEP_DEPS}`, or `False` if the variable is not defined.
+        When `None`, `sr-compile-tectonic` uses the boolean value
+        of `${STEPUP_REPORT_TECTONIC_KEEP_DEPS}`, or `False` when the variable is not set.
     tectonic_args
         Additional arguments for Tectonic.
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a collection, each item is one argument.
-        When `None`, the `sr-compile-tectonic` command uses `${STEPUP_REPORT_TECTONIC_ARGS}`,
-        split like a shell command, or no additional arguments if the variable is not defined.
+        When `None`, `sr-compile-tectonic` uses `${STEPUP_REPORT_TECTONIC_ARGS}`,
+        split like a shell command, or no additional arguments when the variable is not set.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -583,23 +583,23 @@ def compile_typst(
     resolution
         The resolution of the bitmap in dots per inch (dpi),
         only relevant for PNG output.
-        The default is `${STEPUP_REPORT_TYPST_RESOLUTION}` or 144 if the variable is not set.
+        The default is `${STEPUP_REPORT_TYPST_RESOLUTION}`, or `144` when the variable is not set.
     workdir
         The working directory where Typst must be executed.
     typst
-        Path to the Typst executable.
-        Defaults to `${STEPUP_REPORT_TYPST}` variable or `typst` if the variable is unset.
+        The Typst executable, looked up in `PATH` unless it is a path.
+        The default is `${STEPUP_REPORT_TYPST}`, or `typst` when the variable is not set.
     keep_deps
         When `True`, the dependency file is kept after the compilation.
-        When `None`, the `sr-compile-typst` command uses the boolean value
-        of `${STEPUP_REPORT_TYPST_KEEP_DEPS}`, or `False` if the variable is not defined.
+        When `None`, `sr-compile-typst` uses the boolean value
+        of `${STEPUP_REPORT_TYPST_KEEP_DEPS}`, or `False` when the variable is not set.
     typst_args
         Additional arguments for Typst.
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a collection, each item is one argument.
-        When `None`, the `sr-compile-typst` command uses `${STEPUP_REPORT_TYPST_ARGS}`,
-        split like a shell command, or no additional arguments if the variable is not defined.
+        When `None`, `sr-compile-typst` uses `${STEPUP_REPORT_TYPST_ARGS}`,
+        split like a shell command, or no additional arguments when the variable is not set.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -723,18 +723,18 @@ def convert_inkscape(
         In a directory, the output has the name of `path_svg`, with the extension `.pdf`.
         A file must have the extension `.pdf` or `.png`, which selects the output format.
     inkscape
-        The path to the inkscape executable.
-        Defaults to `${STEPUP_REPORT_INKSCAPE}` variable or `inkscape` if the variable is unset.
+        The Inkscape executable, looked up in `PATH` unless it is a path.
+        The default is `${STEPUP_REPORT_INKSCAPE}`, or `inkscape` when the variable is not set.
     inkscape_args
         Additional arguments to pass to inkscape,
         e.g. `"-T"` or `["-T"]` to convert text to glyphs in PDFs.
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a collection, each item is one argument.
-        When `None`, the `sr-convert-inkscape` command uses
+        When `None`, `sr-convert-inkscape` uses
         `${STEPUP_REPORT_INKSCAPE_PDF_ARGS}` or `${STEPUP_REPORT_INKSCAPE_PNG_ARGS}`,
         depending on the extension of the output, split like a shell command,
-        or no additional arguments if the variable is not defined.
+        or no additional arguments when the variable is not set.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -823,8 +823,9 @@ def convert_markdown(
     paths_css
         One local CSS file, or a list of such files, to be included in the HTML header.
         Note that one may also specify CSS files in the Markdown header.
-        Defaults to `${STEPUP_REPORT_MARKDOWN_CSS}` if the variable is set,
-        which is interpreted as a list of files separated by `:`, or by `;` on Windows.
+        The default is `${STEPUP_REPORT_MARKDOWN_CSS}`,
+        or no CSS files when the variable is not set.
+        The variable holds a list of files separated by `:`, or by `;` on Windows.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -906,15 +907,15 @@ def convert_weasyprint(
         so declaring them here is optional and only improves scheduling efficiency
         when these inputs are the outputs of other steps.
     weasyprint
-        The path to the weasyprint executable.
-        Defaults to `${STEPUP_REPORT_WEASYPRINT}` variable or `weasyprint` if the variable is unset.
+        The WeasyPrint executable, looked up in `PATH` unless it is a path.
+        The default is `${STEPUP_REPORT_WEASYPRINT}`, or `weasyprint` when the variable is not set.
     weasyprint_args
         Additional arguments for WeasyPrint.
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a collection, each item is one argument.
-        When `None`, the `sr-convert-weasyprint` command uses `${STEPUP_REPORT_WEASYPRINT_ARGS}`,
-        split like a shell command, or no additional arguments if the variable is not defined.
+        When `None`, `sr-convert-weasyprint` uses `${STEPUP_REPORT_WEASYPRINT_ARGS}`,
+        split like a shell command, or no additional arguments when the variable is not set.
         Files that WeasyPrint reads because of these arguments, e.g. with `--stylesheet`,
         are not detected, so they must be declared with `inp`.
     path_info
@@ -1004,15 +1005,15 @@ def diff_latex(
         In a directory, the output has the name of `path_new`.
         A file must have the extension of `path_new`.
     latexdiff
-        Path of the latexdiff executable.
-        Defaults to `${STEPUP_REPORT_LATEXDIFF}` variable or `latexdiff` if the variable is unset.
+        The latexdiff executable, looked up in `PATH` unless it is a path.
+        The default is `${STEPUP_REPORT_LATEXDIFF}`, or `latexdiff` when the variable is not set.
     latexdiff_args
         Additional arguments for latexdiff.
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a collection, each item is one argument.
-        When `None`, the `sr-diff-latex` command uses `${STEPUP_REPORT_LATEXDIFF_ARGS}`,
-        split like a shell command, or the following default if the variable is not defined:
+        When `None`, `sr-diff-latex` uses `${STEPUP_REPORT_LATEXDIFF_ARGS}`,
+        split like a shell command, or the following default when the variable is not set:
 
         ```
         --append-context2cmd=abstract,supplementary,dataavailability,funding, \
@@ -1161,16 +1162,16 @@ def nup_pdf(
         A file must have the extension `.pdf`.
     nrow
         The number of rows on each output sheet.
-        The default is `${STEPUP_REPORT_NUP_NROW}` or 2 if the variable is not set.
+        The default is `${STEPUP_REPORT_NUP_NROW}`, or `2` when the variable is not set.
     ncol
         The number of columns on each output sheet.
-        The default is `${STEPUP_REPORT_NUP_NCOL}` or 2 if the variable is not set.
+        The default is `${STEPUP_REPORT_NUP_NCOL}`, or `2` when the variable is not set.
     margin
         The margin in mm between the pages on each sheet. (Also used as sheet margin.)
-        The default is `${STEPUP_REPORT_NUP_MARGIN}` or 10.0 if the variable is not set.
+        The default is `${STEPUP_REPORT_NUP_MARGIN}`, or `10.0` when the variable is not set.
     page_format
         The output page format.
-        The default is `${STEPUP_REPORT_NUP_PAGE_FORMAT}` or A4-L if the variable is not set.
+        The default is `${STEPUP_REPORT_NUP_PAGE_FORMAT}`, or `A4-L` when the variable is not set.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -1258,12 +1259,10 @@ def raster_pdf(
         so they are amended as outputs of the step.
     resolution
         The resolution of the bitmap in dots per inch (dpi).
-        The default value is taken from `${STEPUP_REPORT_RASTER_RESOLUTION}`
-        or 100 if the variable is not set.
+        The default is `${STEPUP_REPORT_RASTER_RESOLUTION}`, or `100` when the variable is not set.
     quality
         The JPEG quality of the bitmap, only for PDF output.
-        The default value is taken from `${STEPUP_REPORT_RASTER_QUALITY}`
-        or 50 if the variable is not set.
+        The default is `${STEPUP_REPORT_RASTER_QUALITY}`, or `50` when the variable is not set.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources

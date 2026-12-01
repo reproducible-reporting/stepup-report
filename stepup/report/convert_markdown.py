@@ -65,8 +65,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         default=[],
         help="Local CSS files to link to in the HTML header. "
         "This option takes one or more files and can be repeated. "
-        "The default value is ${STEPUP_REPORT_MARKDOWN_CSS} (if defined) "
-        "and it is interpreted as a list separated by `:`, or by `;` on Windows.",
+        "The default is ${STEPUP_REPORT_MARKDOWN_CSS}, "
+        "or no CSS files when the variable is not set. "
+        "The variable holds a list of files separated by a colon, or by a semicolon on Windows.",
     )
     args = parser.parse_args(argv)
     try:

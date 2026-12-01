@@ -80,8 +80,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--inkscape",
-        help="The Inkscape executable. "
-        "The default is ${STEPUP_REPORT_INKSCAPE} or inkscape if the variable is not set.",
+        help="The Inkscape executable, looked up in PATH unless it is a path. "
+        "The default is ${STEPUP_REPORT_INKSCAPE}, or inkscape when the variable is not set.",
     )
     parser.add_argument(
         "--inkscape-args",
@@ -89,9 +89,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Additional arguments for Inkscape, split like a shell command, "
         "e.g. --inkscape-args=-T to convert text to paths. "
         "A value that starts with a dash must be given as --inkscape-args=ARGS. "
-        "Depending on the output extension, "
-        "the default is ${STEPUP_REPORT_INKSCAPE_PDF_ARGS} or ${STEPUP_REPORT_INKSCAPE_PNG_ARGS}, "
-        "if the variable is defined.",
+        "The default is ${STEPUP_REPORT_INKSCAPE_PDF_ARGS} or ${STEPUP_REPORT_INKSCAPE_PNG_ARGS}, "
+        "depending on the output extension, "
+        "or no additional arguments when the variable is not set.",
     )
     parser.add_argument(
         "--info",
