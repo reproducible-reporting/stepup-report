@@ -24,10 +24,10 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
-    if args.path_config is None:
-        args.path_config = getenv("STEPUP_REPORT_CHECK_HREFS_CONFIG", "check_hrefs.yaml", back=True)
-        amend(inp=args.path_config)
-    config = load_config(args.path_config)
+    if args.config is None:
+        args.config = getenv("STEPUP_REPORT_CHECK_HREFS_CONFIG", "check_hrefs.yaml", back=True)
+        amend(inp=args.config)
+    config = load_config(args.config)
     hrefs = collect_hrefs(args.src)
     make_url_substitutions(hrefs, config.subs)
     check_hrefs(hrefs, args.src.parent.normpath(), config.accept)
@@ -43,7 +43,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--config",
-        dest="path_config",
         metavar="PATH",
         type=Path,
         help="Configuration YAML file. "
