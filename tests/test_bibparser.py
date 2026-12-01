@@ -3,13 +3,11 @@
 """Unit tests for stepup.report.bibparser"""
 
 import json
-import os
 
 import pytest
 
+from stepup.core.pytest import overwrite_expected_requested
 from stepup.report.bibparser import BibtexParseError, format_bib, parse_bib
-
-OVERWRITE_EXPECTED = "STEPUP_OVERWRITE_EXPECTED" in os.environ
 
 
 @pytest.mark.parametrize(
@@ -26,7 +24,7 @@ def test_correct(name: str) -> None:
         entries = parse_bib(fp.read())
 
     # Compare against expected output
-    if OVERWRITE_EXPECTED:
+    if overwrite_expected_requested():
         with open(
             f"tests/bibparser/correct/{name}.json", "w", encoding="utf-8", newline="\n"
         ) as fp:

@@ -4,17 +4,8 @@
 
 import subprocess
 
-import pytest
-
-from stepup.core.path import Path
-
 # As a plugin, `stepup.core.pytest` also gets its assertions rewritten.
 pytest_plugins = ("stepup.core.pytest",)
-
-
-@pytest.fixture
-def path_tmp(tmpdir: str) -> Path:
-    return Path(tmpdir)
 
 
 def run_tool(*args: str):

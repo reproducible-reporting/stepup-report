@@ -3,15 +3,13 @@
 """Unit tests for stepup.report.bibsane"""
 
 import contextlib
-import os
 
 import pytest
 
 from stepup.core.path import Path
+from stepup.core.pytest import overwrite_expected_requested
 from stepup.report.bibsane import brace_words
 from stepup.report.bibsane import main as bibsane_main
-
-OVERWRITE_EXPECTED = "STEPUP_OVERWRITE_EXPECTED" in os.environ
 
 
 @pytest.mark.parametrize(
@@ -65,7 +63,7 @@ def test_example(name):
         for suffix in ["out", "bib"]:
             path_expected = Path(f"expected.{suffix}")
             path_current = Path(f"current.{suffix}")
-            if OVERWRITE_EXPECTED:
+            if overwrite_expected_requested():
                 if path_current.exists():
                     path_current.copy(path_expected)
             elif path_expected.exists():

@@ -3,7 +3,6 @@
 """Run examples."""
 
 import importlib
-import os
 import re
 import shutil
 import subprocess
@@ -11,17 +10,9 @@ import subprocess
 import pytest
 
 from stepup.core.path import Path
-from stepup.core.pytest import EXAMPLE_TIMEOUT, run_example
+from stepup.core.pytest import EXAMPLE_TIMEOUT_MARK, run_example
 
-pytestmark = pytest.mark.timeout(2 * EXAMPLE_TIMEOUT)
-"""Budget for a whole example, which `run_example` already bounds with `EXAMPLE_TIMEOUT`.
-
-Setup, call and teardown share this budget,
-and it must stay above the deadline of the example itself,
-so that a stalled example is reported with its own output instead of a bare timeout.
-"""
-
-OVERWRITE_EXPECTED = "STEPUP_OVERWRITE_EXPECTED" in os.environ
+pytestmark = EXAMPLE_TIMEOUT_MARK
 
 
 @pytest.mark.parametrize(
@@ -46,7 +37,7 @@ OVERWRITE_EXPECTED = "STEPUP_OVERWRITE_EXPECTED" in os.environ
 )
 @pytest.mark.asyncio
 async def test_example(path_tmp, name: str):
-    await run_example(Path("tests/examples") / name, path_tmp, OVERWRITE_EXPECTED)
+    await run_example(Path("tests/examples") / name, path_tmp)
 
 
 def has_weasyprint_libraries():
@@ -62,7 +53,7 @@ def has_weasyprint_libraries():
 @pytest.mark.parametrize("name", ["convert_weasyprint"])
 @pytest.mark.asyncio
 async def test_weasyprint_example(path_tmp: Path, name: str):
-    await run_example(Path("tests/examples") / name, path_tmp, OVERWRITE_EXPECTED)
+    await run_example(Path("tests/examples") / name, path_tmp)
 
 
 def has_texlive_2026():
@@ -106,7 +97,7 @@ def has_texlive_2026():
 )
 @pytest.mark.asyncio
 async def test_latex_example(path_tmp: Path, name: str):
-    await run_example(Path("tests/examples") / name, path_tmp, OVERWRITE_EXPECTED)
+    await run_example(Path("tests/examples") / name, path_tmp)
 
 
 def has_tectonic_0_17_x():
@@ -136,7 +127,7 @@ def has_tectonic_0_17_x():
 )
 @pytest.mark.asyncio
 async def test_tectonic_example(path_tmp: Path, name: str):
-    await run_example(Path("tests/examples") / name, path_tmp, OVERWRITE_EXPECTED)
+    await run_example(Path("tests/examples") / name, path_tmp)
 
 
 @pytest.mark.skipif(not shutil.which("inkscape"), reason="No Inkscape")
@@ -149,7 +140,7 @@ async def test_tectonic_example(path_tmp: Path, name: str):
 )
 @pytest.mark.asyncio
 async def test_inkscape_example(path_tmp: Path, name: str):
-    await run_example(Path("tests/examples") / name, path_tmp, OVERWRITE_EXPECTED)
+    await run_example(Path("tests/examples") / name, path_tmp)
 
 
 def has_typst_0_15():
@@ -191,4 +182,4 @@ def has_typst_0_15():
 )
 @pytest.mark.asyncio
 async def test_typst_example(path_tmp: Path, name: str):
-    await run_example(Path("tests/examples") / name, path_tmp, OVERWRITE_EXPECTED)
+    await run_example(Path("tests/examples") / name, path_tmp)

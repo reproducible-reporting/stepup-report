@@ -8,6 +8,7 @@ import shlex
 import pytest
 
 from stepup.core.path import PathError, StrPath
+from stepup.core.pytest import RunCall, record_run
 from stepup.report.api import (
     add_notes_pdf,
     cat_pdf,
@@ -33,75 +34,69 @@ def test_compile_tectonic_dest_file():
 
 
 @pytest.fixture
-def run_calls(monkeypatch) -> list[tuple[str, dict]]:
-    """Replace `run()` in the API module by a function that records the commands and arguments."""
-    calls = []
-
-    def fake_run(command, **kwargs):
-        calls.append((command, kwargs))
-        return command
-
-    monkeypatch.setattr("stepup.report.api.run", fake_run)
-    return calls
+def run_calls(monkeypatch) -> list[RunCall]:
+    return record_run(monkeypatch, "stepup.report.api")
 
 
-def test_compile_latex_step_info(run_calls: list[tuple[str, dict]]):
+def test_compile_latex_step_info(run_calls: list[RunCall]):
     compile_latex("paper.tex", path_step_info="info dir/paper.json")
-    ((command, kwargs),) = run_calls
-    assert command == "sr-compile-latex paper.tex --run-bibtex --step-info='info dir/paper.json'"
-    assert kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls", "info dir/paper.json"]
+    (call,) = run_calls
+    assert (
+        call.command == "sr-compile-latex paper.tex --run-bibtex --step-info='info dir/paper.json'"
+    )
+    assert call.kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls", "info dir/paper.json"]
 
 
-def test_compile_tectonic_step_info(run_calls: list[tuple[str, dict]]):
+def test_compile_tectonic_step_info(run_calls: list[RunCall]):
     compile_tectonic("paper.tex", path_step_info="paper.json")
-    ((command, kwargs),) = run_calls
-    assert command == "sr-compile-tectonic --step-info=paper.json paper.tex"
-    assert kwargs["out"] == ["paper.pdf", "paper.json"]
+    (call,) = run_calls
+    assert call.command == "sr-compile-tectonic --step-info=paper.json paper.tex"
+    assert call.kwargs["out"] == ["paper.pdf", "paper.json"]
 
 
-def test_compile_typst_step_info(run_calls: list[tuple[str, dict]]):
+def test_compile_typst_step_info(run_calls: list[RunCall]):
     compile_typst("doc.typ", path_step_info="doc.json")
-    ((command, kwargs),) = run_calls
-    assert command == "sr-compile-typst --step-info=doc.json doc.typ"
-    assert kwargs["out"] == ["doc.pdf", "doc.json"]
+    (call,) = run_calls
+    assert call.command == "sr-compile-typst --step-info=doc.json doc.typ"
+    assert call.kwargs["out"] == ["doc.pdf", "doc.json"]
 
 
-def test_compile_latex_without_step_info(run_calls: list[tuple[str, dict]]):
+def test_compile_latex_without_step_info(run_calls: list[RunCall]):
     compile_latex("paper.tex")
-    ((command, kwargs),) = run_calls
-    assert "--step-info" not in command
-    assert kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls"]
+    (call,) = run_calls
+    assert "--step-info" not in call.command
+    assert call.kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls"]
 
 
-def test_diff_latex_default_args(run_calls: list[tuple[str, dict]], monkeypatch):
+def test_diff_latex_default_args(run_calls: list[RunCall], monkeypatch):
     monkeypatch.delenv("STEPUP_REPORT_LATEXDIFF_ARGS", raising=False)
     diff_latex("old.tex", "new.tex", "diff.tex")
-    ((command, _),) = run_calls
-    assert command.startswith("latexdiff --append-context2cmd=abstract,")
-    assert command.endswith(" old.tex new.tex --no-label > diff.tex")
+    (call,) = run_calls
+    assert call.command.startswith("latexdiff --append-context2cmd=abstract,")
+    assert call.command.endswith(" old.tex new.tex --no-label > diff.tex")
 
 
-def test_diff_latex_env_args(run_calls: list[tuple[str, dict]], monkeypatch):
+def test_diff_latex_env_args(run_calls: list[RunCall], monkeypatch):
     monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--type=CFONT '--exclude-textcmd=a b'")
     diff_latex("old.tex", "new.tex", "diff.tex")
-    ((command, _),) = run_calls
-    assert command == (
+    (call,) = run_calls
+    assert call.command == (
         "latexdiff --type=CFONT '--exclude-textcmd=a b' old.tex new.tex --no-label > diff.tex"
     )
 
 
-def test_diff_latex_explicit_args(run_calls: list[tuple[str, dict]], monkeypatch):
+def test_diff_latex_explicit_args(run_calls: list[RunCall], monkeypatch):
     monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--type=CFONT")
     diff_latex("old.tex", "new.tex", "diff.tex", latexdiff_args=[])
-    ((command, _),) = run_calls
-    assert command == "latexdiff old.tex new.tex --no-label > diff.tex"
+    (call,) = run_calls
+    assert call.command == "latexdiff old.tex new.tex --no-label > diff.tex"
 
 
-def test_diff_latex_dest_dir(run_calls: list[tuple[str, dict]]):
+def test_diff_latex_dest_dir(run_calls: list[RunCall]):
     diff_latex("old/paper.tex", "new/paper.tex", "diff/", latexdiff_args=[])
-    ((command, kwargs),) = run_calls
-    assert command == "latexdiff old/paper.tex new/paper.tex --no-label > diff/paper.tex"
-    assert kwargs["out"] == "diff/paper.tex"
+    (call,) = run_calls
+    assert call.command == "latexdiff old/paper.tex new/paper.tex --no-label > diff/paper.tex"
+    assert call.kwargs["out"] == "diff/paper.tex"
 
 
 def test_diff_latex_dest_extension():
@@ -109,11 +104,11 @@ def test_diff_latex_dest_extension():
         diff_latex("old.bbl", "new.bbl", "diff.tex")
 
 
-def test_add_notes_pdf_dest_dir(run_calls: list[tuple[str, dict]]):
+def test_add_notes_pdf_dest_dir(run_calls: list[RunCall]):
     add_notes_pdf("doc.pdf", "notes.pdf", "out/")
-    ((command, kwargs),) = run_calls
-    assert command == "sr-add-notes-pdf doc.pdf notes.pdf out/doc.pdf"
-    assert kwargs["out"] == "out/doc.pdf"
+    (call,) = run_calls
+    assert call.command == "sr-add-notes-pdf doc.pdf notes.pdf out/doc.pdf"
+    assert call.kwargs["out"] == "out/doc.pdf"
 
 
 def test_cat_pdf_dest_dir():
@@ -121,27 +116,27 @@ def test_cat_pdf_dest_dir():
         cat_pdf(["a.pdf", "b.pdf"], "out/")
 
 
-def test_check_hrefs_config(run_calls: list[tuple[str, dict]]):
+def test_check_hrefs_config(run_calls: list[RunCall]):
     check_hrefs("doc.md", path_config="hrefs.yaml")
-    ((command, kwargs),) = run_calls
-    assert command == "sr-check-hrefs doc.md -c hrefs.yaml"
-    assert kwargs["inp"] == ["doc.md", "hrefs.yaml"]
+    (call,) = run_calls
+    assert call.command == "sr-check-hrefs doc.md -c hrefs.yaml"
+    assert call.kwargs["inp"] == ["doc.md", "hrefs.yaml"]
 
 
-def test_convert_inkscape_default(run_calls: list[tuple[str, dict]]):
+def test_convert_inkscape_default(run_calls: list[RunCall]):
     convert_inkscape("fig.svg")
-    ((command, kwargs),) = run_calls
-    assert command == "sr-convert-inkscape fig.svg fig.pdf"
-    assert kwargs["out"] == ["fig.pdf"]
+    (call,) = run_calls
+    assert call.command == "sr-convert-inkscape fig.svg fig.pdf"
+    assert call.kwargs["out"] == ["fig.pdf"]
 
 
-def test_convert_inkscape_png(run_calls: list[tuple[str, dict]]):
+def test_convert_inkscape_png(run_calls: list[RunCall]):
     convert_inkscape(
         "fig.svg", "out/fig.png", inkscape_args=["-d", "300"], path_step_info="fig.json"
     )
-    ((command, kwargs),) = run_calls
-    assert command == "sr-convert-inkscape fig.svg out/fig.png --step-info=fig.json -- -d 300"
-    assert kwargs["out"] == ["out/fig.png", "fig.json"]
+    (call,) = run_calls
+    assert call.command == "sr-convert-inkscape fig.svg out/fig.png --step-info=fig.json -- -d 300"
+    assert call.kwargs["out"] == ["out/fig.png", "fig.json"]
 
 
 def test_convert_inkscape_wrong_extension():
@@ -158,59 +153,59 @@ def test_convert_inkscape_wrong_extension():
     ],
 )
 def test_convert_markdown_css(
-    run_calls: list[tuple[str, dict]], paths_css: StrPath | list[StrPath], expected: list[str]
+    run_calls: list[RunCall], paths_css: StrPath | list[StrPath], expected: list[str]
 ):
     convert_markdown("doc.md", paths_css=paths_css)
-    ((command, kwargs),) = run_calls
-    assert kwargs["inp"] == ["doc.md", *expected]
-    args = parse_args_markdown(shlex.split(command)[1:])
+    (call,) = run_calls
+    assert call.kwargs["inp"] == ["doc.md", *expected]
+    args = parse_args_markdown(shlex.split(call.command)[1:])
     assert args.css == expected
 
 
-def test_convert_markdown_without_css(run_calls: list[tuple[str, dict]]):
+def test_convert_markdown_without_css(run_calls: list[RunCall]):
     convert_markdown("doc.md")
-    ((command, kwargs),) = run_calls
-    assert command == "sr-convert-markdown doc.md doc.html"
-    assert kwargs["inp"] == ["doc.md"]
+    (call,) = run_calls
+    assert call.command == "sr-convert-markdown doc.md doc.html"
+    assert call.kwargs["inp"] == ["doc.md"]
 
 
-def test_convert_weasyprint_step_info(run_calls: list[tuple[str, dict]]):
+def test_convert_weasyprint_step_info(run_calls: list[RunCall]):
     convert_weasyprint("doc.html", path_step_info="doc.json")
-    ((command, kwargs),) = run_calls
-    assert command == "sr-convert-weasyprint doc.html doc.pdf --step-info=doc.json"
-    assert kwargs["out"] == ["doc.pdf", "doc.json"]
+    (call,) = run_calls
+    assert call.command == "sr-convert-weasyprint doc.html doc.pdf --step-info=doc.json"
+    assert call.kwargs["out"] == ["doc.pdf", "doc.json"]
 
 
 @pytest.mark.parametrize(
     ("dest", "path_flat"),
     [(None, "sub/paper-flat.tex"), ("flat/", "flat/paper.tex"), ("flat.tex", "flat.tex")],
 )
-def test_flatten_latex_dest(run_calls: list[tuple[str, dict]], dest: str | None, path_flat: str):
+def test_flatten_latex_dest(run_calls: list[RunCall], dest: str | None, path_flat: str):
     flatten_latex("sub/paper.tex", dest)
-    ((command, kwargs),) = run_calls
-    assert command == f"sr-flatten-latex sub/paper.tex {path_flat}"
-    assert kwargs["out"] == path_flat
+    (call,) = run_calls
+    assert call.command == f"sr-flatten-latex sub/paper.tex {path_flat}"
+    assert call.kwargs["out"] == path_flat
 
 
-def test_nup_pdf_dest_dir(run_calls: list[tuple[str, dict]]):
+def test_nup_pdf_dest_dir(run_calls: list[RunCall]):
     nup_pdf("doc.pdf", "nup/")
-    ((command, kwargs),) = run_calls
-    assert command == "sr-nup-pdf doc.pdf nup/doc.pdf"
-    assert kwargs["out"] == "nup/doc.pdf"
+    (call,) = run_calls
+    assert call.command == "sr-nup-pdf doc.pdf nup/doc.pdf"
+    assert call.kwargs["out"] == "nup/doc.pdf"
 
 
-def test_raster_pdf_png(run_calls: list[tuple[str, dict]]):
+def test_raster_pdf_png(run_calls: list[RunCall]):
     raster_pdf("doc.pdf", "doc.png")
-    ((command, kwargs),) = run_calls
-    assert command == "sr-raster-pdf doc.pdf doc.png"
-    assert kwargs["out"] == ["doc.png"]
+    (call,) = run_calls
+    assert call.command == "sr-raster-pdf doc.pdf doc.png"
+    assert call.kwargs["out"] == ["doc.png"]
 
 
-def test_raster_pdf_png_placeholders(run_calls: list[tuple[str, dict]]):
+def test_raster_pdf_png_placeholders(run_calls: list[RunCall]):
     raster_pdf("doc.pdf", "doc-{p}.png", resolution=50)
-    ((command, kwargs),) = run_calls
-    assert command == "sr-raster-pdf doc.pdf 'doc-{p}.png' -r 50"
-    assert kwargs["out"] == []
+    (call,) = run_calls
+    assert call.command == "sr-raster-pdf doc.pdf 'doc-{p}.png' -r 50"
+    assert call.kwargs["out"] == []
 
 
 def test_raster_pdf_png_quality():
@@ -218,15 +213,15 @@ def test_raster_pdf_png_quality():
         raster_pdf("doc.pdf", "doc.png", quality=80)
 
 
-def test_sanitize_bibtex_in_place(run_calls: list[tuple[str, dict]]):
+def test_sanitize_bibtex_in_place(run_calls: list[RunCall]):
     sanitize_bibtex("refs.bib", path_config="bibsane.yaml")
-    ((command, kwargs),) = run_calls
-    assert command == "sr-bibsane refs.bib --config=bibsane.yaml"
-    assert kwargs["out"] == []
+    (call,) = run_calls
+    assert call.command == "sr-bibsane refs.bib --config=bibsane.yaml"
+    assert call.kwargs["out"] == []
 
 
-def test_sanitize_bibtex_dest(run_calls: list[tuple[str, dict]]):
+def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
     sanitize_bibtex("refs.bib", "clean/")
-    ((command, kwargs),) = run_calls
-    assert command == "sr-bibsane refs.bib --out=clean/refs.bib"
-    assert kwargs["out"] == ["clean/refs.bib"]
+    (call,) = run_calls
+    assert call.command == "sr-bibsane refs.bib --out=clean/refs.bib"
+    assert call.kwargs["out"] == ["clean/refs.bib"]
