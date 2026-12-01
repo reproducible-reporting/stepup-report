@@ -24,7 +24,7 @@ from stepup.core.extapi import (
 )
 from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
-from .arguments import check_jpeg_quality, has_page_placeholder
+from .arguments import check_jpeg_quality, check_page_placeholders, has_page_placeholder
 from .converters import jpeg_quality
 
 __all__ = ("main",)
@@ -102,6 +102,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(
             args.pdf, args.dest, ".pdf", [".png"], reject_existing_dir=True
         )
+        check_page_placeholders(args.path_out, [".png"], "dest")
         check_positive_int(args.resolution, "--resolution")
         check_jpeg_quality(args.quality, "--quality")
         if args.info is not None:

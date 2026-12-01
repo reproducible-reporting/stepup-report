@@ -238,13 +238,16 @@ def has_page_placeholder(path_out: str) -> bool:
     return any(placeholder in path_out for placeholder in PAGE_PLACEHOLDERS)
 
 
-def check_page_placeholders(path_out: str, name: str):
-    """Raise a `PathError` when page placeholders are used in a file that is not SVG or PNG.
+def check_page_placeholders(path_out: str, extensions: Collection[str], name: str):
+    """Raise a `PathError` when page placeholders are used in a file of another format.
 
     Parameters
     ----------
     path_out
         The output file to check.
+    extensions
+        The extensions in lower case, e.g. `.png`,
+        of the output files whose name may contain page placeholders.
     name
         The name of the argument or the option, used in the error message.
 
@@ -252,11 +255,13 @@ def check_page_placeholders(path_out: str, name: str):
     ------
     PathError
         When `path_out` contains one of the `PAGE_PLACEHOLDERS`
-        but has neither the extension `.svg` nor `.png`.
+        but has none of the `extensions`.
     """
-    if has_page_placeholder(path_out) and lower_extension(path_out) not in (".svg", ".png"):
+    if has_page_placeholder(path_out) and lower_extension(path_out) not in extensions:
+        expected = " or ".join(f"`{extension}`" for extension in extensions)
         raise PathError(
-            f"`{name}` may only contain page placeholders for an SVG or PNG file, got {path_out}."
+            f"`{name}` may only contain page placeholders "
+            f"when it has the extension {expected}, got {path_out}."
         )
 
 

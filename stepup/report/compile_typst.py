@@ -197,7 +197,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(
             args.typ, args.dest, ".pdf", [".svg", ".png", ".html"], reject_existing_dir=True
         )
-        check_page_placeholders(args.path_out, "dest")
+        check_page_placeholders(args.path_out, [".svg", ".png"], "dest")
         check_positive_int(args.resolution, "--resolution")
         for keyval in args.sysinp:
             key, sep, value = keyval.partition("=")

@@ -341,6 +341,12 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 
 ### Fixed
 
+- `raster_pdf()` and `sr-raster-pdf` reject page placeholders in the name of a PDF file,
+  e.g. `doc-{p}.pdf`, as `compile_typst()` does.
+  Before, the step wrote a single file with the braces in its name,
+  which was neither declared nor amended as an output,
+  so that StepUp did not track it, e.g. `stepup clean` did not remove it.
+  The error message names the extensions that allow placeholders, also for `compile_typst()`.
 - `sr-check-hrefs` accepts a local link to an existing directory.
   Before, it tried to make the directory an input of its step, which StepUp Core rejects.
 - A repeated option `--css` of `sr-convert-markdown` or `--sysinp` of `sr-compile-typst`

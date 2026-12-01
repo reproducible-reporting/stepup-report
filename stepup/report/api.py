@@ -689,7 +689,7 @@ def compile_typst(
         su_path_info = subs_env(path_info, su_workdir)
     check_extension(su_path_typ, ".typ", "path_typ")
     path_out = make_path_out(su_path_typ, su_dest, ".pdf", [".svg", ".png", ".html"])
-    check_page_placeholders(path_out, "dest")
+    check_page_placeholders(path_out, [".svg", ".png"], "dest")
     check_positive_int(resolution, "resolution")
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
@@ -1409,6 +1409,7 @@ def raster_pdf(
     PathError
         When `path_pdf` does not have the extension `.pdf`,
         when `dest` is a file without the extension `.pdf` or `.png`,
+        when the name of a PDF file contains a page placeholder,
         when the output is `path_pdf` itself,
         or when `path_info` does not have the extension `.json`.
     StepUpError
@@ -1428,6 +1429,7 @@ def raster_pdf(
         su_path_info = subs_env(path_info)
     check_extension(su_path_pdf, ".pdf", "path_pdf")
     path_out = make_path_out(su_path_pdf, su_dest, ".pdf", [".png"])
+    check_page_placeholders(path_out, [".png"], "dest")
     check_positive_int(resolution, "resolution")
     check_jpeg_quality(quality, "quality")
     if su_path_info is not None:

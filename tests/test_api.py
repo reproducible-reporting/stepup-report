@@ -805,6 +805,8 @@ def test_suffix_any_case(run_calls: list[RunCall], func, args: tuple):
         pytest.param(nup_pdf, ("doc.pdf", "out.png"), {}, id="nup_pdf_dest"),
         pytest.param(raster_pdf, ("doc.txt", "out/"), {}, id="raster_pdf"),
         pytest.param(raster_pdf, ("doc.pdf", "doc.jpg"), {}, id="raster_pdf_dest"),
+        pytest.param(raster_pdf, ("doc.pdf", "doc-{p}.pdf"), {}, id="raster_pdf_placeholder"),
+        pytest.param(raster_pdf, ("doc.pdf", "doc-{t}.PDF"), {}, id="raster_pdf_placeholder_t"),
         pytest.param(sanitize_bibtex, ("refs.txt",), {}, id="sanitize_bibtex"),
         pytest.param(sanitize_bibtex, ("refs.bib",), {"path_aux": "paper.log"}, id="bibtex_aux"),
         pytest.param(sanitize_bibtex, ("refs.bib", "refs.bib"), {}, id="sanitize_bibtex_same"),

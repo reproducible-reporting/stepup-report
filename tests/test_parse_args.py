@@ -179,12 +179,27 @@ def test_compile_typst_sysinp_invalid(keyval: str, message: str, capsys: pytest.
     assert message in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("dest", ["doc-{p}.pdf", "doc-{0p}.html", "doc-{t}.PDF"])
-def test_compile_typst_placeholder_not_svg_png(dest: str, capsys: pytest.CaptureFixture):
+@pytest.mark.parametrize(
+    ("module", "inp", "dest", "expected"),
+    [
+        ("compile_typst", "doc.typ", "doc-{p}.pdf", "`.svg` or `.png`"),
+        ("compile_typst", "doc.typ", "doc-{0p}.html", "`.svg` or `.png`"),
+        ("compile_typst", "doc.typ", "doc-{t}.PDF", "`.svg` or `.png`"),
+        pytest.param("raster_pdf", "doc.pdf", "doc-{p}.pdf", "`.png`", marks=skip_pymupdf),
+        pytest.param("raster_pdf", "doc.pdf", "doc-{0p}.PDF", "`.png`", marks=skip_pymupdf),
+        pytest.param("raster_pdf", "doc.pdf", "doc-{t}.pdf", "`.png`", marks=skip_pymupdf),
+    ],
+)
+def test_page_placeholder_wrong_extension(
+    module: str, inp: str, dest: str, expected: str, capsys: pytest.CaptureFixture
+):
     with pytest.raises(SystemExit) as excinfo:
-        parse_args("compile_typst", ["doc.typ", dest])
+        parse_args(module, [inp, dest])
     assert excinfo.value.code == 2
-    message = f"`dest` may only contain page placeholders for an SVG or PNG file, got {dest}."
+    message = (
+        "`dest` may only contain page placeholders "
+        f"when it has the extension {expected}, got {dest}."
+    )
     assert message in capsys.readouterr().err
 
 
