@@ -58,9 +58,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--css",
         type=Path,
         nargs="+",
+        action="extend",
         metavar="PATH",
-        default=(),
+        default=[],
         help="Local CSS files to link to in the HTML header. "
+        "This option takes one or more files and can be repeated. "
         "The default value is ${STEPUP_REPORT_MARKDOWN_CSS} (if defined) "
         "and it is interpreted as a list separated by `:`, or by `;` on Windows.",
     )

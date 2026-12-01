@@ -138,6 +138,11 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 
 ### Fixed
 
+- A repeated option `--css` of `sr-convert-markdown` or `--sysinp` of `sr-compile-typst`
+  adds its values to those of the earlier ones.
+  Before, it silently replaced them.
+  The steps defined by the API functions were not affected,
+  because their commands contain each of these options only once.
 - `compile_typst()` passes the output to `sr-compile-typst` for every output
   other than the default `{stem}.pdf`.
   Before, it omitted the output when it had the same stem as the source,

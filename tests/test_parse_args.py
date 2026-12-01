@@ -115,6 +115,19 @@ def test_compile_typst_args():
     assert args.typst_args == "--ppi 300"
 
 
+@pytest.mark.parametrize(
+    ("module", "path_src", "option", "attr"),
+    [
+        ("compile_typst", "doc.typ", "--sysinp", "sysinp"),
+        ("convert_markdown", "doc.md", "--css", "css"),
+    ],
+)
+def test_args_repeated_option(module: str, path_src: str, option: str, attr: str):
+    argv = [path_src, option, "a=1", "b=2", option, "c=3"]
+    assert getattr(parse_args(module, argv), attr) == ["a=1", "b=2", "c=3"]
+    assert getattr(parse_args(module, [path_src]), attr) == []
+
+
 def test_convert_inkscape_args():
     args = parse_args("convert_inkscape", ["fig.svg", "--inkscape=ink", "--inkscape-args=-T"])
     assert args.path_out == "fig.pdf"

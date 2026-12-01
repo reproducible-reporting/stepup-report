@@ -153,10 +153,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--sysinp",
         nargs="+",
+        action="extend",
         metavar="KEY=VALUE",
+        default=[],
         help="Inputs that are passed to Typst with --input KEY=VALUE. "
-        "Multiple pairs are allowed after a single --sysinp.",
-        default=(),
+        "This option takes one or more pairs and can be repeated.",
     )
     parser.add_argument(
         "--typst-args",
