@@ -139,7 +139,13 @@ def parse_makefile_rules(text: str) -> tuple[list[str], list[str]]:
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments of `sr-compile-tectonic`."""
+    """Parse and check the command-line arguments of `sr-compile-tectonic`.
+
+    Returns
+    -------
+    args
+        The arguments, with the output file derived from `dest` in `path_out`.
+    """
     parser = argparse.ArgumentParser(
         prog="sr-compile-tectonic",
         description="Compile a LaTeX source to PDF with Tectonic.",
@@ -187,7 +193,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     try:
         check_extension(args.tex, ".tex", "tex")
-        make_path_out(args.tex, args.dest, ".pdf", reject_existing_dir=True)
+        args.path_out = make_path_out(args.tex, args.dest, ".pdf", reject_existing_dir=True)
         if not (args.dest is None or args.dest.endswith("/")):
             raise PathError(f"`dest` must be a directory ending with /, got {str(args.dest)!r}.")
         if args.tectonic_args is not None:

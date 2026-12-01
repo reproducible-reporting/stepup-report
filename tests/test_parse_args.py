@@ -31,6 +31,8 @@ def parse_args(module: str, argv: list[str]):
         ("bibsane", ["refs.bib"], None, None),
         ("bibsane", ["refs.bib"], "clean/", "clean/refs.bib"),
         ("bibsane", ["refs.bib"], "clean.bib", "clean.bib"),
+        ("compile_tectonic", ["doc.tex"], None, "doc.pdf"),
+        ("compile_tectonic", ["doc.tex"], "out/", "out/doc.pdf"),
         ("compile_typst", ["doc.typ"], None, "doc.pdf"),
         ("compile_typst", ["doc.typ"], "out/", "out/doc.pdf"),
         ("compile_typst", ["doc.typ"], "doc-{p}.png", "doc-{p}.png"),
