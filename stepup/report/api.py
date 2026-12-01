@@ -61,7 +61,9 @@ def add_notes_pdf(
     path_pdf
         The original PDF document without notes pages.
     path_notes
-        A single-page PDF document with a page suitable for taking notes.
+        A PDF document with one or more notes pages.
+        Its pages are inserted in turn, one after every page of `path_pdf`,
+        and they are repeated when there are fewer notes pages than original pages.
     dest
         Output destination: a directory with a trailing slash, or a file.
         When `dest` is a directory, the output has the name of `path_pdf`.

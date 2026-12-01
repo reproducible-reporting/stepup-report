@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Script to insert notes pages at every even page in a PDF."""
+"""Script to insert a notes page after every page of a PDF file."""
 
 import argparse
 import sys
@@ -37,7 +37,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         description="Insert a notes page after every page of a PDF file.",
     )
     parser.add_argument("pdf", type=Path, help="The PDF file to which notes pages are added.")
-    parser.add_argument("notes", type=Path, help="A PDF file with the notes page(s).")
+    parser.add_argument(
+        "notes",
+        type=Path,
+        help="A PDF file with one or more notes pages, "
+        "which are inserted in turn, one after every page of the input PDF.",
+    )
     parser.add_argument(
         "dest",
         type=to_slash,
@@ -56,7 +61,19 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 
 def add_notes_pdf(path_src: str, path_notes: str, path_dst: str):
-    """Insert notes pages at every even page."""
+    """Insert a notes page after every page of a PDF file.
+
+    Parameters
+    ----------
+    path_src
+        The original PDF file without notes pages.
+    path_notes
+        A PDF file with one or more notes pages.
+        Its pages are inserted in turn, one after every page of `path_src`,
+        and they are repeated when there are fewer notes pages than original pages.
+    path_dst
+        The output PDF file.
+    """
     check_extension(path_src, ".pdf", "path_src")
     check_extension(path_notes, ".pdf", "path_notes")
     check_extension(path_dst, ".pdf", "path_dst")
