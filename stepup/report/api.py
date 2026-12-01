@@ -168,7 +168,7 @@ def compile_latex(
     workdir: StrPath = "./",
     latex: StrPath | None = None,
     bibtex: StrPath | None = None,
-    step_info: StrPath | None = None,
+    path_step_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
@@ -197,7 +197,7 @@ def compile_latex(
     bibtex
         Path to the BibTeX executable.
         Defaults to `${STEPUP_REPORT_BIBTEX}` variable or `bibtex` if the variable is unset.
-    step_info
+    path_step_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
         It lists the main LaTeX source, the `.aux` and `.pdf` outputs,
@@ -248,7 +248,7 @@ def compile_latex(
     with subs_env_vars() as subs:
         su_workdir = subs(workdir)
         path_tex = subs(path_tex, su_workdir)
-        step_info = subs(step_info, su_workdir)
+        path_step_info = subs(path_step_info, su_workdir)
     if not path_tex.endswith(".tex"):
         raise ValueError(f"The input of the latex command must end with .tex, got {path_tex}.")
 
@@ -266,9 +266,9 @@ def compile_latex(
         parts.append("--run-bibtex")
         if bibtex is not None:
             parts.append(f"--bibtex={shq(bibtex)}")
-    if step_info is not None:
-        parts.append(f"--step-info={shq(step_info)}")
-        paths_out.append(step_info)
+    if path_step_info is not None:
+        parts.append(f"--step-info={shq(path_step_info)}")
+        paths_out.append(path_step_info)
     return run(
         " ".join(parts),
         inp=paths_inp,
@@ -288,7 +288,7 @@ def compile_tectonic(
     tectonic: StrPath | None = None,
     keep_deps: bool | None = None,
     tectonic_args: Collection[str] = (),
-    step_info: StrPath | None = None,
+    path_step_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
@@ -323,7 +323,7 @@ def compile_tectonic(
     tectonic_args
         Additional arguments for tectonic.
         The defaults is `${STEPUP_REPORT_TECTONIC_ARGS}`, if the environment variable is defined.
-    step_info
+    path_step_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
         It lists the main LaTeX source, the PDF,
@@ -349,7 +349,7 @@ def compile_tectonic(
     with subs_env_vars() as subs:
         su_workdir = subs(workdir)
         path_tex = subs(path_tex, su_workdir)
-        step_info = subs(step_info, su_workdir)
+        path_step_info = subs(path_step_info, su_workdir)
         dest = subs(dest, su_workdir)
     if not path_tex.endswith(".tex"):
         raise ValueError(f"The input of the tectonic command must end with .tex, got {path_tex}.")
@@ -372,9 +372,9 @@ def compile_tectonic(
             paths_out.append(f"{stem}.dep")
         else:
             parts.append("--no-keep-deps")
-    if step_info is not None:
-        parts.append(f"--step-info={shq(step_info)}")
-        paths_out.append(step_info)
+    if path_step_info is not None:
+        parts.append(f"--step-info={shq(path_step_info)}")
+        paths_out.append(path_step_info)
     parts.append(shq(path_tex))
     path_inp = [path_tex]
     if len(tectonic_args) > 0:
@@ -403,7 +403,7 @@ def compile_typst(
     typst: StrPath | None = None,
     keep_deps: bool | None = None,
     typst_args: Collection[str] = (),
-    step_info: StrPath | None = None,
+    path_step_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
@@ -461,7 +461,7 @@ def compile_typst(
     typst_args
         Additional arguments for typst.
         The defaults is `${STEPUP_REPORT_TYPST_ARGS}`, if the environment variable is defined.
-    step_info
+    path_step_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
         It lists the main Typst source, the files in `inp`, the outputs,
@@ -487,7 +487,7 @@ def compile_typst(
     with subs_env_vars() as subs:
         su_workdir = subs(workdir)
         path_typ = subs(path_typ, su_workdir)
-        step_info = subs(step_info, su_workdir)
+        path_step_info = subs(path_step_info, su_workdir)
         dest = subs(dest, su_workdir)
     if not path_typ.endswith(".typ"):
         raise ValueError(f"The input of the typst command must end with .typ, got {path_typ}.")
@@ -508,9 +508,9 @@ def compile_typst(
             paths_out.append(f"{stem}.deps.json")
         else:
             parts.append("--no-keep-deps")
-    if step_info is not None:
-        parts.append(f"--step-info={shq(step_info)}")
-        paths_out.append(step_info)
+    if path_step_info is not None:
+        parts.append(f"--step-info={shq(path_step_info)}")
+        paths_out.append(path_step_info)
     parts.append(shq(path_typ))
     if path_typ[:-4] != path_out[:-4]:
         parts.append(f"--out={shq(path_out)}")
@@ -555,7 +555,7 @@ def convert_inkscape(
     *,
     inkscape: StrPath | None = None,
     inkscape_args: Collection[str] = (),
-    step_info: StrPath | None = None,
+    path_step_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
@@ -578,7 +578,7 @@ def convert_inkscape(
         Depending on the extension of the output,
         the default is `${STEPUP_REPORT_INKSCAPE_PDF_ARGS}` or `${STEPUP_REPORT_INKSCAPE_PNG_ARGS}`,
         if the environment variable is defined.
-    step_info
+    path_step_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
         It lists the SVG file, the output and the files included in the figure.
@@ -607,7 +607,7 @@ def convert_inkscape(
     with subs_env_vars() as subs:
         path_svg = subs(path_svg)
         dest = subs(dest)
-        step_info = subs(step_info)
+        path_step_info = subs(path_step_info)
     if not path_svg.endswith(".svg"):
         raise ValueError("The SVG file must have extension .svg")
     path_out = make_path_out(path_svg, dest, ".pdf", [".png"])
@@ -615,9 +615,9 @@ def convert_inkscape(
     paths_out = [path_out]
     if inkscape is not None:
         parts.append(f"--inkscape={shq(inkscape)}")
-    if step_info is not None:
-        parts.append(f"--step-info={shq(step_info)}")
-        paths_out.append(step_info)
+    if path_step_info is not None:
+        parts.append(f"--step-info={shq(path_step_info)}")
+        paths_out.append(path_step_info)
     if len(inkscape_args) > 0:
         parts.append("--")
         parts.extend(shlex.quote(inkscape_arg) for inkscape_arg in inkscape_args)
@@ -695,7 +695,7 @@ def convert_weasyprint(
     dest: StrPath | None = None,
     *,
     weasyprint: StrPath | None = None,
-    step_info: StrPath | None = None,
+    path_step_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
@@ -714,7 +714,7 @@ def convert_weasyprint(
     weasyprint
         The path to the weasyprint executable.
         Defaults to `${STEPUP_REPORT_WEASYPRINT}` variable or `weasyprint` if the variable is unset.
-    step_info
+    path_step_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
         It lists the HTML file, the PDF, and the images and style sheets used by the HTML file.
@@ -737,7 +737,7 @@ def convert_weasyprint(
     with subs_env_vars() as subs:
         path_html = subs(path_html)
         dest = subs(dest)
-        step_info = subs(step_info)
+        path_step_info = subs(path_step_info)
     if not path_html.endswith(".html"):
         raise ValueError("The HTML file must have extension .html")
     path_pdf = make_path_out(path_html, dest, ".pdf")
@@ -745,9 +745,9 @@ def convert_weasyprint(
     paths_out = [path_pdf]
     if weasyprint is not None:
         parts.append(f"--weasyprint={shq(weasyprint)}")
-    if step_info is not None:
-        parts.append(f"--step-info={shq(step_info)}")
-        paths_out.append(step_info)
+    if path_step_info is not None:
+        parts.append(f"--step-info={shq(path_step_info)}")
+        paths_out.append(path_step_info)
     return run(
         " ".join(parts),
         inp=path_html,

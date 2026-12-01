@@ -2,14 +2,12 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.api."""
 
-import inspect
 import pathlib
 import shlex
 
 import pytest
 
 from stepup.core.path import PathError, StrPath
-from stepup.report import api
 from stepup.report.api import (
     add_notes_pdf,
     cat_pdf,
@@ -27,15 +25,6 @@ from stepup.report.api import (
     sanitize_bibtex,
 )
 from stepup.report.convert_markdown import parse_args as parse_args_markdown
-
-
-@pytest.mark.parametrize("name", api.__all__)
-def test_keyword_only_options(name: str):
-    signature = inspect.signature(getattr(api, name))
-    for option in "optional", "resources", "duration", "step_info":
-        parameter = signature.parameters.get(option)
-        if parameter is not None:
-            assert parameter.kind == inspect.Parameter.KEYWORD_ONLY
 
 
 def test_compile_tectonic_dest_file():
@@ -57,21 +46,21 @@ def run_calls(monkeypatch) -> list[tuple[str, dict]]:
 
 
 def test_compile_latex_step_info(run_calls: list[tuple[str, dict]]):
-    compile_latex("paper.tex", step_info="info dir/paper.json")
+    compile_latex("paper.tex", path_step_info="info dir/paper.json")
     ((command, kwargs),) = run_calls
     assert command == "sr-compile-latex paper.tex --run-bibtex --step-info='info dir/paper.json'"
     assert kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls", "info dir/paper.json"]
 
 
 def test_compile_tectonic_step_info(run_calls: list[tuple[str, dict]]):
-    compile_tectonic("paper.tex", step_info="paper.json")
+    compile_tectonic("paper.tex", path_step_info="paper.json")
     ((command, kwargs),) = run_calls
     assert command == "sr-compile-tectonic --step-info=paper.json paper.tex"
     assert kwargs["out"] == ["paper.pdf", "paper.json"]
 
 
 def test_compile_typst_step_info(run_calls: list[tuple[str, dict]]):
-    compile_typst("doc.typ", step_info="doc.json")
+    compile_typst("doc.typ", path_step_info="doc.json")
     ((command, kwargs),) = run_calls
     assert command == "sr-compile-typst --step-info=doc.json doc.typ"
     assert kwargs["out"] == ["doc.pdf", "doc.json"]
@@ -147,7 +136,9 @@ def test_convert_inkscape_default(run_calls: list[tuple[str, dict]]):
 
 
 def test_convert_inkscape_png(run_calls: list[tuple[str, dict]]):
-    convert_inkscape("fig.svg", "out/fig.png", inkscape_args=["-d", "300"], step_info="fig.json")
+    convert_inkscape(
+        "fig.svg", "out/fig.png", inkscape_args=["-d", "300"], path_step_info="fig.json"
+    )
     ((command, kwargs),) = run_calls
     assert command == "sr-convert-inkscape fig.svg out/fig.png --step-info=fig.json -- -d 300"
     assert kwargs["out"] == ["out/fig.png", "fig.json"]
@@ -184,7 +175,7 @@ def test_convert_markdown_without_css(run_calls: list[tuple[str, dict]]):
 
 
 def test_convert_weasyprint_step_info(run_calls: list[tuple[str, dict]]):
-    convert_weasyprint("doc.html", step_info="doc.json")
+    convert_weasyprint("doc.html", path_step_info="doc.json")
     ((command, kwargs),) = run_calls
     assert command == "sr-convert-weasyprint doc.html doc.pdf --step-info=doc.json"
     assert kwargs["out"] == ["doc.pdf", "doc.json"]

@@ -19,7 +19,13 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 
 ## [Unreleased][]
 
-(no changes yet)
+### Changed
+
+- The argument `step_info=` of `compile_latex()`, `compile_tectonic()`, `compile_typst()`,
+  `convert_inkscape()` and `convert_weasyprint()` is renamed to `path_step_info=`,
+  following the conventions for the API functions of StepUp extensions,
+  which keep `step_info` for the returned `StepInfo` object.
+  The option `--step-info` of their commands keeps its name.
 
 ## [4.3.0a0][] - 2026-11-25 {: #v4.3.0a0 }
 
