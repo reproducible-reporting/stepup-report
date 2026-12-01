@@ -238,6 +238,7 @@ def check_hrefs(
 def compile_latex(
     path_tex: StrPath,
     *,
+    inp: StrPath | Iterable[StrPath] = (),
     run_bibtex: bool = True,
     maxrep: int = DEFAULT_MAXREP,
     workdir: StrPath = ".",
@@ -254,6 +255,14 @@ def compile_latex(
     ----------
     path_tex
         The main tex source file.
+    inp
+        Additional files that are inputs to the LaTeX source, e.g. figures or other tex files.
+        Note that these dependencies are detected automatically by scanning the LaTeX sources
+        and from the `.fls` file after the compilation,
+        so specifying them here is optional and only improves scheduling efficiency
+        when these inputs are the outputs of other steps.
+        A file that the scanner cannot detect can also be declared
+        with a `%REPREP inp` comment in the LaTeX source.
     run_bibtex
         When `True`, BibTeX runs if the document uses bib files.
         When `False`, BibTeX never runs,
@@ -274,7 +283,7 @@ def compile_latex(
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
-        It lists the main LaTeX source, the `.aux` and `.pdf` outputs,
+        It lists the main LaTeX source, the files in `inp`, the `.aux` and `.pdf` outputs,
         the files found by scanning the LaTeX sources,
         including those declared with `%REPREP inp` and `%REPREP out`,
         the bibliography files and the `.bbl` file.
@@ -333,13 +342,14 @@ def compile_latex(
         su_workdir = subs_env(workdir)
         su_path_tex = subs_env(path_tex, su_workdir)
         su_path_info = subs_env(path_info, su_workdir)
+        su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
     check_suffix(su_path_tex, ".tex", "path_tex")
 
     stem = su_path_tex[:-4]
     path_pdf = f"{stem}.pdf"
 
     parts = ["sr-compile-latex", shq(su_path_tex)]
-    paths_inp = [su_path_tex]
+    paths_inp = [su_path_tex, *su_inp]
     paths_out = [path_pdf, f"{stem}.aux", f"{stem}.fls"]
     if not run_bibtex:
         parts.append("--no-run-bibtex")
@@ -367,6 +377,7 @@ def compile_tectonic(
     path_tex: StrPath,
     dest: StrPath | None = None,
     *,
+    inp: StrPath | Iterable[StrPath] = (),
     workdir: StrPath = ".",
     tectonic: StrPath | None = None,
     keep_deps: bool | None = None,
@@ -393,6 +404,11 @@ def compile_tectonic(
         Output destination: `None` or a directory with a trailing slash.
         When `None`, the PDF is written next to `path_tex`, with the extension `.pdf`.
         In a directory, the PDF has the name of `path_tex`, with the extension `.pdf`.
+    inp
+        Additional files that are inputs to the LaTeX source, e.g. figures or other tex files.
+        Note that these dependencies are detected automatically after the Tectonic compilation,
+        so specifying them here is optional and only improves scheduling efficiency
+        when these inputs are the outputs of other steps.
     workdir
         The working directory where Tectonic must be executed.
     tectonic
@@ -412,7 +428,7 @@ def compile_tectonic(
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
-        It lists the main LaTeX source, the PDF,
+        It lists the main LaTeX source, the files in `inp`, the PDF,
         and the local files read by Tectonic, as reported in its dependency file,
         but not the dependency file itself when it is kept.
         The file is an output of the step, but it does not list itself.
@@ -452,6 +468,7 @@ def compile_tectonic(
         su_path_tex = subs_env(path_tex, su_workdir)
         su_path_info = subs_env(path_info, su_workdir)
         su_dest = subs_env(dest, su_workdir)
+        su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
     check_suffix(su_path_tex, ".tex", "path_tex")
     if not (su_dest is None or su_dest.endswith("/")):
         raise PathError(f"`dest` must be a directory ending with /, got {str(su_dest)!r}.")
@@ -479,7 +496,7 @@ def compile_tectonic(
 
     return run(
         " ".join(parts),
-        inp=[su_path_tex],
+        inp=[su_path_tex, *su_inp],
         out=paths_out,
         workdir=workdir,
         optional=optional,

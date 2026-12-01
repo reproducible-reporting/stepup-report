@@ -77,6 +77,27 @@ def test_compile_tectonic_dest(run_calls: list[RunCall]):
     assert call.kwargs["out"] == ["out/paper.pdf"]
 
 
+@pytest.mark.parametrize(
+    ("func", "path_src"),
+    [(compile_latex, "paper.tex"), (compile_tectonic, "paper.tex"), (compile_typst, "doc.typ")],
+)
+def test_compile_inp(run_calls: list[RunCall], func, path_src: str):
+    func(path_src, inp=["fig.pdf", "sub/table.tex"])
+    (call,) = run_calls
+    assert call.kwargs["inp"] == [path_src, "fig.pdf", "sub/table.tex"]
+    assert "fig.pdf" not in call.command
+
+
+@pytest.mark.parametrize(
+    ("func", "path_src"),
+    [(compile_latex, "paper.tex"), (compile_tectonic, "paper.tex"), (compile_typst, "doc.typ")],
+)
+def test_compile_inp_single(run_calls: list[RunCall], func, path_src: str):
+    func(path_src, inp="fig.pdf")
+    (call,) = run_calls
+    assert call.kwargs["inp"] == [path_src, "fig.pdf"]
+
+
 def test_compile_typst_args(run_calls: list[RunCall]):
     compile_typst("doc.typ", "doc.png", typst_args=["--font-path", "my fonts"])
     (call,) = run_calls

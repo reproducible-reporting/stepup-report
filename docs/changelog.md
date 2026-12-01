@@ -26,6 +26,9 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   also accept a string, which is split like a shell command,
   e.g. `typst_args="--pages 2 --no-pdf-tags"`.
   Before, a string was split into single characters.
+- `compile_latex()` and `compile_tectonic()` have an optional argument `inp`,
+  as `compile_typst()` already had,
+  to declare inputs that are built by other steps before the compilation runs.
 
 ### Changed
 
