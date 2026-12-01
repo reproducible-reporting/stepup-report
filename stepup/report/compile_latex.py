@@ -120,8 +120,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         path_aux,
         Path(f"{path_stem}.pdf"),
     }
-    if args.step_info is not None:
-        skip.add(args.step_info.normpath())
+    if args.info is not None:
+        skip.add(args.info.normpath())
     fls_inp = set()
     fls_vol = set()
     with open(path_fls, encoding="utf-8") as fh:
@@ -140,8 +140,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     # e.g. in the TEXMF tree.
     amend(inp=filter_dependencies(fls_inp), vol=filter_dependencies(fls_vol))
 
-    if args.step_info is not None:
-        write_step_info(args.step_info, exclude=[path_fls])
+    if args.info is not None:
+        write_step_info(args.info, exclude=[path_fls])
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -175,7 +175,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "The default is ${STEPUP_REPORT_BIBTEX} or bibtex if the variable is not defined.",
     )
     parser.add_argument(
-        "--step-info",
+        "--info",
         metavar="PATH",
         type=Path,
         help="Write a step info file with the inputs and outputs of the step, "

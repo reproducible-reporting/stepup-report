@@ -51,9 +51,9 @@ def amend_calls(monkeypatch) -> list[dict[str, Any]]:
 
 
 def test_compile_latex_step_info(run_calls: list[RunCall]):
-    compile_latex("paper.tex", path_step_info="info dir/paper.json")
+    compile_latex("paper.tex", path_info="info dir/paper.json")
     (call,) = run_calls
-    assert call.command == "sr-compile-latex paper.tex --step-info='info dir/paper.json'"
+    assert call.command == "sr-compile-latex paper.tex --info='info dir/paper.json'"
     assert call.kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls", "info dir/paper.json"]
 
 
@@ -64,9 +64,9 @@ def test_compile_latex_no_bibtex(run_calls: list[RunCall]):
 
 
 def test_compile_tectonic_step_info(run_calls: list[RunCall]):
-    compile_tectonic("paper.tex", path_step_info="paper.json")
+    compile_tectonic("paper.tex", path_info="paper.json")
     (call,) = run_calls
-    assert call.command == "sr-compile-tectonic paper.tex --step-info=paper.json"
+    assert call.command == "sr-compile-tectonic paper.tex --info=paper.json"
     assert call.kwargs["out"] == ["paper.pdf", "paper.json"]
 
 
@@ -147,9 +147,9 @@ def test_extra_args_unbalanced_quote(run_calls: list[RunCall], func, paths: list
 
 
 def test_compile_typst_step_info(run_calls: list[RunCall]):
-    compile_typst("doc.typ", path_step_info="doc.json")
+    compile_typst("doc.typ", path_info="doc.json")
     (call,) = run_calls
-    assert call.command == "sr-compile-typst doc.typ doc.pdf --step-info=doc.json"
+    assert call.command == "sr-compile-typst doc.typ doc.pdf --info=doc.json"
     assert call.kwargs["out"] == ["doc.pdf", "doc.json"]
 
 
@@ -162,12 +162,12 @@ def test_compile_typst_options(run_calls: list[RunCall]):
         typst="my-typst",
         keep_deps=True,
         typst_args=["--ppi", "300"],
-        path_step_info="doc.json",
+        path_info="doc.json",
     )
     (call,) = run_calls
     assert call.command == (
         "sr-compile-typst doc.typ doc.png --sysinp title='A B' n=2 --resolution=300 "
-        "--typst=my-typst --keep-deps --typst-args='--ppi 300' --step-info=doc.json"
+        "--typst=my-typst --keep-deps --typst-args='--ppi 300' --info=doc.json"
     )
     assert call.kwargs["out"] == ["doc.png", "doc.deps.json", "doc.json"]
 
@@ -185,12 +185,12 @@ def test_compile_tectonic_options(run_calls: list[RunCall]):
         tectonic="my-tectonic",
         keep_deps=False,
         tectonic_args=["-Z", "shell-escape"],
-        path_step_info="paper.json",
+        path_info="paper.json",
     )
     (call,) = run_calls
     assert call.command == (
         "sr-compile-tectonic paper.tex out/ --tectonic=my-tectonic --no-keep-deps "
-        "--tectonic-args='-Z shell-escape' --step-info=paper.json"
+        "--tectonic-args='-Z shell-escape' --info=paper.json"
     )
 
 
@@ -216,18 +216,15 @@ def test_compile_typst_out(run_calls: list[RunCall], dest: str | None, path_out:
 def test_compile_latex_without_step_info(run_calls: list[RunCall]):
     compile_latex("paper.tex")
     (call,) = run_calls
-    assert "--step-info" not in call.command
+    assert "--info" not in call.command
     assert call.kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls"]
 
 
 def test_compile_latex_options(run_calls: list[RunCall]):
-    compile_latex(
-        "paper.tex", maxrep=3, latex="lualatex", bibtex="biber", path_step_info="paper.json"
-    )
+    compile_latex("paper.tex", maxrep=3, latex="lualatex", bibtex="biber", path_info="paper.json")
     (call,) = run_calls
     assert call.command == (
-        "sr-compile-latex paper.tex --maxrep=3 --latex=lualatex --bibtex=biber "
-        "--step-info=paper.json"
+        "sr-compile-latex paper.tex --maxrep=3 --latex=lualatex --bibtex=biber --info=paper.json"
     )
 
 
@@ -306,13 +303,11 @@ def test_convert_inkscape_default(run_calls: list[RunCall]):
 
 
 def test_convert_inkscape_png(run_calls: list[RunCall]):
-    convert_inkscape(
-        "fig.svg", "out/fig.png", inkscape_args=["-d", "300"], path_step_info="fig.json"
-    )
+    convert_inkscape("fig.svg", "out/fig.png", inkscape_args=["-d", "300"], path_info="fig.json")
     (call,) = run_calls
     assert (
         call.command
-        == "sr-convert-inkscape fig.svg out/fig.png --inkscape-args='-d 300' --step-info=fig.json"
+        == "sr-convert-inkscape fig.svg out/fig.png --inkscape-args='-d 300' --info=fig.json"
     )
     assert call.kwargs["out"] == ["out/fig.png", "fig.json"]
 
@@ -348,9 +343,9 @@ def test_convert_markdown_without_css(run_calls: list[RunCall]):
 
 
 def test_convert_weasyprint_step_info(run_calls: list[RunCall]):
-    convert_weasyprint("doc.html", path_step_info="doc.json")
+    convert_weasyprint("doc.html", path_info="doc.json")
     (call,) = run_calls
-    assert call.command == "sr-convert-weasyprint doc.html doc.pdf --step-info=doc.json"
+    assert call.command == "sr-convert-weasyprint doc.html doc.pdf --info=doc.json"
     assert call.kwargs["out"] == ["doc.pdf", "doc.json"]
 
 

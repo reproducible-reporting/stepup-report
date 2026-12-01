@@ -30,10 +30,11 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 ### Changed
 
 - The argument `step_info=` of `compile_latex()`, `compile_tectonic()`, `compile_typst()`,
-  `convert_inkscape()` and `convert_weasyprint()` is renamed to `path_step_info=`,
+  `convert_inkscape()` and `convert_weasyprint()` is renamed to `path_info=`,
   following the conventions for the API functions of StepUp extensions,
   which keep `step_info` for the returned `StepInfo` object.
-  The option `--step-info` of their commands keeps its name.
+  The option `--step-info` of their commands is renamed to `--info`,
+  so the steps that write a step info file run again once.
 - The API functions and commands of StepUp Report recognize the suffix of a file in any case,
   e.g. `Paper.TEX` or `Fig.PNG`.
   `sr-convert-inkscape` renames the output of Inkscape to the name that the step declares,
@@ -95,7 +96,7 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   of `nup_pdf()` and `raster_pdf()` with options, which used short options,
   of `compile_tectonic()` and `compile_typst()` with options, which came before the source file,
   of `compile_latex()` with `maxrep` or `latex`,
-  and of `convert_inkscape()` with both `inkscape_args` and `path_step_info`,
+  and of `convert_inkscape()` with both `inkscape_args` and `path_info`,
   so these steps run again once.
 - The commands of StepUp Report report an invalid argument as a usage error, without a traceback,
   e.g. a path with the wrong extension,

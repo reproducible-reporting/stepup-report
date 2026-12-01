@@ -101,8 +101,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     if cp.returncode != 0:
         sys.exit(cp.returncode)
 
-    if args.step_info is not None:
-        write_step_info(args.step_info, exclude=[path_deps] if args.keep_deps else [])
+    if args.info is not None:
+        write_step_info(args.info, exclude=[path_deps] if args.keep_deps else [])
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -166,7 +166,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "The default is ${STEPUP_REPORT_TYPST_ARGS}, if the variable is defined.",
     )
     parser.add_argument(
-        "--step-info",
+        "--info",
         metavar="PATH",
         type=Path,
         help="Write a step info file with the dependencies of the step, "

@@ -28,8 +28,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     amend(inp=inp_paths)
     words = [args.weasyprint, args.html, args.path_out]
     run_subprocess(shlex.join(words))
-    if args.step_info is not None:
-        write_step_info(args.step_info)
+    if args.info is not None:
+        write_step_info(args.info)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -60,7 +60,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "The default is ${STEPUP_REPORT_WEASYPRINT} or weasyprint if the variable is not set.",
     )
     parser.add_argument(
-        "--step-info",
+        "--info",
         metavar="PATH",
         type=Path,
         help="Write a step info file with the dependencies of the step, "

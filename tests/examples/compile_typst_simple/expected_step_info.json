@@ -1,5 +1,5 @@
 {
-  "command": "sr-compile-typst document.typ out.pdf --step-info=current_step_info.json",
+  "command": "sr-compile-typst document.typ out.pdf --info=current_step_info.json",
   "inp": [
     "document.typ"
   ],

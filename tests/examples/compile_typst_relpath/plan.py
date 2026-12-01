@@ -7,6 +7,4 @@ static(
     "source/tada.svg",
     "source/data/productivity.csv",
 )
-compile_typst(
-    "source/document.typ", "out.pdf", path_step_info="current_step_info.json", keep_deps=True
-)
+compile_typst("source/document.typ", "out.pdf", path_info="current_step_info.json", keep_deps=True)

@@ -1,5 +1,5 @@
 {
-  "command": "sr-compile-latex main.tex --step-info=current_step_info.json",
+  "command": "sr-compile-latex main.tex --info=current_step_info.json",
   "inp": [
     "main.tex"
   ],

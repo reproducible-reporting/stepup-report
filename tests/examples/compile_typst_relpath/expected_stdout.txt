@@ -2,8 +2,8 @@
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py
-   START │ sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=current_step_info.json
- SUCCESS │ sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=current_step_info.json
+   START │ sr-compile-typst source/document.typ out.pdf --keep-deps --info=current_step_info.json
+ SUCCESS │ sr-compile-typst source/document.typ out.pdf --keep-deps --info=current_step_info.json
 DIRECTOR │ Ran 2 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch

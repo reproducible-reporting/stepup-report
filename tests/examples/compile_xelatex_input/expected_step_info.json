@@ -1,5 +1,5 @@
 {
-  "command": "sr-compile-latex paper.tex --step-info=current_step_info.json",
+  "command": "sr-compile-latex paper.tex --info=current_step_info.json",
   "inp": [
     "paper.tex",
     "subdir/code.txt",

@@ -16,24 +16,24 @@ step:./plan.py
              product   file:source/data/productivity.csv
              product   file:source/document.typ
              product   file:source/tada.svg
-             product   step:sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=current_step_info.json
+             product   step:sr-compile-typst source/document.typ out.pdf --keep-deps --info=current_step_info.json
 
 file:source/data/productivity.csv
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=current_step_info.json
+                sink   step:sr-compile-typst source/document.typ out.pdf --keep-deps --info=current_step_info.json
 
 file:source/document.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=current_step_info.json
+                sink   step:sr-compile-typst source/document.typ out.pdf --keep-deps --info=current_step_info.json
 
 file:source/tada.svg
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=current_step_info.json
+                sink   step:sr-compile-typst source/document.typ out.pdf --keep-deps --info=current_step_info.json
 
-step:sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=current_step_info.json
+step:sr-compile-typst source/document.typ out.pdf --keep-deps --info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -52,15 +52,15 @@ step:sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=curren
 
 file:current_step_info.json
                state = BUILT
-             creator   step:sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=current_step_info.json
-              source   step:sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=current_step_info.json
+             creator   step:sr-compile-typst source/document.typ out.pdf --keep-deps --info=current_step_info.json
+              source   step:sr-compile-typst source/document.typ out.pdf --keep-deps --info=current_step_info.json
 
 file:out.pdf
                state = BUILT
-             creator   step:sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=current_step_info.json
-              source   step:sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=current_step_info.json
+             creator   step:sr-compile-typst source/document.typ out.pdf --keep-deps --info=current_step_info.json
+              source   step:sr-compile-typst source/document.typ out.pdf --keep-deps --info=current_step_info.json
 
 file:source/document.deps.json
                state = BUILT
-             creator   step:sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=current_step_info.json
-              source   step:sr-compile-typst source/document.typ out.pdf --keep-deps --step-info=current_step_info.json
+             creator   step:sr-compile-typst source/document.typ out.pdf --keep-deps --info=current_step_info.json
+              source   step:sr-compile-typst source/document.typ out.pdf --keep-deps --info=current_step_info.json

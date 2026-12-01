@@ -24,7 +24,7 @@ which another tool can read to select the files to archive.
 [`compile_latex()`][stepup.report.api.compile_latex],
 [`compile_tectonic()`][stepup.report.api.compile_tectonic]
 and [`compile_typst()`][stepup.report.api.compile_typst]
-take a keyword argument `path_step_info`,
+take a keyword argument `path_info`,
 the path of a JSON file to which the step writes its sources and outputs when it succeeds.
 The file has the format of [Step Info Files][core-step-info-files] in StepUp Core.
 For example, the following `plan.py` compiles a paper with a bibliography:
@@ -34,7 +34,7 @@ from stepup.core.api import static
 from stepup.report.api import compile_latex
 
 static("paper.tex", "references.bib")
-compile_latex("paper.tex", path_step_info="paper-info.json")
+compile_latex("paper.tex", path_info="paper-info.json")
 ```
 
 When `paper.tex` includes no other files, the step info file lists:
@@ -52,7 +52,7 @@ The step info file is an output of the compile step, but it does not list itself
 The figures of a document may have dependencies of their own.
 [`convert_inkscape()`][stepup.report.api.convert_inkscape]
 and [`convert_weasyprint()`][stepup.report.api.convert_weasyprint]
-also take a keyword argument `path_step_info`,
+also take a keyword argument `path_info`,
 which lists the images and style sheets used by an SVG or HTML file.
 
 ## Making a ZIP File with StepUp Data
@@ -69,20 +69,20 @@ from stepup.data.api import make_inventory, zip_inventory
 from stepup.report.api import compile_latex
 
 static("paper.tex", "references.bib")
-compile_latex("paper.tex", path_step_info="paper-info.json")
+compile_latex("paper.tex", path_info="paper-info.json")
 make_inventory(
     "paper-sources.jsonl",
-    path_info_inp="paper-info.json",
-    path_info_out="paper-info.json",
+    paths_info_inp="paper-info.json",
+    paths_info_out="paper-info.json",
     exclude="*.aux",
 )
 zip_inventory("paper-sources.jsonl", "paper-sources.zip")
 ```
 
-The argument `path_info_inp` adds the sources of the document,
-and `path_info_out` adds its outputs, here the `.bbl` file and the PDF.
+The argument `paths_info_inp` adds the sources of the document,
+and `paths_info_out` adds its outputs, here the `.bbl` file and the PDF.
 The argument `exclude` leaves out files that the journal does not need.
-Pass the step info file only to `path_info_inp` to archive just the sources.
+Pass the step info file only to `paths_info_inp` to archive just the sources.
 When the `.bbl` file is a source, i.e. with `run_bibtex=False`,
 it is listed under `inp` instead.
 

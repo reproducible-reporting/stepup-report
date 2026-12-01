@@ -16,7 +16,7 @@ step:./plan.py
              product   file:glasses.svg
              product   file:smile.svg
              product   step:sr-convert-inkscape glasses.svg glasses.png
-             product   step:sr-convert-inkscape smile.svg final.pdf --step-info=current_step_info.json
+             product   step:sr-convert-inkscape smile.svg final.pdf --info=current_step_info.json
 
 file:glasses.svg
                state = CONFIRMED
@@ -26,7 +26,7 @@ file:glasses.svg
 file:smile.svg
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-convert-inkscape smile.svg final.pdf --step-info=current_step_info.json
+                sink   step:sr-convert-inkscape smile.svg final.pdf --info=current_step_info.json
 
 step:sr-convert-inkscape glasses.svg glasses.png
                state = SUCCEEDED
@@ -43,9 +43,9 @@ file:glasses.png
                state = BUILT
              creator   step:sr-convert-inkscape glasses.svg glasses.png
               source   step:sr-convert-inkscape glasses.svg glasses.png
-                sink   step:sr-convert-inkscape smile.svg final.pdf --step-info=current_step_info.json
+                sink   step:sr-convert-inkscape smile.svg final.pdf --info=current_step_info.json
 
-step:sr-convert-inkscape smile.svg final.pdf --step-info=current_step_info.json
+step:sr-convert-inkscape smile.svg final.pdf --info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -61,10 +61,10 @@ step:sr-convert-inkscape smile.svg final.pdf --step-info=current_step_info.json
 
 file:current_step_info.json
                state = BUILT
-             creator   step:sr-convert-inkscape smile.svg final.pdf --step-info=current_step_info.json
-              source   step:sr-convert-inkscape smile.svg final.pdf --step-info=current_step_info.json
+             creator   step:sr-convert-inkscape smile.svg final.pdf --info=current_step_info.json
+              source   step:sr-convert-inkscape smile.svg final.pdf --info=current_step_info.json
 
 file:final.pdf
                state = BUILT
-             creator   step:sr-convert-inkscape smile.svg final.pdf --step-info=current_step_info.json
-              source   step:sr-convert-inkscape smile.svg final.pdf --step-info=current_step_info.json
+             creator   step:sr-convert-inkscape smile.svg final.pdf --info=current_step_info.json
+              source   step:sr-convert-inkscape smile.svg final.pdf --info=current_step_info.json

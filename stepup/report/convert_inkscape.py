@@ -51,8 +51,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     run_subprocess(shlex.join(words))
     if path_export != path_out:
         path_export.replace(path_out)
-    if args.step_info is not None:
-        write_step_info(args.step_info)
+    if args.info is not None:
+        write_step_info(args.info)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -93,7 +93,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "if the variable is defined.",
     )
     parser.add_argument(
-        "--step-info",
+        "--info",
         metavar="PATH",
         type=Path,
         help="Write a step info file with the dependencies of the step, "

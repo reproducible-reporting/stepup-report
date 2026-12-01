@@ -16,24 +16,24 @@ step:./plan.py
              product   file:block.png
              product   file:doc.html
              product   file:style.css
-             product   step:sr-convert-weasyprint doc.html doc.pdf --step-info=current_step_info.json
+             product   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
 
 file:block.png
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-convert-weasyprint doc.html doc.pdf --step-info=current_step_info.json
+                sink   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
 
 file:doc.html
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-convert-weasyprint doc.html doc.pdf --step-info=current_step_info.json
+                sink   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
 
 file:style.css
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-convert-weasyprint doc.html doc.pdf --step-info=current_step_info.json
+                sink   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
 
-step:sr-convert-weasyprint doc.html doc.pdf --step-info=current_step_info.json
+step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_REPORT_WEASYPRINT [dynamic]
@@ -48,10 +48,10 @@ step:sr-convert-weasyprint doc.html doc.pdf --step-info=current_step_info.json
 
 file:current_step_info.json
                state = BUILT
-             creator   step:sr-convert-weasyprint doc.html doc.pdf --step-info=current_step_info.json
-              source   step:sr-convert-weasyprint doc.html doc.pdf --step-info=current_step_info.json
+             creator   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+              source   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
 
 file:doc.pdf
                state = BUILT
-             creator   step:sr-convert-weasyprint doc.html doc.pdf --step-info=current_step_info.json
-              source   step:sr-convert-weasyprint doc.html doc.pdf --step-info=current_step_info.json
+             creator   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+              source   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json

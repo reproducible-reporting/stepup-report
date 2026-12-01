@@ -1,5 +1,5 @@
 {
-  "command": "sr-compile-tectonic paper.tex --keep-deps --step-info=current_step_info.json",
+  "command": "sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json",
   "inp": [
     "generated.tex",
     "paper.tex",

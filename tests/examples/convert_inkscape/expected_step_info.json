@@ -1,5 +1,5 @@
 {
-  "command": "sr-convert-inkscape smile.svg final.pdf --step-info=current_step_info.json",
+  "command": "sr-convert-inkscape smile.svg final.pdf --info=current_step_info.json",
   "inp": [
     "glasses.png",
     "smile.svg"
