@@ -14,14 +14,14 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:lorem.typ
-             product   step:sr-compile-typst lorem.typ -- --pages 2 --no-pdf-tags
+             product   step:sr-compile-typst lorem.typ --typst-args='--pages 2 --no-pdf-tags'
 
 file:lorem.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst lorem.typ -- --pages 2 --no-pdf-tags
+                sink   step:sr-compile-typst lorem.typ --typst-args='--pages 2 --no-pdf-tags'
 
-step:sr-compile-typst lorem.typ -- --pages 2 --no-pdf-tags
+step:sr-compile-typst lorem.typ --typst-args='--pages 2 --no-pdf-tags'
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -34,5 +34,5 @@ step:sr-compile-typst lorem.typ -- --pages 2 --no-pdf-tags
 
 file:lorem.pdf
                state = BUILT
-             creator   step:sr-compile-typst lorem.typ -- --pages 2 --no-pdf-tags
-              source   step:sr-compile-typst lorem.typ -- --pages 2 --no-pdf-tags
+             creator   step:sr-compile-typst lorem.typ --typst-args='--pages 2 --no-pdf-tags'
+              source   step:sr-compile-typst lorem.typ --typst-args='--pages 2 --no-pdf-tags'

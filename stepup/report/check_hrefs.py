@@ -15,6 +15,7 @@ from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
 from stepup.core.api import amend, getenv
+from stepup.core.exceptions import PathError
 from stepup.core.path import Path, check_suffix
 
 __all__ = ("main",)
@@ -27,26 +28,35 @@ def main(argv: Sequence[str] | None = None):
         args.path_config = getenv("STEPUP_REPORT_CHECK_HREFS_CONFIG", "check_hrefs.yaml", back=True)
         amend(inp=args.path_config)
     config = load_config(args.path_config)
-    hrefs = collect_hrefs(args.path_src)
+    hrefs = collect_hrefs(args.src)
     make_url_substitutions(hrefs, config.subs)
-    check_hrefs(hrefs, Path(args.path_src).parent.normpath(), config.accept)
+    check_hrefs(hrefs, args.src.parent.normpath(), config.accept)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments."""
     parser = argparse.ArgumentParser(
         prog="sr-check-hrefs", description="Check hyper references Markdown, HTML or PDF files."
     )
-    parser.add_argument("path_src", help="Markdown, HTML or PDF file.")
+    parser.add_argument(
+        "src", type=Path, help="The Markdown, HTML or PDF file whose hyper references are checked."
+    )
     parser.add_argument(
         "-c",
         "--config",
         dest="path_config",
-        help="Configuration yaml file. "
+        metavar="PATH",
+        type=Path,
+        help="Configuration YAML file. "
         "The default is ${STEPUP_REPORT_CHECK_HREFS_CONFIG} "
         "or check_hrefs.yaml if it is not set.",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    try:
+        check_suffix(args.src, (".md", ".html", ".pdf"), "src")
+    except PathError as exc:
+        parser.error(str(exc))
+    return args
 
 
 @attrs.define

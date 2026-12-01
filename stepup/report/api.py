@@ -447,8 +447,6 @@ def compile_tectonic(
     parts = ["sr-compile-tectonic"]
     if tectonic is not None:
         parts.append(f"--tectonic={shq(tectonic)}")
-    if dest is not None:
-        parts.append(f"--outdir={shq(dest)}")
     paths_out = [path_out]
     if keep_deps is not None:
         if keep_deps:
@@ -460,10 +458,11 @@ def compile_tectonic(
         parts.append(f"--step-info={shq(path_step_info)}")
         paths_out.append(path_step_info)
     parts.append(shq(path_tex))
+    if dest is not None:
+        parts.append(shq(dest))
     path_inp = [path_tex]
     if len(tectonic_args) > 0:
-        parts.append("--")
-        parts.extend(shlex.quote(tectonic_arg) for tectonic_arg in tectonic_args)
+        parts.append(f"--tectonic-args={shlex.quote(shlex.join(tectonic_args))}")
 
     return run(
         " ".join(parts),
@@ -616,7 +615,7 @@ def compile_typst(
         paths_out.append(path_step_info)
     parts.append(shq(path_typ))
     if path_out != f"{stem}.pdf":
-        parts.append(f"--out={shq(path_out)}")
+        parts.append(shq(path_out))
     if sysinp is not None:
         if not isinstance(sysinp, dict):
             sysinp = vars(sysinp)
@@ -632,8 +631,7 @@ def compile_typst(
                 val = coerce_str(val) if isinstance(val, Path | os.PathLike) else str(val)
                 parts.append(f"{key}={shlex.quote(val)}")
     if len(typst_args) > 0:
-        parts.append("--")
-        parts.extend(shlex.quote(typst_arg) for typst_arg in typst_args)
+        parts.append(f"--typst-args={shlex.quote(shlex.join(typst_args))}")
 
     return run(
         " ".join(parts),
@@ -734,8 +732,7 @@ def convert_inkscape(
         parts.append(f"--step-info={shq(path_step_info)}")
         paths_out.append(path_step_info)
     if len(inkscape_args) > 0:
-        parts.append("--")
-        parts.extend(shlex.quote(inkscape_arg) for inkscape_arg in inkscape_args)
+        parts.append(f"--inkscape-args={shlex.quote(shlex.join(inkscape_args))}")
     return run(
         " ".join(parts),
         inp=path_svg,
@@ -1304,6 +1301,11 @@ def sanitize_bibtex(
         check_suffix(path_aux, ".aux", "path_aux")
 
     parts = ["sr-bibsane", shq(path_bib)]
+    paths_out = []
+    if dest is not None:
+        path_out = make_path_out(path_bib, dest, ".bib")
+        parts.append(shq(path_out))
+        paths_out.append(path_out)
     paths_inp = [path_bib]
     if path_aux is not None:
         parts.append(f"--aux={shq(path_aux)}")
@@ -1311,11 +1313,6 @@ def sanitize_bibtex(
     if path_config is not None:
         parts.append(f"--config={shq(path_config)}")
         paths_inp.append(path_config)
-    paths_out = []
-    if dest is not None:
-        path_out = make_path_out(path_bib, dest, ".bib")
-        parts.append(f"--out={shq(path_out)}")
-        paths_out.append(path_out)
     return run(
         " ".join(parts),
         inp=paths_inp,

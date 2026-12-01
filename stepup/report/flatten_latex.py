@@ -30,7 +30,8 @@ from collections.abc import Sequence
 from typing import TextIO
 
 from stepup.core.api import amend
-from stepup.core.path import Path
+from stepup.core.exceptions import PathError
+from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
 __all__ = ("main",)
 
@@ -42,24 +43,47 @@ def main(argv: Sequence[str] | None = None):
         tmpdir = Path(tmpdir)
         path_flat_tmp = tmpdir / "flat.tex"
         with open(path_flat_tmp, "w", encoding="utf-8", newline="\n") as fh_out:
-            out_root = Path(args.path_flat).parent
-            status, inp_paths = flatten_latex(args.path_tex, fh_out, out_root)
+            status, inp_paths = flatten_latex(args.tex, fh_out, args.path_out.parent)
         amend(inp=inp_paths)
         if status == FlattenStatus.SUCCESS:
-            path_flat_tmp.copy(args.path_flat)
+            path_flat_tmp.copy(args.path_out)
         else:
             raise RuntimeError(f"Flattening failed with status {status.name}. ")
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments.
+
+    Returns
+    -------
+    args
+        The arguments, with the output file derived from `dest` in `path_out`.
+    """
     parser = argparse.ArgumentParser(
         prog="sr-flatten-latex",
         description="Flatten input and import commands in a LaTeX file.",
     )
-    parser.add_argument("path_tex", help="The top-level tex file.")
-    parser.add_argument("path_flat", help="The flattened output tex file.")
-    return parser.parse_args(argv)
+    parser.add_argument("tex", type=Path, help="The top-level LaTeX file.")
+    parser.add_argument(
+        "dest",
+        nargs="?",
+        type=to_slash,
+        help="Output destination: omitted, a directory (with a trailing slash) or a file. "
+        "When omitted, the output is {stem}-flat.tex next to the input. "
+        "In a directory, the output has the name of the input. "
+        "A file must have the extension .tex.",
+    )
+    args = parser.parse_args(argv)
+    try:
+        check_suffix(args.tex, ".tex", "tex")
+        args.path_out = (
+            Path(f"{args.tex[:-4]}-flat.tex")
+            if args.dest is None
+            else make_path_out(args.tex, args.dest, ".tex", reject_existing_dir=True)
+        )
+    except PathError as exc:
+        parser.error(str(exc))
+    return args
 
 
 class FlattenStatus(enum.Enum):

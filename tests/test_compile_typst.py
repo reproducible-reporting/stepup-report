@@ -26,6 +26,27 @@ def test_main_format_options(monkeypatch, path_tmp: Path, name_out: str, option:
     monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
     for name in "TYPST", "TYPST_ARGS", "TYPST_KEEP_DEPS", "TYPST_RESOLUTION":
         monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
-    main([path_tmp / "Doc.TYP", "--out", path_tmp / name_out])
+    main([path_tmp / "Doc.TYP", path_tmp / name_out])
     (argv,) = commands
     assert option in argv
+
+
+@pytest.mark.parametrize(
+    ("option", "extra"),
+    [([], ["--font-path", "env fonts"]), (["--typst-args="], []), (["--typst-args=-X"], ["-X"])],
+)
+def test_main_typst_args(monkeypatch, path_tmp: Path, option: list[str], extra: list[str]):
+    """An omitted `--typst-args` falls back to the variable, while an empty one adds nothing."""
+    commands = []
+
+    def fake_run_subprocess(command: str, check: bool):
+        commands.append(shlex.split(command))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
+    for name in "TYPST", "TYPST_KEEP_DEPS":
+        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    monkeypatch.setenv("STEPUP_REPORT_TYPST_ARGS", "--font-path 'env fonts'")
+    main([path_tmp / "doc.typ", *option])
+    (argv,) = commands
+    assert argv[3 : argv.index("--deps")] == extra

@@ -65,6 +65,25 @@ def test_compile_tectonic_step_info(run_calls: list[RunCall]):
     assert call.kwargs["out"] == ["paper.pdf", "paper.json"]
 
 
+def test_compile_tectonic_dest(run_calls: list[RunCall]):
+    compile_tectonic("paper.tex", "out/", tectonic_args=["-Z", "shell-escape"])
+    (call,) = run_calls
+    assert call.command == "sr-compile-tectonic paper.tex out/ --tectonic-args='-Z shell-escape'"
+    assert call.kwargs["out"] == ["out/paper.pdf"]
+
+
+def test_compile_typst_args(run_calls: list[RunCall]):
+    compile_typst("doc.typ", "doc.png", typst_args=["--font-path", "my fonts"])
+    (call,) = run_calls
+    # The arguments are quoted once for the option value and once for the command.
+    assert shlex.split(call.command) == [
+        "sr-compile-typst",
+        "doc.typ",
+        "doc.png",
+        "--typst-args=--font-path 'my fonts'",
+    ]
+
+
 def test_compile_typst_step_info(run_calls: list[RunCall]):
     compile_typst("doc.typ", path_step_info="doc.json")
     (call,) = run_calls
@@ -77,11 +96,11 @@ def test_compile_typst_step_info(run_calls: list[RunCall]):
     [
         (None, "paper.pdf", ""),
         ("paper.pdf", "paper.pdf", ""),
-        ("out/", "out/paper.pdf", " --out=out/paper.pdf"),
-        ("paper.svg", "paper.svg", " --out=paper.svg"),
-        ("paper.png", "paper.png", " --out=paper.png"),
-        ("paper.PDF", "paper.PDF", " --out=paper.PDF"),
-        ("paper.html", "paper.html", " --out=paper.html"),
+        ("out/", "out/paper.pdf", " out/paper.pdf"),
+        ("paper.svg", "paper.svg", " paper.svg"),
+        ("paper.png", "paper.png", " paper.png"),
+        ("paper.PDF", "paper.PDF", " paper.PDF"),
+        ("paper.html", "paper.html", " paper.html"),
     ],
 )
 def test_compile_typst_out(run_calls: list[RunCall], dest: str | None, path_out: str, options: str):
@@ -165,7 +184,10 @@ def test_convert_inkscape_png(run_calls: list[RunCall]):
         "fig.svg", "out/fig.png", inkscape_args=["-d", "300"], path_step_info="fig.json"
     )
     (call,) = run_calls
-    assert call.command == "sr-convert-inkscape fig.svg out/fig.png --step-info=fig.json -- -d 300"
+    assert (
+        call.command
+        == "sr-convert-inkscape fig.svg out/fig.png --step-info=fig.json --inkscape-args='-d 300'"
+    )
     assert call.kwargs["out"] == ["out/fig.png", "fig.json"]
 
 
@@ -344,7 +366,7 @@ def test_sanitize_bibtex_in_place(run_calls: list[RunCall]):
 def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
     sanitize_bibtex("refs.bib", "clean/")
     (call,) = run_calls
-    assert call.command == "sr-bibsane refs.bib --out=clean/refs.bib"
+    assert call.command == "sr-bibsane refs.bib clean/refs.bib"
     assert call.kwargs["out"] == ["clean/refs.bib"]
 
 

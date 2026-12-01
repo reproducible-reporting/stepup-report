@@ -30,15 +30,46 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   e.g. `Paper.TEX` or `Fig.PNG`.
   `sr-convert-inkscape` renames the output of Inkscape to the name that the step declares,
   because Inkscape 1.4.4 writes the extension of the output in lower case.
-- The commands of StepUp Report raise a `PathError` for a path with the wrong extension,
-  with the same message as the API functions,
-  which names the argument and the allowed extensions.
-  The same applies to the functions that these commands call in their modules,
-  e.g. `raster_png()` in `stepup.report.raster_pdf`.
-  Before, they raised a plain `ValueError`, of which `PathError` is a subclass,
+- **Breaking:** The command line of every command of StepUp Report resembles its API function.
+  The positional arguments are named after what they are, e.g. `sr-nup-pdf pdf dest`,
+  and the output is given by `dest`, which has the same meaning as in the API function.
+  It is optional where the API function has a default,
+  and it is a directory when it ends with a slash.
+  An explicit output file works as before.
+  Apart from the names in `--help`, this changes the following command lines:
+
+    - `sr-bibsane bib [dest]` replaces the option `--out`,
+      and cleans up the BibTeX file in place when `dest` is omitted.
+    - `sr-compile-tectonic tex [dest]` replaces the option `--outdir`.
+    - `sr-compile-typst typ [dest]` replaces the option `--out`.
+    - `sr-convert-inkscape`, `sr-convert-markdown`, `sr-convert-weasyprint`,
+      `sr-flatten-latex` and `sr-unplot` derive the output from their input when `dest` is omitted.
+    - The extra arguments for Inkscape, Tectonic and Typst are given
+      with the options `--inkscape-args`, `--tectonic-args` and `--typst-args`,
+      instead of after `--`.
+      Their value is split like a shell command, as are the variables that give their defaults,
+      and a value that starts with a dash must be written as `--typst-args=-X`.
+      An empty value adds no extra arguments,
+      while an omitted option falls back to the variable.
+
+  The commands of `sanitize_bibtex()` and `compile_tectonic()` with a `dest`,
+  of `compile_typst()` with an output other than `{stem}.pdf`,
+  and of `compile_tectonic()`, `compile_typst()` and `convert_inkscape()` with extra arguments
+  change accordingly, so these steps run again once.
+- The commands of StepUp Report report an invalid argument as a usage error, without a traceback,
+  e.g. a path with the wrong extension,
+  with the same message as the API functions, which names the argument and the allowed extensions.
+  A destination without a trailing slash that is an existing directory is reported as well,
+  with a suggestion to add the slash.
+  Before, they raised a plain `ValueError` with a traceback,
   except that `sr-bibsane` printed a message and returned exit code 2
   for an `--aux` file without the extension `.aux`.
   `sr-bibsane` now checks this before it reads the BibTeX file.
+  The functions that these commands call in their modules raise a `PathError` instead,
+  e.g. `raster_png()` in `stepup.report.raster_pdf`.
+- The `--help` of the commands uses `PATH` as the placeholder of an option with a path,
+  and gives the defaults from the variables of `--resolution` and `--quality` of `sr-raster-pdf`
+  and of `--keep-deps` of `sr-compile-tectonic`.
 - The API functions raise a `PathError` for an invalid path argument
   and a `StepUpError` for their other invalid arguments,
   instead of a `ValueError`.
@@ -56,9 +87,9 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 
 ### Fixed
 
-- `compile_typst()` passes `--out` to `sr-compile-typst` for every output
+- `compile_typst()` passes the output to `sr-compile-typst` for every output
   other than the default `{stem}.pdf`.
-  Before, it omitted `--out` when the output had the same stem as the source,
+  Before, it omitted the output when it had the same stem as the source,
   e.g. `compile_typst("paper.typ", "paper.svg")`,
   so that the step wrote `paper.pdf` instead of the output it declared.
 - All API functions substitute the environment variables in their path arguments

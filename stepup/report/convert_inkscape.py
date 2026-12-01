@@ -10,10 +10,10 @@ from collections.abc import Iterator, Sequence
 from defusedxml import ElementTree
 
 from stepup.core.api import amend, getenv
+from stepup.core.exceptions import PathError
 from stepup.core.extapi import filter_dependencies, run_subprocess
-from stepup.core.path import Path, check_suffix, lower_suffix
+from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
-from .argparse_compat import parse_passthrough_args
 from .step_info import write_step_info
 
 __all__ = ("main",)
@@ -23,15 +23,13 @@ def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
 
-    path_out = Path(args.path_out)
-    suffix = check_suffix(path_out, (".pdf", ".png"), "path_out")
+    path_out = args.path_out
+    suffix = lower_suffix(path_out)
     if args.inkscape is None:
         args.inkscape = getenv("STEPUP_REPORT_INKSCAPE", "inkscape")
-    if len(args.inkscape_args) == 0:
-        args.inkscape_args = shlex.split(
-            getenv(f"STEPUP_REPORT_INKSCAPE_{suffix[1:].upper()}_ARGS", "")
-        )
-    inp_paths = filter_dependencies(search_svg_deps(args.path_svg))
+    if args.inkscape_args is None:
+        args.inkscape_args = getenv(f"STEPUP_REPORT_INKSCAPE_{suffix[1:].upper()}_ARGS", "")
+    inp_paths = filter_dependencies(search_svg_deps(args.svg))
     amend(inp=inp_paths)
     # SELF_CALL=x works around an Inkscape bug that was observed up to Inkscape 1.4.4,
     # when multiple Inkscape processes are running in parallel.
@@ -44,8 +42,8 @@ def main(argv: Sequence[str] | None = None):
     args = [
         "SELF_CALL=x",
         args.inkscape,
-        args.path_svg,
-        *args.inkscape_args,
+        args.svg,
+        *shlex.split(args.inkscape_args),
         f"--export-filename={path_export}",
         f"--export-type={suffix[1:]}",
     ]
@@ -57,34 +55,58 @@ def main(argv: Sequence[str] | None = None):
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments.
+
+    Returns
+    -------
+    args
+        The arguments, with the output file derived from `dest` in `path_out`.
+    """
     parser = argparse.ArgumentParser(
         prog="sr-convert-inkscape",
         description="Convert an SVG to PDF or PNG, with dependency tracking.",
     )
-    parser.add_argument("path_svg", help="The input SVG file.")
-    parser.add_argument("path_out", help="The output PDF or PNG file.")
+    parser.add_argument("svg", type=Path, help="The input SVG file.")
     parser.add_argument(
-        "inkscape_args",
-        nargs="*",
-        help="Additional arguments to be passed to inkscape. "
-        "E.g. -T (for text to path conversion). "
-        "Depending on the output extension, "
-        "the default is `${STEPUP_REPORT_INKSCAPE_PDF_ARGS}` or "
-        "`${STEPUP_REPORT_INKSCAPE_PNG_ARGS}`, if the environment variable is defined.",
+        "dest",
+        nargs="?",
+        type=to_slash,
+        help="Output destination: omitted, a directory (with a trailing slash) or a file. "
+        "When omitted, the output is written next to the SVG file, with the extension .pdf. "
+        "In a directory, the output has the name of the SVG file, with the extension .pdf. "
+        "A file must have the extension .pdf or .png, which selects the output format.",
     )
     parser.add_argument(
         "--inkscape",
-        help="The inkscape executable to use. "
-        "Defaults to `${STEPUP_REPORT_INKSCAPE}` variable "
-        "or `inkscape` if the variable is unset.",
+        help="The Inkscape executable. "
+        "The default is ${STEPUP_REPORT_INKSCAPE} or inkscape if the variable is not set.",
     )
     parser.add_argument(
         "--step-info",
+        metavar="PATH",
+        type=Path,
         help="Write a step info file with the dependencies of the step, "
         "including the images in the SVG file, useful for archiving.",
     )
-    return parse_passthrough_args(parser, argv)
+    parser.add_argument(
+        "--inkscape-args",
+        metavar="ARGS",
+        help="Additional arguments for Inkscape, split like a shell command, "
+        "e.g. --inkscape-args=-T to convert text to paths. "
+        "A value that starts with a dash must be given as --inkscape-args=ARGS. "
+        "Depending on the output extension, "
+        "the default is ${STEPUP_REPORT_INKSCAPE_PDF_ARGS} or ${STEPUP_REPORT_INKSCAPE_PNG_ARGS}, "
+        "if the variable is defined.",
+    )
+    args = parser.parse_args(argv)
+    try:
+        check_suffix(args.svg, ".svg", "svg")
+        args.path_out = make_path_out(
+            args.svg, args.dest, ".pdf", [".png"], reject_existing_dir=True
+        )
+    except PathError as exc:
+        parser.error(str(exc))
+    return args
 
 
 def search_svg_deps(src: str) -> list[str]:

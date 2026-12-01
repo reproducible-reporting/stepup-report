@@ -8,6 +8,7 @@ import sys
 from collections.abc import Sequence
 
 from stepup.core.api import amend, get_amended_info, getenv
+from stepup.core.exceptions import PathError
 from stepup.core.extapi import filter_dependencies, run_subprocess
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, check_suffix
@@ -24,9 +25,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Main program."""
     args = parse_args(argv)
 
-    workdir, fn_tex = args.path_tex.splitpath()
+    workdir, fn_tex = args.tex.splitpath()
     workdir = workdir.normpath()
-    check_suffix(args.path_tex, ".tex", "path_tex")
     # LaTeX runs in `workdir`, where it only needs `stem`.
     # Paths in this process are relative to the current directory and use `path_stem`.
     stem = fn_tex[:-4]
@@ -44,7 +44,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     for ext in exts_to_remove:
         Path(f"{path_stem}.{ext}").remove_p()
 
-    inp, bib, out, vol = scan_latex_deps(args.path_tex, do_amend=False)
+    inp, bib, out, vol = scan_latex_deps(args.tex, do_amend=False)
 
     if args.latex is None:
         args.latex = getenv("STEPUP_REPORT_LATEX", "pdflatex")
@@ -115,7 +115,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     skip = {
         *amended.inp,
         *amended.out,
-        args.path_tex.normpath(),
+        args.tex.normpath(),
         path_aux,
         Path(f"{path_stem}.pdf"),
     }
@@ -144,12 +144,12 @@ def main(argv: Sequence[str] | None = None) -> None:
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments."""
     parser = argparse.ArgumentParser(
         prog="sr-compile-latex",
         description="Compile a LaTeX document and extract input and output info.",
     )
-    parser.add_argument("path_tex", type=Path, help="The main LaTeX source file.")
+    parser.add_argument("tex", type=Path, help="The main LaTeX source file.")
     parser.add_argument(
         "-m",
         "--maxrep",
@@ -176,11 +176,17 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--step-info",
+        metavar="PATH",
         type=Path,
         help="Write a step info file with the inputs and outputs of the step, "
         "except for the fls file, useful for archiving.",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    try:
+        check_suffix(args.tex, ".tex", "tex")
+    except PathError as exc:
+        parser.error(str(exc))
+    return args
 
 
 if __name__ == "__main__":

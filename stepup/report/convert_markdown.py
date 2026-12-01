@@ -12,7 +12,8 @@ from mdit_py_plugins.anchors import anchors_plugin
 from mdit_py_plugins.front_matter import front_matter_plugin
 
 from stepup.core.api import amend, getenv
-from stepup.core.path import Path, check_suffix
+from stepup.core.exceptions import PathError
+from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 from stepup.core.render_jinja import render_jinja_str
 
 __all__ = ("convert_markdown", "main")
@@ -21,33 +22,55 @@ __all__ = ("convert_markdown", "main")
 def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
-    check_suffix(args.markdown, ".md", "markdown")
     if len(args.css) == 0:
         args.css = getenv("STEPUP_REPORT_MARKDOWN_CSS", multi=True, back=True)
     with (
         open(args.markdown, encoding="utf-8") as fm,
-        open(args.html, "w", encoding="utf-8", newline="\n") as fh,
+        open(args.path_out, "w", encoding="utf-8", newline="\n") as fh,
     ):
-        fh.write(convert_markdown(fm.read(), args.css, args.html.parent))
+        fh.write(convert_markdown(fm.read(), args.css, args.path_out.parent))
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments.
+
+    Returns
+    -------
+    args
+        The arguments, with the output file derived from `dest` in `path_out`.
+    """
     parser = argparse.ArgumentParser(
-        prog="sr-convert-markdown", description="Convert Markdown to HTML"
+        prog="sr-convert-markdown", description="Convert Markdown to HTML."
     )
-    parser.add_argument("markdown", type=Path, help="A Markdown file with extension `.md`")
-    parser.add_argument("html", type=Path, help="A HTML output filename")
+    parser.add_argument("markdown", type=Path, help="A Markdown file with the extension .md.")
+    parser.add_argument(
+        "dest",
+        nargs="?",
+        type=to_slash,
+        help="Output destination: omitted, a directory (with a trailing slash) or a file. "
+        "When omitted, the output is written next to the Markdown file, "
+        "with the extension .html. "
+        "In a directory, the output has the name of the Markdown file, "
+        "with the extension .html. "
+        "A file must have the extension .html.",
+    )
     parser.add_argument(
         "--css",
         type=Path,
         nargs="+",
+        metavar="PATH",
         default=(),
         help="Local CSS files to link to in the HTML header. "
         "The default value is ${STEPUP_REPORT_MARKDOWN_CSS} (if defined) "
         "and it is interpreted as a list separated by `:`, or by `;` on Windows.",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    try:
+        check_suffix(args.markdown, ".md", "markdown")
+        args.path_out = make_path_out(args.markdown, args.dest, ".html", reject_existing_dir=True)
+    except PathError as exc:
+        parser.error(str(exc))
+    return args
 
 
 HTML_TEMPLATE = """\

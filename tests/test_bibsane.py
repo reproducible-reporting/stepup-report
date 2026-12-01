@@ -44,7 +44,7 @@ from stepup.report.bibsane import main as bibsane_main
     ],
 )
 def test_example(name):
-    args = ["input.bib", "--out", "current.bib"]
+    args = ["input.bib", "current.bib"]
     with contextlib.chdir(f"tests/bibsane/{name}"):
         path_config = Path("bibsane.yaml")
         if path_config.exists():

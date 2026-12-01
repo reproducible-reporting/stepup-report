@@ -14,14 +14,14 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:belgium.typ
-             product   step:sr-compile-typst --resolution=30 belgium.typ --out=flag.png
+             product   step:sr-compile-typst --resolution=30 belgium.typ flag.png
 
 file:belgium.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst --resolution=30 belgium.typ --out=flag.png
+                sink   step:sr-compile-typst --resolution=30 belgium.typ flag.png
 
-step:sr-compile-typst --resolution=30 belgium.typ --out=flag.png
+step:sr-compile-typst --resolution=30 belgium.typ flag.png
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -35,5 +35,5 @@ step:sr-compile-typst --resolution=30 belgium.typ --out=flag.png
 
 file:flag.png
                state = BUILT
-             creator   step:sr-compile-typst --resolution=30 belgium.typ --out=flag.png
-              source   step:sr-compile-typst --resolution=30 belgium.typ --out=flag.png
+             creator   step:sr-compile-typst --resolution=30 belgium.typ flag.png
+              source   step:sr-compile-typst --resolution=30 belgium.typ flag.png

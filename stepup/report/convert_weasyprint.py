@@ -10,8 +10,9 @@ from collections.abc import Iterator, Sequence
 from defusedxml import ElementTree
 
 from stepup.core.api import amend, getenv
+from stepup.core.exceptions import PathError
 from stepup.core.extapi import run_subprocess
-from stepup.core.path import Path, check_suffix, lower_suffix
+from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
 from .step_info import write_step_info
 
@@ -21,37 +22,57 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
-    check_suffix(args.path_pdf, ".pdf", "path_pdf")
     if args.weasyprint is None:
         args.weasyprint = getenv("STEPUP_REPORT_WEASYPRINT", "weasyprint")
-    inp_paths = search_html_deps(args.path_html)
+    inp_paths = search_html_deps(args.html)
     amend(inp=inp_paths)
-    popenargs = [args.weasyprint, args.path_html, args.path_pdf]
+    popenargs = [args.weasyprint, args.html, args.path_out]
     run_subprocess(shlex.join(popenargs))
     if args.step_info is not None:
         write_step_info(args.step_info)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments.
+
+    Returns
+    -------
+    args
+        The arguments, with the output file derived from `dest` in `path_out`.
+    """
     parser = argparse.ArgumentParser(
         prog="sr-convert-weasyprint",
-        description="Convert a HTML to PDF, with dependency tracking.",
+        description="Convert an HTML file to PDF, with dependency tracking.",
     )
-    parser.add_argument("path_html", help="The input HTML file.")
-    parser.add_argument("path_pdf", help="The output PDF file.")
+    parser.add_argument("html", type=Path, help="The input HTML file.")
+    parser.add_argument(
+        "dest",
+        nargs="?",
+        type=to_slash,
+        help="Output destination: omitted, a directory (with a trailing slash) or a file. "
+        "When omitted, the PDF is written next to the HTML file. "
+        "In a directory, the PDF has the name of the HTML file, with the extension .pdf. "
+        "A file must have the extension .pdf.",
+    )
     parser.add_argument(
         "--weasyprint",
-        help="The weasyprint executable to use. "
-        "Defaults to `${STEPUP_REPORT_WEASYPRINT}` variable "
-        "or `weasyprint` if the variable is unset.",
+        help="The WeasyPrint executable. "
+        "The default is ${STEPUP_REPORT_WEASYPRINT} or weasyprint if the variable is not set.",
     )
     parser.add_argument(
         "--step-info",
+        metavar="PATH",
+        type=Path,
         help="Write a step info file with the dependencies of the step, "
         "including the images and style sheets of the HTML file, useful for archiving.",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    try:
+        check_suffix(args.html, ".html", "html")
+        args.path_out = make_path_out(args.html, args.dest, ".pdf", reject_existing_dir=True)
+    except PathError as exc:
+        parser.error(str(exc))
+    return args
 
 
 def search_html_deps(src: str) -> list[str]:

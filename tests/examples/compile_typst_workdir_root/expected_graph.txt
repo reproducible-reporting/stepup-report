@@ -14,14 +14,14 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:sub/document.typ
-             product   step:sr-compile-typst ../sub/document.typ --out=../sub/out.pdf  # wd=sub
+             product   step:sr-compile-typst ../sub/document.typ ../sub/out.pdf  # wd=sub
 
 file:sub/document.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst ../sub/document.typ --out=../sub/out.pdf  # wd=sub
+                sink   step:sr-compile-typst ../sub/document.typ ../sub/out.pdf  # wd=sub
 
-step:sr-compile-typst ../sub/document.typ --out=../sub/out.pdf  # wd=sub
+step:sr-compile-typst ../sub/document.typ ../sub/out.pdf  # wd=sub
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -35,5 +35,5 @@ step:sr-compile-typst ../sub/document.typ --out=../sub/out.pdf  # wd=sub
 
 file:sub/out.pdf
                state = BUILT
-             creator   step:sr-compile-typst ../sub/document.typ --out=../sub/out.pdf  # wd=sub
-              source   step:sr-compile-typst ../sub/document.typ --out=../sub/out.pdf  # wd=sub
+             creator   step:sr-compile-typst ../sub/document.typ ../sub/out.pdf  # wd=sub
+              source   step:sr-compile-typst ../sub/document.typ ../sub/out.pdf  # wd=sub

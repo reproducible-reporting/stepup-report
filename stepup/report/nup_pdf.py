@@ -9,7 +9,8 @@ from collections.abc import Sequence
 import pymupdf
 
 from stepup.core.api import getenv
-from stepup.core.path import check_suffix
+from stepup.core.exceptions import PathError
+from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
 __all__ = ("main", "nup_pdf")
 
@@ -25,16 +26,28 @@ def main(argv: Sequence[str] | None = None):
         args.margin = float(getenv("STEPUP_REPORT_NUP_MARGIN", "10.0"))
     if args.page_format is None:
         args.page_format = getenv("STEPUP_REPORT_NUP_PAGE_FORMAT", "A4-L")
-    nup_pdf(args.path_src, args.path_dst, args.nrow, args.ncol, args.margin, args.page_format)
+    nup_pdf(args.pdf, args.path_out, args.nrow, args.ncol, args.margin, args.page_format)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments.
+
+    Returns
+    -------
+    args
+        The arguments, with the output file derived from `dest` in `path_out`.
+    """
     parser = argparse.ArgumentParser(
         prog="sr-nup-pdf", description="Put multiple pages per sheet using a fixed layout."
     )
-    parser.add_argument("path_src", help="The source pdf whose pages are combined.")
-    parser.add_argument("path_dst", help="The output pdf.")
+    parser.add_argument("pdf", type=Path, help="The PDF file whose pages are combined.")
+    parser.add_argument(
+        "dest",
+        type=to_slash,
+        help="Output destination: a directory (with a trailing slash) or a file. "
+        "In a directory, the output has the name of the input PDF. "
+        "A file must have the extension .pdf.",
+    )
     parser.add_argument(
         "-r",
         "--nrow",
@@ -62,7 +75,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="The output page format. "
         "The default is ${STEPUP_REPORT_NUP_PAGE_FORMAT} or A4-L if the variable is not set.",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    try:
+        check_suffix(args.pdf, ".pdf", "pdf")
+        args.path_out = make_path_out(args.pdf, args.dest, ".pdf", reject_existing_dir=True)
+    except PathError as exc:
+        parser.error(str(exc))
+    return args
 
 
 def nup_pdf(

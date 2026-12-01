@@ -16,37 +16,70 @@ skip_pymupdf = pytest.mark.skipif(
 )
 
 
+def wrong_input(name: str) -> str:
+    """The start of the message of `check_suffix()` for the argument `name`."""
+    return f"`{name}` must have the extension "
+
+
+def wrong_output(path: str) -> str:
+    """The start of the message of `make_path_out()` for an output file `path`."""
+    return f"The output path '{path}' has the wrong extension."
+
+
 @pytest.mark.parametrize(
-    ("module", "argv", "name"),
+    ("module", "argv", "message"),
     [
         pytest.param(
             "add_notes_pdf",
             ["doc.pdf", "notes.txt", "out.pdf"],
-            "path_notes",
+            wrong_input("notes"),
             marks=skip_pymupdf,
         ),
-        pytest.param("bibsane", ["refs.bib", "--aux=paper.log"], "--aux"),
-        pytest.param("cat_pdf", ["a.pdf", "b.txt", "out.pdf"], "paths_src", marks=skip_pymupdf),
-        pytest.param("cat_pdf", ["a.pdf", "out.txt"], "path_dst", marks=skip_pymupdf),
-        pytest.param("compile_latex", ["paper.typ"], "path_tex"),
-        pytest.param("compile_tectonic", ["paper.typ"], "path_tex"),
-        pytest.param("compile_typst", ["paper.tex"], "path_typ"),
-        pytest.param("compile_typst", ["paper.typ", "--out=paper.jpg"], "--out"),
-        pytest.param("convert_inkscape", ["fig.svg", "fig.jpg"], "path_out"),
-        pytest.param("convert_markdown", ["doc.txt", "doc.html"], "markdown"),
-        pytest.param("convert_weasyprint", ["doc.html", "doc.ps"], "path_pdf"),
-        pytest.param("nup_pdf", ["doc.pdf", "out.png"], "path_dst", marks=skip_pymupdf),
-        pytest.param("raster_pdf", ["doc.pdf", "out.jpg"], "path_out", marks=skip_pymupdf),
-        pytest.param("raster_pdf", ["doc.txt", "out.pdf"], "path_inp", marks=skip_pymupdf),
-        pytest.param("raster_pdf", ["doc.txt", "out.png"], "path_inp", marks=skip_pymupdf),
+        pytest.param("bibsane", ["refs.txt"], wrong_input("bib")),
+        pytest.param("bibsane", ["refs.bib", "--aux=paper.log"], wrong_input("--aux")),
+        pytest.param("bibsane", ["refs.bib", "clean.txt"], wrong_output("clean.txt")),
+        pytest.param(
+            "cat_pdf", ["a.pdf", "b.txt", "out.pdf"], wrong_input("pdfs"), marks=skip_pymupdf
+        ),
+        pytest.param("cat_pdf", ["a.pdf", "out.txt"], wrong_input("dest"), marks=skip_pymupdf),
+        pytest.param("check_hrefs", ["doc.txt"], wrong_input("src"), marks=skip_pymupdf),
+        pytest.param("compile_latex", ["paper.typ"], wrong_input("tex")),
+        pytest.param("compile_tectonic", ["paper.typ"], wrong_input("tex")),
+        pytest.param("compile_typst", ["paper.tex"], wrong_input("typ")),
+        pytest.param("compile_typst", ["paper.typ", "paper.jpg"], wrong_output("paper.jpg")),
+        pytest.param("convert_inkscape", ["fig.png"], wrong_input("svg")),
+        pytest.param("convert_inkscape", ["fig.svg", "fig.jpg"], wrong_output("fig.jpg")),
+        pytest.param("convert_markdown", ["doc.txt", "doc.html"], wrong_input("markdown")),
+        pytest.param("convert_weasyprint", ["doc.htm"], wrong_input("html")),
+        pytest.param("convert_weasyprint", ["doc.html", "doc.ps"], wrong_output("doc.ps")),
+        pytest.param("flatten_latex", ["doc.txt"], wrong_input("tex")),
+        pytest.param(
+            "nup_pdf", ["doc.pdf", "out.png"], wrong_output("out.png"), marks=skip_pymupdf
+        ),
+        pytest.param(
+            "raster_pdf", ["doc.pdf", "out.jpg"], wrong_output("out.jpg"), marks=skip_pymupdf
+        ),
+        pytest.param("raster_pdf", ["doc.txt", "out.pdf"], wrong_input("pdf"), marks=skip_pymupdf),
+        pytest.param("raster_pdf", ["doc.txt", "out.png"], wrong_input("pdf"), marks=skip_pymupdf),
+        pytest.param("unplot", ["plot.png"], wrong_input("svg")),
+        pytest.param("unplot", ["plot.svg", "plot.csv"], wrong_output("plot.csv")),
     ],
 )
-def test_main_path_error(monkeypatch, path_tmp: Path, module: str, argv: list[str], name: str):
-    """A wrong extension raises a `PathError` that names the argument, before any file is read."""
+def test_main_path_error(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
+    path_tmp: Path,
+    module: str,
+    argv: list[str],
+    message: str,
+):
+    """A wrong extension is a usage error that names the argument, before any file is read."""
     monkeypatch.chdir(path_tmp)
     main = importlib.import_module(f"stepup.report.{module}").main
-    with pytest.raises(PathError, match=f"^`{name}` must have the extension "):
+    with pytest.raises(SystemExit) as excinfo:
         main(argv)
+    assert excinfo.value.code == 2
+    assert f"error: {message}" in capsys.readouterr().err
 
 
 @skip_pymupdf

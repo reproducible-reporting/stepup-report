@@ -18,10 +18,10 @@ from collections.abc import Sequence
 
 from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean
+from stepup.core.exceptions import PathError
 from stepup.core.extapi import filter_dependencies, run_subprocess
-from stepup.core.path import Path, check_suffix
+from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
-from .argparse_compat import parse_passthrough_args
 from .step_info import write_step_info
 
 __all__ = ("main",)
@@ -31,19 +31,14 @@ def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
 
-    check_suffix(args.path_typ, ".typ", "path_typ")
-    # Without `--out`, the output is a PDF.
-    suffix = ".pdf"
-    if args.path_out is not None:
-        suffix = check_suffix(args.path_out, (".pdf", ".png", ".svg", ".html"), "--out")
+    suffix = lower_suffix(args.path_out)
 
     if args.typst is None:
         args.typst = getenv("STEPUP_REPORT_TYPST", "typst")
-    typst_args = [args.typst, "compile", args.path_typ]
-    if args.path_out is not None:
+    typst_args = [args.typst, "compile", args.typ]
+    # Without an output argument, Typst derives the same output file from the source.
+    if args.dest is not None:
         typst_args.append(args.path_out)
-    else:
-        args.path_out = Path(args.path_typ[:-4] + ".pdf")
     if suffix == ".png":
         if args.resolution is None:
             args.resolution = int(getenv("STEPUP_REPORT_TYPST_RESOLUTION", "144"))
@@ -53,9 +48,9 @@ def main(argv: Sequence[str] | None = None):
     for keyval in args.sysinp:
         typst_args.append("--input")
         typst_args.append(keyval)
-    if len(args.typst_args) == 0:
-        args.typst_args = shlex.split(getenv("STEPUP_REPORT_TYPST_ARGS", ""))
-    typst_args.extend(args.typst_args)
+    if args.typst_args is None:
+        args.typst_args = getenv("STEPUP_REPORT_TYPST_ARGS", "")
+    typst_args.extend(shlex.split(args.typst_args))
 
     do_amend_deps = False
     if args.keep_deps is None:
@@ -66,7 +61,7 @@ def main(argv: Sequence[str] | None = None):
     with contextlib.ExitStack() as stack:
         if args.keep_deps:
             # Remove any existing make-deps output from a previous run.
-            path_deps = args.path_typ.with_suffix(".deps.json")
+            path_deps = args.typ.with_suffix(".deps.json")
             path_deps.remove_p()
             if do_amend_deps:
                 amend(out=path_deps)
@@ -104,14 +99,28 @@ def main(argv: Sequence[str] | None = None):
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments.
+
+    Returns
+    -------
+    args
+        The arguments, with the output file derived from `dest` in `path_out`.
+    """
     parser = argparse.ArgumentParser(
         prog="sr-compile-typst",
         description="Compile a Typst document and extract input and output info.",
     )
-    parser.add_argument("path_typ", type=Path, help="The main typst source file.")
+    parser.add_argument("typ", type=Path, help="The main Typst source file.")
     parser.add_argument(
-        "--out", dest="path_out", type=Path, help="The PDF/PNG/SVG output argument."
+        "dest",
+        nargs="?",
+        type=to_slash,
+        help="Output destination: omitted, a directory (with a trailing slash) or a file. "
+        "When omitted, the output is written next to the Typst source, with the extension .pdf. "
+        "In a directory, the output has the name of the Typst source, with the extension .pdf. "
+        "A file must have the extension .pdf, .svg, .png or .html, "
+        "which selects the output format. "
+        "The name of an SVG or PNG file may contain the page placeholders {p}, {0p} and {t}.",
     )
     parser.add_argument(
         "--resolution",
@@ -135,6 +144,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--step-info",
+        metavar="PATH",
         type=Path,
         help="Write a step info file with the dependencies of the step, "
         "except for a kept dependency file, useful for archiving.",
@@ -142,17 +152,27 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--sysinp",
         nargs="+",
-        help="These key=value inputs to be passed to typst with `--input key=val."
-        "Multiple key=value pairs are allowed after a single --sysinp.",
+        metavar="KEY=VALUE",
+        help="Inputs that are passed to Typst with --input KEY=VALUE. "
+        "Multiple pairs are allowed after a single --sysinp.",
         default=(),
     )
     parser.add_argument(
-        "typst_args",
-        nargs="*",
-        help="Additional arguments to be passed to typst. "
-        "The defaults is `${STEPUP_REPORT_TYPST_ARGS}`, if the environment variable is defined.",
+        "--typst-args",
+        metavar="ARGS",
+        help="Additional arguments for Typst, split like a shell command. "
+        "A value that starts with a dash must be given as --typst-args=ARGS. "
+        "The default is ${STEPUP_REPORT_TYPST_ARGS}, if the variable is defined.",
     )
-    return parse_passthrough_args(parser, argv)
+    args = parser.parse_args(argv)
+    try:
+        check_suffix(args.typ, ".typ", "typ")
+        args.path_out = make_path_out(
+            args.typ, args.dest, ".pdf", [".svg", ".png", ".html"], reject_existing_dir=True
+        )
+    except PathError as exc:
+        parser.error(str(exc))
+    return args
 
 
 if __name__ == "__main__":

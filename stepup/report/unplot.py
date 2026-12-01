@@ -14,7 +14,8 @@ from defusedxml.ElementTree import iterparse
 from numpy.typing import NDArray
 from svg.path import parse_path
 
-from stepup.core.path import Path
+from stepup.core.exceptions import PathError
+from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
 __all__ = ("main",)
 
@@ -22,26 +23,49 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
-    axes, px_curves = load_pixel_data_svg(args.inp)
+    axes, px_curves = load_pixel_data_svg(args.svg)
     data = {
         "units": {axis.label: axis.units for axis in axes},
         "curves": {
             label: transform_pixel_data(axes, px_curve) for label, px_curve in px_curves.items()
         },
     }
-    with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
+    with open(args.path_out, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(data, fh, indent=2)
         fh.write("\n")
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments.
+
+    Returns
+    -------
+    args
+        The arguments, with the output file derived from `dest` in `path_out`.
+    """
     parser = argparse.ArgumentParser(
         prog="sr-unplot", description="Extract data points from bitmap plots."
     )
-    parser.add_argument("inp", type=Path, help="SVG file with paths drawn on top of the image")
-    parser.add_argument("out", type=Path, help="Output JSON file with extracted data points")
-    return parser.parse_args(argv)
+    parser.add_argument(
+        "svg", type=Path, help="The SVG file with paths drawn on top of the bitmap plot."
+    )
+    parser.add_argument(
+        "dest",
+        nargs="?",
+        type=to_slash,
+        help="Output destination for the JSON file with the extracted data points: "
+        "omitted, a directory (with a trailing slash) or a file. "
+        "When omitted, the output is written next to the SVG file, with the extension .json. "
+        "In a directory, the output has the name of the SVG file, with the extension .json. "
+        "A file must have the extension .json.",
+    )
+    args = parser.parse_args(argv)
+    try:
+        check_suffix(args.svg, ".svg", "svg")
+        args.path_out = make_path_out(args.svg, args.dest, ".json", reject_existing_dir=True)
+    except PathError as exc:
+        parser.error(str(exc))
+    return args
 
 
 @attrs.define

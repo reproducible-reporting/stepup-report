@@ -17,8 +17,9 @@ import yaml
 from pyiso4.ltwa import Abbreviate, Pattern
 from pyiso4.prefix_tree import PrefixTree
 
+from stepup.core.exceptions import PathError
 from stepup.core.hash import compute_file_digest
-from stepup.core.path import Path, check_suffix
+from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
 from .bibparser import format_bib, parse_bib
 
@@ -123,8 +124,6 @@ RETURN_CODE_BROKEN = 2
 def main(argv: Sequence[str] | None = None) -> int:
     """Main program."""
     args = parse_args(argv)
-    if args.aux is not None:
-        check_suffix(args.aux, ".aux", "--aux")
 
     print("📂 Load", args.bib)
     with open(args.bib, encoding="utf-8") as f:
@@ -215,34 +214,62 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("🔨 Sort by Year + Author + Title")
         sort_entries(entries)
 
-    fn_out = args.bib if args.out is None else args.out
+    fn_out = args.bib if args.path_out is None else args.path_out
     retcode = write_output(entries, fn_out, retcode)
-    if args.out is not None and retcode == RETURN_CODE_CHANGED:
+    if args.path_out is not None and retcode == RETURN_CODE_CHANGED:
         retcode = RETURN_CODE_SUCCESS
     return retcode
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments.
+
+    Returns
+    -------
+    args
+        The arguments, with the output file derived from `dest` in `path_out`,
+        which is `None` when the BibTeX file is cleaned up in place,
+        and with the loaded configuration in `config`.
+    """
     parser = argparse.ArgumentParser(
         prog="sr-bibsane",
         description="Sanitize and clean up a BibTeX file.",
     )
-    parser.add_argument("bib", help="The BibTeX file to check and clean up.")
+    parser.add_argument("bib", type=Path, help="The BibTeX file to check and clean up.")
+    parser.add_argument(
+        "dest",
+        nargs="?",
+        type=to_slash,
+        help="Output destination: omitted, a directory (with a trailing slash) or a file. "
+        "When omitted, the BibTeX file is overwritten with the cleaned up version "
+        "(if any changes were needed), "
+        "which will cause StepUp to drain the scheduler so you can inspect the changes "
+        "and rebuild. "
+        "In a directory, the output has the name of the BibTeX file. "
+        "A file must have the extension .bib.",
+    )
     parser.add_argument(
         "-a",
         "--aux",
+        metavar="PATH",
+        type=Path,
         help="The LaTeX aux file of your document. If given, unused entries will be dropped.",
     )
-    parser.add_argument("-c", "--config", help="An optional configuration file")
     parser.add_argument(
-        "--out",
-        help="Output path for the cleaned up BibTeX file. "
-        "If not given, sr-bibsane will be overwrite the given file with the cleaned up version "
-        "(if any changes were needed). "
-        "This will cause StepUp to drain the scheduler so you can inspect the changes and rebuild.",
+        "-c", "--config", metavar="PATH", type=Path, help="An optional configuration file."
     )
     args = parser.parse_args(argv)
+    try:
+        check_suffix(args.bib, ".bib", "bib")
+        if args.aux is not None:
+            check_suffix(args.aux, ".aux", "--aux")
+        args.path_out = (
+            None
+            if args.dest is None
+            else make_path_out(args.bib, args.dest, ".bib", reject_existing_dir=True)
+        )
+    except PathError as exc:
+        parser.error(str(exc))
     args.config = BibsaneConfig.from_file(args.config)
     return args
 

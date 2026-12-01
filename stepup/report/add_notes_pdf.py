@@ -8,7 +8,8 @@ from collections.abc import Sequence
 
 import pymupdf
 
-from stepup.core.path import check_suffix
+from stepup.core.exceptions import PathError
+from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
 __all__ = ("add_notes_pdf", "main")
 
@@ -16,19 +17,38 @@ __all__ = ("add_notes_pdf", "main")
 def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
-    add_notes_pdf(args.path_src, args.path_notes, args.path_dst)
+    add_notes_pdf(args.pdf, args.notes, args.path_out)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments.
+
+    Returns
+    -------
+    args
+        The arguments, with the output file derived from `dest` in `path_out`.
+    """
     parser = argparse.ArgumentParser(
         prog="sr-add-notes-pdf",
         description="Add a notes page at every even page of a PDF file.",
     )
-    parser.add_argument("path_src", help="The source pdf to which notes should be added.")
-    parser.add_argument("path_notes", help="The pdf with the notes page(s).")
-    parser.add_argument("path_dst", help="The output pdf.")
-    return parser.parse_args(argv)
+    parser.add_argument("pdf", type=Path, help="The PDF file to which notes pages are added.")
+    parser.add_argument("notes", type=Path, help="A PDF file with the notes page(s).")
+    parser.add_argument(
+        "dest",
+        type=to_slash,
+        help="Output destination: a directory (with a trailing slash) or a file. "
+        "In a directory, the output has the name of the input PDF. "
+        "A file must have the extension .pdf.",
+    )
+    args = parser.parse_args(argv)
+    try:
+        check_suffix(args.pdf, ".pdf", "pdf")
+        check_suffix(args.notes, ".pdf", "notes")
+        args.path_out = make_path_out(args.pdf, args.dest, ".pdf", reject_existing_dir=True)
+    except PathError as exc:
+        parser.error(str(exc))
+    return args
 
 
 def add_notes_pdf(path_src: str, path_notes: str, path_dst: str):

@@ -12,7 +12,8 @@ from collections.abc import Sequence
 import pymupdf
 
 from stepup.core.api import amend, getenv
-from stepup.core.path import check_suffix
+from stepup.core.exceptions import PathError
+from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
 __all__ = ("main", "raster_pdf", "raster_png")
 
@@ -32,34 +33,67 @@ def main(argv: Sequence[str] | None = None):
     args = parse_args(argv)
     if args.resolution is None:
         args.resolution = int(getenv("STEPUP_REPORT_RASTER_RESOLUTION", "100"))
-    if check_suffix(args.path_out, (".pdf", ".png"), "path_out") == ".png":
-        if args.quality is not None:
-            raise ValueError("The JPEG quality cannot be used with PNG output.")
-        paths_png = raster_png(args.path_inp, args.path_out, args.resolution)
+    if args.suffix == ".png":
+        paths_png = raster_png(args.pdf, args.path_out, args.resolution)
         if any(placeholder in args.path_out for placeholder in PAGE_PLACEHOLDERS):
             amend(out=paths_png)
     else:
         if args.quality is None:
             args.quality = int(getenv("STEPUP_REPORT_RASTER_QUALITY", "50"))
-        raster_pdf(args.path_inp, args.path_out, args.resolution, args.quality)
+        raster_pdf(args.pdf, args.path_out, args.resolution, args.quality)
     return 0
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments.
+
+    Returns
+    -------
+    args
+        The arguments, with the output file derived from `dest` in `path_out`,
+        and its extension in lower case in `suffix`.
+    """
     parser = argparse.ArgumentParser(
         prog="sr-raster-pdf", description="Raster a PDF file, into a new PDF or PNG files."
     )
-    parser.add_argument("path_inp", help="The input PDF file.")
+    parser.add_argument("pdf", type=Path, help="The input PDF file.")
     parser.add_argument(
-        "path_out",
-        help="The output PDF or PNG file. "
+        "dest",
+        type=to_slash,
+        help="Output destination: a directory (with a trailing slash) or a file. "
+        "In a directory, the output is a PDF with the name of the input PDF. "
+        "A file must have the extension .pdf or .png, which selects the output format. "
         "The name of a PNG file may contain the page placeholders {p}, {0p} and {t}, "
         "and it must contain {p} or {0p} when the input has more than one page.",
     )
-    parser.add_argument("-r", "--resolution", type=int, help="Bitmap resolution")
-    parser.add_argument("-q", "--quality", type=int, help="JPEG quality, only for PDF output")
-    return parser.parse_args(argv)
+    parser.add_argument(
+        "-r",
+        "--resolution",
+        type=int,
+        help="The resolution of the bitmap in dots per inch. "
+        "The default is ${STEPUP_REPORT_RASTER_RESOLUTION} or 100 if the variable is not set.",
+    )
+    parser.add_argument(
+        "-q",
+        "--quality",
+        type=int,
+        help="The JPEG quality of the bitmap, only for PDF output. "
+        "The default is ${STEPUP_REPORT_RASTER_QUALITY} or 50 if the variable is not set.",
+    )
+    args = parser.parse_args(argv)
+    try:
+        check_suffix(args.pdf, ".pdf", "pdf")
+        args.path_out = make_path_out(
+            args.pdf, args.dest, ".pdf", [".png"], reject_existing_dir=True
+        )
+    except PathError as exc:
+        parser.error(str(exc))
+    args.suffix = lower_suffix(args.path_out)
+    if args.resolution is not None and args.resolution <= 0:
+        parser.error(f"--resolution must be strictly positive, got {args.resolution}")
+    if args.suffix == ".png" and args.quality is not None:
+        parser.error("--quality cannot be used with PNG output")
+    return args
 
 
 def raster_pdf(path_inp: str, path_out: str, resolution: int, quality: int):

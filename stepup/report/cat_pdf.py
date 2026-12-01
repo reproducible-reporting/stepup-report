@@ -8,7 +8,8 @@ from collections.abc import Sequence
 
 import pymupdf
 
-from stepup.core.path import check_suffix
+from stepup.core.exceptions import PathError
+from stepup.core.path import Path, check_suffix, to_slash
 
 __all__ = ("cat_pdf", "main")
 
@@ -16,16 +17,18 @@ __all__ = ("cat_pdf", "main")
 def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
-    cat_pdf(args.paths_src, args.path_dst, args.insert_blank)
+    cat_pdf(args.pdfs, args.dest, args.insert_blank)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments."""
     parser = argparse.ArgumentParser(
         prog="sr-cat-pdf", description="Concatenate PDFs, optionally inserting blank pages."
     )
-    parser.add_argument("paths_src", help="The source PDFs to concatenate.", nargs="+")
-    parser.add_argument("path_dst", help="The output PDF.")
+    parser.add_argument("pdfs", nargs="+", type=Path, help="The PDF files to concatenate.")
+    parser.add_argument(
+        "dest", type=to_slash, help="The output file, which must have the extension .pdf."
+    )
     parser.add_argument(
         "-i",
         "--insert-blank",
@@ -34,7 +37,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         default=False,
         action="store_true",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    try:
+        for path_pdf in args.pdfs:
+            check_suffix(path_pdf, ".pdf", "pdfs")
+        check_suffix(args.dest, ".pdf", "dest")
+    except PathError as exc:
+        parser.error(str(exc))
+    return args
 
 
 def cat_pdf(

@@ -2,8 +2,8 @@
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py
-   START │ sr-compile-tectonic --outdir=out/ --step-info=current_step_info.json sub/paper.tex
- SUCCESS │ sr-compile-tectonic --outdir=out/ --step-info=current_step_info.json sub/paper.tex
+   START │ sr-compile-tectonic --step-info=current_step_info.json sub/paper.tex out/
+ SUCCESS │ sr-compile-tectonic --step-info=current_step_info.json sub/paper.tex out/
 DIRECTOR │ Ran 2 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch

@@ -14,14 +14,14 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:lorem.typ
-             product   step:sr-compile-typst --keep-deps lorem.typ --out=lorem.html
+             product   step:sr-compile-typst --keep-deps lorem.typ lorem.html
 
 file:lorem.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst --keep-deps lorem.typ --out=lorem.html
+                sink   step:sr-compile-typst --keep-deps lorem.typ lorem.html
 
-step:sr-compile-typst --keep-deps lorem.typ --out=lorem.html
+step:sr-compile-typst --keep-deps lorem.typ lorem.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -36,10 +36,10 @@ step:sr-compile-typst --keep-deps lorem.typ --out=lorem.html
 
 file:lorem.deps.json
                state = BUILT
-             creator   step:sr-compile-typst --keep-deps lorem.typ --out=lorem.html
-              source   step:sr-compile-typst --keep-deps lorem.typ --out=lorem.html
+             creator   step:sr-compile-typst --keep-deps lorem.typ lorem.html
+              source   step:sr-compile-typst --keep-deps lorem.typ lorem.html
 
 file:lorem.html
                state = BUILT
-             creator   step:sr-compile-typst --keep-deps lorem.typ --out=lorem.html
-              source   step:sr-compile-typst --keep-deps lorem.typ --out=lorem.html
+             creator   step:sr-compile-typst --keep-deps lorem.typ lorem.html
+              source   step:sr-compile-typst --keep-deps lorem.typ lorem.html

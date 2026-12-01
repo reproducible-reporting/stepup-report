@@ -16,10 +16,10 @@ from collections.abc import Sequence
 
 from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean
+from stepup.core.exceptions import PathError
 from stepup.core.extapi import filter_dependencies, run_subprocess
-from stepup.core.path import Path, check_suffix
+from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
-from .argparse_compat import parse_passthrough_args
 from .step_info import write_step_info
 
 __all__ = ("main",)
@@ -37,9 +37,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Main program."""
     args = parse_args(argv)
 
-    workdir, fn_tex = args.path_tex.splitpath()
+    workdir, fn_tex = args.tex.splitpath()
     workdir = workdir.normpath()
-    check_suffix(args.path_tex, ".tex", "path_tex")
 
     # Get the Tectonic executable
     if args.tectonic is None:
@@ -47,13 +46,15 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     # Prepare the command to run Tectonic, which runs in `workdir`.
     tectonic_args = [args.tectonic, "-c", "minimal", fn_tex]
-    if args.outdir is not None:
+    if args.dest is not None:
+        outdir = Path(args.dest)
         # An absolute path is kept, because it may lie on another drive than `workdir` on Windows.
-        outdir = args.outdir if args.outdir.isabs() else args.outdir.relpath(workdir)
+        if not outdir.isabs():
+            outdir = outdir.relpath(workdir)
         tectonic_args.extend(["--outdir", outdir])
-    if len(args.tectonic_args) == 0:
-        args.tectonic_args = shlex.split(getenv("STEPUP_REPORT_TECTONIC_ARGS", ""))
-    tectonic_args.extend(args.tectonic_args)
+    if args.tectonic_args is None:
+        args.tectonic_args = getenv("STEPUP_REPORT_TECTONIC_ARGS", "")
+    tectonic_args.extend(shlex.split(args.tectonic_args))
 
     # Prepare keep_deps argument
     do_amend_deps = False
@@ -65,7 +66,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     with contextlib.ExitStack() as stack:
         if args.keep_deps:
             # Remove any existing make-deps output from a previous run.
-            path_dep = Path(args.path_tex.with_suffix(".dep")).normpath()
+            path_dep = Path(args.tex.with_suffix(".dep")).normpath()
             path_dep.remove_p()
             if do_amend_deps:
                 amend(out=path_dep)
@@ -128,12 +129,20 @@ def parse_makefile_rules(text: str) -> tuple[list[str], list[str]]:
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments."""
     parser = argparse.ArgumentParser(
         prog="sr-compile-tectonic",
         description="Compile a LaTeX document with Tectonic and deduce input and output info.",
     )
-    parser.add_argument("path_tex", type=Path, help="The main LaTeX source file.")
+    parser.add_argument("tex", type=Path, help="The main LaTeX source file.")
+    parser.add_argument(
+        "dest",
+        nargs="?",
+        type=to_slash,
+        help="Output destination: omitted or a directory (with a trailing slash). "
+        "When omitted, the PDF is written next to the LaTeX source. "
+        "In a directory, the PDF has the name of the LaTeX source, with the extension .pdf.",
+    )
     parser.add_argument(
         "-m",
         "--maxrep",
@@ -147,31 +156,37 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "The default is ${STEPUP_REPORT_TECTONIC} or tectonic if the variable is not defined.",
     )
     parser.add_argument(
-        "--outdir",
-        type=Path,
-        help="The directory in which to write the PDF. "
-        "The default is the directory of the LaTeX source.",
-    )
-    parser.add_argument(
         "--keep-deps",
         help="Keep the dependency file after the compilation. "
-        "The default is to use a temporary file, which is removed after it is processed.",
+        "The default is to use a temporary file, which is removed after it is processed. "
+        "Defaults to the boolean value of ${STEPUP_REPORT_TECTONIC_KEEP_DEPS}, "
+        "or False if the variable is not defined.",
         action=argparse.BooleanOptionalAction,
         default=None,
     )
     parser.add_argument(
         "--step-info",
+        metavar="PATH",
         type=Path,
         help="Write a step info file with the dependencies of the step, "
         "except for a kept dependency file, useful for archiving.",
     )
     parser.add_argument(
-        "tectonic_args",
-        nargs="*",
-        help="Additional arguments to be passed to tectonic. "
-        "The defaults is `${STEPUP_REPORT_TECTONIC_ARGS}`, if the environment variable is defined.",
+        "--tectonic-args",
+        metavar="ARGS",
+        help="Additional arguments for Tectonic, split like a shell command. "
+        "A value that starts with a dash must be given as --tectonic-args=ARGS. "
+        "The default is ${STEPUP_REPORT_TECTONIC_ARGS}, if the variable is defined.",
     )
-    return parse_passthrough_args(parser, argv)
+    args = parser.parse_args(argv)
+    try:
+        check_suffix(args.tex, ".tex", "tex")
+        make_path_out(args.tex, args.dest, ".pdf", reject_existing_dir=True)
+        if not (args.dest is None or args.dest.endswith("/")):
+            raise PathError(f"`dest` must be a directory ending with /, got {args.dest}.")
+    except PathError as exc:
+        parser.error(str(exc))
+    return args
 
 
 if __name__ == "__main__":

@@ -14,14 +14,14 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:sub/paper.tex
-             product   step:sr-compile-tectonic --outdir=out/ --step-info=current_step_info.json sub/paper.tex
+             product   step:sr-compile-tectonic --step-info=current_step_info.json sub/paper.tex out/
 
 file:sub/paper.tex
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-tectonic --outdir=out/ --step-info=current_step_info.json sub/paper.tex
+                sink   step:sr-compile-tectonic --step-info=current_step_info.json sub/paper.tex out/
 
-step:sr-compile-tectonic --outdir=out/ --step-info=current_step_info.json sub/paper.tex
+step:sr-compile-tectonic --step-info=current_step_info.json sub/paper.tex out/
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -37,10 +37,10 @@ step:sr-compile-tectonic --outdir=out/ --step-info=current_step_info.json sub/pa
 
 file:current_step_info.json
                state = BUILT
-             creator   step:sr-compile-tectonic --outdir=out/ --step-info=current_step_info.json sub/paper.tex
-              source   step:sr-compile-tectonic --outdir=out/ --step-info=current_step_info.json sub/paper.tex
+             creator   step:sr-compile-tectonic --step-info=current_step_info.json sub/paper.tex out/
+              source   step:sr-compile-tectonic --step-info=current_step_info.json sub/paper.tex out/
 
 file:out/paper.pdf
                state = BUILT
-             creator   step:sr-compile-tectonic --outdir=out/ --step-info=current_step_info.json sub/paper.tex
-              source   step:sr-compile-tectonic --outdir=out/ --step-info=current_step_info.json sub/paper.tex
+             creator   step:sr-compile-tectonic --step-info=current_step_info.json sub/paper.tex out/
+              source   step:sr-compile-tectonic --step-info=current_step_info.json sub/paper.tex out/
