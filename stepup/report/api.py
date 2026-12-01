@@ -20,6 +20,7 @@ from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import check_non_negative_float, check_positive_int
 from stepup.core.path import (
     StrPath,
+    check_dest_not_input,
     check_extension,
     coerce_paths,
     lower_extension,
@@ -29,7 +30,6 @@ from stepup.core.stepinfo import StepInfo
 
 from .arguments import (
     check_dest_dir,
-    check_dest_not_input,
     check_page_placeholders,
     format_sysinp,
     has_page_placeholder,
@@ -98,7 +98,7 @@ def add_notes_pdf(
     PathError
         When `path_pdf` or `path_notes` does not have the extension `.pdf`,
         when `dest` is a file without the extension `.pdf`,
-        or when the output is `path_pdf` itself.
+        or when the output is `path_pdf` or `path_notes`.
 
     Notes
     -----
@@ -114,6 +114,7 @@ def add_notes_pdf(
     check_extension(su_path_pdf, ".pdf", "path_pdf")
     check_extension(su_path_notes, ".pdf", "path_notes")
     path_out = make_path_out(su_path_pdf, su_dest, ".pdf")
+    check_dest_not_input([su_path_notes], path_out)
     parts = ["sr-add-notes-pdf", shq(su_path_pdf), shq(su_path_notes), shq(path_out)]
     return run(
         " ".join(parts),
@@ -1126,7 +1127,7 @@ def diff_latex(
     PathError
         When `path_new` does not have the extension `.tex` or `.bbl`,
         when `path_old` or the output does not have the extension of `path_new`,
-        or when the output is `path_new` itself.
+        or when the output is `path_new` or `path_old`.
     StepUpError
         When `latexdiff_args` is a string that cannot be split like a shell command.
 
@@ -1145,6 +1146,7 @@ def diff_latex(
     extension = check_extension(su_path_new, (".tex", ".bbl"), "path_new")
     check_extension(su_path_old, extension, "path_old")
     path_out = make_path_out(su_path_new, su_dest, None)
+    check_dest_not_input([su_path_old], path_out)
     check_extension(path_out, extension, "dest")
     parts = ["sr-diff-latex", shq(su_path_old), shq(su_path_new), shq(path_out)]
     if latexdiff is not None:

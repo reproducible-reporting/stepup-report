@@ -10,7 +10,7 @@ import pymupdf
 
 from stepup.core.exceptions import PathError
 from stepup.core.extapi import check_input_file, console_script
-from stepup.core.path import Path, check_extension, make_path_out, to_slash
+from stepup.core.path import Path, check_dest_not_input, check_extension, make_path_out, to_slash
 
 __all__ = ("main",)
 
@@ -55,6 +55,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         check_extension(args.pdf, ".pdf", "pdf")
         check_extension(args.notes, ".pdf", "notes")
         args.path_out = make_path_out(args.pdf, args.dest, ".pdf", reject_existing_dir=True)
+        check_dest_not_input([args.notes], args.path_out)
     except PathError as exc:
         parser.error(str(exc))
     return args

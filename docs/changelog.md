@@ -236,6 +236,13 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   after normalization and ignoring case, as the other commands with a single input already did.
   Before, `sr-cat-pdf a.pdf b.pdf a.pdf` silently overwrote `a.pdf`.
 
+- `diff_latex()` and `add_notes_pdf()` raise a `PathError`
+  when the output is `path_old` or `path_notes`, respectively,
+  instead of defining a step that StepUp Core refused later with a `CyclicError`.
+  `sr-diff-latex` and `sr-add-notes-pdf` refuse such an output as well.
+  Before, `sr-diff-latex v1/paper.tex v2/paper.tex v1/` silently overwrote `v1/paper.tex`.
+  The check is done by `check_dest_not_input()`, which moved to `stepup.core.path`.
+
 - `sr-nup-pdf` rejects a page format that PyMuPDF does not know,
   given with `--page-format` or in `STEPUP_REPORT_NUP_PAGE_FORMAT`,
   and names the option or the variable in the error message.

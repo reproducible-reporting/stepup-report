@@ -10,9 +10,7 @@ import pymupdf
 
 from stepup.core.exceptions import PathError
 from stepup.core.extapi import check_input_file, console_script
-from stepup.core.path import Path, check_extension, to_slash
-
-from .arguments import check_dest_not_input
+from stepup.core.path import Path, check_dest_not_input, check_extension, to_slash
 
 __all__ = ("main",)
 

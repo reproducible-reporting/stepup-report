@@ -24,7 +24,6 @@ from stepup.core.path import (
 
 __all__ = (
     "check_dest_dir",
-    "check_dest_not_input",
     "check_page_placeholders",
     "check_sysinp",
     "format_sysinp",
@@ -204,39 +203,6 @@ def check_dest_dir(dest: StrPath | None, name: str = "dest"):
     dest = coerce_str(dest)
     if not dest.endswith("/"):
         raise PathError(f"`{name}` must be a directory with a trailing slash, got {dest}.")
-
-
-def check_dest_not_input(paths_in: Collection[StrPath], dest: StrPath, name: str = "dest"):
-    """Raise a `PathError` when an output file is also one of the inputs.
-
-    Paths are compared after normalization and ignoring case, as in
-    [`make_path_out()`][stepup.core.path.make_path_out],
-    because paths that differ only in case are the same file
-    on the default file systems of macOS and Windows.
-
-    Parameters
-    ----------
-    paths_in
-        The input files.
-    dest
-        The output file.
-    name
-        The name of the argument that holds `dest`, for the error message.
-
-    Raises
-    ------
-    PathError
-        When `dest` is the same file as one of `paths_in`.
-    """
-    dest = coerce_path(dest)
-    key = dest.normpath().lower()
-    for path_in in paths_in:
-        path_in = coerce_path(path_in)
-        if path_in.normpath().lower() == key:
-            raise PathError(
-                f"`{name}` must give an output path other than the input path {path_in}, "
-                f"ignoring case, got {dest}."
-            )
 
 
 def has_page_placeholder(path_out: str) -> bool:

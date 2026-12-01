@@ -254,6 +254,23 @@ def test_convert_markdown_css_and_no_css(capsys: pytest.CaptureFixture):
     assert "not allowed with argument" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("dest", ["v1/", "v1/Paper.TEX"])
+def test_diff_latex_dest_is_old(dest: str, capsys: pytest.CaptureFixture):
+    with pytest.raises(SystemExit) as excinfo:
+        parse_args("diff_latex", ["v1/paper.tex", "v2/paper.tex", dest])
+    assert excinfo.value.code == 2
+    assert "`dest` must give an output path other than the input" in capsys.readouterr().err
+
+
+@skip_pymupdf
+@pytest.mark.parametrize("dest", ["notes.pdf", "./NOTES.pdf"])
+def test_add_notes_pdf_dest_is_notes(dest: str, capsys: pytest.CaptureFixture):
+    with pytest.raises(SystemExit) as excinfo:
+        parse_args("add_notes_pdf", ["slides.pdf", "notes.pdf", dest])
+    assert excinfo.value.code == 2
+    assert "`dest` must give an output path other than the input" in capsys.readouterr().err
+
+
 def test_diff_latex_args():
     argv = ["old.tex", "new.tex", "diff.tex", "--latexdiff=ld", "--latexdiff-args=--type=CFONT"]
     args = parse_args("diff_latex", argv)

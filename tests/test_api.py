@@ -481,6 +481,18 @@ def test_diff_latex_dest_extension():
         diff_latex("old.bbl", "new.bbl", "diff.tex")
 
 
+@pytest.mark.parametrize("dest", ["v1/", "v1/Paper.TEX"])
+def test_diff_latex_dest_is_old(dest: str):
+    with pytest.raises(PathError, match=r"^`dest` must give an output path other than the input"):
+        diff_latex("v1/paper.tex", "v2/paper.tex", dest)
+
+
+@pytest.mark.parametrize("dest", ["notes.pdf", "./NOTES.pdf"])
+def test_add_notes_pdf_dest_is_notes(dest: str):
+    with pytest.raises(PathError, match=r"^`dest` must give an output path other than the input"):
+        add_notes_pdf("slides.pdf", "notes.pdf", dest)
+
+
 def test_add_notes_pdf_dest_dir(run_calls: list[RunCall]):
     add_notes_pdf("doc.pdf", "notes.pdf", "out/")
     (call,) = run_calls
