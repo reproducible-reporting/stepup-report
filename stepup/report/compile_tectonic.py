@@ -16,10 +16,11 @@ from collections.abc import Sequence
 
 from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean
-from stepup.core.exceptions import PathError
+from stepup.core.exceptions import PathError, StepUpError
 from stepup.core.extapi import filter_dependencies, run_subprocess
 from stepup.core.path import Path, check_suffix, make_path_out, to_slash
 
+from .arguments import getenv_split_args, split_args
 from .step_info import write_step_info
 
 __all__ = ("main",)
@@ -53,8 +54,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             outdir = outdir.relpath(workdir)
         tectonic_args.extend(["--outdir", outdir])
     if args.tectonic_args is None:
-        args.tectonic_args = getenv("STEPUP_REPORT_TECTONIC_ARGS", "")
-    tectonic_args.extend(shlex.split(args.tectonic_args))
+        args.tectonic_args = getenv_split_args("STEPUP_REPORT_TECTONIC_ARGS")
+    tectonic_args.extend(args.tectonic_args)
 
     # Prepare keep_deps argument
     do_amend_deps = False
@@ -177,7 +178,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         make_path_out(args.tex, args.dest, ".pdf", reject_existing_dir=True)
         if not (args.dest is None or args.dest.endswith("/")):
             raise PathError(f"`dest` must be a directory ending with /, got {args.dest}.")
-    except PathError as exc:
+        if args.tectonic_args is not None:
+            args.tectonic_args = split_args(args.tectonic_args, "--tectonic-args")
+    except StepUpError as exc:
         parser.error(str(exc))
     return args
 

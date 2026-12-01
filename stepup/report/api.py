@@ -21,8 +21,10 @@ from stepup.report.arguments import (
     DEFAULT_MAXREP,
     check_positive,
     check_raster_args,
+    getenv_split_args,
     has_page_placeholder,
     make_path_out_flat,
+    split_args,
 )
 
 __all__ = (
@@ -42,35 +44,6 @@ __all__ = (
     "sanitize_bibtex",
     "unplot",
 )
-
-
-def _split_args(args: str | Collection[str], name: str) -> Collection[str]:
-    """Get the extra arguments for an executable as separate words.
-
-    Parameters
-    ----------
-    args
-        A string, which is split like a shell command,
-        or a collection in which each item is one argument.
-    name
-        The name of the argument of the API function, used in the error message.
-
-    Returns
-    -------
-    words
-        One item for each argument of the executable.
-
-    Raises
-    ------
-    StepUpError
-        When `args` is a string that cannot be split like a shell command.
-    """
-    if not isinstance(args, str):
-        return args
-    try:
-        return shlex.split(args)
-    except ValueError as exc:
-        raise StepUpError(f"Cannot split `{name}` like a shell command ({exc}): {args!r}") from exc
 
 
 def add_notes_pdf(
@@ -498,7 +471,7 @@ def compile_tectonic(
         else:
             parts.append("--no-keep-deps")
     if tectonic_args is not None:
-        words = _split_args(tectonic_args, "tectonic_args")
+        words = split_args(tectonic_args, "tectonic_args")
         parts.append(f"--tectonic-args={shlex.quote(shlex.join(words))}")
     if su_path_step_info is not None:
         parts.append(f"--step-info={shq(su_path_step_info)}")
@@ -676,7 +649,7 @@ def compile_typst(
         else:
             parts.append("--no-keep-deps")
     if typst_args is not None:
-        words = _split_args(typst_args, "typst_args")
+        words = split_args(typst_args, "typst_args")
         parts.append(f"--typst-args={shlex.quote(shlex.join(words))}")
     if su_path_step_info is not None:
         parts.append(f"--step-info={shq(su_path_step_info)}")
@@ -785,7 +758,7 @@ def convert_inkscape(
     if inkscape is not None:
         parts.append(f"--inkscape={shq(inkscape)}")
     if inkscape_args is not None:
-        words = _split_args(inkscape_args, "inkscape_args")
+        words = split_args(inkscape_args, "inkscape_args")
         parts.append(f"--inkscape-args={shlex.quote(shlex.join(words))}")
     if su_path_step_info is not None:
         parts.append(f"--step-info={shq(su_path_step_info)}")
@@ -1018,6 +991,9 @@ def diff_latex(
         or when the output is `path_new` itself.
     StepUpError
         When `latexdiff_args` is a string that cannot be split like a shell command.
+    ConfigError
+        When `latexdiff_args` is `None`
+        and `${STEPUP_REPORT_LATEXDIFF_ARGS}` cannot be split like a shell command.
 
     Notes
     -----
@@ -1038,11 +1014,10 @@ def diff_latex(
         latexdiff = getenv("STEPUP_REPORT_LATEXDIFF", "latexdiff")
 
     if latexdiff_args is None:
-        value = getenv("STEPUP_REPORT_LATEXDIFF_ARGS")
-        latexdiff_args = DEFAULT_LATEXDIFF_ARGS if value is None else shlex.split(value)
+        latexdiff_args = getenv_split_args("STEPUP_REPORT_LATEXDIFF_ARGS", DEFAULT_LATEXDIFF_ARGS)
 
     parts = [shq(latexdiff)]
-    parts.extend(shlex.quote(word) for word in _split_args(latexdiff_args, "latexdiff_args"))
+    parts.extend(shlex.quote(word) for word in split_args(latexdiff_args, "latexdiff_args"))
     parts.extend([shq(su_path_old), shq(su_path_new), "--no-label", ">", shq(path_out)])
     return run(
         " ".join(parts),

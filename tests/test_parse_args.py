@@ -104,7 +104,7 @@ def test_compile_tectonic_dest_file(capsys: pytest.CaptureFixture):
 def test_compile_tectonic_args():
     args = parse_args("compile_tectonic", ["doc.tex", "out/", "--tectonic-args=-Z shell-escape"])
     assert args.dest == "out/"
-    assert args.tectonic_args == "-Z shell-escape"
+    assert args.tectonic_args == ["-Z", "shell-escape"]
 
 
 def test_compile_typst_args():
@@ -112,7 +112,7 @@ def test_compile_typst_args():
     args = parse_args("compile_typst", argv)
     assert args.path_out == "doc.png"
     assert args.sysinp == ["a=1", "b=2"]
-    assert args.typst_args == "--ppi 300"
+    assert args.typst_args == ["--ppi", "300"]
 
 
 @pytest.mark.parametrize(
@@ -132,7 +132,7 @@ def test_convert_inkscape_args():
     args = parse_args("convert_inkscape", ["fig.svg", "--inkscape=ink", "--inkscape-args=-T"])
     assert args.path_out == "fig.pdf"
     assert args.inkscape == "ink"
-    assert args.inkscape_args == "-T"
+    assert args.inkscape_args == ["-T"]
 
 
 @pytest.mark.parametrize("module", ["compile_tectonic", "compile_typst", "convert_inkscape"])
@@ -140,6 +140,15 @@ def test_args_omitted(module: str):
     path_src = {"compile_tectonic": "doc.tex", "compile_typst": "doc.typ"}.get(module, "fig.svg")
     name = module.split("_")[1]
     assert getattr(parse_args(module, [path_src]), f"{name}_args") is None
+
+
+@pytest.mark.parametrize("module", ["compile_tectonic", "compile_typst", "convert_inkscape"])
+def test_args_unbalanced_quote(capsys: pytest.CaptureFixture, module: str):
+    path_src = {"compile_tectonic": "doc.tex", "compile_typst": "doc.typ"}.get(module, "fig.svg")
+    option = f"--{module.split('_')[1]}-args"
+    with pytest.raises(SystemExit):
+        parse_args(module, [path_src, f"{option}=--title=Toon's"])
+    assert f"Cannot split `{option}` like a shell command" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("value", ["0", "-5"])

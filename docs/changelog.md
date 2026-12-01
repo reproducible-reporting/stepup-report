@@ -160,6 +160,14 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   The docstring of every API function now has a `Notes` section about the substitution.
 - `sr-cat-pdf` reports an argument without the extension `.pdf` with a `PathError`,
   instead of failing with a `TypeError`.
+- An unbalanced quote in extra arguments for an executable is reported with the name
+  of the option or the variable it comes from,
+  instead of ending in a traceback with `ValueError: No closing quotation`.
+  This applies to `--tectonic-args`, `--typst-args` and `--inkscape-args`,
+  which are rejected as a usage error of their commands,
+  and to `STEPUP_REPORT_TECTONIC_ARGS`, `STEPUP_REPORT_TYPST_ARGS`,
+  `STEPUP_REPORT_INKSCAPE_PDF_ARGS`, `STEPUP_REPORT_INKSCAPE_PNG_ARGS`
+  and `STEPUP_REPORT_LATEXDIFF_ARGS`, which raise a `ConfigError`.
 - `sr-convert-inkscape`, `sr-convert-weasyprint` and `sr-unplot` close the files they parse,
   so that Python 3.15 no longer reports a `ResourceWarning` about an unclosed iterator.
 

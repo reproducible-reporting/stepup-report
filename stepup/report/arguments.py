@@ -6,6 +6,9 @@ This module does not import slow packages such as PyMuPDF,
 so that it does not slow down a plan that uses StepUp Report.
 """
 
+import shlex
+from collections.abc import Collection
+
 from stepup.core.api import getenv
 from stepup.core.converters import positive_int
 from stepup.core.exceptions import ConfigError, StepUpError
@@ -16,8 +19,10 @@ __all__ = (
     "check_positive",
     "check_raster_args",
     "getenv_positive_int",
+    "getenv_split_args",
     "has_page_placeholder",
     "make_path_out_flat",
+    "split_args",
 )
 
 
@@ -79,6 +84,66 @@ def getenv_positive_int(name: str, default: str) -> int:
         return positive_int(getenv(name, default))
     except StepUpError as exc:
         raise ConfigError(f"Invalid value of {name}: {exc}") from exc
+
+
+def split_args(args: str | Collection[str], name: str) -> Collection[str]:
+    """Get the extra arguments for an executable as separate words.
+
+    Parameters
+    ----------
+    args
+        A string, which is split like a shell command,
+        or a collection in which each item is one argument.
+    name
+        The name of the argument or the option, used in the error message.
+
+    Returns
+    -------
+    words
+        One item for each argument of the executable.
+
+    Raises
+    ------
+    StepUpError
+        When `args` is a string that cannot be split like a shell command.
+    """
+    if not isinstance(args, str):
+        return args
+    try:
+        return shlex.split(args)
+    except ValueError as exc:
+        raise StepUpError(f"Cannot split `{name}` like a shell command ({exc}): {args!r}") from exc
+
+
+def getenv_split_args(name: str, default: Collection[str] = ()) -> Collection[str]:
+    """Get the extra arguments for an executable from an environment variable of a step.
+
+    The variable is added to the `env_deps` of the calling step.
+
+    Parameters
+    ----------
+    name
+        The name of the environment variable, whose value is split like a shell command.
+    default
+        The arguments used when the variable is not set, one item for each argument.
+
+    Returns
+    -------
+    words
+        One item for each argument of the executable.
+
+    Raises
+    ------
+    ConfigError
+        When the value cannot be split like a shell command.
+    """
+    value = getenv(name)
+    if value is None:
+        return default
+    try:
+        return shlex.split(value)
+    except ValueError as exc:
+        raise ConfigError(f"Cannot split {name} like a shell command ({exc}): {value!r}") from exc
 
 
 def check_raster_args(path_out: StrPath, resolution: int | None, quality: int | None):

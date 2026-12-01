@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from stepup.core.exceptions import PathError, StepUpError
+from stepup.core.exceptions import ConfigError, PathError, StepUpError
 from stepup.core.path import StrPath
 from stepup.core.pytest import RunCall, record_run
 from stepup.report.api import (
@@ -249,6 +249,13 @@ def test_diff_latex_env_args(run_calls: list[RunCall], monkeypatch):
     assert call.command == (
         "latexdiff --type=CFONT '--exclude-textcmd=a b' old.tex new.tex --no-label > diff.tex"
     )
+
+
+def test_diff_latex_env_args_unbalanced_quote(run_calls: list[RunCall], monkeypatch):
+    monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--type='CFONT")
+    with pytest.raises(ConfigError, match="Cannot split STEPUP_REPORT_LATEXDIFF_ARGS"):
+        diff_latex("old.tex", "new.tex", "diff.tex")
+    assert run_calls == []
 
 
 def test_diff_latex_explicit_args(run_calls: list[RunCall], monkeypatch):

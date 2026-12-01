@@ -10,10 +10,11 @@ from collections.abc import Iterator, Sequence
 from defusedxml import ElementTree
 
 from stepup.core.api import amend, getenv
-from stepup.core.exceptions import PathError
+from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import filter_dependencies, run_subprocess
 from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
+from .arguments import getenv_split_args, split_args
 from .step_info import write_step_info
 
 __all__ = ("main",)
@@ -28,7 +29,8 @@ def main(argv: Sequence[str] | None = None):
     if args.inkscape is None:
         args.inkscape = getenv("STEPUP_REPORT_INKSCAPE", "inkscape")
     if args.inkscape_args is None:
-        args.inkscape_args = getenv(f"STEPUP_REPORT_INKSCAPE_{suffix[1:].upper()}_ARGS", "")
+        name = f"STEPUP_REPORT_INKSCAPE_{suffix[1:].upper()}_ARGS"
+        args.inkscape_args = getenv_split_args(name)
     inp_paths = filter_dependencies(search_svg_deps(args.svg))
     amend(inp=inp_paths)
     # SELF_CALL=x works around an Inkscape bug that was observed up to Inkscape 1.4.4,
@@ -43,7 +45,7 @@ def main(argv: Sequence[str] | None = None):
         "SELF_CALL=x",
         args.inkscape,
         args.svg,
-        *shlex.split(args.inkscape_args),
+        *args.inkscape_args,
         f"--export-filename={path_export}",
         f"--export-type={suffix[1:]}",
     ]
@@ -104,7 +106,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(
             args.svg, args.dest, ".pdf", [".png"], reject_existing_dir=True
         )
-    except PathError as exc:
+        if args.inkscape_args is not None:
+            args.inkscape_args = split_args(args.inkscape_args, "--inkscape-args")
+    except StepUpError as exc:
         parser.error(str(exc))
     return args
 

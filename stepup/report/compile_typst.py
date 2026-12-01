@@ -22,7 +22,13 @@ from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import filter_dependencies, run_subprocess
 from stepup.core.path import Path, check_suffix, lower_suffix, make_path_out, to_slash
 
-from .arguments import check_positive, getenv_positive_int, has_page_placeholder
+from .arguments import (
+    check_positive,
+    getenv_positive_int,
+    getenv_split_args,
+    has_page_placeholder,
+    split_args,
+)
 from .step_info import write_step_info
 
 __all__ = ("main",)
@@ -50,8 +56,8 @@ def main(argv: Sequence[str] | None = None):
         typst_args.append("--input")
         typst_args.append(keyval)
     if args.typst_args is None:
-        args.typst_args = getenv("STEPUP_REPORT_TYPST_ARGS", "")
-    typst_args.extend(shlex.split(args.typst_args))
+        args.typst_args = getenv_split_args("STEPUP_REPORT_TYPST_ARGS")
+    typst_args.extend(args.typst_args)
 
     do_amend_deps = False
     if args.keep_deps is None:
@@ -173,6 +179,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             args.typ, args.dest, ".pdf", [".svg", ".png", ".html"], reject_existing_dir=True
         )
         check_positive(args.resolution, "resolution")
+        if args.typst_args is not None:
+            args.typst_args = split_args(args.typst_args, "--typst-args")
     except StepUpError as exc:
         parser.error(str(exc))
     return args
