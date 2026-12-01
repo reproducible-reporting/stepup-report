@@ -70,17 +70,21 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   which keep `step_info` for the returned `StepInfo` object.
   The option `--step-info` of their commands is renamed to `--info`,
   so the steps that write a step info file run again once.
+
 - The API functions and commands of StepUp Report recognize the extension of a file in any case,
   e.g. `Paper.TEX` or `Fig.PNG`.
   `sr-convert-inkscape` renames the output of Inkscape to the name that the step declares,
   because Inkscape 1.4.4 writes the extension of the output in lower case.
+
 - **Breaking:** The command `sr-bibsane` is renamed to `sr-sanitize-bibtex`,
   after its API function `sanitize_bibtex()`, as for the other commands.
   This changes the command of every `sanitize_bibtex()` step, so these steps run again once.
+
 - **Breaking:** The module `stepup.report.bibsane` is renamed to `stepup.report.sanitize_bibtex`,
   after its command, as for the other commands.
   This affects code that imports the module or runs `python -m stepup.report.bibsane`.
   The class `BibsaneConfig` and the field `bibsane` in a BibTeX entry keep their names.
+
 - **Breaking:** The command line of every command of StepUp Report resembles its API function.
   The positional arguments are named after what they are, e.g. `sr-nup-pdf pdf dest`,
   and the output is given by `dest`, which has the same meaning as in the API function.
@@ -107,24 +111,27 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
     - `sr-compile-tectonic` no longer has the option `--maxrep`, which had no effect,
       because Tectonic repeats the compilation itself.
 
-  The commands of `sanitize_bibtex()` and `compile_tectonic()` with a `dest`,
-  and of `compile_tectonic()`, `compile_typst()` and `convert_inkscape()` with extra arguments
-  change accordingly, so these steps run again once.
-  The command of `compile_typst()` always contains the output, also when it is `{stem}.pdf`,
-  as for the other API functions with a `dest`,
-  so every `compile_typst()` step runs again once.
+    The commands of `sanitize_bibtex()` and `compile_tectonic()` with a `dest`,
+    and of `compile_tectonic()`, `compile_typst()` and `convert_inkscape()` with extra arguments
+    change accordingly, so these steps run again once.
+    The command of `compile_typst()` always contains the output, also when it is `{stem}.pdf`,
+    as for the other API functions with a `dest`,
+    so every `compile_typst()` step runs again once.
+
 - **Breaking:** `sr-compile-latex` runs BibTeX by default, as `compile_latex()` does,
   and the option `--no-run-bibtex` turns this off.
   Before, BibTeX only ran with the option `--run-bibtex`.
   The command of `compile_latex()` contains `--no-run-bibtex` for `run_bibtex=False`
   and no longer contains `--run-bibtex` otherwise,
   so nearly every `compile_latex()` step runs again once.
+
 - **Breaking:** The arguments `tectonic_args`, `typst_args` and `inkscape_args`
   of `compile_tectonic()`, `compile_typst()` and `convert_inkscape()` default to `None`,
   which lets the command fall back to the variable, as `latexdiff_args` of `diff_latex()` does.
   An empty collection now means no extra arguments, also when the variable is set,
   and adds an empty option such as `--typst-args=''` to the command.
   Before, an empty collection fell back to the variable.
+
 - **Breaking:** The argument `paths_css` of `convert_markdown()` defaults to `None`,
   which lets the command fall back to `STEPUP_REPORT_MARKDOWN_CSS`.
   An empty collection now ignores the variable,
@@ -132,6 +139,7 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   The CSS files given in the header of the Markdown file are still linked.
   Before, an empty collection fell back to the variable,
   so a plan could not turn off the CSS files of the variable for one document.
+
 - **Breaking:** `check_hrefs()` and `sr-check-hrefs` use the defaults
   of the new class [`CheckHrefsConfig`][stepup.report.check_hrefs.CheckHrefsConfig]
   when no configuration file is given,
@@ -142,6 +150,7 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   The variable is removed.
   A plan that relies on it must pass `path_config` to `check_hrefs()`,
   e.g. `check_hrefs("doc.md", path_config="check_hrefs.yaml")`.
+
 - The steps defined by the API functions of StepUp Report have commands
   with the positional arguments first,
   followed by long options in the form `--option=value`,
@@ -152,6 +161,7 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   of `compile_latex()` with `maxrep` or `latex`,
   and of `convert_inkscape()` with both `inkscape_args` and `path_info`,
   so these steps run again once.
+
 - The commands of StepUp Report report an invalid argument as a usage error, without a traceback,
   e.g. a path with the wrong extension,
   with the same message as the API functions, which names the argument and the allowed extensions.
@@ -163,6 +173,7 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   `sr-sanitize-bibtex` now checks this before it reads the BibTeX file.
   The functions that these commands call in their modules raise a `PathError` instead,
   e.g. `raster_png()` in `stepup.report.raster_pdf`.
+
 - The commands of StepUp Report report a failure that the user can fix
   as a message of the form `sr-unplot: error: ...` with exit status 1, without a traceback,
   both in a step and when they are run by hand.
@@ -181,17 +192,21 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   which it printed before its traceback.
   The message for an invalid configuration file names each value that is wrong.
   An empty configuration file of `sr-check-hrefs` is accepted, as one of `sr-sanitize-bibtex` is.
+
 - The `--help` of the commands uses `PATH` as the placeholder of an option with a path,
   and gives the defaults from the variables of `--resolution` and `--quality` of `sr-raster-pdf`
   and of `--keep-deps` of `sr-compile-tectonic`.
+
 - The `--help` of `sr-compile-latex`, `sr-nup-pdf` and `sr-sanitize-bibtex` says as much as
   the docstrings of their API functions about `--maxrep`, `--nrow`, `--ncol`, `--margin`,
   `--aux` and `--config`, including the default of `--maxrep`.
+
 - The API functions raise a `PathError` for an invalid path argument
   and a `StepUpError` for their other invalid arguments,
   instead of a `ValueError`.
   Both are subclasses of `ValueError`.
   The docstring of every API function has a `Raises` section.
+
 - The API functions check the arguments that their commands check,
   instead of defining a step that fails:
   the extension `.pdf` of the inputs of `add_notes_pdf()`, `cat_pdf()`, `nup_pdf()`
@@ -200,6 +215,7 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   the extension `.aux` of `path_aux` in `sanitize_bibtex()`,
   and at least one input of `cat_pdf()`.
   `unplot()` checks the extension `.svg` of its input, as `convert_inkscape()` does.
+
 - `compile_latex()`, `compile_typst()`, `nup_pdf()` and `raster_pdf()` and their commands reject
   a `maxrep`, `resolution`, `nrow`, `ncol` or `quality` that is not a strictly positive integer,
   and `nup_pdf()` and `sr-nup-pdf` reject a `margin` that is not a finite non-negative number.
@@ -215,15 +231,18 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   Before, only `resolution` of `raster_pdf()` was checked.
   An invalid number of rows or columns ended in a traceback,
   while an invalid resolution or quality could silently give a useless output.
+
 - `cat_pdf()` and `sr-cat-pdf` reject an output file that is also one of the inputs,
   after normalization and ignoring case, as the other commands with a single input already did.
   Before, `sr-cat-pdf a.pdf b.pdf a.pdf` silently overwrote `a.pdf`.
+
 - `sr-nup-pdf` rejects a page format that PyMuPDF does not know,
   given with `--page-format` or in `STEPUP_REPORT_NUP_PAGE_FORMAT`,
   and names the option or the variable in the error message.
   Before, an unknown page format went unnoticed and gave a page with a negative size.
   `nup_pdf()` cannot check `page_format` when the plan is made,
   so its step fails instead.
+
 - An option that has no effect for a step is ignored and left out of its command,
   following the guideline of StepUp Core for extensions.
   `raster_pdf()` and `sr-raster-pdf` accept `quality` for PNG output,
@@ -231,25 +250,30 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   `compile_typst()` leaves `resolution` out of the command unless the output is a PNG,
   so the steps of `compile_typst()` with `resolution` and another output format run again once.
   The value of an ignored option is still checked, e.g. `resolution=0` is always an error.
+
 - `compile_typst()` and `sr-compile-typst` reject page placeholders
   in the name of a PDF or HTML file, e.g. `doc-{p}.pdf`,
   for which Typst writes a single file with the braces in its name.
   Placeholders remain allowed in the name of an SVG or PNG file.
+
 - **Breaking:** `compile_typst()` raises a `StepUpError` for a key of `sysinp` that is not a string
   and for a value of `sysinp` that is not a `str`, `int`, `float` or path,
   instead of silently ignoring that item.
   `sysinp` accepts any `Mapping`, not only a `dict`,
   but no longer other objects, which were converted with `vars()`.
+
 - The keys of `sysinp` in `compile_typst()` need not be Python identifiers,
   because a document can read any key with `sys.inputs.at("key")`.
   **Breaking:** `compile_typst()` and `sr-compile-typst --sysinp` reject an empty key,
   a key with `=`, and a key or a value that starts or ends with whitespace,
   because Typst would split or strip them.
   `sr-compile-typst` also rejects an item of `--sysinp` without `=`.
+
 - **Breaking:** `diff_latex()` raises a `PathError`
   when `path_new` does not have the extension `.tex` or `.bbl`,
   or when `path_old` does not have the extension of `path_new`.
   Before, only the extension of the output was checked.
+
 - `diff_latex()` creates a step with the new command `sr-diff-latex old new dest`,
   instead of a shell command that redirects the output of latexdiff.
   `sr-diff-latex` has the options `--latexdiff` and `--latexdiff-args`,
@@ -261,6 +285,7 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   The step runs as a Python entry point, also in the forkserver when it is enabled,
   so it no longer needs a POSIX shell on Windows.
   The command of every `diff_latex()` step changes, so these steps run again once.
+
 - **Breaking:** The modules of the commands `sr-add-notes-pdf`, `sr-cat-pdf`, `sr-nup-pdf`,
   `sr-raster-pdf` and `sr-convert-markdown` only export `main()` in `__all__`,
   as the modules of the other commands already did.
@@ -274,12 +299,14 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   of `compile_tectonic()` and `sr-compile-tectonic`,
   and about an output of `sr-raster-pdf` without a page placeholder,
   show the path in quotes.
+
 - **Breaking:** The API functions and commands of StepUp Report check the extension
   of their auxiliary files, as they already did for `path_aux` of `sanitize_bibtex()`:
   a step info file in `path_info` (`--info`) must have the extension `.json`,
   a style sheet in `paths_css` of `convert_markdown()` (`--css`) the extension `.css`,
   and a configuration file in `path_config` of `check_hrefs()` and `sanitize_bibtex()`
   (`--config`) the extension `.yaml` or `.yml`.
+
 - `sr-check-hrefs`, `sr-convert-markdown`, `sr-convert-weasyprint` and `sr-flatten-latex`
   pass the inputs they detect through `${STEPUP_PATH_FILTER}`,
   as the other commands of StepUp Report already did.
@@ -291,7 +318,6 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 
 - `sr-check-hrefs` accepts a local link to an existing directory.
   Before, it tried to make the directory an input of its step, which StepUp Core rejects.
-
 - A repeated option `--css` of `sr-convert-markdown` or `--sysinp` of `sr-compile-typst`
   adds its values to those of the earlier ones.
   Before, it silently replaced them.

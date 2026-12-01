@@ -68,7 +68,7 @@ and the necessary paths have been drawn over it as input for Unplot.
 Open this file in Inkscape to inspect the paths in the XML Editor.
 You will find the following (among other attributes):
 
-<!-- pyml disable-num-lines 22 md013 -->
+<!-- rumdl-disable MD013 -->
 ```xml
 <path
     d="M 51.564216,441.96145 51.70753,13.139368"
@@ -91,6 +91,7 @@ You will find the following (among other attributes):
     id="path8"
     data="measured" />
 ```
+<!-- rumdl-enable MD013 -->
 
 The `d` attribute encode the node positions of the paths and should not be changed in the XML editor.
 All other attributes were added manually in the XML editor by following the instructions above.
