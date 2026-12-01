@@ -16,19 +16,19 @@ step:./plan.py
              product   file:document.typ
              product   file:image.py
              product   step:./image.py
-             product   step:sr-compile-typst document.typ
+             product   step:sr-compile-typst document.typ document.pdf
 
 file:document.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst document.typ
+                sink   step:sr-compile-typst document.typ document.pdf
 
 file:image.py
                state = CONFIRMED
              creator   step:./plan.py
                 sink   step:./image.py
 
-step:sr-compile-typst document.typ
+step:sr-compile-typst document.typ document.pdf
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -45,8 +45,8 @@ step:sr-compile-typst document.typ
 
 file:document.pdf
                state = BUILT
-             creator   step:sr-compile-typst document.typ
-              source   step:sr-compile-typst document.typ
+             creator   step:sr-compile-typst document.typ document.pdf
+              source   step:sr-compile-typst document.typ document.pdf
 
 step:./image.py
                state = SUCCEEDED
@@ -63,9 +63,9 @@ file:image.jpg
                state = BUILT
              creator   step:./image.py
               source   step:./image.py
-                sink   step:sr-compile-typst document.typ
+                sink   step:sr-compile-typst document.typ document.pdf
 
 file:document.deps.json
                state = BUILT
-             creator   step:sr-compile-typst document.typ
-              source   step:sr-compile-typst document.typ
+             creator   step:sr-compile-typst document.typ document.pdf
+              source   step:sr-compile-typst document.typ document.pdf

@@ -20,44 +20,44 @@ step:./plan.py
              product   file:square.webp
              product   file:triangle.gif
              product   file:vertical.svg
-             product   step:sr-compile-typst figure.typ
+             product   step:sr-compile-typst figure.typ figure.pdf
 
 file:figure.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst figure.typ
+                sink   step:sr-compile-typst figure.typ figure.pdf
 
 file:hexagon.png
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst figure.typ
+                sink   step:sr-compile-typst figure.typ figure.pdf
 
 file:horizontal.pdf
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst figure.typ
+                sink   step:sr-compile-typst figure.typ figure.pdf
 
 file:pentagon.jpg
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst figure.typ
+                sink   step:sr-compile-typst figure.typ figure.pdf
 
 file:square.webp
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst figure.typ
+                sink   step:sr-compile-typst figure.typ figure.pdf
 
 file:triangle.gif
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst figure.typ
+                sink   step:sr-compile-typst figure.typ figure.pdf
 
 file:vertical.svg
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst figure.typ
+                sink   step:sr-compile-typst figure.typ figure.pdf
 
-step:sr-compile-typst figure.typ
+step:sr-compile-typst figure.typ figure.pdf
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -77,5 +77,5 @@ step:sr-compile-typst figure.typ
 
 file:figure.pdf
                state = BUILT
-             creator   step:sr-compile-typst figure.typ
-              source   step:sr-compile-typst figure.typ
+             creator   step:sr-compile-typst figure.typ figure.pdf
+              source   step:sr-compile-typst figure.typ figure.pdf

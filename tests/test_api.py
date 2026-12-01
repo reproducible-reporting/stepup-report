@@ -93,7 +93,7 @@ def test_compile_typst_args(run_calls: list[RunCall]):
     ("func", "path_src", "kwarg", "expected"),
     [
         (compile_tectonic, "paper.tex", "tectonic_args", "sr-compile-tectonic paper.tex"),
-        (compile_typst, "doc.typ", "typst_args", "sr-compile-typst doc.typ"),
+        (compile_typst, "doc.typ", "typst_args", "sr-compile-typst doc.typ doc.pdf"),
         (convert_inkscape, "fig.svg", "inkscape_args", "sr-convert-inkscape fig.svg fig.pdf"),
     ],
 )
@@ -152,7 +152,7 @@ def test_extra_args_unbalanced_quote(run_calls: list[RunCall], func, paths: list
 def test_compile_typst_step_info(run_calls: list[RunCall]):
     compile_typst("doc.typ", path_step_info="doc.json")
     (call,) = run_calls
-    assert call.command == "sr-compile-typst doc.typ --step-info=doc.json"
+    assert call.command == "sr-compile-typst doc.typ doc.pdf --step-info=doc.json"
     assert call.kwargs["out"] == ["doc.pdf", "doc.json"]
 
 
@@ -178,7 +178,7 @@ def test_compile_typst_options(run_calls: list[RunCall]):
 def test_compile_typst_sysinp_mapping(run_calls: list[RunCall]):
     compile_typst("doc.typ", sysinp=types.MappingProxyType({"n": 2}))
     (call,) = run_calls
-    assert call.command == "sr-compile-typst doc.typ --sysinp n=2"
+    assert call.command == "sr-compile-typst doc.typ doc.pdf --sysinp n=2"
 
 
 def test_compile_tectonic_options(run_calls: list[RunCall]):
@@ -198,21 +198,21 @@ def test_compile_tectonic_options(run_calls: list[RunCall]):
 
 
 @pytest.mark.parametrize(
-    ("dest", "path_out", "options"),
+    ("dest", "path_out"),
     [
-        (None, "paper.pdf", ""),
-        ("paper.pdf", "paper.pdf", ""),
-        ("out/", "out/paper.pdf", " out/paper.pdf"),
-        ("paper.svg", "paper.svg", " paper.svg"),
-        ("paper.png", "paper.png", " paper.png"),
-        ("paper.PDF", "paper.PDF", " paper.PDF"),
-        ("paper.html", "paper.html", " paper.html"),
+        (None, "paper.pdf"),
+        ("paper.pdf", "paper.pdf"),
+        ("out/", "out/paper.pdf"),
+        ("paper.svg", "paper.svg"),
+        ("paper.png", "paper.png"),
+        ("paper.PDF", "paper.PDF"),
+        ("paper.html", "paper.html"),
     ],
 )
-def test_compile_typst_out(run_calls: list[RunCall], dest: str | None, path_out: str, options: str):
+def test_compile_typst_out(run_calls: list[RunCall], dest: str | None, path_out: str):
     compile_typst("paper.typ", dest)
     (call,) = run_calls
-    assert call.command == f"sr-compile-typst paper.typ{options}"
+    assert call.command == f"sr-compile-typst paper.typ {path_out}"
     assert call.kwargs["out"] == [path_out]
 
 
@@ -567,7 +567,7 @@ def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
             compile_typst,
             ("doc.typ",),
             {"inp": "${SVG}"},
-            "sr-compile-typst doc.typ",
+            "sr-compile-typst doc.typ doc.pdf",
             ["doc.typ", "fig.svg"],
             ["doc.pdf"],
             {"SVG"},

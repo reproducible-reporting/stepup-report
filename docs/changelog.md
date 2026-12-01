@@ -70,9 +70,11 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
       because Tectonic repeats the compilation itself.
 
   The commands of `sanitize_bibtex()` and `compile_tectonic()` with a `dest`,
-  of `compile_typst()` with an output other than `{stem}.pdf`,
   and of `compile_tectonic()`, `compile_typst()` and `convert_inkscape()` with extra arguments
   change accordingly, so these steps run again once.
+  The command of `compile_typst()` always contains the output, also when it is `{stem}.pdf`,
+  as for the other API functions with a `dest`,
+  so every `compile_typst()` step runs again once.
 - **Breaking:** `sr-compile-latex` runs BibTeX by default, as `compile_latex()` does,
   and the option `--no-run-bibtex` turns this off.
   Before, BibTeX only ran with the option `--run-bibtex`.

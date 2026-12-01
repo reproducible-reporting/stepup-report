@@ -2,16 +2,16 @@
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py
-   START │ sr-compile-typst figure.typ
- SUCCESS │ sr-compile-typst figure.typ
+   START │ sr-compile-typst figure.typ figure.pdf
+ SUCCESS │ sr-compile-typst figure.typ figure.pdf
 DIRECTOR │ Ran 2 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch
 DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and current_graph_dependency.dot
  DELETED │ figure.pdf
    PHASE │ build
-   START │ sr-compile-typst figure.typ
- SUCCESS │ sr-compile-typst figure.typ
+   START │ sr-compile-typst figure.typ figure.pdf
+ SUCCESS │ sr-compile-typst figure.typ figure.pdf
 DIRECTOR │ Ran 1 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch

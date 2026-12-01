@@ -14,14 +14,14 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:error.typ
-             product   step:sr-compile-typst error.typ --keep-deps
+             product   step:sr-compile-typst error.typ error.pdf --keep-deps
 
 file:error.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst error.typ --keep-deps
+                sink   step:sr-compile-typst error.typ error.pdf --keep-deps
 
-step:sr-compile-typst error.typ --keep-deps
+step:sr-compile-typst error.typ error.pdf --keep-deps
                state = FAILED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -36,10 +36,10 @@ step:sr-compile-typst error.typ --keep-deps
 
 file:error.deps.json
                state = OUTDATED
-             creator   step:sr-compile-typst error.typ --keep-deps
-              source   step:sr-compile-typst error.typ --keep-deps
+             creator   step:sr-compile-typst error.typ error.pdf --keep-deps
+              source   step:sr-compile-typst error.typ error.pdf --keep-deps
 
 file:error.pdf
                state = PLANNED
-             creator   step:sr-compile-typst error.typ --keep-deps
-              source   step:sr-compile-typst error.typ --keep-deps
+             creator   step:sr-compile-typst error.typ error.pdf --keep-deps
+              source   step:sr-compile-typst error.typ error.pdf --keep-deps

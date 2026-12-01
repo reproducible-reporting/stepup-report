@@ -615,9 +615,7 @@ def compile_typst(
     check_positive(resolution, "resolution")
 
     stem = su_path_typ[:-4]
-    parts = ["sr-compile-typst", shq(su_path_typ)]
-    if path_out != f"{stem}.pdf":
-        parts.append(shq(path_out))
+    parts = ["sr-compile-typst", shq(su_path_typ), shq(path_out)]
     paths_out = []
     if not has_page_placeholder(path_out):
         paths_out.append(path_out)

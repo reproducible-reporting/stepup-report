@@ -15,14 +15,14 @@ step:./plan.py
               source   file:plan.py
              product   file:document.typ
              product   step:echo 'fixed: new' > data.yaml
-             product   step:sr-compile-typst document.typ
+             product   step:sr-compile-typst document.typ document.pdf
 
 file:document.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst document.typ
+                sink   step:sr-compile-typst document.typ document.pdf
 
-step:sr-compile-typst document.typ
+step:sr-compile-typst document.typ document.pdf
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -39,8 +39,8 @@ step:sr-compile-typst document.typ
 
 file:document.pdf
                state = BUILT
-             creator   step:sr-compile-typst document.typ
-              source   step:sr-compile-typst document.typ
+             creator   step:sr-compile-typst document.typ document.pdf
+              source   step:sr-compile-typst document.typ document.pdf
 
 step:echo 'fixed: new' > data.yaml
                state = SUCCEEDED
@@ -53,9 +53,9 @@ file:data.yaml
                state = BUILT
              creator   step:echo 'fixed: new' > data.yaml
               source   step:echo 'fixed: new' > data.yaml
-                sink   step:sr-compile-typst document.typ
+                sink   step:sr-compile-typst document.typ document.pdf
 
 file:document.deps.json
                state = BUILT
-             creator   step:sr-compile-typst document.typ
-              source   step:sr-compile-typst document.typ
+             creator   step:sr-compile-typst document.typ document.pdf
+              source   step:sr-compile-typst document.typ document.pdf
