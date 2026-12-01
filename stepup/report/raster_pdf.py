@@ -102,6 +102,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         )
         check_positive(args.resolution, "--resolution")
         check_positive(args.quality, "--quality")
+        if args.info is not None:
+            check_extension(args.info, ".json", "--info")
     except StepUpError as exc:
         parser.error(str(exc))
     args.extension = lower_extension(args.path_out)

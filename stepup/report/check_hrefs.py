@@ -54,6 +54,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     try:
         check_extension(args.src, (".md", ".html", ".pdf"), "src")
+        if args.config is not None:
+            check_extension(args.config, (".yaml", ".yml"), "--config")
     except PathError as exc:
         parser.error(str(exc))
     return args

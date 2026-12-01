@@ -779,6 +779,17 @@ def test_suffix_any_case(run_calls: list[RunCall], func, args: tuple):
         pytest.param(sanitize_bibtex, ("refs.bib", "refs.bib"), {}, id="sanitize_bibtex_same"),
         pytest.param(unplot, ("fig.png",), {}, id="unplot"),
         pytest.param(unplot, ("fig.svg", "fig.csv"), {}, id="unplot_dest"),
+        pytest.param(check_hrefs, ("doc.md",), {"path_config": "c.json"}, id="hrefs_config"),
+        pytest.param(sanitize_bibtex, ("refs.bib",), {"path_config": "c.toml"}, id="bib_config"),
+        pytest.param(convert_markdown, ("doc.md",), {"paths_css": ["a.css", "b.txt"]}, id="css"),
+        pytest.param(compile_latex, ("doc.tex",), {"path_info": "i.txt"}, id="latex_info"),
+        pytest.param(compile_tectonic, ("doc.tex",), {"path_info": "i.txt"}, id="tectonic_info"),
+        pytest.param(compile_typst, ("doc.typ",), {"path_info": "i.txt"}, id="typst_info"),
+        pytest.param(convert_inkscape, ("fig.svg",), {"path_info": "i.txt"}, id="inkscape_info"),
+        pytest.param(convert_markdown, ("doc.md",), {"path_info": "i.txt"}, id="markdown_info"),
+        pytest.param(convert_weasyprint, ("doc.html",), {"path_info": "i.txt"}, id="weasy_info"),
+        pytest.param(flatten_latex, ("doc.tex",), {"path_info": "i.txt"}, id="flatten_info"),
+        pytest.param(raster_pdf, ("doc.pdf", "out/"), {"path_info": "i.txt"}, id="raster_info"),
     ],
 )
 def test_path_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[str, Any]):

@@ -200,6 +200,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(args.tex, args.dest, ".pdf")
         if args.tectonic_args is not None:
             args.tectonic_args = split_args(args.tectonic_args, "--tectonic-args")
+        if args.info is not None:
+            check_extension(args.info, ".json", "--info")
     except StepUpError as exc:
         parser.error(str(exc))
     return args

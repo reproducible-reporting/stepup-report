@@ -281,6 +281,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             if args.dest is None
             else make_path_out(args.bib, args.dest, ".bib", reject_existing_dir=True)
         )
+        if args.config is not None:
+            check_extension(args.config, (".yaml", ".yml"), "--config")
     except PathError as exc:
         parser.error(str(exc))
     return args

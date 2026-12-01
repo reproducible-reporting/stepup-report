@@ -98,6 +98,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     try:
         check_extension(args.markdown, ".md", "markdown")
         args.path_out = make_path_out(args.markdown, args.dest, ".html", reject_existing_dir=True)
+        for path_css in args.css or ():
+            check_extension(path_css, ".css", "--css")
+        if args.info is not None:
+            check_extension(args.info, ".json", "--info")
     except PathError as exc:
         parser.error(str(exc))
     return args

@@ -205,6 +205,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             check_sysinp(key, value, "--sysinp")
         if args.typst_args is not None:
             args.typst_args = split_args(args.typst_args, "--typst-args")
+        if args.info is not None:
+            check_extension(args.info, ".json", "--info")
     except StepUpError as exc:
         parser.error(str(exc))
     return args

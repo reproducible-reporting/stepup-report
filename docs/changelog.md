@@ -267,6 +267,12 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   of `compile_tectonic()` and `sr-compile-tectonic`,
   and about an output of `sr-raster-pdf` without a page placeholder,
   show the path in quotes.
+- **Breaking:** The API functions and commands of StepUp Report check the extension
+  of their auxiliary files, as they already did for `path_aux` of `sanitize_bibtex()`:
+  a step info file in `path_info` (`--info`) must have the extension `.json`,
+  a style sheet in `paths_css` of `convert_markdown()` (`--css`) the extension `.css`,
+  and a configuration file in `path_config` of `check_hrefs()` and `sanitize_bibtex()`
+  (`--config`) the extension `.yaml` or `.yml`.
 
 ### Fixed
 

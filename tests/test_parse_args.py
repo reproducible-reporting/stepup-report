@@ -179,23 +179,59 @@ def test_compile_typst_placeholder_not_svg_png(dest: str, capsys: pytest.Capture
     assert message in capsys.readouterr().err
 
 
+@pytest.mark.parametrize(
+    ("module", "argv", "message"),
+    [
+        ("check_hrefs", ["doc.md", "--config=c.json"], "`--config` must have the extension"),
+        ("sanitize_bibtex", ["refs.bib", "--config=c.toml"], "`--config` must have the extension"),
+        ("convert_markdown", ["doc.md", "--css", "a.css", "b.txt"], "`--css` must have"),
+        ("compile_latex", ["doc.tex", "--info=i.txt"], "`--info` must have"),
+        ("compile_tectonic", ["doc.tex", "--info=i.txt"], "`--info` must have"),
+        ("compile_typst", ["doc.typ", "--info=i.txt"], "`--info` must have"),
+        ("convert_inkscape", ["fig.svg", "--info=i.txt"], "`--info` must have"),
+        ("convert_markdown", ["doc.md", "--info=i.txt"], "`--info` must have"),
+        ("convert_weasyprint", ["doc.html", "--info=i.txt"], "`--info` must have"),
+        ("flatten_latex", ["doc.tex", "--info=i.txt"], "`--info` must have"),
+        pytest.param(
+            "raster_pdf",
+            ["doc.pdf", "out/", "--info=i.txt"],
+            "`--info` must have",
+            marks=skip_pymupdf,
+        ),
+    ],
+)
+def test_auxiliary_extension(
+    module: str, argv: list[str], message: str, capsys: pytest.CaptureFixture
+):
+    """The extension of a configuration, style or step info file is checked."""
+    with pytest.raises(SystemExit) as excinfo:
+        parse_args(module, argv)
+    assert excinfo.value.code == 2
+    assert message in capsys.readouterr().err
+
+
 def test_compile_typst_sysinp_key():
     args = parse_args("compile_typst", ["doc.typ", "--sysinp", "a-b=x=y", "two words="])
     assert args.sysinp == ["a-b=x=y", "two words="]
 
 
 @pytest.mark.parametrize(
-    ("module", "path_src", "option", "attr", "default"),
+    ("module", "path_src", "option", "values", "attr", "default"),
     [
-        ("compile_typst", "doc.typ", "--sysinp", "sysinp", []),
-        ("convert_markdown", "doc.md", "--css", "css", None),
+        ("compile_typst", "doc.typ", "--sysinp", ["a=1", "b=2", "c=3"], "sysinp", []),
+        ("convert_markdown", "doc.md", "--css", ["a.css", "b.css", "c.css"], "css", None),
     ],
 )
 def test_args_repeated_option(
-    module: str, path_src: str, option: str, attr: str, default: list[str] | None
+    module: str,
+    path_src: str,
+    option: str,
+    values: list[str],
+    attr: str,
+    default: list[str] | None,
 ):
-    argv = [path_src, option, "a=1", "b=2", option, "c=3"]
-    assert getattr(parse_args(module, argv), attr) == ["a=1", "b=2", "c=3"]
+    argv = [path_src, option, values[0], values[1], option, values[2]]
+    assert getattr(parse_args(module, argv), attr) == values
     assert getattr(parse_args(module, [path_src]), attr) == default
 
 

@@ -118,6 +118,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         )
         if args.inkscape_args is not None:
             args.inkscape_args = split_args(args.inkscape_args, "--inkscape-args")
+        if args.info is not None:
+            check_extension(args.info, ".json", "--info")
     except StepUpError as exc:
         parser.error(str(exc))
     return args

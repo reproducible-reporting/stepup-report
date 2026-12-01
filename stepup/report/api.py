@@ -220,7 +220,8 @@ def check_hrefs(
     Raises
     ------
     PathError
-        When `path_src` does not have the extension `.md`, `.html` or `.pdf`.
+        When `path_src` does not have the extension `.md`, `.html` or `.pdf`,
+        or when `path_config` does not have the extension `.yaml` or `.yml`.
 
     Notes
     -----
@@ -234,6 +235,8 @@ def check_hrefs(
         su_inp = [subs_env(path) for path in coerce_paths(inp)]
         su_path_config = subs_env(path_config)
     check_extension(su_path_src, (".md", ".html", ".pdf"), "path_src")
+    if su_path_config is not None:
+        check_extension(su_path_config, (".yaml", ".yml"), "path_config")
     parts = ["sr-check-hrefs", shq(su_path_src)]
     paths_inp = [su_path_src]
     if su_path_config is not None:
@@ -337,7 +340,8 @@ def compile_latex(
     Raises
     ------
     PathError
-        When `path_tex` does not have the extension `.tex`.
+        When `path_tex` does not have the extension `.tex`,
+        or when `path_info` does not have the extension `.json`.
     StepUpError
         When `maxrep` is not strictly positive,
         or when `latex_args` is a string that cannot be split like a shell command.
@@ -371,6 +375,8 @@ def compile_latex(
         su_path_info = subs_env(path_info, su_workdir)
     check_extension(su_path_tex, ".tex", "path_tex")
     check_positive(maxrep, "maxrep")
+    if su_path_info is not None:
+        check_extension(su_path_info, ".json", "path_info")
 
     stem = su_path_tex[:-4]
     path_pdf = f"{stem}.pdf"
@@ -484,7 +490,8 @@ def compile_tectonic(
     ------
     PathError
         When `path_tex` does not have the extension `.tex`,
-        or when `dest` is not `None` and does not end with a slash.
+        when `dest` is not `None` and does not end with a slash,
+        or when `path_info` does not have the extension `.json`.
     StepUpError
         When `tectonic_args` is a string that cannot be split like a shell command.
 
@@ -505,6 +512,8 @@ def compile_tectonic(
     if not (su_dest is None or su_dest.endswith("/")):
         raise PathError(f"`dest` must be a directory ending with /, got {str(su_dest)!r}.")
     path_out = make_path_out(su_path_tex, su_dest, ".pdf")
+    if su_path_info is not None:
+        check_extension(su_path_info, ".json", "path_info")
 
     stem = su_path_tex[:-4]
     parts = ["sr-compile-tectonic", shq(su_path_tex)]
@@ -645,7 +654,8 @@ def compile_typst(
     PathError
         When `path_typ` does not have the extension `.typ`,
         when `dest` is a file without the extension `.pdf`, `.svg`, `.png` or `.html`,
-        or when the name of a PDF or HTML file contains a page placeholder.
+        when the name of a PDF or HTML file contains a page placeholder,
+        or when `path_info` does not have the extension `.json`.
     StepUpError
         When `resolution` is not strictly positive,
         when `sysinp` is not a mapping,
@@ -670,6 +680,8 @@ def compile_typst(
     path_out = make_path_out(su_path_typ, su_dest, ".pdf", [".svg", ".png", ".html"])
     check_page_placeholders(path_out, "dest")
     check_positive(resolution, "resolution")
+    if su_path_info is not None:
+        check_extension(su_path_info, ".json", "path_info")
 
     stem = su_path_typ[:-4]
     parts = ["sr-compile-typst", shq(su_path_typ), shq(path_out)]
@@ -779,7 +791,8 @@ def convert_inkscape(
     ------
     PathError
         When `path_svg` does not have the extension `.svg`,
-        or when `dest` is a file without the extension `.pdf` or `.png`.
+        when `dest` is a file without the extension `.pdf` or `.png`,
+        or when `path_info` does not have the extension `.json`.
     StepUpError
         When `inkscape_args` is a string that cannot be split like a shell command.
 
@@ -801,6 +814,8 @@ def convert_inkscape(
         su_path_info = subs_env(path_info)
     check_extension(su_path_svg, ".svg", "path_svg")
     path_out = make_path_out(su_path_svg, su_dest, ".pdf", [".png"])
+    if su_path_info is not None:
+        check_extension(su_path_info, ".json", "path_info")
     parts = ["sr-convert-inkscape", shq(su_path_svg), shq(path_out)]
     paths_out = [path_out]
     if inkscape is not None:
@@ -883,7 +898,9 @@ def convert_markdown(
     ------
     PathError
         When `path_md` does not have the extension `.md`,
-        or when `dest` is a file without the extension `.html`.
+        when `dest` is a file without the extension `.html`,
+        when a file in `paths_css` does not have the extension `.css`,
+        or when `path_info` does not have the extension `.json`.
 
     Notes
     -----
@@ -902,6 +919,10 @@ def convert_markdown(
         su_path_info = subs_env(path_info)
     check_extension(su_path_md, ".md", "path_md")
     path_out = make_path_out(su_path_md, su_dest, ".html")
+    for path_css in su_paths_css or ():
+        check_extension(path_css, ".css", "paths_css")
+    if su_path_info is not None:
+        check_extension(su_path_info, ".json", "path_info")
     paths_inp = [su_path_md, *su_inp]
     parts = ["sr-convert-markdown", shq(su_path_md), shq(path_out)]
     paths_out = [path_out]
@@ -994,7 +1015,8 @@ def convert_weasyprint(
     ------
     PathError
         When `path_html` does not have the extension `.html`,
-        or when `dest` is a file without the extension `.pdf`.
+        when `dest` is a file without the extension `.pdf`,
+        or when `path_info` does not have the extension `.json`.
     StepUpError
         When `weasyprint_args` is a string that cannot be split like a shell command.
 
@@ -1012,6 +1034,8 @@ def convert_weasyprint(
         su_path_info = subs_env(path_info)
     check_extension(su_path_html, ".html", "path_html")
     path_out = make_path_out(su_path_html, su_dest, ".pdf")
+    if su_path_info is not None:
+        check_extension(su_path_info, ".json", "path_info")
     parts = ["sr-convert-weasyprint", shq(su_path_html), shq(path_out)]
     paths_out = [path_out]
     if weasyprint is not None:
@@ -1188,7 +1212,8 @@ def flatten_latex(
     PathError
         When `path_tex` does not have the extension `.tex`,
         when `dest` is a file without the extension `.tex`,
-        or when the output is `path_tex` itself.
+        when the output is `path_tex` itself,
+        or when `path_info` does not have the extension `.json`.
 
     Notes
     -----
@@ -1204,6 +1229,8 @@ def flatten_latex(
         su_path_info = subs_env(path_info)
     check_extension(su_path_tex, ".tex", "path_tex")
     path_out = make_path_out_flat(su_path_tex, su_dest)
+    if su_path_info is not None:
+        check_extension(su_path_info, ".json", "path_info")
     parts = ["sr-flatten-latex", shq(su_path_tex), shq(path_out)]
     paths_out = [path_out]
     if su_path_info is not None:
@@ -1378,7 +1405,8 @@ def raster_pdf(
     PathError
         When `path_pdf` does not have the extension `.pdf`,
         when `dest` is a file without the extension `.pdf` or `.png`,
-        or when the output is `path_pdf` itself.
+        when the output is `path_pdf` itself,
+        or when `path_info` does not have the extension `.json`.
     StepUpError
         When `resolution` or `quality` is not strictly positive.
 
@@ -1397,6 +1425,8 @@ def raster_pdf(
     path_out = make_path_out(su_path_pdf, su_dest, ".pdf", [".png"])
     check_positive(resolution, "resolution")
     check_positive(quality, "quality")
+    if su_path_info is not None:
+        check_extension(su_path_info, ".json", "path_info")
     parts = ["sr-raster-pdf", shq(su_path_pdf), shq(path_out)]
     if resolution is not None:
         parts.append(f"--resolution={resolution}")
@@ -1468,6 +1498,7 @@ def sanitize_bibtex(
     PathError
         When `path_bib` does not have the extension `.bib`,
         when `path_aux` does not have the extension `.aux`,
+        when `path_config` does not have the extension `.yaml` or `.yml`,
         when `dest` is a file without the extension `.bib`,
         or when the output is `path_bib` itself.
 
@@ -1486,6 +1517,8 @@ def sanitize_bibtex(
     check_extension(su_path_bib, ".bib", "path_bib")
     if su_path_aux is not None:
         check_extension(su_path_aux, ".aux", "path_aux")
+    if su_path_config is not None:
+        check_extension(su_path_config, (".yaml", ".yml"), "path_config")
 
     parts = ["sr-sanitize-bibtex", shq(su_path_bib)]
     paths_out = []

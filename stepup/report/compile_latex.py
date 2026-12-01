@@ -239,6 +239,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         check_positive(args.maxrep, "--maxrep")
         if args.latex_args is not None:
             args.latex_args = split_args(args.latex_args, "--latex-args")
+        if args.info is not None:
+            check_extension(args.info, ".json", "--info")
     except StepUpError as exc:
         parser.error(str(exc))
     return args

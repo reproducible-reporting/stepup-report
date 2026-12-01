@@ -94,6 +94,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(args.html, args.dest, ".pdf", reject_existing_dir=True)
         if args.weasyprint_args is not None:
             args.weasyprint_args = split_args(args.weasyprint_args, "--weasyprint-args")
+        if args.info is not None:
+            check_extension(args.info, ".json", "--info")
     except StepUpError as exc:
         parser.error(str(exc))
     return args

@@ -93,6 +93,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     try:
         check_extension(args.tex, ".tex", "tex")
         args.path_out = make_path_out_flat(args.tex, args.dest, reject_existing_dir=True)
+        if args.info is not None:
+            check_extension(args.info, ".json", "--info")
     except PathError as exc:
         parser.error(str(exc))
     return args
