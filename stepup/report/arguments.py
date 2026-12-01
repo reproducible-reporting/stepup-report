@@ -216,7 +216,7 @@ def check_dest_dir(dest: StrPath | None, name: str = "dest"):
     dest
         The output destination, which must be `None` or a directory with a trailing slash.
     name
-        The name of the argument that holds `dest`, for the error message.
+        The name of the argument or the option that holds `dest`, used in the error message.
 
     Raises
     ------
@@ -246,7 +246,7 @@ def check_page_placeholders(path_out: str, name: str):
     path_out
         The output file to check.
     name
-        The name of the argument or option, used in the error message.
+        The name of the argument or the option, used in the error message.
 
     Raises
     ------

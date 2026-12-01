@@ -143,7 +143,7 @@ def convert_markdown(
     paths_css
         Path of a local CSS file, or a list of multiple such paths,
         to link to in the HTML header.
-        Note that one may also specify CSS files in the Markdown header.
+        CSS files may also be specified in the Markdown header.
     parent_html
         The parent path of the HTML file.
         The CSS paths are rewritten to become relative to this parent path.

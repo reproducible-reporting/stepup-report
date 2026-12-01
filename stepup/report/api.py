@@ -303,7 +303,7 @@ def compile_latex(
         The default is `${STEPUP_REPORT_LATEX_MAXREP}`, or `5` when the variable is not set.
     latex
         The LaTeX executable, looked up in `PATH` unless it is a path.
-        Note that only PDF-producing LaTeX compilers are supported:
+        Only PDF-producing LaTeX compilers are supported:
         `pdflatex`, `xelatex` or `lualatex`.
         The default is `${STEPUP_REPORT_LATEX}`, or `pdflatex` when the variable is not set.
     bibtex
@@ -366,7 +366,7 @@ def compile_latex(
     which can detect dependencies on other files
     by scanning for `\\input`, `\\include`, `\\includegraphics`, etc.
     Due to the complexity of LaTeX, the dependency scanning is not perfect.
-    You can manually specify dependencies in the LaTeX source with the following comments:
+    Dependencies can be specified by hand in the LaTeX source with the following comments:
 
     -  `%REPREP inp inp_path`
     -  `%REPREP out out_path`
@@ -374,8 +374,8 @@ def compile_latex(
 
     When any of these paths is a relative path,
     it is interpreted in the same way as the LaTeX compiler would resolve it.
-    You can also hide lines from the dependency scanner
-    by adding `%REPREP ignore` at the end of a line.
+    A line is hidden from the dependency scanner
+    by adding `%REPREP ignore` at the end of the line.
 
     Environment variables in all path arguments are substituted immediately,
     and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
@@ -416,7 +416,7 @@ def compile_latex(
         " ".join(parts),
         inp=paths_inp,
         out=paths_out,
-        workdir=workdir,
+        workdir=su_workdir,
         optional=optional,
         resources=resources,
         duration=duration,
@@ -551,7 +551,7 @@ def compile_tectonic(
         " ".join(parts),
         inp=[su_path_tex, *su_inp],
         out=paths_out,
-        workdir=workdir,
+        workdir=su_workdir,
         optional=optional,
         resources=resources,
         duration=duration,
@@ -723,7 +723,7 @@ def compile_typst(
         " ".join(parts),
         inp=[su_path_typ, *su_inp],
         out=paths_out,
-        workdir=workdir,
+        workdir=su_workdir,
         optional=optional,
         resources=resources,
         duration=duration,
@@ -873,7 +873,7 @@ def convert_markdown(
         when the step runs, see [Detected Inputs][stepup.report.api--detected-inputs].
     paths_css
         One local CSS file, or a list of such files, to link to in the HTML header.
-        Note that one may also specify CSS files in the Markdown header.
+        CSS files may also be specified in the Markdown header.
         When `None`, `sr-convert-markdown` uses `${STEPUP_REPORT_MARKDOWN_CSS}`,
         or no CSS files when the variable is not set.
         The variable holds a list of files separated by `:`, or by `;` on Windows.
@@ -1464,7 +1464,7 @@ def sanitize_bibtex(
     """Sanitize a BibTeX file.
 
     When the cleaned-up file is written to `dest`, the original is left unchanged.
-    If you approve of the cleanup, you can copy the cleaned-up file back to the original by hand.
+    When the cleanup is approved, the cleaned-up file can be copied back to the original by hand.
 
     Parameters
     ----------
