@@ -6,7 +6,7 @@ import os
 import shlex
 from collections.abc import Collection, Iterable, Mapping
 
-from stepup.core.api import getenv, run, shq, subs_env_vars
+from stepup.core.api import run, shq, subs_env_vars
 from stepup.core.exceptions import PathError, StepUpError
 from stepup.core.path import (
     Path,
@@ -21,7 +21,6 @@ from stepup.report.arguments import (
     DEFAULT_MAXREP,
     check_positive,
     check_raster_args,
-    getenv_split_args,
     has_page_placeholder,
     make_path_out_flat,
     split_args,
@@ -664,12 +663,6 @@ def compile_typst(
     )
 
 
-DEFAULT_LATEXDIFF_ARGS = (
-    "--append-context2cmd=abstract,supplementary,dataavailability,funding,"
-    "authorcontributions,conflictsofinterest,abbreviations",
-)
-
-
 def convert_inkscape(
     path_svg: StrPath,
     dest: StrPath | None = None,
@@ -958,8 +951,8 @@ def diff_latex(
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a collection, each item is one argument.
-        Defaults to the value of `${STEPUP_REPORT_LATEXDIFF_ARGS}`, split like a shell command.
-        If this variable is unset, the following default is used:
+        When `None`, the `sr-diff-latex` command uses `${STEPUP_REPORT_LATEXDIFF_ARGS}`,
+        split like a shell command, or the following default if the variable is not defined:
 
         ```
         --append-context2cmd=abstract,supplementary,dataavailability,funding, \
@@ -989,9 +982,6 @@ def diff_latex(
         or when the output is `path_new` itself.
     StepUpError
         When `latexdiff_args` is a string that cannot be split like a shell command.
-    ConfigError
-        When `latexdiff_args` is `None`
-        and `${STEPUP_REPORT_LATEXDIFF_ARGS}` cannot be split like a shell command.
 
     Notes
     -----
@@ -1008,20 +998,16 @@ def diff_latex(
     check_suffix(su_path_old, suffix, "path_old")
     path_out = make_path_out(su_path_new, su_dest, None)
     check_suffix(path_out, suffix, "dest")
-    if latexdiff is None:
-        latexdiff = getenv("STEPUP_REPORT_LATEXDIFF", "latexdiff")
-
-    if latexdiff_args is None:
-        latexdiff_args = getenv_split_args("STEPUP_REPORT_LATEXDIFF_ARGS", DEFAULT_LATEXDIFF_ARGS)
-
-    parts = [shq(latexdiff)]
-    parts.extend(shlex.quote(word) for word in split_args(latexdiff_args, "latexdiff_args"))
-    parts.extend([shq(su_path_old), shq(su_path_new), "--no-label", ">", shq(path_out)])
+    parts = ["sr-diff-latex", shq(su_path_old), shq(su_path_new), shq(path_out)]
+    if latexdiff is not None:
+        parts.append(f"--latexdiff={shq(latexdiff)}")
+    if latexdiff_args is not None:
+        words = split_args(latexdiff_args, "latexdiff_args")
+        parts.append(f"--latexdiff-args={shlex.quote(shlex.join(words))}")
     return run(
         " ".join(parts),
         inp=[su_path_old, su_path_new],
         out=path_out,
-        shell=True,
         optional=optional,
         resources=resources,
         duration=duration,

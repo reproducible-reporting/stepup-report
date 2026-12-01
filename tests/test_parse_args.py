@@ -41,6 +41,8 @@ def parse_args(module: str, argv: list[str]):
         ("convert_markdown", ["doc.md"], "out/", "out/doc.html"),
         ("convert_weasyprint", ["doc.html"], None, "doc.pdf"),
         ("convert_weasyprint", ["doc.html"], "out/", "out/doc.pdf"),
+        ("diff_latex", ["old.tex", "new.tex"], "out/", "out/new.tex"),
+        ("diff_latex", ["old.bbl", "new.bbl"], "diff.BBL", "diff.BBL"),
         ("flatten_latex", ["doc.tex"], None, "doc-flat.tex"),
         ("flatten_latex", ["doc.tex"], "out/", "out/doc.tex"),
         ("flatten_latex", ["doc.tex"], "flat.tex", "flat.tex"),
@@ -66,6 +68,7 @@ def test_dest(module: str, inputs: list[str], dest: str | None, path_out: str | 
         ("convert_inkscape", ["fig.svg"], "out/fig.pdf"),
         ("convert_markdown", ["doc.md"], "out/doc.html"),
         ("convert_weasyprint", ["doc.html"], "out/doc.pdf"),
+        ("diff_latex", ["old.tex", "new.tex"], "out/new.tex"),
         ("flatten_latex", ["doc.tex"], "out/doc.tex"),
         pytest.param("nup_pdf", ["doc.pdf"], "out/doc.pdf", marks=skip_pymupdf),
         pytest.param("raster_pdf", ["doc.pdf"], "out/doc.pdf", marks=skip_pymupdf),
@@ -126,6 +129,22 @@ def test_args_repeated_option(module: str, path_src: str, option: str, attr: str
     argv = [path_src, option, "a=1", "b=2", option, "c=3"]
     assert getattr(parse_args(module, argv), attr) == ["a=1", "b=2", "c=3"]
     assert getattr(parse_args(module, [path_src]), attr) == []
+
+
+def test_diff_latex_args():
+    argv = ["old.tex", "new.tex", "diff.tex", "--latexdiff=ld", "--latexdiff-args=--type=CFONT"]
+    args = parse_args("diff_latex", argv)
+    assert args.latexdiff == "ld"
+    assert args.latexdiff_args == ["--type=CFONT"]
+    args = parse_args("diff_latex", ["old.tex", "new.tex", "diff.tex"])
+    assert args.latexdiff is None
+    assert args.latexdiff_args is None
+
+
+def test_diff_latex_args_unbalanced_quote(capsys: pytest.CaptureFixture):
+    with pytest.raises(SystemExit):
+        parse_args("diff_latex", ["old.tex", "new.tex", "diff.tex", "--latexdiff-args=Toon's"])
+    assert "Cannot split `--latexdiff-args` like a shell command" in capsys.readouterr().err
 
 
 def test_convert_inkscape_args():

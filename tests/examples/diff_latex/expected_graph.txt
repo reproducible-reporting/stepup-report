@@ -11,27 +11,27 @@ step:./plan.py
                state = SUCCEEDED
                 need = PLAN
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_LATEXDIFF [dynamic]
-                     = STEPUP_REPORT_LATEXDIFF_ARGS [dynamic]
              creator   root:
               source   file:plan.py
              product   file:new.tex
              product   file:old.tex
-             product   step:latexdiff --append-context2cmd=abstract,supplementary,dataavailability,funding,authorcontributions,conflictsofinterest,abbreviations old.tex new.tex --no-label > diff.tex
+             product   step:sr-diff-latex old.tex new.tex diff.tex
 
 file:new.tex
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:latexdiff --append-context2cmd=abstract,supplementary,dataavailability,funding,authorcontributions,conflictsofinterest,abbreviations old.tex new.tex --no-label > diff.tex
+                sink   step:sr-diff-latex old.tex new.tex diff.tex
 
 file:old.tex
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:latexdiff --append-context2cmd=abstract,supplementary,dataavailability,funding,authorcontributions,conflictsofinterest,abbreviations old.tex new.tex --no-label > diff.tex
+                sink   step:sr-diff-latex old.tex new.tex diff.tex
 
-step:latexdiff --append-context2cmd=abstract,supplementary,dataavailability,funding,authorcontributions,conflictsofinterest,abbreviations old.tex new.tex --no-label > diff.tex
+step:sr-diff-latex old.tex new.tex diff.tex
                state = SUCCEEDED
                 need = DEFAULT
+           using_env = STEPUP_REPORT_LATEXDIFF [dynamic]
+                     = STEPUP_REPORT_LATEXDIFF_ARGS [dynamic]
              creator   step:./plan.py
               source   file:new.tex
               source   file:old.tex
@@ -40,5 +40,5 @@ step:latexdiff --append-context2cmd=abstract,supplementary,dataavailability,fund
 
 file:diff.tex
                state = BUILT
-             creator   step:latexdiff --append-context2cmd=abstract,supplementary,dataavailability,funding,authorcontributions,conflictsofinterest,abbreviations old.tex new.tex --no-label > diff.tex
-              source   step:latexdiff --append-context2cmd=abstract,supplementary,dataavailability,funding,authorcontributions,conflictsofinterest,abbreviations old.tex new.tex --no-label > diff.tex
+             creator   step:sr-diff-latex old.tex new.tex diff.tex
+              source   step:sr-diff-latex old.tex new.tex diff.tex

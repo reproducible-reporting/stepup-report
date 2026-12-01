@@ -111,14 +111,9 @@ because the programs or libraries they need are not installed for the tests:
 - [`convert_weasyprint()`][stepup.report.api.convert_weasyprint]
   needs [WeasyPrint and its libraries](#weasyprint).
 - [`diff_latex()`][stepup.report.api.diff_latex]
-  needs `latexdiff` and a [POSIX shell](#posix-shell).
+  needs `latexdiff`.
 
-### POSIX Shell
-
-[`diff_latex()`][stepup.report.api.diff_latex] creates steps that run in a shell.
-On Windows, such steps need a POSIX shell, e.g. the one of Git for Windows,
-see [POSIX Shell on Windows][core-posix-shell].
-The other functions do not need a shell.
+None of the functions of StepUp Report creates steps that need a POSIX shell.
 
 ### Tectonic
 
@@ -137,5 +132,4 @@ Save your sources, e.g. LaTeX, Markdown and BibTeX files, as UTF-8.
 [core-platforms]: https://reproducible-reporting.github.io/stepup-core/platforms/
 [core-windows]: https://reproducible-reporting.github.io/stepup-core/platforms/#windows
 [core-installation]: https://reproducible-reporting.github.io/stepup-core/installation/
-[core-posix-shell]: https://reproducible-reporting.github.io/stepup-core/installation/#posix-shell-on-windows
 [weasyprint-first-steps]: https://doc.courtbouillon.org/weasyprint/stable/first_steps.html

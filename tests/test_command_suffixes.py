@@ -52,6 +52,10 @@ def wrong_output(path: str) -> str:
         pytest.param("convert_markdown", ["doc.txt", "doc.html"], wrong_input("markdown")),
         pytest.param("convert_weasyprint", ["doc.htm"], wrong_input("html")),
         pytest.param("convert_weasyprint", ["doc.html", "doc.ps"], wrong_output("doc.ps")),
+        pytest.param("diff_latex", ["old.txt", "new.tex", "diff.tex"], wrong_input("old")),
+        pytest.param("diff_latex", ["old.txt", "new.txt", "diff.txt"], wrong_input("new")),
+        pytest.param("diff_latex", ["old.bbl", "new.tex", "diff.tex"], wrong_input("old")),
+        pytest.param("diff_latex", ["old.tex", "new.tex", "diff.bbl"], wrong_input("dest")),
         pytest.param("flatten_latex", ["doc.txt"], wrong_input("tex")),
         pytest.param(
             "nup_pdf", ["doc.pdf", "out.png"], wrong_output("out.png"), marks=skip_pymupdf

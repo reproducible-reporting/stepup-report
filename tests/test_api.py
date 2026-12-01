@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from stepup.core.exceptions import ConfigError, PathError, StepUpError
+from stepup.core.exceptions import PathError, StepUpError
 from stepup.core.path import StrPath
 from stepup.core.pytest import RunCall, record_run
 from stepup.report.api import (
@@ -127,15 +127,12 @@ EXTRA_ARGS_CASES = [
 )
 def test_extra_args_string(
     run_calls: list[RunCall],
-    monkeypatch,
     func,
     paths: list[str],
     kwarg: str,
     string: str,
     words: list[str],
 ):
-    # Only diff_latex() reads its variable while planning, and an explicit value overrides it.
-    monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--from-variable")
     func(*paths, **{kwarg: string})
     func(*paths, **{kwarg: words})
     call_string, call_words = run_calls
@@ -235,40 +232,45 @@ def test_compile_latex_options(run_calls: list[RunCall]):
 
 
 def test_diff_latex_default_args(run_calls: list[RunCall], monkeypatch):
-    monkeypatch.delenv("STEPUP_REPORT_LATEXDIFF_ARGS", raising=False)
-    diff_latex("old.tex", "new.tex", "diff.tex")
-    (call,) = run_calls
-    assert call.command.startswith("latexdiff --append-context2cmd=abstract,")
-    assert call.command.endswith(" old.tex new.tex --no-label > diff.tex")
-
-
-def test_diff_latex_env_args(run_calls: list[RunCall], monkeypatch):
-    monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--type=CFONT '--exclude-textcmd=a b'")
-    diff_latex("old.tex", "new.tex", "diff.tex")
-    (call,) = run_calls
-    assert call.command == (
-        "latexdiff --type=CFONT '--exclude-textcmd=a b' old.tex new.tex --no-label > diff.tex"
-    )
-
-
-def test_diff_latex_env_args_unbalanced_quote(run_calls: list[RunCall], monkeypatch):
+    # The variable is read by the command, not while the plan is made.
     monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--type='CFONT")
-    with pytest.raises(ConfigError, match="Cannot split STEPUP_REPORT_LATEXDIFF_ARGS"):
-        diff_latex("old.tex", "new.tex", "diff.tex")
-    assert run_calls == []
+    diff_latex("old.tex", "new.tex", "diff.tex")
+    (call,) = run_calls
+    assert call.command == "sr-diff-latex old.tex new.tex diff.tex"
+    assert call.kwargs["inp"] == ["old.tex", "new.tex"]
+    assert call.kwargs["out"] == "diff.tex"
+    assert "shell" not in call.kwargs
 
 
-def test_diff_latex_explicit_args(run_calls: list[RunCall], monkeypatch):
-    monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--type=CFONT")
+def test_diff_latex_options(run_calls: list[RunCall]):
+    diff_latex(
+        "old.tex",
+        "new.tex",
+        "diff.tex",
+        latexdiff="my latexdiff",
+        latexdiff_args="--type=CFONT '--exclude-textcmd=a b'",
+    )
+    (call,) = run_calls
+    assert shlex.split(call.command) == [
+        "sr-diff-latex",
+        "old.tex",
+        "new.tex",
+        "diff.tex",
+        "--latexdiff=my latexdiff",
+        "--latexdiff-args=--type=CFONT '--exclude-textcmd=a b'",
+    ]
+
+
+def test_diff_latex_no_extra_args(run_calls: list[RunCall]):
     diff_latex("old.tex", "new.tex", "diff.tex", latexdiff_args=[])
     (call,) = run_calls
-    assert call.command == "latexdiff old.tex new.tex --no-label > diff.tex"
+    assert call.command == "sr-diff-latex old.tex new.tex diff.tex --latexdiff-args=''"
 
 
 def test_diff_latex_dest_dir(run_calls: list[RunCall]):
-    diff_latex("old/paper.tex", "new/paper.tex", "diff/", latexdiff_args=[])
+    diff_latex("old/paper.tex", "new/paper.tex", "diff/")
     (call,) = run_calls
-    assert call.command == "latexdiff old/paper.tex new/paper.tex --no-label > diff/paper.tex"
+    assert call.command == "sr-diff-latex old/paper.tex new/paper.tex diff/paper.tex"
     assert call.kwargs["out"] == "diff/paper.tex"
 
 
@@ -586,8 +588,8 @@ def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
         pytest.param(
             diff_latex,
             ("old.tex", "${SRC}", "${OUT}"),
-            {"latexdiff": "latexdiff", "latexdiff_args": ()},
-            "latexdiff old.tex doc.tex --no-label > out/doc.tex",
+            {},
+            "sr-diff-latex old.tex doc.tex out/doc.tex",
             ["old.tex", "doc.tex"],
             "out/doc.tex",
             {"SRC", "OUT"},

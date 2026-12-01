@@ -141,6 +141,17 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   when `path_new` does not have the extension `.tex` or `.bbl`,
   or when `path_old` does not have the extension of `path_new`.
   Before, only the extension of the output was checked.
+- `diff_latex()` creates a step with the new command `sr-diff-latex old new dest`,
+  instead of a shell command that redirects the output of latexdiff.
+  `sr-diff-latex` has the options `--latexdiff` and `--latexdiff-args`,
+  which default to `${STEPUP_REPORT_LATEXDIFF}` and `${STEPUP_REPORT_LATEXDIFF_ARGS}`.
+  These variables are now read when the step runs, as for the other commands of StepUp Report,
+  so they are environment dependencies of the diff step instead of the step that makes the plan.
+  An unbalanced quote in `${STEPUP_REPORT_LATEXDIFF_ARGS}` makes the diff step fail
+  instead of the plan.
+  The step runs as a Python entry point, also in the forkserver when it is enabled,
+  so it no longer needs a POSIX shell on Windows.
+  The command of every `diff_latex()` step changes, so these steps run again once.
 
 ### Fixed
 
