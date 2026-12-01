@@ -2,7 +2,8 @@
 source ../example.rc
 
 # Run the example
-export STEPUP_REPORT_MARKDOWN_CSS="common/demo.css:common/page.css"
+if [[ "${OSTYPE}" == msys* || "${OSTYPE}" == cygwin* ]]; then SEP=";"; else SEP=":"; fi
+export STEPUP_REPORT_MARKDOWN_CSS="common/demo.css${SEP}common/page.css"
 sb -w -j 1 & # > current_stdout.txt &
 PID=$!
 
