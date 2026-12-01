@@ -18,10 +18,10 @@ def test_jpeg_quality(value: str | int, quality: int):
 @pytest.mark.parametrize(
     ("value", "message"),
     [
-        ("0", "must be strictly positive: '0'"),
-        ("101", "must be at most 100: '101'"),
-        (1000, "must be at most 100: 1000"),
-        ("high", "not an integer: 'high'"),
+        ("0", "must be strictly positive, got '0'"),
+        ("101", "must be at most 100, got '101'"),
+        (1000, "must be at most 100, got 1000"),
+        ("high", "must be an integer, got 'high'"),
     ],
 )
 def test_jpeg_quality_invalid(value: str | int, message: str):

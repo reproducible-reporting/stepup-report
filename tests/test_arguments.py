@@ -79,7 +79,7 @@ def test_main_env_keep_deps_invalid(
     monkeypatch.setenv(name, "maybe")
     (path_tmp / name_src).write_text("", encoding="utf-8")
     main = importlib.import_module(f"stepup.report.{module}").main
-    with raises_reported_error(capsys, main.prog, f"^Invalid value of {name}: not a boolean"):
+    with raises_reported_error(capsys, main.prog, f"^Invalid value of {name}: must be a boolean"):
         main([path_tmp / name_src])
     assert commands == []
 

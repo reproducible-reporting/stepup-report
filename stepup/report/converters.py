@@ -46,7 +46,7 @@ def jpeg_quality(value: str | int) -> int:
     """
     quality = positive_int(value)
     if quality > JPEG_QUALITY_MAX:
-        raise StepUpError(f"must be at most {JPEG_QUALITY_MAX}: {value!r}")
+        raise StepUpError(f"must be at most {JPEG_QUALITY_MAX}, got {value!r}")
     return quality
 
 
