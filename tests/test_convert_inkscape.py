@@ -33,5 +33,5 @@ def test_main_output_name(monkeypatch, path_tmp: Path, name_out: str):
     main([path_tmp / "fig.svg", path_tmp / name_out])
     (argv,) = commands
     assert argv[-1] == "--export-type=png"
-    assert os.listdir(path_tmp) == sorted(["fig.svg", name_out])
+    assert sorted(os.listdir(path_tmp)) == sorted(["fig.svg", name_out])
     assert (path_tmp / name_out).read_text(encoding="utf-8") == "fake"
