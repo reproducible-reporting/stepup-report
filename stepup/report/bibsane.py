@@ -236,7 +236,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(
         prog="sr-sanitize-bibtex",
-        description="Sanitize and clean up a BibTeX file.",
+        description="Sanitize a BibTeX file.",
     )
     parser.add_argument("bib", type=Path, help="The BibTeX file to check and clean up.")
     parser.add_argument(
@@ -255,10 +255,16 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--aux",
         metavar="PATH",
         type=Path,
-        help="The LaTeX aux file of your document. If given, unused entries will be dropped.",
+        help="The aux file of the LaTeX document, used to report unused entries "
+        "and missing citations, of which the latter are an error. "
+        "When omitted, the citations are not checked.",
     )
     parser.add_argument(
-        "--config", metavar="PATH", type=Path, help="An optional configuration file."
+        "--config",
+        metavar="PATH",
+        type=Path,
+        help="The YAML configuration file. "
+        "When omitted, a minimal cleanup is performed with the built-in defaults.",
     )
     args = parser.parse_args(argv)
     try:

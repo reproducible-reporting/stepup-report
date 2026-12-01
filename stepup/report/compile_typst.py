@@ -124,7 +124,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(
         prog="sr-compile-typst",
-        description="Compile a Typst document and extract input and output info.",
+        description="Compile a Typst source to PDF, SVG, PNG or HTML.",
     )
     parser.add_argument("typ", type=Path, help="The main Typst source file.")
     parser.add_argument(
@@ -192,7 +192,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(
             args.typ, args.dest, ".pdf", [".svg", ".png", ".html"], reject_existing_dir=True
         )
-        check_positive(args.resolution, "resolution")
+        check_positive(args.resolution, "--resolution")
         for keyval in args.sysinp:
             key, sep, value = keyval.partition("=")
             if sep == "":

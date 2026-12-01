@@ -63,7 +63,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(
         prog="sr-flatten-latex",
-        description="Flatten input and import commands in a LaTeX file.",
+        description="Flatten a LaTeX source "
+        r"by substituting the files included with \input and \import.",
     )
     parser.add_argument("tex", type=Path, help="The main LaTeX source file.")
     parser.add_argument(

@@ -48,7 +48,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         and its extension in lower case in `extension`.
     """
     parser = argparse.ArgumentParser(
-        prog="sr-raster-pdf", description="Raster a PDF file, into a new PDF or PNG files."
+        prog="sr-raster-pdf",
+        description="Render the pages of a PDF into a new PDF with JPEG bitmaps, "
+        "or into PNG files.",
     )
     parser.add_argument("pdf", type=Path, help="The input PDF file.")
     parser.add_argument(
@@ -79,8 +81,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(
             args.pdf, args.dest, ".pdf", [".png"], reject_existing_dir=True
         )
-        check_positive(args.resolution, "resolution")
-        check_positive(args.quality, "quality")
+        check_positive(args.resolution, "--resolution")
+        check_positive(args.quality, "--quality")
     except StepUpError as exc:
         parser.error(str(exc))
     args.extension = lower_extension(args.path_out)

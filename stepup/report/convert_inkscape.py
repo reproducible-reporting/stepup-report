@@ -73,7 +73,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(
         prog="sr-convert-inkscape",
-        description="Convert an SVG to PDF or PNG, with dependency tracking.",
+        description="Convert an SVG figure to PDF or PNG with Inkscape.",
     )
     parser.add_argument("svg", type=Path, help="The input SVG file.")
     parser.add_argument(

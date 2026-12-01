@@ -235,7 +235,7 @@ def test_not_positive(
 ):
     with pytest.raises(SystemExit):
         parse_args(module, [*inputs, f"--{name}={value}"])
-    assert f"`{name}` must be strictly positive, got {value}." in capsys.readouterr().err
+    assert f"`--{name}` must be strictly positive, got {value}." in capsys.readouterr().err
 
 
 @skip_pymupdf
@@ -243,7 +243,7 @@ def test_not_positive(
 def test_nup_pdf_margin_invalid(capsys: pytest.CaptureFixture, value: str):
     with pytest.raises(SystemExit):
         parse_args("nup_pdf", ["doc.pdf", "out.pdf", f"--margin={value}"])
-    assert "`margin` must be finite and non-negative" in capsys.readouterr().err
+    assert "`--margin` must be finite and non-negative" in capsys.readouterr().err
 
 
 @skip_pymupdf
@@ -260,7 +260,7 @@ def test_raster_pdf_png_quality():
 @pytest.mark.parametrize(
     ("argv", "message"),
     [
-        (["doc.pdf", "out.png", "--quality=0"], "`quality` must be strictly positive, got 0."),
+        (["doc.pdf", "out.png", "--quality=0"], "`--quality` must be strictly positive, got 0."),
     ],
 )
 def test_raster_pdf_usage_error(capsys: pytest.CaptureFixture, argv: list[str], message: str):

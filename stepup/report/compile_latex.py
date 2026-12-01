@@ -152,7 +152,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Parse and check the command-line arguments of `sr-compile-latex`."""
     parser = argparse.ArgumentParser(
         prog="sr-compile-latex",
-        description="Compile a LaTeX document and extract input and output info.",
+        description="Compile a LaTeX source to PDF.",
     )
     parser.add_argument("tex", type=Path, help="The main LaTeX source file.")
     parser.add_argument(
@@ -166,7 +166,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--maxrep",
         default=DEFAULT_MAXREP,
         type=int,
-        help="The maximum number of LaTeX recompilations (not including the one for BibTeX).",
+        help="The maximum number of LaTeX runs until the aux file stops changing, "
+        "not counting the run before BibTeX. "
+        "The step fails when the aux file still changes after these runs. "
+        f"The default is {DEFAULT_MAXREP}.",
     )
     parser.add_argument(
         "--latex",
@@ -198,7 +201,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     try:
         check_extension(args.tex, ".tex", "tex")
-        check_positive(args.maxrep, "maxrep")
+        check_positive(args.maxrep, "--maxrep")
         if args.latex_args is not None:
             args.latex_args = split_args(args.latex_args, "--latex-args")
     except StepUpError as exc:

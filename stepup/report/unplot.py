@@ -46,7 +46,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         The arguments, with the output file derived from `dest` in `path_out`.
     """
     parser = argparse.ArgumentParser(
-        prog="sr-unplot", description="Extract data points from bitmap plots."
+        prog="sr-unplot",
+        description="Extract data points from axes and curves traced over a plot in an SVG file.",
     )
     parser.add_argument(
         "svg", type=Path, help="The SVG file with paths drawn on top of the bitmap plot."

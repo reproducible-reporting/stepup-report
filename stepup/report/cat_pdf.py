@@ -25,7 +25,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Parse and check the command-line arguments of `sr-cat-pdf`."""
     parser = argparse.ArgumentParser(
-        prog="sr-cat-pdf", description="Concatenate PDFs, optionally inserting blank pages."
+        prog="sr-cat-pdf", description="Concatenate the pages of multiple PDFs into one document."
     )
     parser.add_argument("pdfs", nargs="+", type=Path, help="The PDF files to concatenate.")
     parser.add_argument(

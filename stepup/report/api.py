@@ -53,7 +53,7 @@ def add_notes_pdf(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    """Add a notes page at every even page of a PDF file.
+    """Insert a notes page after every page of a PDF file.
 
     Parameters
     ----------
@@ -270,8 +270,9 @@ def compile_latex(
         When `False`, BibTeX never runs,
         which is useful when recompiling sources with fixed bbl files.
     maxrep
-        The maximum number of repetitions of the LaTeX command
-        in case the aux file keeps changing.
+        The maximum number of LaTeX runs until the aux file stops changing,
+        not counting the run before BibTeX.
+        The step fails when the aux file still changes after these runs.
     latex
         The LaTeX executable, looked up in `PATH` unless it is a path.
         Note that only PDF-producing LaTeX compilers are supported:
@@ -702,7 +703,9 @@ def convert_inkscape(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    """Convert an SVG figure to PDF or PNG, detecting dependencies of the SVG on other files.
+    """Convert an SVG figure to PDF or PNG with Inkscape.
+
+    Images linked in the SVG file, recursively, are inputs of the step.
 
     Parameters
     ----------
@@ -1078,7 +1081,7 @@ def flatten_latex(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    r"""Flatten structured LaTeX source files (substitute `\input` and friends by their content).
+    r"""Flatten a LaTeX source by substituting the files included with `\input` and `\import`.
 
     Parameters
     ----------
@@ -1162,7 +1165,8 @@ def nup_pdf(
         The number of columns on each output sheet.
         The default is `${STEPUP_REPORT_NUP_NCOL}`, or `2` when the variable is not set.
     margin
-        The margin in mm between the pages on each sheet. (Also used as sheet margin.)
+        The margin in mm between the pages on each output sheet and at the edges of the sheet.
+        The pages keep their aspect ratio, so the margin can be larger in one direction.
         The default is `${STEPUP_REPORT_NUP_MARGIN}`, or `10.0` when the variable is not set.
     page_format
         The output page format.
@@ -1337,7 +1341,8 @@ def sanitize_bibtex(
         With a directory or a file, you can manually copy the cleaned-up file
         back to the original if you approve of the cleanup.
     path_aux
-        The aux file of the LaTeX document, used to detect unused or missing citations.
+        The aux file of the LaTeX document, used to report unused entries
+        and missing citations, of which the latter are an error.
         When `None`, the citations are not checked.
     path_config
         The YAML configuration file for the `sr-sanitize-bibtex` script.
@@ -1412,7 +1417,7 @@ def unplot(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    """Convert a plot back to data.
+    """Extract data points from axes and curves traced over a plot in an SVG file.
 
     Parameters
     ----------

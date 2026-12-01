@@ -32,7 +32,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(
         prog="sr-add-notes-pdf",
-        description="Add a notes page at every even page of a PDF file.",
+        description="Insert a notes page after every page of a PDF file.",
     )
     parser.add_argument("pdf", type=Path, help="The PDF file to which notes pages are added.")
     parser.add_argument("notes", type=Path, help="A PDF file with the notes page(s).")

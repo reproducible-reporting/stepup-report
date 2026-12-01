@@ -39,7 +39,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Parse and check the command-line arguments of `sr-check-hrefs`."""
     parser = argparse.ArgumentParser(
-        prog="sr-check-hrefs", description="Check hyper references Markdown, HTML or PDF files."
+        prog="sr-check-hrefs", description="Check hyper references in a Markdown, HTML or PDF file."
     )
     parser.add_argument(
         "src", type=Path, help="The Markdown, HTML or PDF file whose hyper references are checked."

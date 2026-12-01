@@ -47,7 +47,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(
         prog="sr-convert-weasyprint",
-        description="Convert an HTML file to PDF, with dependency tracking.",
+        description="Convert an HTML document to PDF with WeasyPrint.",
     )
     parser.add_argument("html", type=Path, help="The input HTML file.")
     parser.add_argument(

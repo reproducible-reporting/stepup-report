@@ -55,19 +55,21 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--nrow",
-        help="The number of rows. "
+        help="The number of rows on each output sheet. "
         "The default is ${STEPUP_REPORT_NUP_NROW}, or 2 when the variable is not set.",
         type=int,
     )
     parser.add_argument(
         "--ncol",
-        help="The number of columns. "
+        help="The number of columns on each output sheet. "
         "The default is ${STEPUP_REPORT_NUP_NCOL}, or 2 when the variable is not set.",
         type=int,
     )
     parser.add_argument(
         "--margin",
-        help="The margin in mm. "
+        help="The margin in mm between the pages on each output sheet "
+        "and at the edges of the sheet. "
+        "The pages keep their aspect ratio, so the margin can be larger in one direction. "
         "The default is ${STEPUP_REPORT_NUP_MARGIN}, or 10.0 when the variable is not set.",
         type=float,
     )
@@ -80,9 +82,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     try:
         check_extension(args.pdf, ".pdf", "pdf")
         args.path_out = make_path_out(args.pdf, args.dest, ".pdf", reject_existing_dir=True)
-        check_positive(args.nrow, "nrow")
-        check_positive(args.ncol, "ncol")
-        check_non_negative(args.margin, "margin")
+        check_positive(args.nrow, "--nrow")
+        check_positive(args.ncol, "--ncol")
+        check_non_negative(args.margin, "--margin")
     except StepUpError as exc:
         parser.error(str(exc))
     return args

@@ -42,7 +42,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         The arguments, with the output file derived from `dest` in `path_out`.
     """
     parser = argparse.ArgumentParser(
-        prog="sr-convert-markdown", description="Convert Markdown to HTML."
+        prog="sr-convert-markdown", description="Convert a Markdown file to HTML."
     )
     parser.add_argument("markdown", type=Path, help="A Markdown file with the extension .md.")
     parser.add_argument(

@@ -1,7 +1,7 @@
 ---
 description: >-
   Clean up a BibTeX file with sanitize_bibtex(),
-  which drops uncited entries, normalizes fields and reports duplicates.
+  which reports unused entries and missing citations, normalizes fields and handles duplicates.
 ---
 
 <!--
@@ -30,8 +30,9 @@ sanitize_bibtex("references.bib", path_aux="paper.aux")
 The [`sanitize_bibtex()`][stepup.report.api.sanitize_bibtex] function will read the `.bib` file,
 and when provided with the corresponding `.aux` file,
 it will identify which entries were actually cited in the LaTeX document.
-It will then clean up the `.bib` file by removing unused entries,
-fixing common formatting issues, and checking for missing or malformed fields.
+It will then report the unused entries, which it keeps, and the missing citations,
+clean up the `.bib` file by fixing common formatting issues,
+and check for missing or malformed fields.
 
 The `sanitize_bibtex()` function also accepts a `path_config` argument
 to specify a YAML configuration file for `sr-sanitize-bibtex`,

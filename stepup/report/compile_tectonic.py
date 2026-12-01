@@ -142,7 +142,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Parse and check the command-line arguments of `sr-compile-tectonic`."""
     parser = argparse.ArgumentParser(
         prog="sr-compile-tectonic",
-        description="Compile a LaTeX document with Tectonic and deduce input and output info.",
+        description="Compile a LaTeX source to PDF with Tectonic.",
     )
     parser.add_argument("tex", type=Path, help="The main LaTeX source file.")
     parser.add_argument(

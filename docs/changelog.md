@@ -142,6 +142,9 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 - The `--help` of the commands uses `PATH` as the placeholder of an option with a path,
   and gives the defaults from the variables of `--resolution` and `--quality` of `sr-raster-pdf`
   and of `--keep-deps` of `sr-compile-tectonic`.
+- The `--help` of `sr-compile-latex`, `sr-nup-pdf` and `sr-sanitize-bibtex` says as much as
+  the docstrings of their API functions about `--maxrep`, `--nrow`, `--ncol`, `--margin`,
+  `--aux` and `--config`, including the default of `--maxrep`.
 - The API functions raise a `PathError` for an invalid path argument
   and a `StepUpError` for their other invalid arguments,
   instead of a `ValueError`.
@@ -249,6 +252,9 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   Before, the script did the work and then failed with a `TypeError`.
   The step info files are written by `write_step_info()` of StepUp Core,
   which StepUp Notebook uses as well.
+- The `--help` of `sr-sanitize-bibtex` and the tutorial on sanitizing BibTeX files
+  no longer claim that `--aux` drops the unused entries.
+  They are only reported, as the docstring of `sanitize_bibtex()` says.
 
 ## [4.3.0a0][] - 2026-11-25 {: #v4.3.0a0 }
 
