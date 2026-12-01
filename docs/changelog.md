@@ -135,6 +135,10 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   and for a value of `sysinp` that is not a `str`, `int`, `float` or path,
   instead of silently ignoring that item.
   `sysinp` accepts any `Mapping`, not only a `dict`.
+- **Breaking:** `diff_latex()` raises a `PathError`
+  when `path_new` does not have the extension `.tex` or `.bbl`,
+  or when `path_old` does not have the extension of `path_new`.
+  Before, only the extension of the output was checked.
 
 ### Fixed
 

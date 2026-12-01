@@ -14,7 +14,6 @@ from stepup.core.path import (
     check_suffix,
     coerce_paths,
     coerce_str,
-    lower_suffix,
     make_path_out,
 )
 from stepup.core.stepinfo import StepInfo
@@ -973,7 +972,7 @@ def diff_latex(
     Parameters
     ----------
     path_old
-        The old tex or bbl source.
+        The old tex or bbl source, with the same extension as `path_new`.
     path_new
         The new tex or bbl source.
     dest
@@ -1014,7 +1013,8 @@ def diff_latex(
     Raises
     ------
     PathError
-        When the output does not have the extension of `path_new`,
+        When `path_new` does not have the extension `.tex` or `.bbl`,
+        when `path_old` or the output does not have the extension of `path_new`,
         or when the output is `path_new` itself.
     StepUpError
         When `latexdiff_args` is a string that cannot be split like a shell command.
@@ -1030,8 +1030,10 @@ def diff_latex(
         su_path_old = subs_env(path_old)
         su_path_new = subs_env(path_new)
         su_dest = subs_env(dest)
+    suffix = check_suffix(su_path_new, (".tex", ".bbl"), "path_new")
+    check_suffix(su_path_old, suffix, "path_old")
     path_out = make_path_out(su_path_new, su_dest, None)
-    check_suffix(path_out, lower_suffix(su_path_new), "dest")
+    check_suffix(path_out, suffix, "dest")
     if latexdiff is None:
         latexdiff = getenv("STEPUP_REPORT_LATEXDIFF", "latexdiff")
 
