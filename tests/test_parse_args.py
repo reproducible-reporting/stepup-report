@@ -101,7 +101,7 @@ def test_compile_tectonic_dest(dest: str | None):
 def test_compile_tectonic_dest_file(capsys: pytest.CaptureFixture):
     with pytest.raises(SystemExit):
         parse_args("compile_tectonic", ["doc.tex", "doc.pdf"])
-    assert "`dest` must be a directory ending with /, got doc.pdf." in capsys.readouterr().err
+    assert "`dest` must be a directory ending with /, got 'doc.pdf'." in capsys.readouterr().err
 
 
 def test_compile_tectonic_args():

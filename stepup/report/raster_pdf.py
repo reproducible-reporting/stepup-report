@@ -128,7 +128,7 @@ def raster_png(path_inp: str, path_out: str, resolution: int) -> list[str]:
         if npage > 1 and not ("{p}" in path_out or "{0p}" in path_out):
             raise ValueError(
                 f"The input has {npage} pages, so the output must contain {{p}} or {{0p}}, "
-                f"got: {path_out}"
+                f"got {str(path_out)!r}."
             )
         for ipage, page in enumerate(src, 1):
             path_png = (

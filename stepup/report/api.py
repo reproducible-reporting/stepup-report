@@ -453,7 +453,7 @@ def compile_tectonic(
         su_dest = subs_env(dest, su_workdir)
     check_suffix(su_path_tex, ".tex", "path_tex")
     if not (su_dest is None or su_dest.endswith("/")):
-        raise PathError(f"`dest` must be a directory ending with /, got {su_dest}.")
+        raise PathError(f"`dest` must be a directory ending with /, got {str(su_dest)!r}.")
     path_out = make_path_out(su_path_tex, su_dest, ".pdf")
 
     stem = su_path_tex[:-4]

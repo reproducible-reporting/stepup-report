@@ -161,6 +161,11 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   instead of defining a step.
   Use the API functions in `stepup.report.api` instead.
 
+- The error messages of StepUp Report about an invalid `dest`
+  of `compile_tectonic()` and `sr-compile-tectonic`,
+  and about an output of `sr-raster-pdf` without a page placeholder,
+  show the path in quotes.
+
 ### Fixed
 
 - A repeated option `--css` of `sr-convert-markdown` or `--sysinp` of `sr-compile-typst`

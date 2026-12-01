@@ -177,7 +177,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         check_suffix(args.tex, ".tex", "tex")
         make_path_out(args.tex, args.dest, ".pdf", reject_existing_dir=True)
         if not (args.dest is None or args.dest.endswith("/")):
-            raise PathError(f"`dest` must be a directory ending with /, got {args.dest}.")
+            raise PathError(f"`dest` must be a directory ending with /, got {str(args.dest)!r}.")
         if args.tectonic_args is not None:
             args.tectonic_args = split_args(args.tectonic_args, "--tectonic-args")
     except StepUpError as exc:

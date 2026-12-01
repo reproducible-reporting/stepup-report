@@ -55,7 +55,7 @@ def check_positive(value: int | None, name: str):
         When `value` is not strictly positive.
     """
     if value is not None and value <= 0:
-        raise StepUpError(f"`{name}` must be strictly positive, got {value}.")
+        raise StepUpError(f"`{name}` must be strictly positive, got {value!r}.")
 
 
 def getenv_positive_int(name: str, default: str) -> int:
