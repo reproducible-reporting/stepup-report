@@ -8,7 +8,7 @@ from collections.abc import Sequence
 
 import pymupdf
 
-from stepup.core.path import lower_suffix
+from stepup.core.path import check_suffix
 
 __all__ = ("cat_pdf", "main")
 
@@ -54,9 +54,9 @@ def cat_pdf(
         Insert a blank page after a PDF with an odd number of pages.
         The last page of each PDF is used to determine the size of the added blank page.
     """
-    for path_pdf in [*paths_src, path_dst]:
-        if lower_suffix(path_pdf) != ".pdf":
-            raise ValueError(f"All arguments must have a `.pdf` extension, got: {path_pdf}")
+    for path_src in paths_src:
+        check_suffix(path_src, ".pdf", "paths_src")
+    check_suffix(path_dst, ".pdf", "path_dst")
     dst = pymupdf.open()
 
     for path_src in paths_src:

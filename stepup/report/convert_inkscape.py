@@ -11,7 +11,7 @@ from defusedxml import ElementTree
 
 from stepup.core.api import amend, getenv
 from stepup.core.extapi import filter_dependencies, run_subprocess
-from stepup.core.path import Path, lower_suffix
+from stepup.core.path import Path, check_suffix, lower_suffix
 
 from .argparse_compat import parse_passthrough_args
 from .step_info import write_step_info
@@ -24,12 +24,7 @@ def main(argv: Sequence[str] | None = None):
     args = parse_args(argv)
 
     path_out = Path(args.path_out)
-    suffix = lower_suffix(path_out)
-    allowed_extensions = [".pdf", ".png"]
-    if suffix not in allowed_extensions:
-        raise ValueError(
-            f"The output must have one of the following extensions: {allowed_extensions}"
-        )
+    suffix = check_suffix(path_out, (".pdf", ".png"), "path_out")
     if args.inkscape is None:
         args.inkscape = getenv("STEPUP_REPORT_INKSCAPE", "inkscape")
     if len(args.inkscape_args) == 0:

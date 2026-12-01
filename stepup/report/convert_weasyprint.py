@@ -11,7 +11,7 @@ from defusedxml import ElementTree
 
 from stepup.core.api import amend, getenv
 from stepup.core.extapi import run_subprocess
-from stepup.core.path import Path, lower_suffix
+from stepup.core.path import Path, check_suffix, lower_suffix
 
 from .step_info import write_step_info
 
@@ -21,8 +21,7 @@ __all__ = ("main",)
 def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
-    if lower_suffix(args.path_pdf) != ".pdf":
-        raise ValueError("The output must have a pdf extensions.")
+    check_suffix(args.path_pdf, ".pdf", "path_pdf")
     if args.weasyprint is None:
         args.weasyprint = getenv("STEPUP_REPORT_WEASYPRINT", "weasyprint")
     inp_paths = search_html_deps(args.path_html)

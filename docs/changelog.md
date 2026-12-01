@@ -30,6 +30,15 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   e.g. `Paper.TEX` or `Fig.PNG`.
   `sr-convert-inkscape` renames the output of Inkscape to the name that the step declares,
   because Inkscape 1.4.4 writes the extension of the output in lower case.
+- The commands of StepUp Report raise a `PathError` for a path with the wrong extension,
+  with the same message as the API functions,
+  which names the argument and the allowed extensions.
+  The same applies to the functions that these commands call in their modules,
+  e.g. `raster_png()` in `stepup.report.raster_pdf`.
+  Before, they raised a plain `ValueError`, of which `PathError` is a subclass,
+  except that `sr-bibsane` printed a message and returned exit code 2
+  for an `--aux` file without the extension `.aux`.
+  `sr-bibsane` now checks this before it reads the BibTeX file.
 - The API functions raise a `PathError` for an invalid path argument
   and a `StepUpError` for their other invalid arguments,
   instead of a `ValueError`.
@@ -58,7 +67,7 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   `raster_pdf()` and `unplot()` rejected a path such as `${SRC}` for its extension,
   or a destination such as `${OUT}` with `OUT=out/` for being a directory.
   The docstring of every API function now has a `Notes` section about the substitution.
-- `sr-cat-pdf` reports an argument without the extension `.pdf` with a `ValueError`,
+- `sr-cat-pdf` reports an argument without the extension `.pdf` with a `PathError`,
   instead of failing with a `TypeError`.
 - `sr-convert-inkscape`, `sr-convert-weasyprint` and `sr-unplot` close the files they parse,
   so that Python 3.15 no longer reports a `ResourceWarning` about an unclosed iterator.

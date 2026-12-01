@@ -12,7 +12,7 @@ from collections.abc import Sequence
 import pymupdf
 
 from stepup.core.api import amend, getenv
-from stepup.core.path import lower_suffix
+from stepup.core.path import check_suffix
 
 __all__ = ("main", "raster_pdf", "raster_png")
 
@@ -32,7 +32,7 @@ def main(argv: Sequence[str] | None = None):
     args = parse_args(argv)
     if args.resolution is None:
         args.resolution = int(getenv("STEPUP_REPORT_RASTER_RESOLUTION", "100"))
-    if lower_suffix(args.path_out) == ".png":
+    if check_suffix(args.path_out, (".pdf", ".png"), "path_out") == ".png":
         if args.quality is not None:
             raise ValueError("The JPEG quality cannot be used with PNG output.")
         paths_png = raster_png(args.path_inp, args.path_out, args.resolution)
@@ -64,10 +64,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def raster_pdf(path_inp: str, path_out: str, resolution: int, quality: int):
     """Convert a PDF into a rasterized version."""
-    if lower_suffix(path_inp) != ".pdf":
-        raise ValueError(f"The input must have a `.pdf` extension, got: {path_inp}")
-    if lower_suffix(path_out) != ".pdf":
-        raise ValueError(f"The output must have a `.pdf` extension, got: {path_out}")
+    check_suffix(path_inp, ".pdf", "path_inp")
+    check_suffix(path_out, ".pdf", "path_out")
     if resolution <= 0:
         raise ValueError(f"The resolution must be strictly positive, got: {resolution}")
     with pymupdf.open(path_inp) as src:
@@ -103,10 +101,8 @@ def raster_png(path_inp: str, path_out: str, resolution: int) -> list[str]:
     paths_png
         The PNG files that were written, in the order of the pages.
     """
-    if lower_suffix(path_inp) != ".pdf":
-        raise ValueError(f"The input must have a `.pdf` extension, got: {path_inp}")
-    if lower_suffix(path_out) != ".png":
-        raise ValueError(f"The output must have a `.png` extension, got: {path_out}")
+    check_suffix(path_inp, ".pdf", "path_inp")
+    check_suffix(path_out, ".png", "path_out")
     if resolution <= 0:
         raise ValueError(f"The resolution must be strictly positive, got: {resolution}")
     paths_png = []

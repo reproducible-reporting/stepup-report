@@ -18,7 +18,7 @@ from pyiso4.ltwa import Abbreviate, Pattern
 from pyiso4.prefix_tree import PrefixTree
 
 from stepup.core.hash import compute_file_digest
-from stepup.core.path import Path, lower_suffix
+from stepup.core.path import Path, check_suffix
 
 from .bibparser import format_bib, parse_bib
 
@@ -123,6 +123,8 @@ RETURN_CODE_BROKEN = 2
 def main(argv: Sequence[str] | None = None) -> int:
     """Main program."""
     args = parse_args(argv)
+    if args.aux is not None:
+        check_suffix(args.aux, ".aux", "--aux")
 
     print("📂 Load", args.bib)
     with open(args.bib, encoding="utf-8") as f:
@@ -142,9 +144,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             return RETURN_CODE_BROKEN
 
     if args.aux is not None:
-        if lower_suffix(args.aux) != ".aux":
-            print("    ❌ Aux file has no extension .aux:", args.aux)
-            return RETURN_CODE_BROKEN
         print("📂 Load", args.aux)
         citations = parse_aux(args.aux)
         print(f"    Found {len(citations)} citations")

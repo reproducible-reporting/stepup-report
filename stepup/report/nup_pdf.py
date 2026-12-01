@@ -9,7 +9,7 @@ from collections.abc import Sequence
 import pymupdf
 
 from stepup.core.api import getenv
-from stepup.core.path import lower_suffix
+from stepup.core.path import check_suffix
 
 __all__ = ("main", "nup_pdf")
 
@@ -90,9 +90,8 @@ def nup_pdf(
     page_format
         A string describing the output page size.
     """
-    for path_pdf in path_src, path_dst:
-        if lower_suffix(path_pdf) != ".pdf":
-            raise ValueError(f"All arguments must have a `.pdf` extension, got: {path_pdf}")
+    check_suffix(path_src, ".pdf", "path_src")
+    check_suffix(path_dst, ".pdf", "path_dst")
     src = pymupdf.open(path_src)
     # See https://github.com/pymupdf/PyMuPDF/issues/3635
     src.scrub()

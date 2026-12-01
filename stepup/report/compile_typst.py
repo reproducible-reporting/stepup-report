@@ -19,7 +19,7 @@ from collections.abc import Sequence
 from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean
 from stepup.core.extapi import filter_dependencies, run_subprocess
-from stepup.core.path import Path, lower_suffix
+from stepup.core.path import Path, check_suffix
 
 from .argparse_compat import parse_passthrough_args
 from .step_info import write_step_info
@@ -31,11 +31,11 @@ def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
 
-    if lower_suffix(args.path_typ) != ".typ":
-        raise ValueError("The Typst source must have extension .typ")
-    allowed_extensions = (".pdf", ".png", ".svg", ".html")
-    if args.path_out is not None and lower_suffix(args.path_out) not in allowed_extensions:
-        raise ValueError("The Typst output must be a PDF, PNG, SVG, or HTML file.")
+    check_suffix(args.path_typ, ".typ", "path_typ")
+    # Without `--out`, the output is a PDF.
+    suffix = ".pdf"
+    if args.path_out is not None:
+        suffix = check_suffix(args.path_out, (".pdf", ".png", ".svg", ".html"), "--out")
 
     if args.typst is None:
         args.typst = getenv("STEPUP_REPORT_TYPST", "typst")
@@ -44,7 +44,6 @@ def main(argv: Sequence[str] | None = None):
         typst_args.append(args.path_out)
     else:
         args.path_out = Path(args.path_typ[:-4] + ".pdf")
-    suffix = lower_suffix(args.path_out)
     if suffix == ".png":
         if args.resolution is None:
             args.resolution = int(getenv("STEPUP_REPORT_TYPST_RESOLUTION", "144"))

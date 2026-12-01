@@ -8,7 +8,15 @@ from collections.abc import Collection
 
 from stepup.core.api import getenv, run, shq, subs_env_vars
 from stepup.core.exceptions import PathError, StepUpError
-from stepup.core.path import Path, StrPath, coerce_paths, coerce_str, lower_suffix, make_path_out
+from stepup.core.path import (
+    Path,
+    StrPath,
+    check_suffix,
+    coerce_paths,
+    coerce_str,
+    lower_suffix,
+    make_path_out,
+)
 from stepup.core.stepinfo import StepInfo
 
 __all__ = (
@@ -28,22 +36,6 @@ __all__ = (
     "sanitize_bibtex",
     "unplot",
 )
-
-
-def _check_suffix(path: StrPath, suffix: str, name: str):
-    """Raise a `PathError` when a path does not have the given suffix, ignoring case.
-
-    Parameters
-    ----------
-    path
-        The path to check.
-    suffix
-        The expected suffix in lower case, e.g. `.pdf`.
-    name
-        The name of the argument, used in the error message.
-    """
-    if lower_suffix(path) != suffix:
-        raise PathError(f"`{name}` must have the extension `{suffix}`, got {path}.")
 
 
 def add_notes_pdf(
@@ -98,8 +90,8 @@ def add_notes_pdf(
         path_pdf = subs(path_pdf)
         path_notes = subs(path_notes)
         dest = subs(dest)
-    _check_suffix(path_pdf, ".pdf", "path_pdf")
-    _check_suffix(path_notes, ".pdf", "path_notes")
+    check_suffix(path_pdf, ".pdf", "path_pdf")
+    check_suffix(path_notes, ".pdf", "path_notes")
     path_out = make_path_out(path_pdf, dest, ".pdf")
     return run(
         f"sr-add-notes-pdf {shq(path_pdf)} {shq(path_notes)} {shq(path_out)}",
@@ -165,8 +157,8 @@ def cat_pdf(
     if len(paths_pdf) == 0:
         raise StepUpError("`paths_pdf` must contain at least one PDF file.")
     for path_pdf in paths_pdf:
-        _check_suffix(path_pdf, ".pdf", "paths_pdf")
-    _check_suffix(dest, ".pdf", "dest")
+        check_suffix(path_pdf, ".pdf", "paths_pdf")
+    check_suffix(dest, ".pdf", "dest")
     parts = [f"sr-cat-pdf {shq(paths_pdf)} {shq(dest)}"]
     if insert_blank:
         parts.append("--insert-blank")
@@ -224,10 +216,7 @@ def check_hrefs(
     with subs_env_vars() as subs:
         path_src = subs(path_src)
         path_config = subs(path_config)
-    if lower_suffix(path_src) not in (".md", ".html", ".pdf"):
-        raise PathError(
-            f"`path_src` must have the extension `.md`, `.html` or `.pdf`, got {path_src}."
-        )
+    check_suffix(path_src, (".md", ".html", ".pdf"), "path_src")
     parts = [f"sr-check-hrefs {shq(path_src)}"]
     paths_inp = [path_src]
     if path_config is not None:
@@ -334,7 +323,7 @@ def compile_latex(
         su_workdir = subs(workdir)
         path_tex = subs(path_tex, su_workdir)
         path_step_info = subs(path_step_info, su_workdir)
-    _check_suffix(path_tex, ".tex", "path_tex")
+    check_suffix(path_tex, ".tex", "path_tex")
 
     stem = path_tex[:-4]
     path_pdf = f"{stem}.pdf"
@@ -447,7 +436,7 @@ def compile_tectonic(
         path_tex = subs(path_tex, su_workdir)
         path_step_info = subs(path_step_info, su_workdir)
         dest = subs(dest, su_workdir)
-    _check_suffix(path_tex, ".tex", "path_tex")
+    check_suffix(path_tex, ".tex", "path_tex")
     if not (dest is None or dest.endswith("/")):
         raise PathError(f"`dest` must be a directory ending with /, got {dest}.")
     path_out = make_path_out(path_tex, dest, ".pdf")
@@ -597,7 +586,7 @@ def compile_typst(
         path_step_info = subs(path_step_info, su_workdir)
         dest = subs(dest, su_workdir)
         inp = [subs(path_inp, su_workdir) for path_inp in coerce_paths(inp)]
-    _check_suffix(path_typ, ".typ", "path_typ")
+    check_suffix(path_typ, ".typ", "path_typ")
     path_out = make_path_out(path_typ, dest, ".pdf", [".svg", ".png", ".html"])
 
     stem = path_typ[:-4]
@@ -726,7 +715,7 @@ def convert_inkscape(
         path_svg = subs(path_svg)
         dest = subs(dest)
         path_step_info = subs(path_step_info)
-    _check_suffix(path_svg, ".svg", "path_svg")
+    check_suffix(path_svg, ".svg", "path_svg")
     path_out = make_path_out(path_svg, dest, ".pdf", [".png"])
     parts = ["sr-convert-inkscape", shq(path_svg), shq(path_out)]
     paths_out = [path_out]
@@ -802,7 +791,7 @@ def convert_markdown(
         path_md = subs(path_md)
         dest = subs(dest)
         paths_css = [subs(path_css) for path_css in coerce_paths(paths_css)]
-    _check_suffix(path_md, ".md", "path_md")
+    check_suffix(path_md, ".md", "path_md")
     path_html = make_path_out(path_md, dest, ".html")
     inp = [path_md]
     parts = ["sr-convert-markdown", shq(path_md), shq(path_html)]
@@ -880,7 +869,7 @@ def convert_weasyprint(
         path_html = subs(path_html)
         dest = subs(dest)
         path_step_info = subs(path_step_info)
-    _check_suffix(path_html, ".html", "path_html")
+    check_suffix(path_html, ".html", "path_html")
     path_pdf = make_path_out(path_html, dest, ".pdf")
     parts = ["sr-convert-weasyprint", shq(path_html), shq(path_pdf)]
     paths_out = [path_pdf]
@@ -968,7 +957,7 @@ def diff_latex(
         path_new = subs(path_new)
         dest = subs(dest)
     path_diff = make_path_out(path_new, dest, None)
-    _check_suffix(path_diff, lower_suffix(path_new), "dest")
+    check_suffix(path_diff, lower_suffix(path_new), "dest")
     if latexdiff is None:
         latexdiff = getenv("STEPUP_REPORT_LATEXDIFF", "latexdiff")
 
@@ -1039,7 +1028,7 @@ def flatten_latex(
     with subs_env_vars() as subs:
         path_tex = subs(path_tex)
         dest = subs(dest)
-    _check_suffix(path_tex, ".tex", "path_tex")
+    check_suffix(path_tex, ".tex", "path_tex")
     if dest is None:
         path_flat = Path(f"{path_tex[:-4]}-flat.tex")
     else:
@@ -1118,7 +1107,7 @@ def nup_pdf(
     with subs_env_vars() as subs:
         path_pdf = subs(path_pdf)
         dest = subs(dest)
-    _check_suffix(path_pdf, ".pdf", "path_pdf")
+    check_suffix(path_pdf, ".pdf", "path_pdf")
     path_out = make_path_out(path_pdf, dest, ".pdf")
     parts = ["sr-nup-pdf", shq(path_pdf), shq(path_out)]
     if nrow is not None:
@@ -1208,7 +1197,7 @@ def raster_pdf(
     with subs_env_vars() as subs:
         path_pdf = subs(path_pdf)
         dest = subs(dest)
-    _check_suffix(path_pdf, ".pdf", "path_pdf")
+    check_suffix(path_pdf, ".pdf", "path_pdf")
     path_out = make_path_out(path_pdf, dest, ".pdf", [".png"])
     if resolution is not None and resolution <= 0:
         raise StepUpError(f"`resolution` must be strictly positive, got {resolution}.")
@@ -1292,9 +1281,9 @@ def sanitize_bibtex(
         path_config = subs(path_config)
         path_aux = subs(path_aux)
         dest = subs(dest)
-    _check_suffix(path_bib, ".bib", "path_bib")
+    check_suffix(path_bib, ".bib", "path_bib")
     if path_aux is not None:
-        _check_suffix(path_aux, ".aux", "path_aux")
+        check_suffix(path_aux, ".aux", "path_aux")
 
     parts = ["sr-bibsane", shq(path_bib)]
     paths_inp = [path_bib]
@@ -1365,7 +1354,7 @@ def unplot(
     with subs_env_vars() as subs:
         path_svg = subs(path_svg)
         dest = subs(dest)
-    _check_suffix(path_svg, ".svg", "path_svg")
+    check_suffix(path_svg, ".svg", "path_svg")
     path_out = make_path_out(path_svg, dest, ".json")
     command = f"sr-unplot {shq(path_svg)} {shq(path_out)}"
     return run(

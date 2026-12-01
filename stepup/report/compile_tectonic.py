@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from stepup.core.api import amend, getenv
 from stepup.core.converters import boolean
 from stepup.core.extapi import filter_dependencies, run_subprocess
-from stepup.core.path import Path, lower_suffix
+from stepup.core.path import Path, check_suffix
 
 from .argparse_compat import parse_passthrough_args
 from .step_info import write_step_info
@@ -39,8 +39,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     workdir, fn_tex = args.path_tex.splitpath()
     workdir = workdir.normpath()
-    if lower_suffix(fn_tex) != ".tex":
-        raise ValueError("The LaTeX source must have extension .tex")
+    check_suffix(args.path_tex, ".tex", "path_tex")
 
     # Get the Tectonic executable
     if args.tectonic is None:

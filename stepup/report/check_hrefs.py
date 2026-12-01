@@ -15,7 +15,7 @@ from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
 from stepup.core.api import amend, getenv
-from stepup.core.path import Path, lower_suffix
+from stepup.core.path import Path, check_suffix
 
 __all__ = ("main",)
 
@@ -73,15 +73,13 @@ class HRef:
 
 def collect_hrefs(path_src: str) -> list[HRef]:
     """Find all hyper references in one file."""
-    suffix = lower_suffix(path_src)
+    suffix = check_suffix(path_src, (".md", ".html", ".pdf"), "path_src")
     if suffix == ".md":
         result = collect_hrefs_md(path_src)
     elif suffix == ".html":
         result = collect_hrefs_html(path_src)
-    elif suffix == ".pdf":
-        result = collect_hrefs_pdf(path_src)
     else:
-        raise ValueError(f"Source file type not supported: {path_src}")
+        result = collect_hrefs_pdf(path_src)
     return result
 
 
