@@ -3,17 +3,11 @@
 """The commands of StepUp Report reject a path with the wrong extension."""
 
 import importlib
-import sys
 
 import pytest
 
 from stepup.core.exceptions import PathError
 from stepup.core.path import Path
-
-# See `test_raster_pdf.py`.
-skip_pymupdf = pytest.mark.skipif(
-    sys.platform == "darwin", reason="Importing pymupdf in a pytest worker segfaults on macOS"
-)
 
 
 def wrong_extension(name: str) -> str:
@@ -28,16 +22,13 @@ def wrong_extension(name: str) -> str:
             "add_notes_pdf",
             ["doc.pdf", "notes.txt", "out.pdf"],
             wrong_extension("notes"),
-            marks=skip_pymupdf,
         ),
         pytest.param("sanitize_bibtex", ["refs.txt"], wrong_extension("bib")),
         pytest.param("sanitize_bibtex", ["refs.bib", "--aux=paper.log"], wrong_extension("--aux")),
         pytest.param("sanitize_bibtex", ["refs.bib", "clean.txt"], wrong_extension("dest")),
-        pytest.param(
-            "cat_pdf", ["a.pdf", "b.txt", "out.pdf"], wrong_extension("pdfs"), marks=skip_pymupdf
-        ),
-        pytest.param("cat_pdf", ["a.pdf", "out.txt"], wrong_extension("dest"), marks=skip_pymupdf),
-        pytest.param("check_hrefs", ["doc.txt"], wrong_extension("src"), marks=skip_pymupdf),
+        pytest.param("cat_pdf", ["a.pdf", "b.txt", "out.pdf"], wrong_extension("pdfs")),
+        pytest.param("cat_pdf", ["a.pdf", "out.txt"], wrong_extension("dest")),
+        pytest.param("check_hrefs", ["doc.txt"], wrong_extension("src")),
         pytest.param("compile_latex", ["paper.typ"], wrong_extension("tex")),
         pytest.param("compile_tectonic", ["paper.typ"], wrong_extension("tex")),
         pytest.param("compile_typst", ["paper.tex"], wrong_extension("typ")),
@@ -52,18 +43,10 @@ def wrong_extension(name: str) -> str:
         pytest.param("diff_latex", ["old.bbl", "new.tex", "diff.tex"], wrong_extension("old")),
         pytest.param("diff_latex", ["old.tex", "new.tex", "diff.bbl"], wrong_extension("dest")),
         pytest.param("flatten_latex", ["doc.txt"], wrong_extension("tex")),
-        pytest.param(
-            "nup_pdf", ["doc.pdf", "out.png"], wrong_extension("dest"), marks=skip_pymupdf
-        ),
-        pytest.param(
-            "raster_pdf", ["doc.pdf", "out.jpg"], wrong_extension("dest"), marks=skip_pymupdf
-        ),
-        pytest.param(
-            "raster_pdf", ["doc.txt", "out.pdf"], wrong_extension("pdf"), marks=skip_pymupdf
-        ),
-        pytest.param(
-            "raster_pdf", ["doc.txt", "out.png"], wrong_extension("pdf"), marks=skip_pymupdf
-        ),
+        pytest.param("nup_pdf", ["doc.pdf", "out.png"], wrong_extension("dest")),
+        pytest.param("raster_pdf", ["doc.pdf", "out.jpg"], wrong_extension("dest")),
+        pytest.param("raster_pdf", ["doc.txt", "out.pdf"], wrong_extension("pdf")),
+        pytest.param("raster_pdf", ["doc.txt", "out.png"], wrong_extension("pdf")),
         pytest.param("unplot", ["plot.png"], wrong_extension("svg")),
         pytest.param("unplot", ["plot.svg", "plot.csv"], wrong_extension("dest")),
     ],
@@ -85,7 +68,6 @@ def test_main_path_error(
     assert f"error: {message}" in capsys.readouterr().err
 
 
-@skip_pymupdf
 def test_collect_hrefs_path_error():
     collect_hrefs = importlib.import_module("stepup.report.check_hrefs").collect_hrefs
     with pytest.raises(PathError, match=r"^`path_src` must have the extension "):

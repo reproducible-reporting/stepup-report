@@ -2,14 +2,8 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.nup_pdf."""
 
-import sys
-
 import pytest
 from conftest import raises_reported_error
-
-# See `test_raster_pdf.py`.
-if sys.platform == "darwin":
-    pytest.skip("Importing pymupdf in a pytest worker segfaults on macOS", allow_module_level=True)
 
 from stepup.core.path import Path
 from stepup.report.nup_pdf import main

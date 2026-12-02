@@ -128,7 +128,16 @@ report = "stepup.report.env_vars:env_vars"
 [tool.pytest.ini_options]
 addopts = "-n auto --dist worksteal --strict-markers -m 'not heavy'"
 asyncio_default_fixture_loop_scope = "function"
-filterwarnings = ["error"]
+filterwarnings = [
+    "error",
+    # The macOS wheels of PyMuPDF are built with SWIG 4.3.1 (because of swig/swig#3279),
+    # whose bindings emit these warnings when `pymupdf` is imported.
+    # As an error, such a warning makes the import segfault
+    # instead of raising an exception (pymupdf/PyMuPDF#4392).
+    # Observed with pymupdf-lite 2.1 and 2.2 on the macos-26 GitHub runner (December 2026).
+    # This entry can be removed once a release includes a fix, e.g. pymupdf/PyMuPDF#5182.
+    'ignore:builtin type (Swig\w+|swigvarlink) has no __module__ attribute:DeprecationWarning',
+]
 timeout = 15
 
 [tool.ruff]

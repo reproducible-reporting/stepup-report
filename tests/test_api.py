@@ -2,11 +2,9 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.api."""
 
-import argparse
 import pathlib
 import re
 import shlex
-import sys
 import types
 from typing import Any
 
@@ -33,15 +31,6 @@ from stepup.report.api import (
     unplot,
 )
 
-# See `test_raster_pdf.py`.
-PYMUPDF_SCRIPTS = (
-    "sr-add-notes-pdf",
-    "sr-cat-pdf",
-    "sr-check-hrefs",
-    "sr-nup-pdf",
-    "sr-raster-pdf",
-)
-
 
 @pytest.mark.parametrize("dest", ["other.pdf", "out"])
 def test_compile_tectonic_dest_without_slash(dest: str):
@@ -53,16 +42,6 @@ def test_compile_tectonic_dest_without_slash(dest: str):
 @pytest.fixture
 def run_calls(monkeypatch) -> list[RunCall]:
     return record_run(monkeypatch, "stepup.report.api")
-
-
-def parse_call(call: RunCall) -> argparse.Namespace:
-    """Parse the command of a step with the parser of its console script.
-
-    The test is skipped on macOS when the module of the script imports `pymupdf`.
-    """
-    if sys.platform == "darwin" and call.command.split()[0] in PYMUPDF_SCRIPTS:
-        pytest.skip("Importing pymupdf in a pytest worker segfaults on macOS")
-    return parse_command(call)
 
 
 @pytest.fixture
@@ -78,14 +57,14 @@ def test_compile_latex_step_info(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-compile-latex paper.tex --info='info dir/paper.json'"
     assert call.kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls", "info dir/paper.json"]
-    assert parse_call(call).info == "info dir/paper.json"
+    assert parse_command(call).info == "info dir/paper.json"
 
 
 def test_compile_latex_no_bibtex(run_calls: list[RunCall]):
     compile_latex("paper.tex", run_bibtex=False, bibtex="biber")
     (call,) = run_calls
     assert call.command == "sr-compile-latex paper.tex --no-run-bibtex"
-    args = parse_call(call)
+    args = parse_command(call)
     assert not args.run_bibtex
     assert args.bibtex is None
 
@@ -104,7 +83,7 @@ def test_convert_weasyprint_options(run_calls: list[RunCall]):
         "--weasyprint-args='--pdf-variant pdf/a-3b' --info=doc.json"
     )
     assert call.kwargs["out"] == ["out/doc.pdf", "doc.json"]
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.path_out == "out/doc.pdf"
     assert args.weasyprint == "my-weasyprint"
     assert args.weasyprint_args == ["--pdf-variant", "pdf/a-3b"]
@@ -116,7 +95,7 @@ def test_compile_tectonic_step_info(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-compile-tectonic paper.tex --info=paper.json"
     assert call.kwargs["out"] == ["paper.pdf", "paper.json"]
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.path_out == "paper.pdf"
     assert args.info == "paper.json"
 
@@ -126,7 +105,7 @@ def test_compile_tectonic_dest(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-compile-tectonic paper.tex out/ --tectonic-args='-Z shell-escape'"
     assert call.kwargs["out"] == ["out/paper.pdf"]
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.path_out == "out/paper.pdf"
     assert args.tectonic_args == ["-Z", "shell-escape"]
 
@@ -180,7 +159,7 @@ def test_compile_typst_args(run_calls: list[RunCall]):
         "doc.png",
         "--typst-args=--font-path 'my fonts'",
     ]
-    assert parse_call(call).typst_args == ["--font-path", "my fonts"]
+    assert parse_command(call).typst_args == ["--font-path", "my fonts"]
 
 
 @pytest.mark.parametrize(
@@ -205,8 +184,8 @@ def test_no_extra_args(run_calls: list[RunCall], func, path_src: str, kwarg: str
     # The default lets the command fall back to the variable, while () overrides it.
     assert call_default.command == expected
     assert call_empty.command == f"{expected} --{kwarg.replace('_', '-')}=''"
-    assert getattr(parse_call(call_default), kwarg) is None
-    assert getattr(parse_call(call_empty), kwarg) == []
+    assert getattr(parse_command(call_default), kwarg) is None
+    assert getattr(parse_command(call_empty), kwarg) == []
 
 
 EXTRA_ARGS_CASES = [
@@ -242,7 +221,7 @@ def test_extra_args_string(
     func(*paths, **{kwarg: words})
     call_string, call_words = run_calls
     assert call_string.command == call_words.command
-    assert getattr(parse_call(call_string), kwarg) == words
+    assert getattr(parse_command(call_string), kwarg) == words
 
 
 @pytest.mark.parametrize(("func", "paths", "kwarg"), EXTRA_ARGS_CASES)
@@ -257,7 +236,7 @@ def test_compile_typst_step_info(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-compile-typst doc.typ doc.pdf --info=doc.json"
     assert call.kwargs["out"] == ["doc.pdf", "doc.json"]
-    assert parse_call(call).info == "doc.json"
+    assert parse_command(call).info == "doc.json"
 
 
 def test_compile_typst_options(run_calls: list[RunCall]):
@@ -277,7 +256,7 @@ def test_compile_typst_options(run_calls: list[RunCall]):
         "--typst=my-typst --keep-deps --typst-args='--ppi 300' --info=doc.json"
     )
     assert call.kwargs["out"] == ["doc.png", "doc.deps.json", "doc.json"]
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.path_out == "doc.png"
     assert args.sysinp == ["title=A B", "n=2"]
     assert args.resolution == 300
@@ -292,14 +271,14 @@ def test_compile_typst_resolution_not_png(run_calls: list[RunCall], dest: str):
     compile_typst("doc.typ", dest, resolution=300)
     (call,) = run_calls
     assert call.command == f"sr-compile-typst doc.typ {dest}"
-    assert parse_call(call).resolution is None
+    assert parse_command(call).resolution is None
 
 
 def test_compile_typst_resolution_png_any_case(run_calls: list[RunCall]):
     compile_typst("doc.typ", "doc.PNG", resolution=300)
     (call,) = run_calls
     assert call.command == "sr-compile-typst doc.typ doc.PNG --resolution=300"
-    assert parse_call(call).resolution == 300
+    assert parse_command(call).resolution == 300
 
 
 def test_compile_typst_resolution_invalid_not_png(run_calls: list[RunCall]):
@@ -312,7 +291,7 @@ def test_compile_typst_sysinp_mapping(run_calls: list[RunCall]):
     compile_typst("doc.typ", sysinp=types.MappingProxyType({"n": 2}))
     (call,) = run_calls
     assert call.command == "sr-compile-typst doc.typ doc.pdf --sysinp n=2"
-    assert parse_call(call).sysinp == ["n=2"]
+    assert parse_command(call).sysinp == ["n=2"]
 
 
 def test_compile_typst_sysinp_key(run_calls: list[RunCall]):
@@ -320,7 +299,7 @@ def test_compile_typst_sysinp_key(run_calls: list[RunCall]):
     compile_typst("doc.typ", sysinp={"a-b": 1, "two words": "x=y"})
     (call,) = run_calls
     assert call.command == "sr-compile-typst doc.typ doc.pdf --sysinp a-b=1 'two words'=x=y"
-    assert parse_call(call).sysinp == ["a-b=1", "two words=x=y"]
+    assert parse_command(call).sysinp == ["a-b=1", "two words=x=y"]
 
 
 def test_compile_tectonic_options(run_calls: list[RunCall]):
@@ -337,7 +316,7 @@ def test_compile_tectonic_options(run_calls: list[RunCall]):
         "sr-compile-tectonic paper.tex out/ --tectonic=my-tectonic --no-keep-deps "
         "--tectonic-args='-Z shell-escape' --info=paper.json"
     )
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.path_out == "out/paper.pdf"
     assert args.tectonic == "my-tectonic"
     assert args.keep_deps is False
@@ -362,7 +341,7 @@ def test_compile_typst_out(run_calls: list[RunCall], dest: str | None, path_out:
     (call,) = run_calls
     assert call.command == f"sr-compile-typst paper.typ {path_out}"
     assert call.kwargs["out"] == [path_out]
-    assert parse_call(call).path_out == path_out
+    assert parse_command(call).path_out == path_out
 
 
 def test_compile_latex_without_step_info(run_calls: list[RunCall]):
@@ -370,7 +349,7 @@ def test_compile_latex_without_step_info(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-compile-latex paper.tex"
     assert call.kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls"]
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.tex == "paper.tex"
     assert args.run_bibtex
     assert args.maxrep is None
@@ -382,7 +361,7 @@ def test_compile_latex_maxrep_explicit_default(run_calls: list[RunCall]):
     compile_latex("paper.tex", maxrep=5)
     (call,) = run_calls
     assert call.command == "sr-compile-latex paper.tex --maxrep=5"
-    assert parse_call(call).maxrep == 5
+    assert parse_command(call).maxrep == 5
 
 
 def test_compile_latex_options(run_calls: list[RunCall]):
@@ -399,7 +378,7 @@ def test_compile_latex_options(run_calls: list[RunCall]):
         "sr-compile-latex paper.tex --maxrep=3 --latex=lualatex --bibtex=biber "
         "--latex-args='-shell-escape -synctex=1' --info=paper.json"
     )
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.maxrep == 3
     assert args.latex == "lualatex"
     assert args.bibtex == "biber"
@@ -416,7 +395,7 @@ def test_diff_latex_default_args(run_calls: list[RunCall], monkeypatch):
     assert call.kwargs["inp"] == ["old.tex", "new.tex"]
     assert call.kwargs["out"] == "diff.tex"
     assert "shell" not in call.kwargs
-    args = parse_call(call)
+    args = parse_command(call)
     assert [args.old, args.new] == call.kwargs["inp"]
     assert args.path_out == "diff.tex"
     assert args.latexdiff_args is None
@@ -439,7 +418,7 @@ def test_diff_latex_options(run_calls: list[RunCall]):
         "--latexdiff=my latexdiff",
         "--latexdiff-args=--type=CFONT '--exclude-textcmd=a b'",
     ]
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.latexdiff == "my latexdiff"
     assert args.latexdiff_args == ["--type=CFONT", "--exclude-textcmd=a b"]
 
@@ -473,7 +452,7 @@ def test_diff_latex_dest_dir(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-diff-latex old/paper.tex new/paper.tex diff/paper.tex"
     assert call.kwargs["out"] == "diff/paper.tex"
-    assert parse_call(call).path_out == "diff/paper.tex"
+    assert parse_command(call).path_out == "diff/paper.tex"
 
 
 def test_diff_latex_dest_extension():
@@ -498,7 +477,7 @@ def test_add_notes_pdf_dest_dir(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-add-notes-pdf doc.pdf notes.pdf out/doc.pdf"
     assert call.kwargs["out"] == "out/doc.pdf"
-    args = parse_call(call)
+    args = parse_command(call)
     assert [args.pdf, args.notes] == call.kwargs["inp"]
     assert args.path_out == "out/doc.pdf"
 
@@ -519,7 +498,7 @@ def test_check_hrefs_config(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-check-hrefs doc.md --config=hrefs.yaml"
     assert call.kwargs["inp"] == ["doc.md", "hrefs.yaml"]
-    args = parse_call(call)
+    args = parse_command(call)
     assert [args.src, args.config] == call.kwargs["inp"]
 
 
@@ -528,7 +507,7 @@ def test_convert_inkscape_default(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-convert-inkscape fig.svg fig.pdf"
     assert call.kwargs["out"] == ["fig.pdf"]
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.svg == "fig.svg"
     assert args.path_out == "fig.pdf"
     assert args.inkscape_args is None
@@ -543,7 +522,7 @@ def test_convert_inkscape_png(run_calls: list[RunCall]):
         == "sr-convert-inkscape fig.svg out/fig.png --inkscape-args='-d 300' --info=fig.json"
     )
     assert call.kwargs["out"] == ["out/fig.png", "fig.json"]
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.path_out == "out/fig.png"
     assert args.inkscape_args == ["-d", "300"]
     assert args.info == "fig.json"
@@ -568,7 +547,7 @@ def test_convert_markdown_css(
     convert_markdown("doc.md", paths_css=paths_css)
     (call,) = run_calls
     assert call.kwargs["inp"] == ["doc.md", *expected]
-    args = parse_call(call)
+    args = parse_command(call)
     assert [args.markdown, *args.css] == call.kwargs["inp"]
     assert args.css == expected
 
@@ -578,7 +557,7 @@ def test_convert_markdown_default_css(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-convert-markdown doc.md doc.html"
     assert call.kwargs["inp"] == ["doc.md"]
-    assert parse_call(call).css is None
+    assert parse_command(call).css is None
 
 
 @pytest.mark.parametrize("paths_css", [(), []])
@@ -587,7 +566,7 @@ def test_convert_markdown_no_css(run_calls: list[RunCall], paths_css: list[StrPa
     (call,) = run_calls
     assert call.command == "sr-convert-markdown doc.md doc.html --no-css"
     assert call.kwargs["inp"] == ["doc.md"]
-    assert parse_call(call).css == []
+    assert parse_command(call).css == []
 
 
 def test_convert_markdown_step_info(run_calls: list[RunCall]):
@@ -595,7 +574,7 @@ def test_convert_markdown_step_info(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-convert-markdown doc.md doc.html --css page.css --info=doc.json"
     assert call.kwargs["out"] == ["doc.html", "doc.json"]
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.css == ["page.css"]
     assert args.info == "doc.json"
 
@@ -605,7 +584,7 @@ def test_convert_weasyprint_step_info(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-convert-weasyprint doc.html doc.pdf --info=doc.json"
     assert call.kwargs["out"] == ["doc.pdf", "doc.json"]
-    assert parse_call(call).info == "doc.json"
+    assert parse_command(call).info == "doc.json"
 
 
 @pytest.mark.parametrize(
@@ -617,7 +596,7 @@ def test_flatten_latex_dest(run_calls: list[RunCall], dest: str | None, path_fla
     (call,) = run_calls
     assert call.command == f"sr-flatten-latex sub/paper.tex {path_flat}"
     assert call.kwargs["out"] == [path_flat]
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.path_out == path_flat
     assert args.info is None
 
@@ -627,7 +606,7 @@ def test_flatten_latex_step_info(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-flatten-latex paper.tex paper-flat.tex --info=paper.json"
     assert call.kwargs["out"] == ["paper-flat.tex", "paper.json"]
-    assert parse_call(call).info == "paper.json"
+    assert parse_command(call).info == "paper.json"
 
 
 def test_nup_pdf_dest_dir(run_calls: list[RunCall]):
@@ -635,7 +614,7 @@ def test_nup_pdf_dest_dir(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-nup-pdf doc.pdf nup/doc.pdf"
     assert call.kwargs["out"] == "nup/doc.pdf"
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.path_out == "nup/doc.pdf"
     assert [args.nrow, args.ncol, args.margin, args.page_format] == [None] * 4
 
@@ -646,7 +625,7 @@ def test_nup_pdf_options(run_calls: list[RunCall]):
     assert call.command == (
         "sr-nup-pdf doc.pdf nup.pdf --nrow=1 --ncol=3 --margin=5.0 --page-format=A3-L"
     )
-    args = parse_call(call)
+    args = parse_command(call)
     assert [args.nrow, args.ncol, args.margin, args.page_format] == [1, 3, 5.0, "A3-L"]
 
 
@@ -654,7 +633,7 @@ def test_raster_pdf_options(run_calls: list[RunCall]):
     raster_pdf("doc.pdf", "out/", resolution=150, quality=80)
     (call,) = run_calls
     assert call.command == "sr-raster-pdf doc.pdf out/doc.pdf --resolution=150 --quality=80"
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.path_out == "out/doc.pdf"
     assert args.resolution == 150
     assert args.quality == 80
@@ -665,7 +644,7 @@ def test_raster_pdf_png(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-raster-pdf doc.pdf doc.png"
     assert call.kwargs["out"] == ["doc.png"]
-    assert parse_call(call).path_out == "doc.png"
+    assert parse_command(call).path_out == "doc.png"
 
 
 def test_raster_pdf_png_placeholders(run_calls: list[RunCall]):
@@ -673,7 +652,7 @@ def test_raster_pdf_png_placeholders(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-raster-pdf doc.pdf 'doc-{p}.png' --resolution=50"
     assert call.kwargs["out"] == []
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.path_out == "doc-{p}.png"
     assert args.resolution == 50
     assert args.info is None
@@ -688,7 +667,7 @@ def test_raster_pdf_step_info(run_calls: list[RunCall], dest: str, paths_out: li
     (call,) = run_calls
     assert call.command.endswith(" --info=doc.json")
     assert call.kwargs["out"] == paths_out
-    assert parse_call(call).info == "doc.json"
+    assert parse_command(call).info == "doc.json"
 
 
 @pytest.mark.parametrize("value", [0, -5, 2.0, True])
@@ -720,7 +699,7 @@ def test_nup_pdf_margin_zero(run_calls: list[RunCall]):
     nup_pdf("doc.pdf", "nup.pdf", margin=0.0)
     (call,) = run_calls
     assert call.command == "sr-nup-pdf doc.pdf nup.pdf --margin=0.0"
-    assert parse_call(call).margin == 0.0
+    assert parse_command(call).margin == 0.0
 
 
 @pytest.mark.parametrize("dest", ["doc.png", "doc.PNG"])
@@ -728,7 +707,7 @@ def test_raster_pdf_png_quality(run_calls: list[RunCall], dest: str):
     raster_pdf("doc.pdf", dest, quality=80)
     (call,) = run_calls
     assert call.command == f"sr-raster-pdf doc.pdf {dest}"
-    assert parse_call(call).quality is None
+    assert parse_command(call).quality is None
 
 
 def test_raster_pdf_png_quality_invalid(run_calls: list[RunCall]):
@@ -740,7 +719,7 @@ def test_raster_pdf_png_quality_invalid(run_calls: list[RunCall]):
 def test_raster_pdf_quality_max(run_calls: list[RunCall]):
     raster_pdf("doc.pdf", "out.pdf", quality=100)
     (call,) = run_calls
-    assert parse_call(call).quality == 100
+    assert parse_command(call).quality == 100
 
 
 @pytest.mark.parametrize("dest", ["out.pdf", "out.png"])
@@ -771,7 +750,7 @@ def test_suffix_any_case(run_calls: list[RunCall], func, args: tuple):
     """The extensions of the paths are recognized in any case, also by the console scripts."""
     func(*args)
     (call,) = run_calls
-    parse_call(call)
+    parse_command(call)
 
 
 @pytest.mark.parametrize(
@@ -861,7 +840,7 @@ def test_compile_latex_suffix_any_case(run_calls: list[RunCall]):
     compile_latex("Paper.TEX")
     (call,) = run_calls
     assert call.kwargs["out"] == ["Paper.pdf", "Paper.aux", "Paper.fls"]
-    assert parse_call(call).tex == "Paper.TEX"
+    assert parse_command(call).tex == "Paper.TEX"
 
 
 def test_sanitize_bibtex_in_place(run_calls: list[RunCall]):
@@ -869,7 +848,7 @@ def test_sanitize_bibtex_in_place(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-sanitize-bibtex refs.bib --config=bibsane.yaml"
     assert call.kwargs["out"] == []
-    args = parse_call(call)
+    args = parse_command(call)
     assert args.path_out is None
     assert args.config == "bibsane.yaml"
 
@@ -879,7 +858,7 @@ def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-sanitize-bibtex refs.bib clean/refs.bib"
     assert call.kwargs["out"] == ["clean/refs.bib"]
-    assert parse_call(call).path_out == "clean/refs.bib"
+    assert parse_command(call).path_out == "clean/refs.bib"
 
 
 def test_sanitize_bibtex_dest_checked_first(run_calls: list[RunCall]):
@@ -1031,7 +1010,7 @@ def test_env_vars(
     assert call.kwargs["inp"] == inp
     assert call.kwargs.get("out") == out
     assert amend_calls == [{"env": env}]
-    args = parse_call(call)
+    args = parse_command(call)
     if out is not None:
         path_out = getattr(args, "path_out", args.dest)
         assert path_out == (out if isinstance(out, str) else out[0])

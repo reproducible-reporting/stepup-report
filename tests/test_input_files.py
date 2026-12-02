@@ -3,17 +3,11 @@
 """The console scripts report a missing input file, e.g. when they are run by hand."""
 
 import importlib
-import sys
 
 import pytest
 from conftest import raises_reported_error
 
 from stepup.core.path import Path
-
-# See `test_raster_pdf.py`.
-skip_pymupdf = pytest.mark.skipif(
-    sys.platform == "darwin", reason="Importing pymupdf in a pytest worker segfaults on macOS"
-)
 
 
 @pytest.mark.parametrize(
@@ -24,19 +18,17 @@ skip_pymupdf = pytest.mark.skipif(
             ["doc.pdf", "notes.pdf", "out.pdf"],
             "pdf",
             "doc.pdf",
-            marks=skip_pymupdf,
         ),
         pytest.param(
             "add_notes_pdf",
             ["doc.pdf", "notes.pdf", "out.pdf"],
             "notes",
             "notes.pdf",
-            marks=skip_pymupdf,
         ),
         ("sanitize_bibtex", ["refs.bib"], "bib", "refs.bib"),
         ("sanitize_bibtex", ["refs.bib", "--aux", "doc.aux"], "--aux", "doc.aux"),
         ("sanitize_bibtex", ["refs.bib", "--config", "bibsane.yaml"], "--config", "bibsane.yaml"),
-        pytest.param("cat_pdf", ["a.pdf", "b.pdf", "out.pdf"], "pdfs", "b.pdf", marks=skip_pymupdf),
+        pytest.param("cat_pdf", ["a.pdf", "b.pdf", "out.pdf"], "pdfs", "b.pdf"),
         ("check_hrefs", ["doc.md"], "src", "doc.md"),
         ("check_hrefs", ["doc.md", "--config", "hrefs.yaml"], "--config", "hrefs.yaml"),
         ("compile_latex", ["doc.tex"], "tex", "doc.tex"),
@@ -49,8 +41,8 @@ skip_pymupdf = pytest.mark.skipif(
         ("diff_latex", ["old.tex", "new.tex", "diff.tex"], "old", "old.tex"),
         ("diff_latex", ["old.tex", "new.tex", "diff.tex"], "new", "new.tex"),
         ("flatten_latex", ["doc.tex"], "tex", "doc.tex"),
-        pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "pdf", "doc.pdf", marks=skip_pymupdf),
-        pytest.param("raster_pdf", ["doc.pdf", "out.pdf"], "pdf", "doc.pdf", marks=skip_pymupdf),
+        pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "pdf", "doc.pdf"),
+        pytest.param("raster_pdf", ["doc.pdf", "out.pdf"], "pdf", "doc.pdf"),
         ("unplot", ["plot.svg"], "svg", "plot.svg"),
     ],
 )

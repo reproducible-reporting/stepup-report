@@ -1,22 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Unit tests for stepup.report.raster_pdf.
-
-On macOS, importing `pymupdf` inside a pytest-xdist worker segfaults
-(observed with the `pymupdf-lite` 2.0 and 2.1 wheels on the `macos-26-arm64` GitHub runner),
-while the same import works in a fresh process.
-This module is therefore skipped on macOS before `pymupdf` is imported.
-"""
-
-import sys
-
-import pytest
-from conftest import raises_reported_error
-
-if sys.platform == "darwin":
-    pytest.skip("Importing pymupdf in a pytest worker segfaults on macOS", allow_module_level=True)
+"""Unit tests for stepup.report.raster_pdf."""
 
 import pymupdf
+import pytest
+from conftest import raises_reported_error
 
 from stepup.core.exceptions import ReportedError
 from stepup.core.path import Path

@@ -3,16 +3,10 @@
 """The command-line arguments of the StepUp Report commands resemble their API functions."""
 
 import importlib
-import sys
 
 import pytest
 
 from stepup.core.path import Path
-
-# See `test_raster_pdf.py`.
-skip_pymupdf = pytest.mark.skipif(
-    sys.platform == "darwin", reason="Importing pymupdf in a pytest worker segfaults on macOS"
-)
 
 
 def parse_args(module: str, argv: list[str]):
@@ -22,12 +16,8 @@ def parse_args(module: str, argv: list[str]):
 @pytest.mark.parametrize(
     ("module", "inputs", "dest", "path_out"),
     [
-        pytest.param(
-            "add_notes_pdf", ["doc.pdf", "notes.pdf"], "out/", "out/doc.pdf", marks=skip_pymupdf
-        ),
-        pytest.param(
-            "add_notes_pdf", ["doc.pdf", "notes.pdf"], "x.pdf", "x.pdf", marks=skip_pymupdf
-        ),
+        pytest.param("add_notes_pdf", ["doc.pdf", "notes.pdf"], "out/", "out/doc.pdf"),
+        pytest.param("add_notes_pdf", ["doc.pdf", "notes.pdf"], "x.pdf", "x.pdf"),
         ("sanitize_bibtex", ["refs.bib"], None, None),
         ("sanitize_bibtex", ["refs.bib"], "clean/", "clean/refs.bib"),
         ("sanitize_bibtex", ["refs.bib"], "clean.bib", "clean.bib"),
@@ -48,9 +38,9 @@ def parse_args(module: str, argv: list[str]):
         ("flatten_latex", ["doc.tex"], None, "doc-flat.tex"),
         ("flatten_latex", ["doc.tex"], "out/", "out/doc.tex"),
         ("flatten_latex", ["doc.tex"], "flat.tex", "flat.tex"),
-        pytest.param("nup_pdf", ["doc.pdf"], "out/", "out/doc.pdf", marks=skip_pymupdf),
-        pytest.param("raster_pdf", ["doc.pdf"], "out/", "out/doc.pdf", marks=skip_pymupdf),
-        pytest.param("raster_pdf", ["doc.pdf"], "p{p}.png", "p{p}.png", marks=skip_pymupdf),
+        pytest.param("nup_pdf", ["doc.pdf"], "out/", "out/doc.pdf"),
+        pytest.param("raster_pdf", ["doc.pdf"], "out/", "out/doc.pdf"),
+        pytest.param("raster_pdf", ["doc.pdf"], "p{p}.png", "p{p}.png"),
         ("unplot", ["plot.svg"], None, "plot.json"),
         ("unplot", ["plot.svg"], "out/", "out/plot.json"),
     ],
@@ -63,7 +53,7 @@ def test_dest(module: str, inputs: list[str], dest: str | None, path_out: str | 
 @pytest.mark.parametrize(
     ("module", "inputs", "suggestion"),
     [
-        pytest.param("add_notes_pdf", ["doc.pdf", "notes.pdf"], "out/doc.pdf", marks=skip_pymupdf),
+        pytest.param("add_notes_pdf", ["doc.pdf", "notes.pdf"], "out/doc.pdf"),
         ("sanitize_bibtex", ["refs.bib"], "out/refs.bib"),
         ("compile_typst", ["doc.typ"], "out/doc.pdf"),
         ("convert_inkscape", ["fig.svg"], "out/fig.pdf"),
@@ -71,8 +61,8 @@ def test_dest(module: str, inputs: list[str], dest: str | None, path_out: str | 
         ("convert_weasyprint", ["doc.html"], "out/doc.pdf"),
         ("diff_latex", ["old.tex", "new.tex"], "out/new.tex"),
         ("flatten_latex", ["doc.tex"], "out/doc.tex"),
-        pytest.param("nup_pdf", ["doc.pdf"], "out/doc.pdf", marks=skip_pymupdf),
-        pytest.param("raster_pdf", ["doc.pdf"], "out/doc.pdf", marks=skip_pymupdf),
+        pytest.param("nup_pdf", ["doc.pdf"], "out/doc.pdf"),
+        pytest.param("raster_pdf", ["doc.pdf"], "out/doc.pdf"),
         ("unplot", ["plot.svg"], "out/plot.json"),
     ],
 )
@@ -93,7 +83,6 @@ def test_dest_existing_dir_without_slash(
     assert message in capsys.readouterr().err
 
 
-@skip_pymupdf
 @pytest.mark.parametrize("dest", ["a.pdf", "./A.PDF", "sub/../b.pdf"])
 def test_cat_pdf_dest_is_input(dest: str, capsys: pytest.CaptureFixture):
     with pytest.raises(SystemExit) as excinfo:
@@ -185,9 +174,9 @@ def test_compile_typst_sysinp_invalid(keyval: str, message: str, capsys: pytest.
         ("compile_typst", "doc.typ", "doc-{p}.pdf", "`.svg` or `.png`"),
         ("compile_typst", "doc.typ", "doc-{0p}.html", "`.svg` or `.png`"),
         ("compile_typst", "doc.typ", "doc-{t}.PDF", "`.svg` or `.png`"),
-        pytest.param("raster_pdf", "doc.pdf", "doc-{p}.pdf", "`.png`", marks=skip_pymupdf),
-        pytest.param("raster_pdf", "doc.pdf", "doc-{0p}.PDF", "`.png`", marks=skip_pymupdf),
-        pytest.param("raster_pdf", "doc.pdf", "doc-{t}.pdf", "`.png`", marks=skip_pymupdf),
+        pytest.param("raster_pdf", "doc.pdf", "doc-{p}.pdf", "`.png`"),
+        pytest.param("raster_pdf", "doc.pdf", "doc-{0p}.PDF", "`.png`"),
+        pytest.param("raster_pdf", "doc.pdf", "doc-{t}.pdf", "`.png`"),
     ],
 )
 def test_page_placeholder_wrong_extension(
@@ -220,7 +209,6 @@ def test_page_placeholder_wrong_extension(
             "raster_pdf",
             ["doc.pdf", "out/", "--info=i.txt"],
             "`--info` must have",
-            marks=skip_pymupdf,
         ),
     ],
 )
@@ -284,7 +272,6 @@ def test_diff_latex_dest_is_old(dest: str, capsys: pytest.CaptureFixture):
     assert "`dest` must give an output path other than the input" in capsys.readouterr().err
 
 
-@skip_pymupdf
 @pytest.mark.parametrize("dest", ["notes.pdf", "./NOTES.pdf"])
 def test_add_notes_pdf_dest_is_notes(dest: str, capsys: pytest.CaptureFixture):
     with pytest.raises(SystemExit) as excinfo:
@@ -338,10 +325,10 @@ def test_args_unbalanced_quote(capsys: pytest.CaptureFixture, module: str):
     [
         ("compile_latex", ["doc.tex"], "maxrep"),
         ("compile_typst", ["doc.typ", "doc.png"], "resolution"),
-        pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "nrow", marks=skip_pymupdf),
-        pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "ncol", marks=skip_pymupdf),
-        pytest.param("raster_pdf", ["doc.pdf", "out.pdf"], "resolution", marks=skip_pymupdf),
-        pytest.param("raster_pdf", ["doc.pdf", "out.pdf"], "quality", marks=skip_pymupdf),
+        pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "nrow"),
+        pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "ncol"),
+        pytest.param("raster_pdf", ["doc.pdf", "out.pdf"], "resolution"),
+        pytest.param("raster_pdf", ["doc.pdf", "out.pdf"], "quality"),
     ],
 )
 def test_not_positive(
@@ -354,7 +341,6 @@ def test_not_positive(
     )
 
 
-@skip_pymupdf
 @pytest.mark.parametrize("value", ["-1", "nan", "inf"])
 def test_nup_pdf_margin_invalid(capsys: pytest.CaptureFixture, value: str):
     with pytest.raises(SystemExit):
@@ -362,12 +348,10 @@ def test_nup_pdf_margin_invalid(capsys: pytest.CaptureFixture, value: str):
     assert "`--margin` must be a finite non-negative number" in capsys.readouterr().err
 
 
-@skip_pymupdf
 def test_nup_pdf_margin_zero():
     assert parse_args("nup_pdf", ["doc.pdf", "out.pdf", "--margin=0"]).margin == 0.0
 
 
-@skip_pymupdf
 @pytest.mark.parametrize("value", ["A3", "letter", "a4-l", "Legal-P"])
 def test_nup_pdf_page_format(value: str):
     assert parse_args("nup_pdf", ["doc.pdf", "out.pdf", f"--page-format={value}"]).page_format == (
@@ -375,7 +359,6 @@ def test_nup_pdf_page_format(value: str):
     )
 
 
-@skip_pymupdf
 def test_nup_pdf_page_format_invalid(capsys: pytest.CaptureFixture):
     with pytest.raises(SystemExit):
         parse_args("nup_pdf", ["doc.pdf", "out.pdf", "--page-format=bogus"])
@@ -384,12 +367,10 @@ def test_nup_pdf_page_format_invalid(capsys: pytest.CaptureFixture):
     assert "got 'bogus'." in err
 
 
-@skip_pymupdf
 def test_raster_pdf_png_quality():
     assert parse_args("raster_pdf", ["doc.pdf", "out.png", "--quality=80"]).quality == 80
 
 
-@skip_pymupdf
 @pytest.mark.parametrize(
     ("argv", "message"),
     [
