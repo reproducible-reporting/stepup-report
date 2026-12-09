@@ -118,6 +118,8 @@ def check_sysinp(key: Any, value: str, name: str):
     and strips leading and trailing whitespace from the key and the value.
     It requires a non-empty key, but not an identifier,
     because a document can read any key with `sys.inputs.at("key")`.
+    A key may not start with `-`,
+    because `sr-compile-typst` would read the pair as an option instead of a value of `--sysinp`.
 
     Parameters
     ----------
@@ -133,12 +135,15 @@ def check_sysinp(key: Any, value: str, name: str):
     StepUpError
         When `key` is not a non-empty string,
         when `key` contains `=`,
+        when `key` starts with `-`,
         or when `key` or `value` starts or ends with whitespace.
     """
     if not isinstance(key, str) or key == "":
         raise StepUpError(f"A key of `{name}` must be a non-empty string, got {key!r}.")
     if "=" in key:
         raise StepUpError(f"A key of `{name}` cannot contain '=', got {key!r}.")
+    if key.startswith("-"):
+        raise StepUpError(f"A key of `{name}` cannot start with '-', got {key!r}.")
     if key.strip() != key:
         raise StepUpError(f"A key of `{name}` cannot start or end with whitespace, got {key!r}.")
     if value.strip() != value:

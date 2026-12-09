@@ -159,12 +159,13 @@ def test_compile_typst_args():
         ("a", "`--sysinp` must be KEY=VALUE, got 'a'."),
         ("=1", "A key of `--sysinp` must be a non-empty string, got ''."),
         (" a=1", "A key of `--sysinp` cannot start or end with whitespace, got ' a'."),
+        ("-x=1", "A key of `--sysinp` cannot start with '-', got '-x'."),
         ("a=1 ", "A value of `--sysinp` cannot start or end with whitespace, got '1 ' for 'a'."),
     ],
 )
 def test_compile_typst_sysinp_invalid(keyval: str, message: str, capsys: pytest.CaptureFixture):
     with pytest.raises(SystemExit):
-        parse_args("compile_typst", ["doc.typ", "--sysinp", keyval])
+        parse_args("compile_typst", ["doc.typ", f"--sysinp={keyval}"])
     assert message in capsys.readouterr().err
 
 

@@ -153,7 +153,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         default=[],
         help="Inputs that are passed to Typst with --input KEY=VALUE. "
         "This option takes one or more pairs and can be repeated. "
-        "KEY must not be empty, and neither KEY nor VALUE may start or end with whitespace.",
+        "KEY must not be empty or start with a dash, "
+        "and neither KEY nor VALUE may start or end with whitespace.",
     )
     parser.add_argument(
         "--resolution",

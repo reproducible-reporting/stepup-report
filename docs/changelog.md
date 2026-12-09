@@ -229,7 +229,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
     - A `margin` that leaves no room for the pages, given the page format, `nrow` and `ncol`,
       in `sr-nup-pdf` only.
     - The keys and values of `sysinp` of `compile_typst()` (`--sysinp`)
-      that Typst would split or strip, e.g. an empty key or a key with `=`.
+      that Typst would split or strip, e.g. an empty key or a key with `=`,
+      and keys starting with `-`, which `sr-compile-typst` would read as an option.
       The keys need not be Python identifiers.
       `sysinp` accepts any `Mapping`,
       but no longer other objects, which were converted with `vars()`.

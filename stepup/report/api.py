@@ -733,7 +733,7 @@ def compile_typst(
         Relative paths in the other path arguments are relative to `workdir`.
     sysinp
         A mapping with the input arguments passed to `typst` with `--input key=val`.
-        The keys must be non-empty strings without `=`,
+        The keys must be non-empty strings without `=` that do not start with `-`,
         and the values must be of type `str`, `int`, `float`, `path.Path` or `os.PathLike`
         (e.g. `pathlib.Path`).
         Neither may start or end with whitespace, which Typst would strip.

@@ -839,6 +839,7 @@ def test_path_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[st
         pytest.param(compile_typst, ("doc.typ",), {"sysinp": {1: 1}}, id="typst_sysinp_key"),
         pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a=b": 1}}, id="typst_sysinp_eq"),
         pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a ": 1}}, id="typst_sysinp_ks"),
+        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"-x": 1}}, id="typst_sysinp_dash"),
         pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a": " 1"}}, id="typst_sysinp_vs"),
         pytest.param(
             compile_typst, ("doc.typ",), {"sysinp": types.SimpleNamespace(a=1)}, id="typst_ns"
