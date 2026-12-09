@@ -20,7 +20,7 @@
     1 entries left
 🔨 Merge references by DOI
     1 entries left
-🔨 Sort by Year + Author + Title
+🔨 Sort by year, BibTeX key and title
 😀 No changes to references.bib
 ────────────────────────────────────────────────────────────────────────────────
 DIRECTOR │ Ran 3 job(s).

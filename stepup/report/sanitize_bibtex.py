@@ -1,6 +1,10 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Sanitize a BibTeX file."""
+"""Sanitize a BibTeX file.
+
+The checks and cleanups are configured with `BibsaneConfig`,
+and the `sr-sanitize-bibtex` console script applies them to a BibTeX file.
+"""
 
 import argparse
 import enum
@@ -20,7 +24,7 @@ from pyiso4.prefix_tree import PrefixTree
 from stepup.core.exceptions import PathError
 from stepup.core.extapi import check_input_file, console_script
 from stepup.core.hash import compute_file_digest
-from stepup.core.path import Path, check_extension, make_path_out, to_slash
+from stepup.core.path import Path, StrPath, check_extension, make_path_out, to_slash
 
 from .bibparser import format_bib, parse_bib
 from .config_file import load_config_file
@@ -30,25 +34,38 @@ __all__ = ("BibsaneConfig", "main")
 
 @enum.unique
 class DuplicatePolicy(enum.Enum):
-    """The three policies for duplicate entries."""
+    """The policies for entries that share a BibTeX key or a DOI."""
 
     FAIL = "fail"
+    """Report the duplicates as an error and stop without writing output."""
+
     MERGE = "merge"
+    """Merge the duplicates into one entry, and report conflicting field values as errors."""
+
     IGNORE = "ignore"
+    """Keep the duplicates as they are."""
 
 
 @enum.unique
 class FieldPolicy(enum.Enum):
-    """The two policies for bibliography fields."""
+    """The policies for a field of an entry type in the citation policies."""
 
     MUST = "must"
+    """The field is required, and an entry without it is reported as an error."""
+
     MAY = "may"
+    """The field is optional, and it is kept when present."""
 
 
 def _lowercase_policies(
     policies: dict[str, dict[str, FieldPolicy]],
 ) -> dict[str, dict[str, FieldPolicy]]:
     """Return a copy of the citation policies with lowercase entry types and field names.
+
+    Parameters
+    ----------
+    policies
+        The field policies for each entry type, as given in the configuration file.
 
     Raises
     ------
@@ -71,60 +88,85 @@ def _lowercase_policies(
 
 @attrs.define(kw_only=True)
 class BibsaneConfig:
-    """The configuration object controlling BibSane behavior.
+    """The settings of `sr-sanitize-bibtex`, loaded from a YAML configuration file.
 
-    Note that the settings default to the most permissive and least invasive ones.
-    We recommend the opposite settings, but you have to switch knowingly in the config file.
+    Every setting defaults to the most permissive and least invasive choice.
+    Stricter settings are recommended,
+    but each one must be enabled explicitly in the configuration file,
+    so that its effect is a deliberate choice.
     """
 
     root: Path = attrs.field()
     """The parent directory of the configuration file."""
 
     duplicate_key: DuplicatePolicy = attrs.field(default=DuplicatePolicy.IGNORE)
-    """The policy for duplicate BibTeX keys: fail, merge or ignore."""
-
-    duplicate_doi: DuplicatePolicy = attrs.field(default=DuplicatePolicy.IGNORE)
-    """The policy for duplicate DOIs: fail, merge or ignore.
-
-    DOIs are compared as they appear in the entries,
-    after normalization when `normalize_doi` is `True`.
-    """
-
-    drop_entry_types: list[str] = attrs.field(
-        default=attrs.Factory(list), converter=lambda types: [etype.lower() for etype in types]
-    )
-    """The entry types to drop from the BibTeX database, case-insensitive."""
+    """The policy for entries with the same BibTeX key: fail, merge or ignore."""
 
     normalize_doi: bool = attrs.field(default=False)
     """When `True`, the DOIs in the entries are normalized.
 
     Whitespace and prefixes such as `doi:` or `https://doi.org/` are removed,
-    percent escapes are decoded, and the DOI is converted to lowercase.
+    percent escapes (e.g. `%2F`) are decoded, and the DOI is converted to lowercase.
+    A DOI that does not start with `10.` or has no slash is reported as an error.
+    """
+
+    duplicate_doi: DuplicatePolicy = attrs.field(default=DuplicatePolicy.IGNORE)
+    """The policy for entries with the same DOI: fail, merge or ignore.
+
+    DOIs are compared as they appear in the entries,
+    so two spellings of the same DOI only match when `normalize_doi` is `True`.
+    """
+
+    drop_entry_types: list[str] = attrs.field(
+        default=attrs.Factory(list), converter=lambda types: [etype.lower() for etype in types]
+    )
+    """The entry types to remove from the BibTeX file, e.g. `software`.
+
+    Entry types are compared case-insensitively.
+    """
+
+    citation_policies: dict[str, dict[str, FieldPolicy]] = attrs.field(
+        default=attrs.Factory(dict), converter=_lowercase_policies
+    )
+    """The field policies (must or may) for each entry type.
+
+    When this is not empty, every entry is checked against the policies of its type.
+    Fields without a policy are removed from the entry,
+    and missing required fields and entry types without policies are reported as errors.
+    Entry types and field names are compared case-insensitively.
+
+    An entry with a `bibsane` field, e.g. `bibsane = {misc.dataset}`,
+    is checked against the policies of the type given in that field,
+    which need not be a real BibTeX entry type.
     """
 
     normalize_whitespace: bool = attrs.field(default=False)
-    """Set to `True` to normalize the whitespace in the field values."""
+    """When `True`, every run of whitespace in a field value is replaced by a single space."""
 
     fix_page_double_hyphen: bool = attrs.field(default=False)
     """When `True`, page ranges are written with a double hyphen, e.g. `123--456`.
 
     A run of hyphens, dashes or minus signs between two page numbers becomes `--`,
     and the whitespace around it is removed.
-    A page field with more than two page numbers is reported as an invalid page range.
+    A page field with more than two page numbers is reported as an error.
     """
 
     abbreviate_journals: bool = attrs.field(default=False)
-    """Set to `True` to abbreviate journal names using ISO4."""
+    """When `True`, journal names are abbreviated following the ISO 4 standard.
+
+    The abbreviations are generated with pyiso4, unless `custom_abbreviations` provides one.
+    A journal name that contains a period is considered abbreviated already and is kept.
+    """
 
     custom_abbreviations: dict[str, str] = attrs.field(factory=dict)
-    """Custom journal abbreviations.
+    """Journal abbreviations that take precedence over those generated by pyiso4.
 
-    By default, pyiso4 is used to abbreviate journal names.
-    The custom abbreviations can override those provided by pyiso4.
+    A key can be a full journal name, or an abbreviation by pyiso4 that needs a correction.
+    These are only used when `abbreviate_journals` is `True`.
     """
 
     normalize_braces: bool = attrs.field(default=False)
-    """Remove redundant braces and protect words with capitals in braces.
+    """When `True`, redundant braces are removed and words with capitals are protected by braces.
 
     This only affects the fields `title`, `booktitle` and `journal`.
     LaTeX commands, their arguments and math are copied verbatim.
@@ -136,24 +178,26 @@ class BibsaneConfig:
     """
 
     sort: bool = attrs.field(default=False)
-    """Set to `True` to sort the entries by year and first author.
+    """When `True`, the entries are sorted by year, then by BibTeX key, then by title.
 
-    The sort key is `{year}{first author lowercase last name}`.
-    """
-
-    citation_policies: dict[str, dict[str, FieldPolicy]] = attrs.field(
-        default=attrs.Factory(dict), converter=_lowercase_policies
-    )
-    """The field policies (must or may) for each entry type.
-
-    Entry types and field names are case-insensitive.
-    An entry with a `bibsane` field, e.g. `bibsane = {misc.dataset}`,
-    gets the policies of that type instead of its own entry type.
+    The BibTeX key and the title are compared case-insensitively.
     """
 
     @classmethod
-    def from_file(cls, fn_yaml: str):
-        """Instantiate a configuration from a YAML config file.
+    def from_file(cls, fn_yaml: StrPath | None) -> "BibsaneConfig":
+        """Load the configuration from a YAML file.
+
+        Parameters
+        ----------
+        fn_yaml
+            The path of the YAML file.
+            When `None`, the default settings are used,
+            with the current directory as `root`.
+
+        Returns
+        -------
+        config
+            The configuration.
 
         Raises
         ------
@@ -179,10 +223,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     Returns
     -------
     returncode
-        Zero when a file cleaned up in place needs no changes,
-        or when the cleaned file given by `dest` is written or already up to date.
-        One when the file cleaned up in place was changed, so that it can be checked.
-        Two when problems remain that must be fixed by hand, in which case nothing is written.
+        One of the following:
+
+        - `0` when the BibTeX file is cleaned up in place and needed no changes,
+          or when the cleaned copy given by `dest` is written or already up to date.
+        - `1` when the BibTeX file is cleaned up in place and was changed.
+          This deliberately fails the step, so that the changes can be reviewed.
+        - `2` when problems remain that must be fixed by hand.
+          Nothing is written in this case.
     """
     args = parse_args(argv)
     check_input_file(args.bib, "bib")
@@ -276,7 +324,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 retcode = RETURN_CODE_BROKEN
 
     if config.sort:
-        print("🔨 Sort by Year + Author + Title")
+        print("🔨 Sort by year, BibTeX key and title")
         sort_entries(entries)
 
     fn_out = args.bib if args.path_out is None else args.path_out
@@ -292,8 +340,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     Returns
     -------
     args
-        The arguments, with the output file derived from `dest` in `path_out`,
-        which is `None` when the BibTeX file is cleaned up in place.
+        The parsed arguments.
+        The extra attribute `path_out` is the output file derived from `dest`,
+        or `None` when the BibTeX file is cleaned up in place.
     """
     parser = argparse.ArgumentParser(
         prog="sr-sanitize-bibtex",
@@ -343,7 +392,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 
 def check_duplicate_keys(entries: list[dict]) -> bool:
-    """Check for duplicate BibTeX entry keys."""
+    """Report duplicate BibTeX keys and return `True` when there are none."""
     seen_ids = set()
     valid = True
     for entry in entries:
@@ -355,7 +404,7 @@ def check_duplicate_keys(entries: list[dict]) -> bool:
 
 
 def check_duplicate_dois(entries: list[dict]) -> bool:
-    """Check for duplicate DOIs."""
+    """Report duplicate DOIs and return `True` when there are none."""
     seen_dois = set()
     valid = True
     for entry in entries:
@@ -368,14 +417,17 @@ def check_duplicate_dois(entries: list[dict]) -> bool:
     return valid
 
 
-# List of citations to ignore, which are added by some LaTeX templates,
-# but which are not correctly parsed by python-bibtexparser.
-# Related issue: https://github.com/sciunto-org/python-bibtexparser/issues/384
+# Citations that some LaTeX templates (REVTeX and achemso) write to the aux file
+# to control the bibliography style.
+# They do not refer to entries in the user's BibTeX file.
 IGNORED_CITATIONS = {"REVTEX41Control", "achemso-control"}
 
 
 def parse_aux(fn_aux: str) -> list[str]:
-    """Parse the relevant parts of a LaTeX aux file."""
+    """Return the citation keys in a LaTeX aux file, in order and with repetitions.
+
+    The keys in `IGNORED_CITATIONS` are left out.
+    """
     citations = []
     with open(fn_aux, encoding="utf-8") as f:
         for line in f:
@@ -385,7 +437,11 @@ def parse_aux(fn_aux: str) -> list[str]:
 
 
 def parse_aux_line(prefix: str, line: str, words: list[str]):
-    """Parse a (simple) line from a LaTeX aux file."""
+    r"""Append the comma-separated words of a line `\prefix{word1,word2,...}` to `words`.
+
+    Lines with another prefix are ignored.
+    Lines with nested braces are not supported, and they are reported and skipped.
+    """
     if line.startswith(rf"\{prefix}{{"):
         if not (line.endswith("}\n") and line.count("{") == 1 and line.count("}") == 1):
             print("    🤕 Cannot parse aux line:", line.strip())
@@ -394,9 +450,15 @@ def parse_aux_line(prefix: str, line: str, words: list[str]):
 
 
 def check_citations(entries: list[dict], citations: Collection[str]) -> bool:
-    """Report unused citations and complain about missing ones.
+    r"""Report unused entries and missing citations.
 
-    The citation `*`, written by `\\nocite{*}`, cites all entries.
+    The citation `*`, written by `\nocite{*}`, cites all entries.
+
+    Returns
+    -------
+    valid
+        `True` when every citation has an entry.
+        Unused entries do not affect this result.
     """
     # Check for undefined references
     defined = {entry["__KEY__"] for entry in entries}
@@ -417,7 +479,7 @@ def check_citations(entries: list[dict], citations: Collection[str]) -> bool:
 
 
 def drop_entry_types(entries: list[dict], drop: Collection[str]):
-    """Drop entries of the given types."""
+    """Remove the entries of the given lowercase types from `entries`."""
     result = []
     for entry in entries:
         if entry["__ETYPE__"] in drop:
@@ -430,7 +492,15 @@ def drop_entry_types(entries: list[dict], drop: Collection[str]):
 def clean_entries(
     entries: list[dict], citation_policies: dict[str, dict[str, FieldPolicy]]
 ) -> bool:
-    """Clean the irrelevant fields in each entry and complain about missing ones."""
+    """Apply the citation policies to the entries in place.
+
+    See `BibsaneConfig.citation_policies` for the rules.
+
+    Returns
+    -------
+    valid
+        `True` when every entry has a policy and all its required fields.
+    """
     valid = True
     for old_entry in entries:
         etype = old_entry["__ETYPE__"]
@@ -465,7 +535,10 @@ def clean_entries(
 
 
 def case_consistent_keys(entries: list[dict]) -> bool:
-    """Detect potential mistakes in the BibTeX entry keys."""
+    """Report BibTeX keys that only differ in case and return `True` when there are none.
+
+    Such keys are most likely typos.
+    """
     id_case_map = {}
     for entry in entries:
         id_case_map.setdefault(entry["__KEY__"].lower(), []).append(entry["__KEY__"])
@@ -482,7 +555,10 @@ DOI_PREFIX = re.compile(r"^(?:https?://(?:www\.)?(?:dx\.)?doi\.org/|doi:)\s*", r
 
 
 def normalize_doi(entries: list[dict]) -> bool:
-    """Normalize the DOIs in the entries."""
+    """Normalize the DOIs in the entries and return `True` when all of them are valid.
+
+    See `BibsaneConfig.normalize_doi` for the rules.
+    """
     valid = True
     for entry in entries:
         doi = entry.get("doi")
@@ -497,7 +573,7 @@ def normalize_doi(entries: list[dict]) -> bool:
 
 
 def normalize_whitespace(entries: list[dict]):
-    """Normalize the whitespace inside the field values."""
+    """Replace every run of whitespace in the field values by a single space."""
     for entry in entries:
         for key, value in list(entry.items()):
             entry[key] = re.sub(r"\s+", " ", value)
@@ -511,7 +587,10 @@ HYPFUN_REGEX = (
 
 
 def fix_page_double_hyphen(entries: list[dict]) -> bool:
-    """Fix page ranges for which no double hyphen is used."""
+    """Write page ranges with a double hyphen and return `True` when all of them are valid.
+
+    See `BibsaneConfig.fix_page_double_hyphen` for the rules.
+    """
     valid = True
     for entry in entries:
         pages = entry.get("pages")
@@ -560,7 +639,11 @@ def create_abbreviator() -> Abbreviate:
 
 
 def abbreviate_journal_iso(entries: list[dict], custom: dict[str, str]):
-    """Replace journal names by their ISO abbreviation."""
+    """Replace journal names by their ISO 4 abbreviation.
+
+    See `BibsaneConfig.abbreviate_journals` and `BibsaneConfig.custom_abbreviations`
+    for the rules.
+    """
     abbreviator = create_abbreviator()
     for entry in entries:
         journal = entry.get("journal")
@@ -633,7 +716,13 @@ class _Token:
     """A piece of a LaTeX string, as produced by `_tokenize()`."""
 
     kind: str
-    """One of `space`, `text`, `group` or `latex` (a command with its arguments, or math)."""
+    r"""The type of the token, which is one of:
+
+    - `space`: a run of whitespace,
+    - `text`: plain text or an escaped special character such as `\&`,
+    - `group`: a brace group, including its braces,
+    - `latex`: a command with its arguments, or math.
+    """
 
     text: str
     """The verbatim text of the token."""
@@ -684,7 +773,7 @@ def _tokenize(text: str) -> list[_Token] | None:
 
 
 def _skip_group(text: str, pos: int) -> int | None:
-    """Return the position after the brace group starting at `pos`, or `None` if unbalanced."""
+    """Return the position after the brace group starting at `pos`, or `None` when unbalanced."""
     depth = 0
     while pos < len(text):
         char = text[pos]
@@ -702,7 +791,11 @@ def _skip_group(text: str, pos: int) -> int | None:
 
 
 def _skip_math(text: str, pos: int, opening: str, closing: str | None = None) -> int:
-    """Return the position after the math starting at `pos`, or the end of an unclosed math."""
+    """Return the position after the math starting at `pos`.
+
+    The math starts with `opening` and ends with `closing`, which defaults to `opening`.
+    When the math is not closed, the length of `text` is returned.
+    """
     if closing is None:
         closing = opening
     pos += len(opening)
@@ -781,7 +874,7 @@ def _simplify_group(group: str) -> str:
 
 
 def _wrap_words(text: str) -> str:
-    """Wrap the plain words with a capital beyond their first character in braces."""
+    """Wrap words with a capital beyond their first character in braces, see `brace_words()`."""
     tokens = _tokenize(text)
     if tokens is None:
         return text
@@ -806,7 +899,25 @@ def _wrap_words(text: str) -> str:
 
 
 def merge_entries(entries: list[dict], field) -> bool:
-    """Merge entries who have the same value for the given key."""
+    """Merge the entries that have the same value for the given field.
+
+    Each group of entries is merged into its first entry,
+    which keeps its BibTeX key and receives the fields it lacks from the others.
+    Entries without the field are kept as they are and moved to the end.
+
+    Parameters
+    ----------
+    entries
+        The BibTeX entries, which are modified in place.
+    field
+        The field to compare, e.g. `doi`, or `__KEY__` for the BibTeX key.
+
+    Returns
+    -------
+    conflict
+        `True` when merged entries have different values for the same field.
+        Unlike the return value of the checks in this module, `True` signals a problem here.
+    """
     lookup = {}
     missing_field = []
     merge_conflict = False
@@ -835,7 +946,7 @@ def merge_entries(entries: list[dict], field) -> bool:
 
 
 def sort_entries(entries: list[dict]):
-    """Sort the entries in convenient way: by year, then by author."""
+    """Sort the entries by year, then by BibTeX key, then by title, ignoring case."""
 
     def keyfn(entry):
         return (
@@ -848,21 +959,23 @@ def sort_entries(entries: list[dict]):
 
 
 def write_output(entries: list[dict], fn_out: str, retcode: int) -> int:
-    """Write out the fixed bibtex file, in case it has changed.
+    """Write the cleaned BibTeX file, unless it is broken or unchanged.
 
     Parameters
     ----------
-    enties
-        The list of BibTeX entries as dictionaries.
+    entries
+        The BibTeX entries.
     fn_out
-        The output filename.
+        The output file.
     retcode
-        The provisional return code, based on previous checks.
+        The provisional return code from the checks,
+        either `RETURN_CODE_CHANGED` or `RETURN_CODE_BROKEN`.
 
     Returns
     -------
     retcode
-        The final return code.
+        The final return code, which is `RETURN_CODE_SUCCESS`
+        when the output file already has the cleaned contents.
     """
     if retcode == RETURN_CODE_CHANGED:
         # Write out a single BibTeX database.
