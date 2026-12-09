@@ -1,0 +1,30 @@
+ STARTUP │ (Re)initialized boot script
+   PHASE │ build
+   START │ ./plan.py
+ SUCCESS │ ./plan.py
+   START │ sr-cat-pdf smile.pdf smile.pdf double.pdf
+ SUCCESS │ sr-cat-pdf smile.pdf smile.pdf double.pdf
+   START │ sr-rasterize-pdf smile.pdf rasterized/smile.pdf
+ SUCCESS │ sr-rasterize-pdf smile.pdf rasterized/smile.pdf
+   START │ sr-rasterize-pdf smile.pdf rasterized/smile.png --resolution=50
+ SUCCESS │ sr-rasterize-pdf smile.pdf rasterized/smile.png --resolution=50
+   START │ sr-rasterize-pdf double.pdf 'rasterized/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+ SUCCESS │ sr-rasterize-pdf double.pdf 'rasterized/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+DIRECTOR │ Ran 5 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and current_graph_dependency.dot
+ DELETED │ rasterized/smile.pdf
+ DELETED │ rasterized/smile.png
+ DELETED │ rasterized/double-1-2.png
+   PHASE │ build
+   START │ sr-rasterize-pdf smile.pdf rasterized/smile.pdf
+ SUCCESS │ sr-rasterize-pdf smile.pdf rasterized/smile.pdf
+   START │ sr-rasterize-pdf smile.pdf rasterized/smile.png --resolution=50
+ SUCCESS │ sr-rasterize-pdf smile.pdf rasterized/smile.png --resolution=50
+   START │ sr-rasterize-pdf double.pdf 'rasterized/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+ SUCCESS │ sr-rasterize-pdf double.pdf 'rasterized/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+DIRECTOR │ Ran 3 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+DIRECTOR │ See you!

@@ -100,7 +100,7 @@ with Tectonic 0.17 and Typst 0.15 as the only external programs:
 - [`convert_markdown()`][stepup.report.api.convert_markdown]
 - [`flatten_latex()`][stepup.report.api.flatten_latex]
 - [`nup_pdf()`][stepup.report.api.nup_pdf]
-- [`raster_pdf()`][stepup.report.api.raster_pdf]
+- [`rasterize_pdf()`][stepup.report.api.rasterize_pdf]
 - [`sanitize_bibtex()`][stepup.report.api.sanitize_bibtex]
 - [`unplot()`][stepup.report.api.unplot]
 

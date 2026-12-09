@@ -1,0 +1,13 @@
+{
+  "command": "sr-rasterize-pdf double.pdf 'rasterized/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json",
+  "inp": [
+    "double.pdf"
+  ],
+  "env": [],
+  "out": [
+    "rasterized/double-1-2.png",
+    "rasterized/double-2-2.png"
+  ],
+  "vol": [],
+  "workdir": "."
+}

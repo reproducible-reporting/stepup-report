@@ -30,7 +30,7 @@ pytestmark = EXAMPLE_TIMEOUT_MARK
         "flatten_latex",
         "flatten_latex_subdir",
         "nup_pdf",
-        "raster_pdf",
+        "rasterize_pdf",
         "unplot",
     ],
 )

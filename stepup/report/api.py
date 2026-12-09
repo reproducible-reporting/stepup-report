@@ -260,7 +260,7 @@ __all__ = (
     "diff_latex",
     "flatten_latex",
     "nup_pdf",
-    "raster_pdf",
+    "rasterize_pdf",
     "sanitize_bibtex",
     "unplot",
 )
@@ -1740,7 +1740,7 @@ def nup_pdf(
     )
 
 
-def raster_pdf(
+def rasterize_pdf(
     path_pdf: StrPath,
     /,
     dest: StrPath,
@@ -1828,7 +1828,7 @@ def raster_pdf(
     check_format_option(quality, path_out, ".pdf", "quality")
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
-    parts = ["sr-raster-pdf", shq(su_path_pdf), shq(path_out)]
+    parts = ["sr-rasterize-pdf", shq(su_path_pdf), shq(path_out)]
     if resolution is not None:
         parts.append(f"--resolution={resolution}")
     if quality is not None:

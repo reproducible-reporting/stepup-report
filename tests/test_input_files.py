@@ -42,7 +42,7 @@ from stepup.core.path import Path
         ("diff_latex", ["old.tex", "new.tex", "diff.tex"], "new", "new.tex"),
         ("flatten_latex", ["doc.tex"], "tex", "doc.tex"),
         pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "pdf", "doc.pdf"),
-        pytest.param("raster_pdf", ["doc.pdf", "out.pdf"], "pdf", "doc.pdf"),
+        pytest.param("rasterize_pdf", ["doc.pdf", "out.pdf"], "pdf", "doc.pdf"),
         ("unplot", ["plot.svg"], "svg", "plot.svg"),
     ],
 )

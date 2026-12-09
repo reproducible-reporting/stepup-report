@@ -46,8 +46,12 @@ CASES = [
     pytest.param("add_notes_pdf", ["doc.pdf", "doc.pdf", "sub/out.pdf"], "sub/out.pdf"),
     pytest.param("cat_pdf", ["doc.pdf", "sub/out.pdf"], "sub/out.pdf"),
     pytest.param("nup_pdf", ["doc.pdf", "sub/out.pdf"], "sub/out.pdf"),
-    pytest.param("raster_pdf", ["doc.pdf", "sub/out.pdf"], "sub/out.pdf", id="raster_pdf-pdf"),
-    pytest.param("raster_pdf", ["doc.pdf", "sub/out.png"], "sub/out.png", id="raster_pdf-png"),
+    pytest.param(
+        "rasterize_pdf", ["doc.pdf", "sub/out.pdf"], "sub/out.pdf", id="rasterize_pdf-pdf"
+    ),
+    pytest.param(
+        "rasterize_pdf", ["doc.pdf", "sub/out.png"], "sub/out.png", id="rasterize_pdf-png"
+    ),
     pytest.param("unplot", ["plot.svg", "sub/out.json"], "sub/out.json"),
     pytest.param("convert_markdown", ["doc.md", "sub/out.html"], "sub/out.html"),
     pytest.param("diff_latex", ["old.tex", "new.tex", "sub/out.tex"], "sub/out.tex"),

@@ -39,8 +39,8 @@ def parse_args(module: str, argv: list[str]):
         ("flatten_latex", ["doc.tex"], "out/", "out/doc.tex"),
         ("flatten_latex", ["doc.tex"], "flat.tex", "flat.tex"),
         pytest.param("nup_pdf", ["doc.pdf"], "out/", "out/doc.pdf"),
-        pytest.param("raster_pdf", ["doc.pdf"], "out/", "out/doc.pdf"),
-        pytest.param("raster_pdf", ["doc.pdf"], "p{p}.png", "p{p}.png"),
+        pytest.param("rasterize_pdf", ["doc.pdf"], "out/", "out/doc.pdf"),
+        pytest.param("rasterize_pdf", ["doc.pdf"], "p{p}.png", "p{p}.png"),
         ("unplot", ["plot.svg"], None, "plot.json"),
         ("unplot", ["plot.svg"], "out/", "out/plot.json"),
     ],
@@ -62,7 +62,7 @@ def test_dest(module: str, inputs: list[str], dest: str | None, path_out: str | 
         ("diff_latex", ["old.tex", "new.tex"], "out/new.tex"),
         ("flatten_latex", ["doc.tex"], "out/doc.tex"),
         pytest.param("nup_pdf", ["doc.pdf"], "out/doc.pdf"),
-        pytest.param("raster_pdf", ["doc.pdf"], "out/doc.pdf"),
+        pytest.param("rasterize_pdf", ["doc.pdf"], "out/doc.pdf"),
         ("unplot", ["plot.svg"], "out/plot.json"),
     ],
 )
@@ -181,9 +181,9 @@ def test_compile_typst_sys_input_invalid(keyval: str, message: str, capsys: pyte
         ("compile_typst", "doc.typ", "doc-{p}.pdf", "`.svg` or `.png`"),
         ("compile_typst", "doc.typ", "doc-{0p}.html", "`.svg` or `.png`"),
         ("compile_typst", "doc.typ", "doc-{t}.PDF", "`.svg` or `.png`"),
-        pytest.param("raster_pdf", "doc.pdf", "doc-{p}.pdf", "`.png`"),
-        pytest.param("raster_pdf", "doc.pdf", "doc-{0p}.PDF", "`.png`"),
-        pytest.param("raster_pdf", "doc.pdf", "doc-{t}.pdf", "`.png`"),
+        pytest.param("rasterize_pdf", "doc.pdf", "doc-{p}.pdf", "`.png`"),
+        pytest.param("rasterize_pdf", "doc.pdf", "doc-{0p}.PDF", "`.png`"),
+        pytest.param("rasterize_pdf", "doc.pdf", "doc-{t}.pdf", "`.png`"),
     ],
 )
 def test_page_placeholder_wrong_extension(
@@ -204,8 +204,8 @@ def test_page_placeholder_wrong_extension(
     [
         ("compile_typst", "doc.typ", "out{p}/x.svg"),
         ("compile_typst", "doc.typ", "a/{t}/b/x-{p}.png"),
-        ("raster_pdf", "doc.pdf", "out{p}/x.png"),
-        ("raster_pdf", "doc.pdf", "out-{0p}/x-{0p}.png"),
+        ("rasterize_pdf", "doc.pdf", "out{p}/x.png"),
+        ("rasterize_pdf", "doc.pdf", "out-{0p}/x-{0p}.png"),
     ],
 )
 def test_page_placeholder_in_directory(
@@ -240,7 +240,7 @@ def test_page_placeholder_in_directory(
         ("convert_weasyprint", ["doc.html", "--info=i.txt"], "`--info` must have"),
         ("flatten_latex", ["doc.tex", "--info=i.txt"], "`--info` must have"),
         pytest.param(
-            "raster_pdf",
+            "rasterize_pdf",
             ["doc.pdf", "out/", "--info=i.txt"],
             "`--info` must have",
         ),
@@ -350,8 +350,8 @@ def test_args_unbalanced_quote(capsys: pytest.CaptureFixture, module: str):
         ("compile_typst", ["doc.typ", "doc.png"], "resolution"),
         pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "nrow"),
         pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "ncol"),
-        pytest.param("raster_pdf", ["doc.pdf", "out.pdf"], "resolution"),
-        pytest.param("raster_pdf", ["doc.pdf", "out.pdf"], "quality"),
+        pytest.param("rasterize_pdf", ["doc.pdf", "out.pdf"], "resolution"),
+        pytest.param("rasterize_pdf", ["doc.pdf", "out.pdf"], "quality"),
     ],
 )
 def test_not_positive(
@@ -397,8 +397,8 @@ def test_compile_latex_max_runs_invalid(capsys: pytest.CaptureFixture, value: st
     assert f"`--max-runs` must be an integer of at least 2, got {value}." in capsys.readouterr().err
 
 
-def test_raster_pdf_pdf_quality():
-    assert parse_args("raster_pdf", ["doc.pdf", "out.PDF", "--quality=80"]).quality == 80
+def test_rasterize_pdf_pdf_quality():
+    assert parse_args("rasterize_pdf", ["doc.pdf", "out.PDF", "--quality=80"]).quality == 80
 
 
 def test_compile_typst_png_resolution():
@@ -423,7 +423,7 @@ def test_compile_latex_bibtex():
             "`--resolution` only applies to PNG output, got doc.svg.",
         ),
         (
-            "raster_pdf",
+            "rasterize_pdf",
             ["doc.pdf", "out.png", "--quality=80"],
             "`--quality` only applies to PDF output, got out.png.",
         ),
@@ -455,7 +455,7 @@ def test_option_without_effect(
         ),
     ],
 )
-def test_raster_pdf_usage_error(capsys: pytest.CaptureFixture, argv: list[str], message: str):
+def test_rasterize_pdf_usage_error(capsys: pytest.CaptureFixture, argv: list[str], message: str):
     with pytest.raises(SystemExit):
-        parse_args("raster_pdf", argv)
+        parse_args("rasterize_pdf", argv)
     assert message in capsys.readouterr().err

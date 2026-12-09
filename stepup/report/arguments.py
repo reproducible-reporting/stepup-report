@@ -72,7 +72,7 @@ and detects convergence by comparing the aux files of two consecutive runs.
 PAGE_PLACEHOLDERS = ("{p}", "{0p}", "{t}")
 """Placeholders in the output path of a document, to write one file for each page.
 
-Typst defines them for SVG and PNG output, and `sr-raster-pdf` follows it for PNG output:
+Typst defines them for SVG and PNG output, and `sr-rasterize-pdf` follows it for PNG output:
 `{p}` is the page number, starting from 1,
 `{0p}` is the page number padded with zeros to the width of the number of pages,
 and `{t}` is the number of pages.

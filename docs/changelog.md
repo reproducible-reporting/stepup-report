@@ -40,7 +40,7 @@ The most important ones are:
 
 The following features moved from StepUp RepRep 4.2 to StepUp Report:
 
-- The PDF tools `add_notes_pdf()`, `cat_pdf()`, `nup_pdf()` and `raster_pdf()`.
+- The PDF tools `add_notes_pdf()`, `cat_pdf()`, `nup_pdf()` and `rasterize_pdf()`.
 - The compile steps `compile_latex()`, `compile_tectonic()` and `compile_typst()`,
   and the LaTeX tools `flatten_latex()` and `diff_latex()`.
 - The BibTeX cleanup `sanitize_bibtex()`.
@@ -49,11 +49,11 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 
 ### Added
 
-- `raster_pdf()` renders the pages of a PDF into PNG files when `dest` ends with `.png`.
+- `rasterize_pdf()` renders the pages of a PDF into PNG files when `dest` ends with `.png`.
   The page placeholders `{p}`, `{0p}` and `{t}` in the name of the PNG files
   have the same meaning as in `compile_typst()`.
 - `convert_inkscape()`, `convert_markdown()`, `convert_weasyprint()`, `flatten_latex()`
-  and `raster_pdf()` have an argument `path_info`, and their commands the option `--info`,
+  and `rasterize_pdf()` have an argument `path_info`, and their commands the option `--info`,
   as the compile steps.
   The step info file lists the images, style sheets and other files used by the SVG or HTML file,
   the files included in the LaTeX source, or the PNG files with page placeholders in their names.
@@ -136,6 +136,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       `srr-bibsane` is renamed to `sr-sanitize-bibtex`, after the API function,
       and its module to `stepup.report.sanitize_bibtex`.
       The class `BibsaneConfig` and the field `bibsane` in a BibTeX entry keep their names.
+    - `raster_pdf()` is renamed to `rasterize_pdf()`, so that its name starts with a verb,
+      and its command `srr-raster-pdf` to `sr-rasterize-pdf`.
     - The environment variables start with `STEPUP_REPORT_` instead of `REPREP_`,
       e.g. `STEPUP_REPORT_LATEX` and `STEPUP_REPORT_TYPST_ARGS`.
       The single variable `STEPUP_REPORT_INKSCAPE_ARGS` replaces
@@ -167,7 +169,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   The following arguments changed:
 
     - `add_notes_pdf(path_pdf, path_notes, dest)`,
-      `nup_pdf(path_pdf, dest)` and `raster_pdf(path_pdf, dest)`:
+      `nup_pdf(path_pdf, dest)` and `rasterize_pdf(path_pdf, dest)`:
       the input is `path_pdf`, and `dest` may also be a directory.
     - `cat_pdf(paths_pdf, dest)`: the inputs are `paths_pdf`.
     - `check_hrefs(path_src, *, path_config)`:
@@ -236,7 +238,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   New checks in both:
 
     - The extension of the inputs:
-      `.pdf` for `add_notes_pdf()`, `cat_pdf()`, `nup_pdf()` and `raster_pdf()`,
+      `.pdf` for `add_notes_pdf()`, `cat_pdf()`, `nup_pdf()` and `rasterize_pdf()`,
       `.md`, `.html` or `.pdf` for `check_hrefs()`, `.svg` for `unplot()`,
       and `.tex` or `.bbl` for `path_new` of `diff_latex()`,
       with the same extension for `path_old`.
@@ -255,7 +257,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       In 4.2, a step with `maxrep=1` failed, claiming that the aux file still changed.
     - An argument that has no effect on the step:
       `resolution` of `compile_typst()` (`--resolution`) for an output other than PNG,
-      `quality` of `raster_pdf()` (`--quality`) for a PNG output,
+      `quality` of `rasterize_pdf()` (`--quality`) for a PNG output,
       and `bibtex` of `compile_latex()` with `make_bbl=False` (`--bibtex` with `--no-make-bbl`).
       In 4.2, `compile_typst()` ignored `resolution` for an output other than PNG,
       and `compile_latex()` ignored `bibtex` with `run_bibtex=False`.
@@ -271,7 +273,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       or `paths_css` of `convert_markdown()`, because the order of a set is not reproducible,
       an extra argument that is not a string, e.g. a `pathlib.Path`,
       and a `page_format` of `nup_pdf()` that is not a string.
-    - A page placeholder in the directory of the output of `compile_typst()` and `raster_pdf()`,
+    - A page placeholder in the directory of the output of `compile_typst()` and `rasterize_pdf()`,
       e.g. `out{p}/page.png`,
       or in the name of a PDF or HTML output of `compile_typst()`, e.g. `doc-{p}.pdf`.
       In 4.2, the latter wrote a single file with the braces in its name,
@@ -361,7 +363,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   as explained in the installation instructions.
   A `weasyprint` command in another environment is not used.
 
-- **Breaking:** `add_notes_pdf()`, `cat_pdf()`, `check_hrefs()`, `nup_pdf()` and `raster_pdf()`
+- **Breaking:** `add_notes_pdf()`, `cat_pdf()`, `check_hrefs()`, `nup_pdf()` and `rasterize_pdf()`
   reject a PDF file that MuPDF has to repair, e.g. one with a wrong cross-reference table.
   The message suggests to repair it with `mutool clean` or `qpdf`.
   In 4.2, such a file was processed as MuPDF repaired it,
@@ -480,17 +482,17 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   `REPREP_NUP_PAGE_FORMAT`, `REPREP_RASTER_RESOLUTION`, `REPREP_RASTER_QUALITY`,
   `REPREP_TYPST_RESOLUTION` and `REPREP_MARKDOWN_CSS` have no successor,
   because they set choices of the document, which belong in `plan.py`.
-  Pass the corresponding arguments to `nup_pdf()`, `raster_pdf()`, `compile_typst()`
+  Pass the corresponding arguments to `nup_pdf()`, `rasterize_pdf()`, `compile_typst()`
   and `convert_markdown()` instead.
   Their built-in defaults are unchanged.
 - **Breaking:** `convert_inkscape_pdf()`, `convert_inkscape_png()` and `convert_mutool_png()`,
-  which `convert_inkscape()` and `raster_pdf()` replace.
+  which `convert_inkscape()` and `rasterize_pdf()` replace.
 - **Breaking:** The short options of the commands, e.g. `-r` for `--resolution`.
 - **Breaking:** The argument `weasyprint` of `convert_weasyprint()`,
   the option `--weasyprint` of `sr-convert-weasyprint`,
   and the variable `REPREP_WEASYPRINT`, which has no successor.
 - **Breaking:** The worker functions of `sr-add-notes-pdf`, `sr-cat-pdf`, `sr-nup-pdf`,
-  `sr-raster-pdf` and `sr-convert-markdown` are no longer listed in `__all__` of their modules.
+  `sr-rasterize-pdf` and `sr-convert-markdown` are no longer listed in `__all__` of their modules.
   They have the names of the API functions but other signatures,
   so importing one of them in `plan.py` did the work while the plan was made.
   Use the API functions in `stepup.report.api` instead.
@@ -696,7 +698,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   also when it lists several files.
   In 4.2, it rewrote `\thebibliography` instead.
 
-- `compile_typst()` and `raster_pdf()` create the directory of outputs with page placeholders.
+- `compile_typst()` and `rasterize_pdf()` create the directory of outputs with page placeholders.
 
 - `compile_typst()` always passes the output to `sr-compile-typst`.
   In 4.2, it omitted the output when it had the same stem as the source,
@@ -758,7 +760,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, `sr-convert-weasyprint` failed with a `ParseError` on such input,
   and it made every file in a `<link>` an input, e.g. `<link rel="canonical">`.
 
-- `raster_pdf()` gives each page of a PDF output the size of its crop box.
+- `rasterize_pdf()` gives each page of a PDF output the size of its crop box.
   In 4.2, a cropped page was stretched to the size of its media box.
 
 - `nup_pdf()` draws a rotated page as it is displayed, e.g. a page with `/Rotate 90` sideways.

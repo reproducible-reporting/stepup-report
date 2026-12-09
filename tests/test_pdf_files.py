@@ -154,9 +154,9 @@ def test_open_pdf_bad(path_tmp: Path, kind: str):
         ("cat_pdf", ["a.pdf", "b.pdf", "out.pdf", "--insert-blank"], "b.pdf"),
         ("check_hrefs", ["doc.pdf"], "doc.pdf"),
         ("nup_pdf", ["doc.pdf", "out.pdf"], "doc.pdf"),
-        ("raster_pdf", ["doc.pdf", "out.pdf"], "doc.pdf"),
-        ("raster_pdf", ["doc.pdf", "out.png"], "doc.pdf"),
-        ("raster_pdf", ["doc.pdf", "out-{p}.png"], "doc.pdf"),
+        ("rasterize_pdf", ["doc.pdf", "out.pdf"], "doc.pdf"),
+        ("rasterize_pdf", ["doc.pdf", "out.png"], "doc.pdf"),
+        ("rasterize_pdf", ["doc.pdf", "out-{p}.png"], "doc.pdf"),
     ],
 )
 def test_main_bad_pdf(

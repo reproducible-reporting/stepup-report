@@ -26,7 +26,7 @@ from stepup.report.api import (
     diff_latex,
     flatten_latex,
     nup_pdf,
-    raster_pdf,
+    rasterize_pdf,
     sanitize_bibtex,
     unplot,
 )
@@ -730,28 +730,28 @@ def test_nup_pdf_options(run_calls: list[RunCall]):
     assert [args.nrow, args.ncol, args.margin, args.page_format] == [1, 3, 5.0, "A3-L"]
 
 
-def test_raster_pdf_options(run_calls: list[RunCall]):
-    raster_pdf("doc.pdf", "out/", resolution=150, quality=80)
+def test_rasterize_pdf_options(run_calls: list[RunCall]):
+    rasterize_pdf("doc.pdf", "out/", resolution=150, quality=80)
     (call,) = run_calls
-    assert call.command == "sr-raster-pdf doc.pdf out/doc.pdf --resolution=150 --quality=80"
+    assert call.command == "sr-rasterize-pdf doc.pdf out/doc.pdf --resolution=150 --quality=80"
     args = parse_command(call)
     assert args.path_out == "out/doc.pdf"
     assert args.resolution == 150
     assert args.quality == 80
 
 
-def test_raster_pdf_png(run_calls: list[RunCall]):
-    raster_pdf("doc.pdf", "doc.png")
+def test_rasterize_pdf_png(run_calls: list[RunCall]):
+    rasterize_pdf("doc.pdf", "doc.png")
     (call,) = run_calls
-    assert call.command == "sr-raster-pdf doc.pdf doc.png"
+    assert call.command == "sr-rasterize-pdf doc.pdf doc.png"
     assert call.kwargs["out"] == ["doc.png"]
     assert parse_command(call).path_out == "doc.png"
 
 
-def test_raster_pdf_png_placeholders(run_calls: list[RunCall]):
-    raster_pdf("doc.pdf", "doc-{p}.png", resolution=50)
+def test_rasterize_pdf_png_placeholders(run_calls: list[RunCall]):
+    rasterize_pdf("doc.pdf", "doc-{p}.png", resolution=50)
     (call,) = run_calls
-    assert call.command == "sr-raster-pdf doc.pdf 'doc-{p}.png' --resolution=50"
+    assert call.command == "sr-rasterize-pdf doc.pdf 'doc-{p}.png' --resolution=50"
     assert call.kwargs["out"] == []
     args = parse_command(call)
     assert args.path_out == "doc-{p}.png"
@@ -763,8 +763,8 @@ def test_raster_pdf_png_placeholders(run_calls: list[RunCall]):
     ("dest", "paths_out"),
     [("out/", ["out/doc.pdf", "doc.json"]), ("doc-{p}.png", ["doc.json"])],
 )
-def test_raster_pdf_step_info(run_calls: list[RunCall], dest: str, paths_out: list[str]):
-    raster_pdf("doc.pdf", dest, resolution=80, path_info="doc.json")
+def test_rasterize_pdf_step_info(run_calls: list[RunCall], dest: str, paths_out: list[str]):
+    rasterize_pdf("doc.pdf", dest, resolution=80, path_info="doc.json")
     (call,) = run_calls
     assert call.command.endswith(" --info=doc.json")
     assert call.kwargs["out"] == paths_out
@@ -778,8 +778,8 @@ def test_raster_pdf_step_info(run_calls: list[RunCall], dest: str, paths_out: li
         pytest.param(compile_typst, ("doc.typ", "doc.png"), "resolution", id="typst-resolution"),
         pytest.param(nup_pdf, ("doc.pdf", "nup.pdf"), "nrow", id="nup-nrow"),
         pytest.param(nup_pdf, ("doc.pdf", "nup.pdf"), "ncol", id="nup-ncol"),
-        pytest.param(raster_pdf, ("doc.pdf", "out/"), "resolution", id="raster-resolution"),
-        pytest.param(raster_pdf, ("doc.pdf", "out/"), "quality", id="raster-quality"),
+        pytest.param(rasterize_pdf, ("doc.pdf", "out/"), "resolution", id="rasterize-resolution"),
+        pytest.param(rasterize_pdf, ("doc.pdf", "out/"), "quality", id="rasterize-quality"),
     ],
 )
 def test_not_positive(run_calls: list[RunCall], func, args: tuple, name: str, value: object):
@@ -810,34 +810,34 @@ def test_nup_pdf_margin_zero(run_calls: list[RunCall]):
 
 
 @pytest.mark.parametrize("dest", ["doc.png", "doc.PNG", "doc-{p}.png"])
-def test_raster_pdf_png_quality(run_calls: list[RunCall], dest: str):
+def test_rasterize_pdf_png_quality(run_calls: list[RunCall], dest: str):
     with pytest.raises(StepUpError, match=rf"^`quality` only applies to PDF output, got {dest}\.$"):
-        raster_pdf("doc.pdf", dest, quality=80)
+        rasterize_pdf("doc.pdf", dest, quality=80)
     assert run_calls == []
 
 
-def test_raster_pdf_quality_pdf_any_case(run_calls: list[RunCall]):
-    raster_pdf("doc.pdf", "out.PDF", quality=80)
+def test_rasterize_pdf_quality_pdf_any_case(run_calls: list[RunCall]):
+    rasterize_pdf("doc.pdf", "out.PDF", quality=80)
     (call,) = run_calls
     assert parse_command(call).quality == 80
 
 
-def test_raster_pdf_png_quality_invalid(run_calls: list[RunCall]):
+def test_rasterize_pdf_png_quality_invalid(run_calls: list[RunCall]):
     with pytest.raises(StepUpError, match="`quality` must be a strictly positive integer"):
-        raster_pdf("doc.pdf", "doc.png", quality=0)
+        rasterize_pdf("doc.pdf", "doc.png", quality=0)
     assert run_calls == []
 
 
-def test_raster_pdf_quality_max(run_calls: list[RunCall]):
-    raster_pdf("doc.pdf", "out.pdf", quality=100)
+def test_rasterize_pdf_quality_max(run_calls: list[RunCall]):
+    rasterize_pdf("doc.pdf", "out.pdf", quality=100)
     (call,) = run_calls
     assert parse_command(call).quality == 100
 
 
 @pytest.mark.parametrize("dest", ["out.pdf", "out.png"])
-def test_raster_pdf_quality_too_large(run_calls: list[RunCall], dest: str):
+def test_rasterize_pdf_quality_too_large(run_calls: list[RunCall], dest: str):
     with pytest.raises(StepUpError, match=r"`quality` must be at most 100, got 101\."):
-        raster_pdf("doc.pdf", dest, quality=101)
+        rasterize_pdf("doc.pdf", dest, quality=101)
     assert run_calls == []
 
 
@@ -854,7 +854,7 @@ def test_raster_pdf_quality_too_large(run_calls: list[RunCall], dest: str):
         pytest.param(convert_weasyprint, ("Doc.HTML",), id="convert_weasyprint"),
         pytest.param(diff_latex, ("old/Paper.TEX", "new/Paper.TEX", "Diff.tex"), id="diff_latex"),
         pytest.param(flatten_latex, ("Paper.TEX",), id="flatten_latex"),
-        pytest.param(raster_pdf, ("Doc.PDF", "Doc.PNG"), id="raster_pdf"),
+        pytest.param(rasterize_pdf, ("Doc.PDF", "Doc.PNG"), id="rasterize_pdf"),
         pytest.param(sanitize_bibtex, ("Refs.BIB", "out/"), id="sanitize_bibtex"),
     ],
 )
@@ -895,11 +895,15 @@ def test_suffix_any_case(run_calls: list[RunCall], func, args: tuple):
         pytest.param(flatten_latex, ("paper.tex", "flat.txt"), {}, id="flatten_latex_dest"),
         pytest.param(nup_pdf, ("doc.txt", "out/"), {}, id="nup_pdf"),
         pytest.param(nup_pdf, ("doc.pdf", "out.png"), {}, id="nup_pdf_dest"),
-        pytest.param(raster_pdf, ("doc.txt", "out/"), {}, id="raster_pdf"),
-        pytest.param(raster_pdf, ("doc.pdf", "doc.jpg"), {}, id="raster_pdf_dest"),
-        pytest.param(raster_pdf, ("doc.pdf", "doc-{p}.pdf"), {}, id="raster_pdf_placeholder"),
-        pytest.param(raster_pdf, ("doc.pdf", "doc-{t}.PDF"), {}, id="raster_pdf_placeholder_t"),
-        pytest.param(raster_pdf, ("doc.pdf", "out{p}/x.png"), {}, id="raster_placeholder_dir"),
+        pytest.param(rasterize_pdf, ("doc.txt", "out/"), {}, id="rasterize_pdf"),
+        pytest.param(rasterize_pdf, ("doc.pdf", "doc.jpg"), {}, id="rasterize_pdf_dest"),
+        pytest.param(rasterize_pdf, ("doc.pdf", "doc-{p}.pdf"), {}, id="rasterize_pdf_placeholder"),
+        pytest.param(
+            rasterize_pdf, ("doc.pdf", "doc-{t}.PDF"), {}, id="rasterize_pdf_placeholder_t"
+        ),
+        pytest.param(
+            rasterize_pdf, ("doc.pdf", "out{p}/x.png"), {}, id="rasterize_placeholder_dir"
+        ),
         pytest.param(sanitize_bibtex, ("refs.txt",), {}, id="sanitize_bibtex"),
         pytest.param(
             sanitize_bibtex, ("refs.bib",), {"path_cites": "paper.log"}, id="bibtex_cites"
@@ -917,7 +921,9 @@ def test_suffix_any_case(run_calls: list[RunCall], func, args: tuple):
         pytest.param(convert_markdown, ("doc.md",), {"path_info": "i.txt"}, id="markdown_info"),
         pytest.param(convert_weasyprint, ("doc.html",), {"path_info": "i.txt"}, id="weasy_info"),
         pytest.param(flatten_latex, ("doc.tex",), {"path_info": "i.txt"}, id="flatten_info"),
-        pytest.param(raster_pdf, ("doc.pdf", "out/"), {"path_info": "i.txt"}, id="raster_info"),
+        pytest.param(
+            rasterize_pdf, ("doc.pdf", "out/"), {"path_info": "i.txt"}, id="rasterize_info"
+        ),
     ],
 )
 def test_path_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[str, Any]):
@@ -941,8 +947,10 @@ def test_path_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[st
             compile_typst, ("doc.typ",), {"sys_inputs": types.SimpleNamespace(a=1)}, id="typst_ns"
         ),
         pytest.param(compile_typst, ("doc.typ",), {"sys_inputs": {"a": [1]}}, id="typst_val"),
-        pytest.param(raster_pdf, ("doc.pdf", "out/"), {"resolution": 0}, id="raster_pdf_res"),
-        pytest.param(raster_pdf, ("doc.pdf", "out.png"), {"quality": 0}, id="raster_pdf_qual"),
+        pytest.param(rasterize_pdf, ("doc.pdf", "out/"), {"resolution": 0}, id="rasterize_pdf_res"),
+        pytest.param(
+            rasterize_pdf, ("doc.pdf", "out.png"), {"quality": 0}, id="rasterize_pdf_qual"
+        ),
     ],
 )
 def test_stepup_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[str, Any]):
@@ -1078,14 +1086,14 @@ def test_sanitize_bibtex_dest_checked_first(run_calls: list[RunCall]):
             id="nup_pdf",
         ),
         pytest.param(
-            raster_pdf,
+            rasterize_pdf,
             ("${PDF}", "${OUT}"),
             {},
-            "sr-raster-pdf doc.pdf out/doc.pdf",
+            "sr-rasterize-pdf doc.pdf out/doc.pdf",
             "doc.pdf",
             ["out/doc.pdf"],
             {"PDF", "OUT"},
-            id="raster_pdf",
+            id="rasterize_pdf",
         ),
         pytest.param(
             unplot,

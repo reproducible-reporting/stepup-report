@@ -118,7 +118,7 @@ sr-convert-weasyprint = "stepup.report.convert_weasyprint:main"
 sr-diff-latex = "stepup.report.diff_latex:main"
 sr-flatten-latex = "stepup.report.flatten_latex:main"
 sr-nup-pdf = "stepup.report.nup_pdf:main"
-sr-raster-pdf = "stepup.report.raster_pdf:main"
+sr-rasterize-pdf = "stepup.report.rasterize_pdf:main"
 sr-unplot = "stepup.report.unplot:main"
 
 [project.entry-points."stepup.env_vars"]

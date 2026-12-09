@@ -40,26 +40,26 @@ from .pdf_files import open_pdf
 __all__ = ("main",)
 
 
-@console_script("sr-raster-pdf")
+@console_script("sr-rasterize-pdf")
 def main(argv: Sequence[str] | None = None) -> None:
-    """Run the `sr-raster-pdf` console script."""
+    """Run the `sr-rasterize-pdf` console script."""
     args = parse_args(argv)
     check_input_file(args.pdf, "pdf")
     if args.info is not None:
         check_in_step("--info")
     if args.extension == ".png":
-        paths_png = raster_png(args.pdf, args.path_out, args.resolution)
+        paths_png = rasterize_png(args.pdf, args.path_out, args.resolution)
         if has_page_placeholder(args.path_out):
             amend(out=paths_png)
     else:
         quality = 50 if args.quality is None else args.quality
-        raster_pdf(args.pdf, args.path_out, args.resolution, quality)
+        rasterize_pdf(args.pdf, args.path_out, args.resolution, quality)
     if args.info is not None:
         write_step_info(args.info)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments of `sr-raster-pdf`.
+    """Parse and check the command-line arguments of `sr-rasterize-pdf`.
 
     Returns
     -------
@@ -68,7 +68,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         and its extension in lower case in `extension`.
     """
     parser = argparse.ArgumentParser(
-        prog="sr-raster-pdf",
+        prog="sr-rasterize-pdf",
         description="Render the pages of a PDF into a new PDF with JPEG bitmaps, "
         "or into PNG files.",
     )
@@ -121,7 +121,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return args
 
 
-def raster_pdf(path_inp: str, path_out: str, resolution: int, quality: int):
+def rasterize_pdf(path_inp: str, path_out: str, resolution: int, quality: int):
     """Convert a PDF into a rasterized version.
 
     Each output page has the size of the input page as it is displayed,
@@ -153,7 +153,7 @@ def raster_pdf(path_inp: str, path_out: str, resolution: int, quality: int):
             dst.save(path_out, garbage=4, deflate=True, no_new_id=True)
 
 
-def raster_png(path_inp: str, path_out: str, resolution: int) -> list[str]:
+def rasterize_png(path_inp: str, path_out: str, resolution: int) -> list[str]:
     """Render each page of a PDF into a PNG file.
 
     Parameters

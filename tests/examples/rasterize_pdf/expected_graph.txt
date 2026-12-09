@@ -1,0 +1,94 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:smile.pdf
+             product   step:sr-cat-pdf smile.pdf smile.pdf double.pdf
+             product   step:sr-rasterize-pdf double.pdf 'rasterized/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+             product   step:sr-rasterize-pdf smile.pdf rasterized/smile.pdf
+             product   step:sr-rasterize-pdf smile.pdf rasterized/smile.png --resolution=50
+
+file:smile.pdf
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-cat-pdf smile.pdf smile.pdf double.pdf
+                sink   step:sr-rasterize-pdf smile.pdf rasterized/smile.pdf
+                sink   step:sr-rasterize-pdf smile.pdf rasterized/smile.png --resolution=50
+
+step:sr-rasterize-pdf smile.pdf rasterized/smile.pdf
+               state = SUCCEEDED
+                need = DEFAULT
+             creator   step:./plan.py
+              source   file:smile.pdf
+             product   file:rasterized/smile.pdf
+                sink   file:rasterized/smile.pdf
+
+file:rasterized/smile.pdf
+               state = BUILT
+             creator   step:sr-rasterize-pdf smile.pdf rasterized/smile.pdf
+              source   step:sr-rasterize-pdf smile.pdf rasterized/smile.pdf
+
+step:sr-rasterize-pdf smile.pdf rasterized/smile.png --resolution=50
+               state = SUCCEEDED
+                need = DEFAULT
+             creator   step:./plan.py
+              source   file:smile.pdf
+             product   file:rasterized/smile.png
+                sink   file:rasterized/smile.png
+
+file:rasterized/smile.png
+               state = BUILT
+             creator   step:sr-rasterize-pdf smile.pdf rasterized/smile.png --resolution=50
+              source   step:sr-rasterize-pdf smile.pdf rasterized/smile.png --resolution=50
+
+step:sr-cat-pdf smile.pdf smile.pdf double.pdf
+               state = SUCCEEDED
+                need = DEFAULT
+             creator   step:./plan.py
+              source   file:smile.pdf
+             product   file:double.pdf
+                sink   file:double.pdf
+
+file:double.pdf
+               state = BUILT
+             creator   step:sr-cat-pdf smile.pdf smile.pdf double.pdf
+              source   step:sr-cat-pdf smile.pdf smile.pdf double.pdf
+                sink   step:sr-rasterize-pdf double.pdf 'rasterized/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+
+step:sr-rasterize-pdf double.pdf 'rasterized/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+               state = SUCCEEDED
+                need = DEFAULT
+             creator   step:./plan.py
+              source   file:double.pdf
+             product   file:current_step_info.json
+             product   file:rasterized/double-1-2.png
+             product   file:rasterized/double-2-2.png
+                sink   file:current_step_info.json
+                sink   file:rasterized/double-1-2.png [dynamic]
+                sink   file:rasterized/double-2-2.png [dynamic]
+
+file:current_step_info.json
+               state = BUILT
+             creator   step:sr-rasterize-pdf double.pdf 'rasterized/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+              source   step:sr-rasterize-pdf double.pdf 'rasterized/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+
+file:rasterized/double-1-2.png
+               state = BUILT
+             creator   step:sr-rasterize-pdf double.pdf 'rasterized/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+              source   step:sr-rasterize-pdf double.pdf 'rasterized/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+
+file:rasterized/double-2-2.png
+               state = BUILT
+             creator   step:sr-rasterize-pdf double.pdf 'rasterized/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
+              source   step:sr-rasterize-pdf double.pdf 'rasterized/double-{0p}-{t}.png' --resolution=50 --info=current_step_info.json
