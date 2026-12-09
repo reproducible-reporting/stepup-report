@@ -8,9 +8,8 @@ from collections.abc import Iterator
 import pymupdf
 
 from stepup.core.exceptions import ReportedError
+from stepup.core.extapi import report_write_error
 from stepup.core.path import StrPath
-
-from .output_files import prepare_output, report_write_error
 
 __all__ = ("open_pdf", "save_scrubbed", "scrub")
 
@@ -99,7 +98,7 @@ def save_scrubbed(doc: pymupdf.Document, path_pdf: str):
     doc
         The document to scrub in place and save.
     path_pdf
-        The output PDF file, whose directory is created if needed.
+        The output PDF file.
 
     Raises
     ------
@@ -108,6 +107,5 @@ def save_scrubbed(doc: pymupdf.Document, path_pdf: str):
     """
     doc.xref_set_key(-1, "ID", "null")
     scrub(doc)
-    prepare_output(path_pdf)
     with report_write_error(path_pdf, pymupdf.mupdf.FzErrorSystem):
         doc.save(path_pdf, garbage=4, deflate=True, no_new_id=True)

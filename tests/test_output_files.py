@@ -3,6 +3,7 @@
 """The console scripts create the directory of their output, e.g. when they are run by hand."""
 
 import importlib
+import re
 import shlex
 import subprocess
 
@@ -10,9 +11,7 @@ import pymupdf
 import pytest
 from conftest import has_weasyprint_libraries, raises_reported_error
 
-from stepup.core.exceptions import ReportedError
 from stepup.core.path import Path
-from stepup.report.output_files import prepare_output, report_write_error
 
 PATH_PLOT_SVG = Path(__file__).parent / "examples/unplot/plot2.svg"
 
@@ -36,10 +35,24 @@ def make_inputs(path_tmp: Path):
 
 
 def fake_run_subprocess(command: str, **kwargs) -> subprocess.CompletedProcess:
-    """Stand in for latexdiff and Typst, which write nothing."""
-    return subprocess.CompletedProcess(
-        shlex.split(command), 0, b"" if "latexdiff" in command else "", ""
-    )
+    """Stand in for latexdiff, Typst and Inkscape.
+
+    Only the fake Inkscape writes its output, where the real one would write it,
+    so that a missing directory makes it fail.
+    """
+    argv = shlex.split(command)
+    for arg in argv:
+        if arg.startswith("--export-filename="):
+            with open(arg.removeprefix("--export-filename="), "w", encoding="utf-8") as fh:
+                fh.write("fake")
+    return subprocess.CompletedProcess(argv, 0, b"" if "latexdiff" in command else "", "")
+
+
+def patch_tools(monkeypatch: pytest.MonkeyPatch):
+    """Replace the external tools in the console scripts by `fake_run_subprocess()`."""
+    for module in "convert_inkscape", "compile_typst", "diff_latex":
+        monkeypatch.setattr(f"stepup.report.{module}.run_subprocess", fake_run_subprocess)
+    monkeypatch.delenv("STEPUP_REPORT_INKSCAPE", raising=False)
 
 
 CASES = [
@@ -53,6 +66,7 @@ CASES = [
         "rasterize_pdf", ["doc.pdf", "sub/out.png"], "sub/out.png", id="rasterize_pdf-png"
     ),
     pytest.param("unplot", ["plot.svg", "sub/out.json"], "sub/out.json"),
+    pytest.param("convert_inkscape", ["plot.svg", "sub/out.pdf"], "sub/out.pdf"),
     pytest.param("convert_markdown", ["doc.md", "sub/out.html"], "sub/out.html"),
     pytest.param("diff_latex", ["old.tex", "new.tex", "sub/out.tex"], "sub/out.tex"),
     pytest.param("flatten_latex", ["doc.tex", "sub/"], "sub/doc.tex"),
@@ -66,7 +80,7 @@ def test_missing_directory(
 ):
     """The directory of the output is created, as StepUp does in a step."""
     monkeypatch.chdir(path_tmp)
-    monkeypatch.setattr("stepup.report.diff_latex.run_subprocess", fake_run_subprocess)
+    patch_tools(monkeypatch)
     make_inputs(path_tmp)
     importlib.import_module(f"stepup.report.{module}").main(argv)
     assert Path(path_out).is_file()
@@ -81,14 +95,17 @@ def test_not_a_directory(
     argv: list[str],
     path_out: str,
 ):
-    """An output that cannot be written is reported, also when PyMuPDF writes it."""
+    """A file in the place of the output directory is reported, with the same message everywhere.
+
+    The message names the file, which the operating system does not do on every platform.
+    """
     monkeypatch.chdir(path_tmp)
-    monkeypatch.setattr("stepup.report.diff_latex.run_subprocess", fake_run_subprocess)
+    patch_tools(monkeypatch)
     make_inputs(path_tmp)
     Path("sub").write_text("", encoding="utf-8")
     main = importlib.import_module(f"stepup.report.{module}").main
     with raises_reported_error(
-        capsys, main.prog, f"^Could not write {path_out}: .*Not a directory"
+        capsys, main.prog, f"^Could not write {re.escape(path_out)}: Not a directory: sub$"
     ):
         main(argv)
 
@@ -111,32 +128,7 @@ def test_missing_directory_external(
 ):
     """The directory is created before an external tool writes the output."""
     monkeypatch.chdir(path_tmp)
-    monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
+    patch_tools(monkeypatch)
     make_inputs(path_tmp)
     importlib.import_module(f"stepup.report.{module}").main(argv)
     assert Path("sub").is_dir()
-
-
-def test_prepare_output_nested(path_tmp: Path):
-    prepare_output(path_tmp / "a/b/out.txt")
-    assert (path_tmp / "a/b").is_dir()
-    prepare_output(path_tmp / "a/b/out.txt")
-
-
-def test_prepare_output_error(path_tmp: Path):
-    (path_tmp / "file").write_text("", encoding="utf-8")
-    path_out = path_tmp / "file/sub/out.txt"
-    with pytest.raises(ReportedError, match=r"^Could not write .*out\.txt: Not a directory$"):
-        prepare_output(path_out)
-
-
-def test_report_write_error_other_types():
-    match = r"^Could not write out\.txt: broken$"
-    with (
-        pytest.raises(ReportedError, match=match) as exc_info,
-        report_write_error("out.txt", ValueError),
-    ):
-        raise ValueError("broken")
-    assert isinstance(exc_info.value.__cause__, ValueError)
-    with pytest.raises(TypeError), report_write_error("out.txt", ValueError):
-        raise TypeError("not reported")

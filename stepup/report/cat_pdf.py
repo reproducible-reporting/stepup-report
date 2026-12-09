@@ -9,7 +9,7 @@ from collections.abc import Sequence
 import pymupdf
 
 from stepup.core.exceptions import PathError
-from stepup.core.extapi import check_input_file, console_script
+from stepup.core.extapi import check_input_file, console_script, prepare_output_file
 from stepup.core.path import Path, check_dest_not_input, check_extension, to_slash
 
 from .pdf_files import open_pdf, save_scrubbed, scrub
@@ -23,6 +23,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
     for path_pdf in args.pdfs:
         check_input_file(path_pdf, "pdfs")
+    prepare_output_file(args.dest)
     cat_pdf(args.pdfs, args.dest, args.insert_blank)
 
 

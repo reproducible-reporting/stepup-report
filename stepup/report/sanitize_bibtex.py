@@ -24,7 +24,12 @@ from pyiso4.prefix_tree import PrefixTree
 
 from stepup.core.api import amend
 from stepup.core.exceptions import ReportedError, StepUpError
-from stepup.core.extapi import check_input_file, console_script
+from stepup.core.extapi import (
+    check_input_file,
+    console_script,
+    prepare_output_file,
+    report_write_error,
+)
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import (
     Path,
@@ -40,7 +45,6 @@ from .bibtex_names import BibtexNameError, normalize_name, split_name, split_nam
 from .bibtex_parser import BibtexEntry, format_bibtex, parse_bibtex
 from .config_file import load_config_file
 from .latex_aux import parse_aux_argument
-from .output_files import prepare_output, report_write_error
 from .text_files import read_text_utf8
 
 __all__ = ("SanitizeBibtexConfig", "main")
@@ -453,6 +457,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.config is not None:
         check_input_file(args.config, "--config")
     config = SanitizeBibtexConfig.from_file(args.config)
+    if args.path_out is not None:
+        prepare_output_file(args.path_out)
 
     print("📂 Load", args.bib)
     entries = parse_bibtex(read_text_utf8(args.bib))
@@ -1689,7 +1695,6 @@ def write_output(entries: list[BibtexEntry], fn_out: str, retcode: int) -> int:
                 if old_hash == new_hash:
                     retcode = RETURN_CODE_SUCCESS
             if retcode == RETURN_CODE_CHANGED:
-                prepare_output(fn_out)
                 with report_write_error(fn_out):
                     shutil.copy(fn_tmp, fn_out)
                 print("💾 Please check the new or corrected file:", fn_out)

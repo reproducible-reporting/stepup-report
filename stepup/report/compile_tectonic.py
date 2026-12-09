@@ -21,6 +21,7 @@ from stepup.core.extapi import (
     check_input_file,
     console_script,
     filter_dependencies,
+    prepare_output_file,
     run_subprocess,
     write_step_info,
 )
@@ -28,7 +29,6 @@ from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .arguments import amend_program, check_dest_dir, split_args
 from .latex_deps import find_latex_roots
-from .output_files import prepare_output
 from .text_files import read_text_generated
 from .tool_env import TECTONIC_ENV_VARS
 
@@ -68,7 +68,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     # Prepare the command to run Tectonic.
     tectonic_args = [amend_program(args.tectonic), "-c", "minimal", args.tex]
     if args.dest is not None:
-        prepare_output(args.path_out)
+        prepare_output_file(args.path_out)
         tectonic_args.extend(["--outdir", args.dest])
     tectonic_args.extend(args.tectonic_args)
     if is_offline() and not ONLY_CACHED_OPTIONS.intersection(args.tectonic_args):

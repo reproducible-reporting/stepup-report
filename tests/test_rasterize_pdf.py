@@ -7,7 +7,7 @@ import pytest
 
 from stepup.core.exceptions import ReportedError
 from stepup.core.path import Path
-from stepup.report.rasterize_pdf import rasterize_pdf, rasterize_png
+from stepup.report.rasterize_pdf import main, rasterize_pdf, rasterize_png
 
 
 def make_pdf(path_pdf: Path, npage: int):
@@ -44,12 +44,12 @@ def test_rasterize_png_placeholders(path_tmp: Path):
     assert all(Path(path_png).is_file() for path_png in paths_png)
 
 
-def test_rasterize_png_placeholders_new_dir(path_tmp: Path):
+def test_main_png_placeholders_new_dir(path_tmp: Path):
     path_pdf = path_tmp / "doc.pdf"
     make_pdf(path_pdf, 2)
-    paths_png = rasterize_png(path_pdf, path_tmp / "sub/p-{p}.png", 36)
-    assert paths_png == [path_tmp / "sub/p-1.png", path_tmp / "sub/p-2.png"]
-    assert all(Path(path_png).is_file() for path_png in paths_png)
+    main([path_pdf, path_tmp / "sub/p-{p}.png", "--resolution=36"])
+    assert (path_tmp / "sub/p-1.png").is_file()
+    assert (path_tmp / "sub/p-2.png").is_file()
 
 
 def test_rasterize_png_write_error(path_tmp: Path):

@@ -14,6 +14,7 @@ from stepup.core.extapi import (
     check_non_negative_float,
     check_positive_int,
     console_script,
+    prepare_output_file,
 )
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
@@ -27,6 +28,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-nup-pdf` console script."""
     args = parse_args(argv)
     check_input_file(args.pdf, "pdf")
+    prepare_output_file(args.path_out)
     nup_pdf(args.pdf, args.path_out, args.nrow, args.ncol, args.margin, args.page_format)
 
 

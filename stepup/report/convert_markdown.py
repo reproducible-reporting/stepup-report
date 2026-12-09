@@ -18,6 +18,8 @@ from stepup.core.extapi import (
     check_input_file,
     console_script,
     filter_dependencies,
+    prepare_output_file,
+    report_write_error,
     write_step_info,
 )
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
@@ -25,7 +27,6 @@ from stepup.core.render_jinja import render_jinja_str
 
 from .arguments import check_css_path
 from .markdown_parser import make_markdown_parser
-from .output_files import prepare_output, report_write_error
 from .text_files import read_text_utf8
 
 __all__ = ("main",)
@@ -44,12 +45,12 @@ def main(argv: Sequence[str] | None = None) -> None:
         check_in_step("--info")
     for path_css in args.css:
         check_input_file(path_css, "--css")
+    prepare_output_file(args.path_out)
     text_md = read_text_utf8(args.markdown)
     try:
         text_html = convert_markdown(text_md, args.css, args.path_out.parent)
     except FrontMatterError as exc:
         raise FrontMatterError(f"{args.markdown}: {exc}") from exc
-    prepare_output(args.path_out)
     with (
         report_write_error(args.path_out),
         open(args.path_out, "w", encoding="utf-8", newline="\n") as fh,

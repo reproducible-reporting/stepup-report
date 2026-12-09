@@ -71,6 +71,8 @@ from stepup.core.extapi import (
     check_input_file,
     console_script,
     filter_dependencies,
+    prepare_output_file,
+    report_write_error,
     write_step_info,
 )
 from stepup.core.path import Path, check_extension, to_slash
@@ -83,7 +85,6 @@ from .latex_deps import (
     scan_latex_document,
 )
 from .latex_paths import is_absolute_latex_path, join_latex_path
-from .output_files import prepare_output, report_write_error
 from .text_files import read_text_utf8
 
 __all__ = ("main",)
@@ -96,6 +97,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     check_input_file(args.tex, "tex")
     if args.info is not None:
         check_in_step("--info")
+    prepare_output_file(args.path_out)
     with tempfile.TemporaryDirectory("sr-latex-flat") as tmpdir:
         tmpdir = Path(tmpdir)
         path_flat_tmp = tmpdir / "flat.tex"
@@ -104,7 +106,6 @@ def main(argv: Sequence[str] | None = None) -> None:
         amend(inp=filter_dependencies(inp_paths))
         if error is not None:
             raise ReportedError(error)
-        prepare_output(args.path_out)
         with report_write_error(args.path_out):
             path_flat_tmp.copy(args.path_out)
     if args.info is not None:

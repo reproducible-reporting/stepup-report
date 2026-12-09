@@ -16,12 +16,12 @@ from stepup.core.extapi import (
     check_input_file,
     console_script,
     filter_dependencies,
+    prepare_output_file,
     write_step_info,
 )
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .arguments import split_args
-from .output_files import prepare_output
 from .tool_env import WEASYPRINT_ENV_VARS
 
 __all__ = ("main",)
@@ -38,7 +38,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.info is not None:
         check_in_step("--info")
     amend(env=WEASYPRINT_ENV_VARS)
-    prepare_output(args.path_out)
+    prepare_output_file(args.path_out)
     urls = []
     error = None
     try:

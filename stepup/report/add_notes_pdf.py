@@ -7,7 +7,7 @@ import sys
 from collections.abc import Sequence
 
 from stepup.core.exceptions import PathError
-from stepup.core.extapi import check_input_file, console_script
+from stepup.core.extapi import check_input_file, console_script, prepare_output_file
 from stepup.core.path import Path, check_dest_not_input, check_extension, make_path_out, to_slash
 
 from .pdf_files import open_pdf, save_scrubbed
@@ -21,6 +21,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
     check_input_file(args.pdf, "pdf")
     check_input_file(args.notes, "notes")
+    prepare_output_file(args.path_out)
     add_notes_pdf(args.pdf, args.notes, args.path_out)
 
 

@@ -15,6 +15,8 @@ from stepup.core.extapi import (
     check_positive_int,
     console_script,
     filter_dependencies,
+    prepare_output_file,
+    report_write_error,
     run_subprocess,
     write_step_info,
 )
@@ -22,7 +24,6 @@ from stepup.core.path import Path, check_extension, lower_extension, make_path_o
 
 from .arguments import amend_program, check_inkscape_args, split_args
 from .hrefs import href_to_local_path
-from .output_files import report_write_error
 from .svg_elements import iter_svg_elements
 from .tool_env import INKSCAPE_ENV_VARS
 
@@ -36,6 +37,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     check_input_file(args.svg, "svg")
     if args.info is not None:
         check_in_step("--info")
+    prepare_output_file(args.path_out)
 
     path_out = args.path_out
     extension = lower_extension(path_out)

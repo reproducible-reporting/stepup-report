@@ -18,6 +18,8 @@ from stepup.core.extapi import (
     check_input_file,
     check_positive_int,
     console_script,
+    prepare_output_file,
+    report_write_error,
     write_step_info,
 )
 from stepup.core.path import (
@@ -34,7 +36,6 @@ from .arguments import (
     check_page_placeholders,
     has_page_placeholder,
 )
-from .output_files import prepare_output, report_write_error
 from .pdf_files import open_pdf
 
 __all__ = ("main",)
@@ -47,6 +48,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     check_input_file(args.pdf, "pdf")
     if args.info is not None:
         check_in_step("--info")
+    prepare_output_file(args.path_out)
     if args.extension == ".png":
         paths_png = rasterize_png(args.pdf, args.path_out, args.resolution)
         if has_page_placeholder(args.path_out):
@@ -133,7 +135,6 @@ def rasterize_pdf(path_inp: str, path_out: str, resolution: int, quality: int):
         The input PDF file.
     path_out
         The output PDF file, in which each page is a JPEG image.
-        Its directory is created if needed.
     resolution
         The resolution of the images in dots per inch.
     quality
@@ -148,7 +149,6 @@ def rasterize_pdf(path_inp: str, path_out: str, resolution: int, quality: int):
             stream = pix.tobytes(output="jpg", jpg_quality=quality)
             dst_page = dst.new_page(-1, src_page.rect.width, src_page.rect.height)
             dst_page.insert_image(dst_page.rect, stream=stream)
-        prepare_output(path_out)
         with report_write_error(path_out, pymupdf.mupdf.FzErrorSystem):
             dst.save(path_out, garbage=4, deflate=True, no_new_id=True)
 
@@ -164,7 +164,6 @@ def rasterize_png(path_inp: str, path_out: str, resolution: int) -> list[str]:
         The output PNG file, whose name may contain the placeholders
         in `PAGE_PLACEHOLDERS` of `stepup.report.arguments`.
         It must contain `{p}` or `{0p}` when the input has more than one page.
-        Its directory is created if needed.
     resolution
         The resolution of the PNG files in dots per inch.
 
@@ -183,7 +182,6 @@ def rasterize_png(path_inp: str, path_out: str, resolution: int) -> list[str]:
                 f"The input has {npage} pages, so the output must contain {{p}} or {{0p}}, "
                 f"got {str(path_out)!r}."
             )
-        prepare_output(path_out)
         for ipage, page in enumerate(src, 1):
             path_png = (
                 path_out.replace("{p}", str(ipage))

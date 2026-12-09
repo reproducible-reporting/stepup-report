@@ -26,7 +26,7 @@ The page "Stability" of the documentation lists the interfaces that the version 
 
 StepUp Report officially replaces the scientific writing features of
 [StepUp RepRep 4.2](https://reproducible-reporting.github.io/stepup-reprep/).
-This release requires StepUp Core 4.3.
+This release requires StepUp Core 4.3.1.
 All changes below are relative to the corresponding features of StepUp RepRep 4.2.
 The most important ones are:
 
@@ -417,6 +417,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   cannot process, e.g. a malformed SVG file,
   an external program that fails or is not installed,
   and an aux file of LaTeX that still changes after the last run.
+
+- The commands create the directories of their output files,
+  also when they are run by hand.
+  When a file is in the place of such a directory,
+  the message names that file in the same way on every platform,
+  e.g. `sr-cat-pdf: error: Could not write sub/out.pdf: Not a directory: sub`.
 
 - A failure of LaTeX or BibTeX is reported with the error from the log file,
   headed by its source file and line,

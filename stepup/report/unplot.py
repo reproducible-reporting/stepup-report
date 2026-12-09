@@ -17,10 +17,14 @@ from svg.path import parse_path
 from svg.path.parser import InvalidPathError
 
 from stepup.core.exceptions import PathError, ReportedError
-from stepup.core.extapi import check_input_file, console_script
+from stepup.core.extapi import (
+    check_input_file,
+    console_script,
+    prepare_output_file,
+    report_write_error,
+)
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
-from .output_files import prepare_output, report_write_error
 from .svg_elements import iter_svg_elements
 
 __all__ = ("main",)
@@ -31,6 +35,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-unplot` console script."""
     args = parse_args(argv)
     check_input_file(args.svg, "svg")
+    prepare_output_file(args.path_out)
     axes, px_curves = load_pixel_data_svg(args.svg)
     data = {
         "units": {axis.label: axis.units for axis in axes},
@@ -38,7 +43,6 @@ def main(argv: Sequence[str] | None = None) -> None:
             label: transform_pixel_data(axes, px_curve) for label, px_curve in px_curves.items()
         },
     }
-    prepare_output(args.path_out)
     with (
         report_write_error(args.path_out),
         open(args.path_out, "w", encoding="utf-8", newline="\n") as fh,

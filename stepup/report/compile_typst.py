@@ -24,6 +24,7 @@ from stepup.core.extapi import (
     check_positive_int,
     console_script,
     filter_dependencies,
+    prepare_output_file,
     run_subprocess,
     write_step_info,
 )
@@ -43,7 +44,6 @@ from .arguments import (
     has_page_placeholder,
     split_args,
 )
-from .output_files import prepare_output
 from .text_files import read_text_generated
 from .tool_env import TYPST_ENV_VARS
 
@@ -77,7 +77,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         typst_args.append(keyval)
     typst_args.extend(args.typst_args)
 
-    prepare_output(args.path_out)
+    prepare_output_file(args.path_out)
 
     with contextlib.ExitStack() as stack:
         if args.keep_deps:
