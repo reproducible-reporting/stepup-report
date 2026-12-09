@@ -1078,7 +1078,9 @@ def brace_words(title: str) -> str:
       is wrapped in braces when it has a capital beyond its first character,
       e.g. `IOData:` becomes `{IOData:}`.
       A word that contains a brace group, a command or math is not wrapped.
-      Escaped special characters, such as `\&`, count as plain text.
+      Escaped special characters, such as `\&`, count as plain text,
+      but those at the start of a word stay outside the braces, e.g. `\#MeToo` becomes `\#{MeToo}`,
+      because BibTeX changes the case inside a group that starts with a backslash.
     - A group that contains an escaped brace, e.g. `{\}a, b\{}`, is kept,
       because BibTeX also counts escaped braces.
 
@@ -1288,7 +1290,12 @@ def _wrap_words(text: str) -> str:
     def flush():
         word_text = "".join(token.text for token in word)
         if all(token.kind == "text" for token in word) and NEEDS_BRACES.match(word_text):
-            word_text = f"{{{word_text}}}"
+            # The loop stops in time, because escaped characters are not uppercase letters.
+            nlead = 0
+            while word[nlead].text.startswith("\\"):
+                nlead += 1
+            lead = "".join(token.text for token in word[:nlead])
+            word_text = f"{lead}{{{word_text[len(lead) :]}}}"
         result.append(word_text)
         word.clear()
 

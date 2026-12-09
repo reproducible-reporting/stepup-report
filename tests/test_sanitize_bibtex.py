@@ -140,6 +140,12 @@ def test_example(path_tmp: Path, name: str):
         ("iPhone", "{iPhone}"),
         ("Ab initio", "Ab initio"),
         ("R\\&D costs", "{R\\&D} costs"),
+        # Leading escaped characters stay outside the braces,
+        # because BibTeX changes the case in a group that starts with a backslash.
+        ("The \\#MeToo Movement", "The \\#{MeToo} Movement"),
+        ("\\$5B Deals", "\\${5B} Deals"),
+        ("a \\#\\$Metoo", "a \\#\\${Metoo}"),
+        ("\\#hashtag", "\\#hashtag"),
         # Whitespace is preserved.
         ("a  b\tAB", "a  b\t{AB}"),
         # LaTeX commands, their arguments and math are copied verbatim.

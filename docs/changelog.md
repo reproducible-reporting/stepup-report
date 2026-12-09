@@ -745,6 +745,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and it preserves the whitespace in the value.
   In 4.2, it removed all braces before adding new ones,
   e.g. `\emph{in vitro}` became `\emphin vitro` and `{B}` lost its protection.
+- `sanitize_bibtex()` with `normalize_braces` keeps escaped characters at the start of a word
+  outside the braces it adds, e.g. `\#MeToo` becomes `\#{MeToo}`,
+  because BibTeX changes the case inside a group that starts with a backslash.
+  In 4.2, it became `{\#MeToo}`, which BibTeX styles still print as `{\#metoo}`.
 - `sanitize_bibtex()` with `path_aux` accepts `\nocite{*}`, which cites all entries,
   so that no entry is reported as unused.
   In 4.2, it reported `*` as a missing reference and failed.
