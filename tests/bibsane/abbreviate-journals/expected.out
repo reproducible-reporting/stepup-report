@@ -1,5 +1,5 @@
 📂 Load input.bib
-    Found 19 BibTeX entries
+    Found 25 BibTeX entries
 🔨 Check for potential mistakes in BibTeX keys
 🔨 Abbreviate journal names
     📓 Journal of Testing -> J. Test.
@@ -20,4 +20,11 @@
     📓 Custom & Special Journal -> Cust. & Spec. J.
     📓 Another & Custom Journal -> Anoth. & Cust. J.
     📓 Acta Crystallographica Section A -> Acta Cryst. A
+    📓 Angewandte Chemie International Edition -> Angew Chem Int Ed
+    📓 Materials Science & Engineering A -> Mater Sci & Eng A
+    🤕 Not abbreviated, pyiso4 failed with IndexError('string index out of range'): Statistical Model
+    ⚠️ pyiso4 dropped A from: Physica A Statistical Mechanics and its Applications
+       Add a custom abbreviation if the dropped words are needed.
+    📓 Physica A Statistical Mechanics and its Applications -> Phys. Stat. Mech. Appl.
+    📓 Annals Of Physics -> Ann. Phys.
 💾 Please check the new or corrected file: current.bib

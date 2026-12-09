@@ -3,6 +3,7 @@
 """Unit tests for stepup.report.sanitize_bibtex."""
 
 import contextlib
+import io
 import re
 
 import pytest
@@ -13,6 +14,7 @@ from stepup.core.pytest import overwrite_expected_requested
 from stepup.report.bibparser import BibtexParseError, parse_bib
 from stepup.report.sanitize_bibtex import (
     BibsaneConfig,
+    abbreviate_journal_iso,
     brace_words,
     case_consistent_keys,
     fix_pages,
@@ -81,7 +83,7 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "strip-braces",
     ],
 )
-def test_example(name: str):
+def test_example(path_tmp: Path, name: str):
     args = ["input.bib", "current.bib"]
     with contextlib.chdir(f"tests/bibsane/{name}"):
         path_config = Path("bibsane.yaml")
@@ -113,6 +115,15 @@ def test_example(name: str):
                 assert current == expected
             else:
                 assert not path_current.exists()
+
+        # A second cleanup of the result changes nothing.
+        if path_current.exists():
+            args[:2] = ["current.bib", str(path_tmp / "again.bib")]
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert sanitize_bibtex_main(args) == 0
+            assert (path_tmp / "again.bib").read_text(encoding="utf-8") == path_current.read_text(
+                encoding="utf-8"
+            )
 
 
 @pytest.mark.parametrize(
@@ -426,3 +437,99 @@ def test_parse_aux_not_utf8(path_tmp: Path):
         b"\\citation{b}\n"
     )
     assert parse_aux(path_aux) == ["a", "b"]
+
+
+@pytest.mark.parametrize(
+    ("journal", "custom", "expected", "message"),
+    [
+        # pyiso4 0.1.6 raises an IndexError on this name.
+        (
+            "Statistical Model",
+            {},
+            "Statistical Model",
+            "    🤕 Not abbreviated, pyiso4 failed with IndexError('string index out of range'): "
+            "Statistical Model\n",
+        ),
+        # Full titles with words that resemble abbreviations.
+        ("Metal Ions", {}, "Met. Ions", "    📓 Metal Ions -> Met. Ions\n"),
+        ("Lab on a Chip", {}, "Lab Chip", "    📓 Lab on a Chip -> Lab Chip\n"),
+        ("Res Publica", {}, "Res Publica", ""),
+        ("Annals Of Physics", {}, "Ann. Phys.", "    📓 Annals Of Physics -> Ann. Phys.\n"),
+        # A dropped section letter is reported.
+        (
+            "Physica A Statistical Mechanics and its Applications",
+            {},
+            "Phys. Stat. Mech. Appl.",
+            "    ⚠️ pyiso4 dropped A from: Physica A Statistical Mechanics and its Applications\n"
+            "       Add a custom abbreviation if the dropped words are needed.\n"
+            "    📓 Physica A Statistical Mechanics and its Applications -> "
+            "Phys. Stat. Mech. Appl.\n",
+        ),
+        # A correction of the result of pyiso4 silences the warning.
+        (
+            "Physical Review E",
+            {"Phys. Rev.": "Phys. Rev. E"},
+            "Phys. Rev. E",
+            "    📓 Physical Review E -> Phys. Rev. E\n",
+        ),
+        # Names that are keys or values of the custom abbreviations are not checked.
+        ("J Chem Theory Comput", {"J Chem Theory Comput": "J Chem Theory Comput"}, None, ""),
+        (
+            "Angew Chem Int Ed",
+            {"Angewandte Chemie International Edition": "Angew Chem Int Ed"},
+            None,
+            "",
+        ),
+        ("A & B Lett", {"Letters on A & B": "A & B Lett"}, "A \\& B Lett", ""),
+    ],
+)
+def test_abbreviate_journal_iso(
+    capsys: pytest.CaptureFixture,
+    journal: str,
+    custom: dict[str, str],
+    expected: str | None,
+    message: str,
+):
+    entries = [{"__ETYPE__": "article", "__KEY__": "a", "journal": journal}]
+    assert abbreviate_journal_iso(entries, custom)
+    assert entries[0]["journal"] == (journal if expected is None else expected)
+    assert capsys.readouterr().out == message
+
+
+@pytest.mark.parametrize(
+    "journal", ["J Chem Theory Comput", "Angew Chem Int Ed", "J Phys: Condens Matter"]
+)
+def test_abbreviate_journal_iso_unperioded(capsys: pytest.CaptureFixture, journal: str):
+    entries = [{"__ETYPE__": "article", "__KEY__": "a", "journal": journal}]
+    assert not abbreviate_journal_iso(entries, {})
+    assert entries[0]["journal"] == journal
+    assert capsys.readouterr().out == (
+        f"    ❌ Looks like an abbreviation without periods: {journal}\n"
+        "       Write it with periods, or add it to custom_abbreviations.\n"
+    )
+
+
+def test_main_unperioded_journal(path_tmp: Path, capsys: pytest.CaptureFixture):
+    path_bib = path_tmp / "input.bib"
+    path_bib.write_text(
+        "@article{a,\n  author = {Doe, J.},\n  title = {T},\n"
+        "  journal = {J Chem Theory Comput},\n  year = {2020},\n}\n",
+        encoding="utf-8",
+    )
+    path_config = path_tmp / "bibsane.yaml"
+    path_config.write_text("abbreviate_journals: true\n", encoding="utf-8")
+    args = [path_bib, path_tmp / "out.bib", "--config", path_config]
+    assert sanitize_bibtex_main(args) == 2
+    assert "Looks like an abbreviation without periods: J Chem Theory Comput" in (
+        capsys.readouterr().out
+    )
+    assert not (path_tmp / "out.bib").exists()
+
+    # A custom abbreviation that maps the name to itself silences the error.
+    path_config.write_text(
+        "abbreviate_journals: true\ncustom_abbreviations:\n"
+        "  J Chem Theory Comput: J Chem Theory Comput\n",
+        encoding="utf-8",
+    )
+    assert sanitize_bibtex_main(args) == 0
+    assert "J Chem Theory Comput" in (path_tmp / "out.bib").read_text(encoding="utf-8")

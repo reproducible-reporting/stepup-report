@@ -499,9 +499,16 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   A journal name with other LaTeX commands, e.g. `Zeitschrift f{\"u}r Physikalische Chemie`,
   is kept unchanged with a warning,
   because pyiso4 cannot abbreviate it, unlike the Unicode spelling.
+  A journal name that pyiso4 cannot abbreviate is kept with a warning,
+  a custom abbreviation is not abbreviated again,
+  and a name that looks like an abbreviation without periods (e.g. `J Chem Phys`) is an error.
+  A warning is printed when pyiso4 drops a single capital letter or `Ed`,
+  e.g. the section letter in `Physica A`.
   In 4.2, e.g. `{Journal of Chemical Physics}` became `{Journal Chem. Physics}`,
   `Zeitschrift f{\"u}r Physikalische Chemie` became `Z. f{\"u}r Phys. Chem.`
   and `AT\&T Technical Journal` became `AT&T Tech. J.`, which breaks LaTeX.
+  Names such as `J Chem Theory Comput` ended in a traceback,
+  and `Angew Chem Int Ed` became `Angew Chem Int`.
 - The tutorial on sanitizing BibTeX files uses the key `duplicate_key` instead of `duplicate_id`,
   and no longer shows the nonexistent key `preambles_allowed`.
   In 4.2, the example configuration had no effect for these keys.
