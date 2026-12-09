@@ -18,6 +18,12 @@ RE_INCLUDEGRAPHICS = re.compile(r"\\includegraphics(?:\s*\[[^]]*])?\s*\{([^}]*)}
 RE_BIBLIOGRAPHY = re.compile(r"\\bibliography\s*\{([^}]*)}", RE_OPTIONS)
 RE_IMPORT = re.compile(r"\\import\s*\{([^}]*)}\s*\{([^}]*)}", RE_OPTIONS)
 RE_INCLUDPDF = re.compile(r"\\includepdf(?:\s*\[[^]]*])?\s*\{([^}]*)}", RE_OPTIONS)
+RE_SUBFILE = re.compile(r"\\subfile(include)?\s*\{([^}]*)}", RE_OPTIONS)
+RE_SUBFILES_CLASS = re.compile(r"\\documentclass\s*\[([^]]*)]\s*\{\s*subfiles\s*}", RE_OPTIONS)
+RE_DOCUMENTCLASS = re.compile(r"\\documentclass(?![a-zA-Z@])")
+RE_BEGIN_DOCUMENT = re.compile(r"\\begin\s*\{document}")
+RE_END_DOCUMENT = re.compile(r"\\end\s*\{document}")
+RE_REPREP = re.compile(r"^%REPREP (inp|out|vol) (.*)$", re.MULTILINE)
 # A percent sign preceded by an even number of backslashes, i.e. not escaped.
 RE_COMMENT = re.compile(r"(?<!\\)(?:\\\\)*%")
 
@@ -109,8 +115,84 @@ def iter_latex_references(tex_no_comments):
         yield ".", fn_inc, ".pdf"
 
 
+def iter_latex_subfiles(tex_no_comments):
+    r"""Loop over the files included with `\subfile` or `\subfileinclude`.
+
+    These commands come from the `subfiles` package.
+
+    Parameters
+    ----------
+    tex_no_comments
+        The contents of a TeX source file from which comments were stripped.
+
+    Yields
+    ------
+    relative_path
+        The directory of the subfile, with respect to which paths in the subfile are interpreted,
+        as with `\subimport`.
+    filename
+        The filename of the subfile in that directory, including the extension `.tex`.
+    """
+    for include, name in re.findall(RE_SUBFILE, tex_no_comments):
+        subdir, _, fn_inc = name.strip().rpartition("/")
+        if include:
+            # As with \include, `.tex` is appended even when the name contains a dot.
+            fn_inc = fn_inc if fn_inc.endswith(".tex") else f"{fn_inc}.tex"
+        yield subdir or ".", cleanup_path(fn_inc, ".tex")
+
+
+def select_latex_part(tex: str, part: str) -> str:
+    r"""Select the part of a TeX source that LaTeX reads in a given context.
+
+    Parameters
+    ----------
+    tex
+        The contents of a TeX source file from which comments were stripped,
+        except for lines with `%REPREP` markers, which are then selected in the same way.
+    part
+        One of the following:
+
+        - `"all"`: the complete source.
+        - `"body"`: what remains of a subfile included with `\subfile` in the main document.
+          Everything from `\documentclass` up to and including `\begin{document}` is left out,
+          and so is everything from `\end{document}` onwards.
+          A source without `\documentclass` is read completely.
+        - `"preamble"`: the preamble of the main document,
+          which a subfile compiled on its own loads, i.e. everything before `\begin{document}`.
+
+    Returns
+    -------
+    selection
+        The part of the source that LaTeX reads.
+    """
+    if part == "body":
+        match_class = RE_DOCUMENTCLASS.search(tex)
+        if match_class is None:
+            return tex
+        match_begin = RE_BEGIN_DOCUMENT.search(tex, match_class.end())
+        if match_begin is None:
+            return tex[: match_class.start()]
+        match_end = RE_END_DOCUMENT.search(tex, match_begin.end())
+        stop = len(tex) if match_end is None else match_end.start()
+        # The newline keeps the code before and after the preamble apart.
+        return tex[: match_class.start()] + "\n" + tex[match_begin.end() : stop]
+    if part == "preamble":
+        match_begin = RE_BEGIN_DOCUMENT.search(tex)
+        return tex if match_begin is None else tex[: match_begin.start()]
+    if part == "all":
+        return tex
+    raise ValueError(f"Unknown part of a LaTeX source: {part!r}")
+
+
 def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
-    """Scan LaTeX source code for dependencies.
+    r"""Scan LaTeX source code for dependencies.
+
+    The files included with `\input`, `\include`, `\import` and the commands
+    `\subfile` and `\subfileinclude` of the `subfiles` package are scanned recursively.
+    As in LaTeX, only the body of a file included with `\subfile` is scanned,
+    and paths in it are relative to its own directory.
+    A subfile compiled on its own, i.e. one with the class `subfiles`,
+    also depends on the main file and on the files referenced in the preamble of the main file.
 
     Parameters
     ----------
@@ -132,49 +214,75 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
     vol
         Files declared with a `%REPREP vol` comment in the LaTeX source.
     """
-    inp = set()
-    out = set()
-    vol = set()
-    bib = set()
-
-    path_tex = Path(path_tex)
-    if path_tex.is_file():
-        tex_root = path_tex.parent.normpath() if tex_root is None else Path(tex_root)
-        with open(path_tex, encoding="utf-8") as fh:
-            stripped = []
-            for line in fh:
-                if "%REPREP ignore" in line:
-                    pass
-                elif line.startswith("%REPREP inp "):
-                    inp.add((tex_root / line[12:].strip()).normpath())
-                elif line.startswith("%REPREP out "):
-                    out.add((tex_root / line[12:].strip()).normpath())
-                elif line.startswith("%REPREP vol "):
-                    vol.add((tex_root / line[12:].strip()).normpath())
-                else:
-                    line = strip_latex_comment(line).rstrip()
-                    if len(line) > 0:
-                        stripped.append(line)
-
-            # Process the file references
-            for new_root, fn_inc, ext in iter_latex_references("\n".join(stripped)):
-                new_root = (tex_root / cleanup_path(new_root)).normpath()
-                path_inc = (new_root / cleanup_path(fn_inc, ext)).normpath()
-                if ext == ".bib":
-                    bib.add(path_inc)
-                else:
-                    inp.add(path_inc)
-                if ext == ".tex":
-                    sub_inp, sub_bib, sub_out, sub_vol = scan_latex_deps(path_inc, new_root)
-                    inp.update(sub_inp)
-                    bib.update(sub_bib)
-                    out.update(sub_out)
-                    vol.update(sub_vol)
+    deps = {"inp": set(), "bib": set(), "out": set(), "vol": set()}
+    _scan_latex_source(Path(path_tex), None if tex_root is None else Path(tex_root), "all", deps)
 
     # Filter dependencies to exclude global files
-    inp = filter_dependencies(inp)
-    bib = filter_dependencies(bib)
+    inp = filter_dependencies(deps["inp"])
+    bib = filter_dependencies(deps["bib"])
     if do_amend:
         amend(inp=[path for path in inp if lower_extension(path) == ".tex"])
 
-    return sorted(inp), sorted(bib), sorted(out), sorted(vol)
+    return sorted(inp), sorted(bib), sorted(deps["out"]), sorted(deps["vol"])
+
+
+def _scan_latex_source(path_tex: Path, tex_root: Path | None, part: str, deps: dict[str, set]):
+    r"""Add the dependencies of a LaTeX source, and of the sources it includes, to `deps`.
+
+    Parameters
+    ----------
+    path_tex
+        The path to the LaTeX source to scan. Nothing is added when it does not exist.
+    tex_root
+        The directory with respect to which the latex file references should be interpreted.
+        When `None`, the directory of `path_tex` is used.
+    part
+        The part of the source that LaTeX reads, see `select_latex_part()`.
+    deps
+        A dictionary with the sets `inp`, `bib`, `out` and `vol`, see `scan_latex_deps()`,
+        to which the dependencies are added.
+    """
+    if not path_tex.is_file():
+        return
+    tex_root = path_tex.parent.normpath() if tex_root is None else tex_root
+    with open(path_tex, encoding="utf-8") as fh:
+        stripped = []
+        for line in fh:
+            if "%REPREP ignore" in line:
+                continue
+            if RE_REPREP.match(line):
+                # Kept in place, so that the selection of the part also applies to the markers.
+                stripped.append(line.rstrip())
+            else:
+                line = strip_latex_comment(line).rstrip()
+                if len(line) > 0:
+                    stripped.append(line)
+    selection = select_latex_part("\n".join(stripped), part)
+
+    for kind, path in RE_REPREP.findall(selection):
+        deps[kind].add((tex_root / path.strip()).normpath())
+    tex_no_comments = RE_REPREP.sub("", selection)
+
+    # Process the file references
+    for new_root, fn_inc, ext in iter_latex_references(tex_no_comments):
+        new_root = (tex_root / cleanup_path(new_root)).normpath()
+        path_inc = (new_root / cleanup_path(fn_inc, ext)).normpath()
+        deps["bib" if ext == ".bib" else "inp"].add(path_inc)
+        if ext == ".tex":
+            _scan_latex_source(path_inc, new_root, "all", deps)
+    for subdir, fn_inc in iter_latex_subfiles(tex_no_comments):
+        new_root = (tex_root / cleanup_path(subdir)).normpath()
+        path_inc = (new_root / fn_inc).normpath()
+        deps["inp"].add(path_inc)
+        _scan_latex_source(path_inc, new_root, "body", deps)
+
+    # A subfile compiled on its own loads the preamble of the main file.
+    # Only the preamble is scanned, because the main file includes the subfile.
+    # LaTeX looks for the files in that preamble in the working directory before
+    # the directory of the main file, but only the latter is consistent with the main document.
+    if part == "all":
+        match = RE_SUBFILES_CLASS.search(select_latex_part(tex_no_comments, "preamble"))
+        if match is not None:
+            path_main = (tex_root / cleanup_path(match.group(1), ".tex")).normpath()
+            deps["inp"].add(path_main)
+            _scan_latex_source(path_main, path_main.parent.normpath(), "preamble", deps)

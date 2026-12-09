@@ -366,6 +366,8 @@ def compile_latex(
     The LaTeX source is compiled with the `sr-compile-latex` command,
     which can detect dependencies on other files
     by scanning for `\\input`, `\\include`, `\\includegraphics`, etc.
+    The files included with `\\subfile` and `\\subfileinclude` of the `subfiles` package
+    are also detected, and a subfile compiled on its own depends on the preamble of its main file.
     Due to the complexity of LaTeX, the dependency scanning is not perfect.
     Dependencies can be specified by hand in the LaTeX source with the following comments:
 

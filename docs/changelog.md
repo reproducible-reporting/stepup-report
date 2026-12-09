@@ -87,6 +87,11 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - The `STEPUP_REPORT_*` variables are registered with StepUp Core,
   so `stepup config` lists them and reports invalid values.
 - The extension of a file is recognized in any case, e.g. `Paper.TEX` or `Fig.PNG`.
+- `compile_latex()` detects the files included with `\subfile` and `\subfileinclude`
+  of the `subfiles` package, and the files they refer to,
+  relative to the directory of the subfile and without its preamble.
+  A subfile compiled on its own depends on its main file
+  and on the files referenced in the preamble of the main file.
 
 ### Changed
 

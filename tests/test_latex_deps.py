@@ -4,6 +4,7 @@
 
 import pytest
 
+from stepup.core.path import Path
 from stepup.report.latex_deps import scan_latex_deps, strip_latex_comment
 
 SCAN_LATEX_DEPS_EXAMPLE = r"""
@@ -151,3 +152,95 @@ def test_scan_latex_deps_include_dot(monkeypatch, path_tmp):
         fh.write("\\include{ch.v2}\n\\input{data.v2}\n")
     inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
     assert inp == ["ch.v2.tex", "data.v2"]
+
+
+def _write_files(files: dict[str, str]):
+    for path, text in files.items():
+        Path(path).parent.normpath().makedirs_p()
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+
+
+SUBFILE_PROJECT = {
+    "main.tex": (
+        "\\documentclass{article}\n"
+        "\\input{pre}\n"
+        "\\usepackage{subfiles}\n"
+        "%REPREP inp main-preamble.txt\n"
+        "\\begin{document}\n"
+        "\\subfile{chap/ch1}\n"
+        "\\subfileinclude { chap/ch2.v2 }\n"
+        "%REPREP out main-body.txt\n"
+        "\\includegraphics{main-fig}\n"
+        "\\end{document}\n"
+    ),
+    "pre.tex": "\\usepackage{graphicx}\n",
+    "chap/ch1.tex": (
+        "% The preamble of a subfile is skipped in the main document.\n"
+        "\\documentclass[../main.tex]{subfiles}\n"
+        "\\input{ch1-preamble}\n"
+        "%REPREP out ch1-preamble.txt\n"
+        "\\begin{document}\n"
+        "\\input{sec}\n"
+        "\\includegraphics{fig}\n"
+        "\\subfile{sub/deep}\n"
+        "%REPREP inp ch1-body.txt\n"
+        "\\end{document}\n"
+        "\\input{ch1-after}\n"
+    ),
+    "chap/ch2.v2.tex": (
+        "\\documentclass[../main]{subfiles}\n\\begin{document}\nText\n\\end{document}\n"
+    ),
+    "chap/sec.tex": "\\includegraphics{sec-fig}\n",
+    "chap/sub/deep.tex": "\\includegraphics{deep-fig}\n",
+}
+
+
+def test_scan_latex_deps_subfile(monkeypatch, path_tmp):
+    """Subfiles are scanned relative to their own directory, without their preamble."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(SUBFILE_PROJECT)
+    inp, _, out, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == [
+        "chap/ch1-body.txt",
+        "chap/ch1.tex",
+        "chap/ch2.v2.tex",
+        "chap/fig.pdf",
+        "chap/sec-fig.pdf",
+        "chap/sec.tex",
+        "chap/sub/deep-fig.pdf",
+        "chap/sub/deep.tex",
+        "main-fig.pdf",
+        "main-preamble.txt",
+        "pre.tex",
+    ]
+    assert out == ["main-body.txt"]
+
+
+def test_scan_latex_deps_subfile_standalone(monkeypatch, path_tmp):
+    """A subfile compiled on its own depends on the preamble of the main file."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(SUBFILE_PROJECT)
+    inp, _, out, _ = scan_latex_deps("chap/ch1.tex", do_amend=False)
+    assert inp == [
+        "chap/ch1-after.tex",
+        "chap/ch1-body.txt",
+        "chap/ch1-preamble.tex",
+        "chap/fig.pdf",
+        "chap/sec-fig.pdf",
+        "chap/sec.tex",
+        "chap/sub/deep-fig.pdf",
+        "chap/sub/deep.tex",
+        "main-preamble.txt",
+        "main.tex",
+        "pre.tex",
+    ]
+    assert out == ["chap/ch1-preamble.txt"]
+
+
+def test_scan_latex_deps_subfile_without_documentclass(monkeypatch, path_tmp):
+    """A subfile without `\\documentclass` is scanned completely, as LaTeX reads it."""
+    monkeypatch.chdir(path_tmp)
+    _write_files({"main.tex": "\\subfile{part}\n", "part.tex": "\\input{a}\n\\input{b}\n"})
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["a.tex", "b.tex", "part.tex"]
