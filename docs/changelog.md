@@ -72,6 +72,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   The arguments of `compile_latex()` are passed to every run of LaTeX.
   Options that conflict with those set by `sr-compile-latex` are rejected,
   e.g. `-interaction`, `-jobname` or `-output-directory`.
+- `convert_inkscape()` has an argument `resolution` (`--resolution`),
+  for the PNG output and for filtered objects that are rasterized in the PDF output.
+  When it is not given, Inkscape uses its own default, 96 dpi as of Inkscape 1.4.
 - The arguments for extra arguments of a program, e.g. `typst_args`, also accept a string,
   which is split like a shell command, e.g. `typst_args="--pages 2 --no-pdf-tags"`.
   An unbalanced quote is reported with the name of the argument or option it comes from.
@@ -241,8 +244,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   The front matter is no longer scanned for links.
 
 - **Breaking:** The default `resolution` of `rasterize_pdf()` (`--resolution`) is 144 dpi
-  instead of 100 dpi, the default of `compile_typst()` and Typst itself,
-  so that both make PNG files of the same resolution by default.
+  instead of 100 dpi.
+  The PDF library has no default resolution for output,
+  so `rasterize_pdf()` uses that of `compile_typst()`, which is the default of Typst itself.
   Pass `resolution=100` to keep the former output.
 
 - **Breaking:** The API functions check what their commands check when the plan is made,
@@ -276,6 +280,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       and `bibtex` of `compile_latex()` with `make_bbl=False` (`--bibtex` with `--no-make-bbl`).
       In 4.2, `compile_typst()` ignored `resolution` for an output other than PNG,
       and `compile_latex()` ignored `bibtex` with `run_bibtex=False`.
+    - `--export-dpi` and `-d` in `inkscape_args` of `convert_inkscape()` (`--inkscape-args`),
+      also grouped with other short options, e.g. `-Td`,
+      because the resolution is set with `resolution` (`--resolution`).
     - A page format that PyMuPDF does not know, in `sr-nup-pdf` only.
     - A `margin` that leaves no room for the pages, given the page format, `nrow` and `ncol`,
       in `sr-nup-pdf` only.
@@ -393,8 +400,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   which depends on the engine, on `\DeclareGraphicsExtensions` and on the files present,
   so the step could wait for `photo.pdf` while LaTeX read `photo.png`.
   A name without an extension now makes the step wait for that name, e.g. `photo`,
-  which the build reports as an unavailable input, see
-  [Files Included in LaTeX Sources](reference/stepup.report.api.md#stepup.report.api--files-included-in-latex-sources).
+  which the build reports as an unavailable input,
+  as explained in the section "Files Included in LaTeX Sources"
+  of the documentation of `stepup.report.api`.
   Write the extension in the LaTeX source, which LaTeX accepts as well, e.g.:
 
     - `\input{intro.tex}`, `\include{ch1.tex}`, `\subimport{dir/}{part.tex}`,
@@ -500,7 +508,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - **Breaking:** The variables with extra arguments of a program,
   `REPREP_INKSCAPE_PDF_ARGS`, `REPREP_INKSCAPE_PNG_ARGS`, `REPREP_LATEXDIFF_ARGS`,
   `REPREP_TECTONIC_ARGS` and `REPREP_TYPST_ARGS`, have no successor, for the same reason.
-  Pass `inkscape_args`, `latexdiff_args`, `tectonic_args` or `typst_args` instead.
+  Pass `inkscape_args`, `latexdiff_args`, `tectonic_args` or `typst_args` instead,
+  and `resolution` of `convert_inkscape()` for the resolution of Inkscape.
   A project whose arguments differ between machines can read them in `plan.py`
   from a variable of its own with `getenv()` of StepUp Core.
   Settings of the machine, e.g. the search paths of fonts or packages,

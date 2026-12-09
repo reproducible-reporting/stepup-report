@@ -326,6 +326,25 @@ def test_convert_inkscape_args():
     assert args.path_out == "fig.pdf"
     assert args.inkscape == "ink"
     assert args.inkscape_args == ["-T"]
+    assert args.resolution is None
+
+
+@pytest.mark.parametrize("dest", ["fig.png", "fig.pdf"])
+def test_convert_inkscape_resolution(dest: str):
+    assert parse_args("convert_inkscape", ["fig.svg", dest, "--resolution=300"]).resolution == 300
+
+
+@pytest.mark.parametrize(
+    "inkscape_args", ["--export-dpi=300", "--export-dpi 300", "-d 300", "-Td 300"]
+)
+def test_convert_inkscape_args_dpi(capsys: pytest.CaptureFixture, inkscape_args: str):
+    with pytest.raises(SystemExit):
+        parse_args("convert_inkscape", ["fig.svg", f"--inkscape-args={inkscape_args}"])
+    word = inkscape_args.split(maxsplit=1)[0]
+    assert (
+        f"`--inkscape-args` must not contain {word!r}, "
+        "because the resolution is set with `--resolution`." in capsys.readouterr().err
+    )
 
 
 @pytest.mark.parametrize("module", ["compile_tectonic", "compile_typst", "convert_inkscape"])
@@ -349,6 +368,7 @@ def test_args_unbalanced_quote(capsys: pytest.CaptureFixture, module: str):
     ("module", "inputs", "name"),
     [
         ("compile_typst", ["doc.typ", "doc.png"], "resolution"),
+        ("convert_inkscape", ["fig.svg", "fig.png"], "resolution"),
         pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "nrow"),
         pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "ncol"),
         pytest.param("rasterize_pdf", ["doc.pdf", "out.pdf"], "resolution"),

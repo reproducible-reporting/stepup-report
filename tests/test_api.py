@@ -589,17 +589,59 @@ def test_convert_inkscape_default(run_calls: list[RunCall]):
 
 
 def test_convert_inkscape_png(run_calls: list[RunCall]):
-    convert_inkscape("fig.svg", "out/fig.png", inkscape_args=["-d", "300"], path_info="fig.json")
+    convert_inkscape("fig.svg", "out/fig.png", inkscape_args=["-T"], path_info="fig.json")
     (call,) = run_calls
     assert (
-        call.command
-        == "sr-convert-inkscape fig.svg out/fig.png --inkscape-args='-d 300' --info=fig.json"
+        call.command == "sr-convert-inkscape fig.svg out/fig.png --inkscape-args=-T --info=fig.json"
     )
     assert call.kwargs["out"] == ["out/fig.png", "fig.json"]
     args = parse_command(call)
     assert args.path_out == "out/fig.png"
-    assert args.inkscape_args == ["-d", "300"]
+    assert args.inkscape_args == ["-T"]
+    assert args.resolution is None
     assert args.info == "fig.json"
+
+
+@pytest.mark.parametrize("dest", ["fig.png", "fig.pdf"])
+def test_convert_inkscape_resolution(run_calls: list[RunCall], dest: str):
+    """The resolution applies to PNG output and to rasterized filters in PDF output."""
+    convert_inkscape("fig.svg", dest, resolution=300)
+    (call,) = run_calls
+    assert call.command == f"sr-convert-inkscape fig.svg {dest} --resolution=300"
+    assert parse_command(call).resolution == 300
+
+
+@pytest.mark.parametrize(
+    "inkscape_args",
+    [
+        "--export-dpi=300",
+        ["--export-dpi", "300"],
+        "-d 300",
+        "-Td 300",
+        "-dT 300",
+        "-T --export-dpi=300",
+    ],
+)
+def test_convert_inkscape_rejected_inkscape_args(run_calls: list[RunCall], inkscape_args):
+    with pytest.raises(StepUpError, match=r"^`inkscape_args` must not contain '-.*`resolution`"):
+        convert_inkscape("fig.svg", "fig.png", inkscape_args=inkscape_args)
+    assert run_calls == []
+
+
+@pytest.mark.parametrize(
+    "inkscape_args",
+    [
+        "-T",
+        "--export-dpi-x=300",
+        "--export-id=d --export-id-only",
+        "-w 300",
+        "-- -d",
+    ],
+)
+def test_convert_inkscape_accepted_inkscape_args(run_calls: list[RunCall], inkscape_args: str):
+    """Only the spellings of `--export-dpi` that Inkscape accepts are rejected."""
+    convert_inkscape("fig.svg", "fig.png", inkscape_args=inkscape_args)
+    assert parse_command(run_calls[0]).inkscape_args == shlex.split(inkscape_args)
 
 
 def test_convert_inkscape_wrong_extension():
@@ -774,6 +816,9 @@ def test_rasterize_pdf_step_info(run_calls: list[RunCall], dest: str, paths_out:
     ("func", "args", "name"),
     [
         pytest.param(compile_typst, ("doc.typ", "doc.png"), "resolution", id="typst-resolution"),
+        pytest.param(
+            convert_inkscape, ("fig.svg", "fig.png"), "resolution", id="inkscape-resolution"
+        ),
         pytest.param(nup_pdf, ("doc.pdf", "nup.pdf"), "nrow", id="nup-nrow"),
         pytest.param(nup_pdf, ("doc.pdf", "nup.pdf"), "ncol", id="nup-ncol"),
         pytest.param(rasterize_pdf, ("doc.pdf", "out/"), "resolution", id="rasterize-resolution"),

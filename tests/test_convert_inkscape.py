@@ -60,6 +60,50 @@ def test_main_unwritten_output(
     assert sorted(os.listdir(path_tmp)) == ["fake-inkscape", "fig.svg"]
 
 
+@pytest.mark.parametrize("name_out", ["fig.png", "fig.pdf"])
+@pytest.mark.parametrize("resolution", [None, 300])
+def test_main_resolution(monkeypatch, path_tmp: Path, name_out: str, resolution: int | None):
+    """Inkscape receives `--export-dpi` only with `--resolution`, for both output formats."""
+    commands = []
+
+    def fake_run_subprocess(command: str):
+        commands.append(shlex.split(command))
+        (path_tmp / name_out).write_text("fake", encoding="utf-8")
+
+    monkeypatch.setattr("stepup.report.convert_inkscape.run_subprocess", fake_run_subprocess)
+    monkeypatch.delenv("STEPUP_REPORT_INKSCAPE", raising=False)
+    (path_tmp / "fig.svg").write_text(SVG, encoding="utf-8")
+    argv = [path_tmp / "fig.svg", path_tmp / name_out, "--inkscape-args=-T"]
+    if resolution is not None:
+        argv.append(f"--resolution={resolution}")
+    main(argv)
+    (words,) = commands
+    dpi_words = [word for word in words if word.startswith("--export-dpi")]
+    if resolution is None:
+        assert dpi_words == []
+    else:
+        assert dpi_words == [f"--export-dpi={resolution}"]
+    assert "-T" in words
+
+
+@pytest.mark.parametrize(
+    "inkscape_args", ["--export-dpi=300", "--export-dpi 300", "-d 300", "-Td 300", "-dT 300"]
+)
+def test_main_rejected_inkscape_args(
+    monkeypatch, path_tmp: Path, capsys: pytest.CaptureFixture, inkscape_args: str
+):
+    monkeypatch.setattr(
+        "stepup.report.convert_inkscape.run_subprocess",
+        lambda command: pytest.fail("Inkscape must not run."),
+    )
+    (path_tmp / "fig.svg").write_text(SVG, encoding="utf-8")
+    with pytest.raises(SystemExit) as excinfo:
+        main([path_tmp / "fig.svg", path_tmp / "fig.png", f"--inkscape-args={inkscape_args}"])
+    assert excinfo.value.code == 2
+    word = inkscape_args.split(maxsplit=1)[0]
+    assert f"`--inkscape-args` must not contain {word!r}" in capsys.readouterr().err
+
+
 def test_main_env_deps(monkeypatch, path_tmp: Path):
     """The step depends on the variables of Inkscape."""
     amended_env = record_amended_env(monkeypatch, "stepup.report.convert_inkscape")

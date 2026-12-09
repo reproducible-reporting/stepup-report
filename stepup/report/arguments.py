@@ -34,6 +34,7 @@ __all__ = (
     "check_css_path",
     "check_dest_dir",
     "check_format_option",
+    "check_inkscape_args",
     "check_jpeg_quality",
     "check_latex_args",
     "check_latex_max_runs",
@@ -309,6 +310,45 @@ def check_latex_args(words: Sequence[str], name: str):
         latex_args(words)
     except StepUpError as exc:
         raise StepUpError(f"`{name}` {exc}.") from exc
+
+
+def check_inkscape_args(words: Sequence[str], name: str):
+    """Check that extra arguments of Inkscape do not set the resolution.
+
+    The resolution has its own argument, `resolution` or `--resolution`,
+    so `--export-dpi` and its short form `-d` are rejected.
+    The spellings that Inkscape 1.4 accepts are covered:
+    `--export-dpi` with or without `=` and its value,
+    and `-d` alone or grouped with other short options, e.g. `-Td`.
+    Inkscape 1.4 does not accept abbreviations of long options,
+    nor a value in the same word as `-d`.
+    The words after `--` are file names and are not checked.
+
+    Parameters
+    ----------
+    words
+        The extra arguments, one item for each argument.
+    name
+        The name of the argument or the option, used in the error message.
+        When it starts with `--`, the error message refers to the option `--resolution`,
+        and otherwise to the argument `resolution`.
+
+    Raises
+    ------
+    StepUpError
+        When `words` contains `--export-dpi` or `-d`.
+    """
+    resolution = "--resolution" if name.startswith("--") else "resolution"
+    for word in words:
+        if word == "--":
+            break
+        is_long = word == "--export-dpi" or word.startswith("--export-dpi=")
+        is_short = len(word) > 1 and word[0] == "-" and word[1:].isalpha() and "d" in word[1:]
+        if is_long or is_short:
+            raise StepUpError(
+                f"`{name}` must not contain {word!r}, "
+                f"because the resolution is set with `{resolution}`."
+            )
 
 
 def quote_program(program: StrPath, name: str) -> str:

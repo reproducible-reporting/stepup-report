@@ -259,6 +259,7 @@ from .arguments import (
     check_css_path,
     check_dest_dir,
     check_format_option,
+    check_inkscape_args,
     check_jpeg_quality,
     check_latex_args,
     check_latex_max_runs,
@@ -1115,6 +1116,7 @@ def convert_inkscape(
     dest: StrPath | None = None,
     *,
     inp: StrPath | Iterable[StrPath] = (),
+    resolution: int | None = None,
     inkscape: StrPath | None = None,
     inkscape_args: str | Sequence[str] | None = None,
     path_info: StrPath | None = None,
@@ -1144,6 +1146,10 @@ def convert_inkscape(
         The images that the SVG file refers to, recursively,
         are detected automatically when the step runs,
         see [Detected Inputs][stepup.report.api--detected-inputs].
+    resolution
+        The resolution in dots per inch (dpi) of the PNG output,
+        and of filtered objects that are rasterized in the PDF output.
+        When `None`, Inkscape uses its own default, 96 dpi as of Inkscape 1.4.
     inkscape
         The Inkscape executable, looked up in `PATH` unless it contains a `/`.
         See [Local Executables][stepup.report.api--local-executables].
@@ -1154,6 +1160,8 @@ def convert_inkscape(
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a sequence of strings, e.g. a list, each item is one argument.
+        The resolution is set with `resolution` instead,
+        so `--export-dpi` and `-d` are not allowed.
         Files that Inkscape reads because of these arguments, e.g. with `--actions-file`,
         are not detected, so they must be declared with `inp`.
     path_info
@@ -1182,8 +1190,10 @@ def convert_inkscape(
         when `dest` is a file without the extension `.pdf` or `.png`,
         or when `path_info` does not have the extension `.json`.
     StepUpError
-        When `inkscape_args` is neither a string nor a sequence of strings,
-        or when it is a string that cannot be split like a shell command.
+        When `resolution` is not a strictly positive integer,
+        when `inkscape_args` is neither a string nor a sequence of strings,
+        when it is a string that cannot be split like a shell command,
+        or when it contains `--export-dpi` or `-d`.
 
     Notes
     -----
@@ -1201,14 +1211,18 @@ def convert_inkscape(
         su_path_info = subs_env(path_info)
     check_extension(su_path_svg, ".svg", "path_svg")
     path_out = make_path_out(su_path_svg, su_dest, ".pdf", [".png"])
+    check_positive_int(resolution, "resolution")
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
     parts = ["sr-convert-inkscape", shq(su_path_svg), shq(path_out)]
     paths_out = [path_out]
+    if resolution is not None:
+        parts.append(f"--resolution={resolution}")
     if inkscape is not None:
         parts.append(f"--inkscape={quote_program(inkscape, 'inkscape')}")
     if inkscape_args is not None:
         words = split_args(inkscape_args, "inkscape_args")
+        check_inkscape_args(words, "inkscape_args")
         if len(words) > 0:
             parts.append(f"--inkscape-args={shlex.quote(shlex.join(words))}")
     if su_path_info is not None:

@@ -12,6 +12,7 @@ from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
+    check_positive_int,
     console_script,
     filter_dependencies,
     run_subprocess,
@@ -19,7 +20,7 @@ from stepup.core.extapi import (
 )
 from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
-from .arguments import amend_program, split_args
+from .arguments import amend_program, check_inkscape_args, split_args
 from .hrefs import href_to_local_path
 from .output_files import report_write_error
 from .svg_elements import iter_svg_elements
@@ -54,6 +55,10 @@ def main(argv: Sequence[str] | None = None) -> None:
         amend_program(args.inkscape),
         args.svg,
         *args.inkscape_args,
+    ]
+    if args.resolution is not None:
+        words.append(f"--export-dpi={args.resolution}")
+    words += [
         f"--export-filename={path_export}",
         f"--export-type={extension[1:]}",
     ]
@@ -95,6 +100,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "A file must have the extension .pdf or .png, which selects the output format.",
     )
     parser.add_argument(
+        "--resolution",
+        type=int,
+        help="The resolution in dots per inch of the PNG output, "
+        "and of filtered objects that are rasterized in the PDF output. "
+        "When omitted, Inkscape uses its own default, 96 dpi as of Inkscape 1.4.",
+    )
+    parser.add_argument(
         "--inkscape",
         help="The Inkscape executable, looked up in PATH unless it contains a slash. "
         "A relative path with a slash is an input of the step. "
@@ -106,6 +118,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         default="",
         help="Additional arguments for Inkscape, split like a shell command, "
         "e.g. --inkscape-args=-T to convert text to paths. "
+        "The resolution is set with --resolution instead, "
+        "so --export-dpi and -d are not allowed. "
         "A value that starts with a dash must be given as --inkscape-args=ARGS.",
     )
     parser.add_argument(
@@ -122,7 +136,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(
             args.svg, args.dest, ".pdf", [".png"], reject_existing_dir=True
         )
+        check_positive_int(args.resolution, "--resolution")
         args.inkscape_args = split_args(args.inkscape_args, "--inkscape-args")
+        check_inkscape_args(args.inkscape_args, "--inkscape-args")
         if args.info is not None:
             check_extension(args.info, ".json", "--info")
     except StepUpError as exc:
