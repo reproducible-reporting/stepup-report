@@ -22,7 +22,7 @@ The page "Stability" of the documentation lists the interfaces that the version 
 
 (no changes yet)
 
-## [4.3.0][] - 2026-12-XX {: #v4.3.0 }
+## [4.3.0][] - 2026-12-09 {: #v4.3.0 }
 
 StepUp Report officially replaces the scientific writing features of
 [StepUp RepRep 4.2](https://reproducible-reporting.github.io/stepup-reprep/).
