@@ -227,7 +227,7 @@ from .arguments import (
     check_latex_maxrep,
     check_ordered_paths,
     check_page_placeholders,
-    format_sysinp,
+    format_sys_inputs,
     has_page_placeholder,
     make_path_out_flat,
     quote_program,
@@ -888,7 +888,7 @@ def compile_typst(
     *,
     inp: StrPath | Iterable[StrPath] = (),
     workdir: StrPath = ".",
-    sysinp: Mapping[str, str | int | float | StrPath] | None = None,
+    sys_inputs: Mapping[str, str | int | float | StrPath] | None = None,
     resolution: int | None = None,
     typst: StrPath | None = None,
     keep_deps: bool | None = None,
@@ -938,7 +938,7 @@ def compile_typst(
     workdir
         The working directory where Typst must be executed.
         Relative paths in the other path arguments are relative to `workdir`.
-    sysinp
+    sys_inputs
         A mapping with the input arguments passed to `typst` with `--input key=val`.
         The keys must be non-empty strings without `=` that do not start with `-`,
         and the values must be of type `str`, `int`, `float`, `path.Path` or `os.PathLike`
@@ -996,9 +996,9 @@ def compile_typst(
     StepUpError
         When `resolution` is not a strictly positive integer,
         when `resolution` is given for an output other than PNG,
-        when `sysinp` is not a mapping,
-        when a key or a value of `sysinp` would not reach Typst unchanged,
-        when a value of `sysinp` has an unsupported type,
+        when `sys_inputs` is not a mapping,
+        when a key or a value of `sys_inputs` would not reach Typst unchanged,
+        when a value of `sys_inputs` has an unsupported type,
         when `typst_args` is neither a string nor a sequence of strings,
         or when it is a string that cannot be split like a shell command.
 
@@ -1028,9 +1028,9 @@ def compile_typst(
     paths_out = []
     if not has_page_placeholder(path_out):
         paths_out.append(path_out)
-    sysinp_quoted = format_sysinp(sysinp)
-    if sysinp_quoted != "":
-        parts.append(f"--sysinp {sysinp_quoted}")
+    sys_inputs_quoted = format_sys_inputs(sys_inputs)
+    if sys_inputs_quoted != "":
+        parts.append(f"--sys-input {sys_inputs_quoted}")
     if resolution is not None:
         parts.append(f"--resolution={resolution}")
     if typst is not None:

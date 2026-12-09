@@ -41,7 +41,7 @@ from .arguments import (
     amend_program,
     check_format_option,
     check_page_placeholders,
-    check_sysinp,
+    check_sys_input,
     getenv_split_args,
     has_page_placeholder,
     split_args,
@@ -75,7 +75,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         typst_args.append(f"--ppi={args.resolution}")
     elif extension == ".html":
         typst_args.append("--features=html")
-    for keyval in args.sysinp:
+    for keyval in args.sys_inputs:
         typst_args.append("--input")
         typst_args.append(keyval)
     if args.typst_args is None:
@@ -158,12 +158,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "and it must contain {p} or {0p} when the document has more than one page.",
     )
     parser.add_argument(
-        "--sysinp",
+        "--sys-input",
         nargs="+",
         action="extend",
+        dest="sys_inputs",
         metavar="KEY=VALUE",
         default=[],
-        help="Inputs that are passed to Typst with --input KEY=VALUE. "
+        help="Inputs that are passed to Typst with --input KEY=VALUE, "
+        "which the document reads from sys.inputs. "
         "This option takes one or more pairs and can be repeated. "
         "KEY must not be empty or start with a dash, "
         "and neither KEY nor VALUE may start or end with whitespace.",
@@ -215,11 +217,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         check_page_placeholders(args.path_out, [".svg", ".png"], "dest")
         check_positive_int(args.resolution, "--resolution")
         check_format_option(args.resolution, args.path_out, ".png", "--resolution")
-        for keyval in args.sysinp:
+        for keyval in args.sys_inputs:
             key, sep, value = keyval.partition("=")
             if sep == "":
-                raise StepUpError(f"`--sysinp` must be KEY=VALUE, got {keyval!r}.")
-            check_sysinp(key, value, "--sysinp")
+                raise StepUpError(f"`--sys-input` must be KEY=VALUE, got {keyval!r}.")
+            check_sys_input(key, value, "--sys-input")
         if args.typst_args is not None:
             args.typst_args = split_args(args.typst_args, "--typst-args")
         if args.info is not None:

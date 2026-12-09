@@ -152,26 +152,26 @@ def test_extra_args_unbalanced_quote(
 
 
 def test_compile_typst_args():
-    argv = ["doc.typ", "doc.png", "--sysinp", "a=1", "b=2", "--typst-args=--ppi 300"]
+    argv = ["doc.typ", "doc.png", "--sys-input", "a=1", "b=2", "--typst-args=--ppi 300"]
     args = parse_args("compile_typst", argv)
     assert args.path_out == "doc.png"
-    assert args.sysinp == ["a=1", "b=2"]
+    assert args.sys_inputs == ["a=1", "b=2"]
     assert args.typst_args == ["--ppi", "300"]
 
 
 @pytest.mark.parametrize(
     ("keyval", "message"),
     [
-        ("a", "`--sysinp` must be KEY=VALUE, got 'a'."),
-        ("=1", "A key of `--sysinp` must be a non-empty string, got ''."),
-        (" a=1", "A key of `--sysinp` cannot start or end with whitespace, got ' a'."),
-        ("-x=1", "A key of `--sysinp` cannot start with '-', got '-x'."),
-        ("a=1 ", "A value of `--sysinp` cannot start or end with whitespace, got '1 ' for 'a'."),
+        ("a", "`--sys-input` must be KEY=VALUE, got 'a'."),
+        ("=1", "A key of `--sys-input` must be a non-empty string, got ''."),
+        (" a=1", "A key of `--sys-input` cannot start or end with whitespace, got ' a'."),
+        ("-x=1", "A key of `--sys-input` cannot start with '-', got '-x'."),
+        ("a=1 ", "A value of `--sys-input` cannot start or end with whitespace, got '1 ' for 'a'."),
     ],
 )
-def test_compile_typst_sysinp_invalid(keyval: str, message: str, capsys: pytest.CaptureFixture):
+def test_compile_typst_sys_input_invalid(keyval: str, message: str, capsys: pytest.CaptureFixture):
     with pytest.raises(SystemExit):
-        parse_args("compile_typst", ["doc.typ", f"--sysinp={keyval}"])
+        parse_args("compile_typst", ["doc.typ", f"--sys-input={keyval}"])
     assert message in capsys.readouterr().err
 
 
@@ -263,15 +263,15 @@ def test_sanitize_bibtex_dest_checked_first(capsys: pytest.CaptureFixture):
     assert "`dest` must have" in capsys.readouterr().err
 
 
-def test_compile_typst_sysinp_key():
-    args = parse_args("compile_typst", ["doc.typ", "--sysinp", "a-b=x=y", "two words="])
-    assert args.sysinp == ["a-b=x=y", "two words="]
+def test_compile_typst_sys_input_key():
+    args = parse_args("compile_typst", ["doc.typ", "--sys-input", "a-b=x=y", "two words="])
+    assert args.sys_inputs == ["a-b=x=y", "two words="]
 
 
 @pytest.mark.parametrize(
     ("module", "path_src", "option", "values", "attr", "default"),
     [
-        ("compile_typst", "doc.typ", "--sysinp", ["a=1", "b=2", "c=3"], "sysinp", []),
+        ("compile_typst", "doc.typ", "--sys-input", ["a=1", "b=2", "c=3"], "sys_inputs", []),
         ("convert_markdown", "doc.md", "--css", ["a.css", "b.css", "c.css"], "css", []),
     ],
 )

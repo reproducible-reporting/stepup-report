@@ -300,7 +300,7 @@ def test_compile_typst_options(run_calls: list[RunCall]):
     compile_typst(
         "doc.typ",
         "doc.png",
-        sysinp={"title": "A B", "n": 2},
+        sys_inputs={"title": "A B", "n": 2},
         resolution=300,
         typst="my-typst",
         keep_deps=True,
@@ -309,13 +309,13 @@ def test_compile_typst_options(run_calls: list[RunCall]):
     )
     (call,) = run_calls
     assert call.command == (
-        "sr-compile-typst doc.typ doc.png --sysinp title='A B' n=2 --resolution=300 "
+        "sr-compile-typst doc.typ doc.png --sys-input title='A B' n=2 --resolution=300 "
         "--typst=my-typst --keep-deps --typst-args='--ppi 300' --info=doc.json"
     )
     assert call.kwargs["out"] == ["doc.png", "doc.deps.json", "doc.json"]
     args = parse_command(call)
     assert args.path_out == "doc.png"
-    assert args.sysinp == ["title=A B", "n=2"]
+    assert args.sys_inputs == ["title=A B", "n=2"]
     assert args.resolution == 300
     assert args.typst == "my-typst"
     assert args.keep_deps
@@ -343,24 +343,24 @@ def test_compile_typst_resolution_invalid_not_png(run_calls: list[RunCall]):
     assert run_calls == []
 
 
-def test_compile_typst_sysinp_mapping(run_calls: list[RunCall]):
-    compile_typst("doc.typ", sysinp=types.MappingProxyType({"n": 2}))
+def test_compile_typst_sys_inputs_mapping(run_calls: list[RunCall]):
+    compile_typst("doc.typ", sys_inputs=types.MappingProxyType({"n": 2}))
     (call,) = run_calls
-    assert call.command == "sr-compile-typst doc.typ doc.pdf --sysinp n=2"
-    assert parse_command(call).sysinp == ["n=2"]
+    assert call.command == "sr-compile-typst doc.typ doc.pdf --sys-input n=2"
+    assert parse_command(call).sys_inputs == ["n=2"]
 
 
-def test_compile_typst_sysinp_key(run_calls: list[RunCall]):
+def test_compile_typst_sys_inputs_key(run_calls: list[RunCall]):
     """A key need not be an identifier, because Typst reads it with `sys.inputs.at()`."""
-    compile_typst("doc.typ", sysinp={"a-b": 1, "two words": "x=y"})
+    compile_typst("doc.typ", sys_inputs={"a-b": 1, "two words": "x=y"})
     (call,) = run_calls
-    assert call.command == "sr-compile-typst doc.typ doc.pdf --sysinp a-b=1 'two words'=x=y"
-    assert parse_command(call).sysinp == ["a-b=1", "two words=x=y"]
+    assert call.command == "sr-compile-typst doc.typ doc.pdf --sys-input a-b=1 'two words'=x=y"
+    assert parse_command(call).sys_inputs == ["a-b=1", "two words=x=y"]
 
 
-def test_compile_typst_sysinp_bool(run_calls: list[RunCall]):
-    with pytest.raises(StepUpError, match=r"^A value of `sysinp` must be .* got bool for 'x'"):
-        compile_typst("doc.typ", sysinp={"x": True})
+def test_compile_typst_sys_inputs_bool(run_calls: list[RunCall]):
+    with pytest.raises(StepUpError, match=r"^A value of `sys_inputs` must be .* got bool for 'x'"):
+        compile_typst("doc.typ", sys_inputs={"x": True})
     assert run_calls == []
 
 
@@ -931,16 +931,16 @@ def test_path_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[st
     ("func", "args", "kwargs"),
     [
         pytest.param(cat_pdf, ([], "out.pdf"), {}, id="cat_pdf_empty"),
-        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"": 1}}, id="compile_typst"),
-        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {1: 1}}, id="typst_sysinp_key"),
-        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a=b": 1}}, id="typst_sysinp_eq"),
-        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a ": 1}}, id="typst_sysinp_ks"),
-        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"-x": 1}}, id="typst_sysinp_dash"),
-        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a": " 1"}}, id="typst_sysinp_vs"),
+        pytest.param(compile_typst, ("doc.typ",), {"sys_inputs": {"": 1}}, id="compile_typst"),
+        pytest.param(compile_typst, ("doc.typ",), {"sys_inputs": {1: 1}}, id="typst_key"),
+        pytest.param(compile_typst, ("doc.typ",), {"sys_inputs": {"a=b": 1}}, id="typst_eq"),
+        pytest.param(compile_typst, ("doc.typ",), {"sys_inputs": {"a ": 1}}, id="typst_ks"),
+        pytest.param(compile_typst, ("doc.typ",), {"sys_inputs": {"-x": 1}}, id="typst_dash"),
+        pytest.param(compile_typst, ("doc.typ",), {"sys_inputs": {"a": " 1"}}, id="typst_vs"),
         pytest.param(
-            compile_typst, ("doc.typ",), {"sysinp": types.SimpleNamespace(a=1)}, id="typst_ns"
+            compile_typst, ("doc.typ",), {"sys_inputs": types.SimpleNamespace(a=1)}, id="typst_ns"
         ),
-        pytest.param(compile_typst, ("doc.typ",), {"sysinp": {"a": [1]}}, id="typst_sysinp_val"),
+        pytest.param(compile_typst, ("doc.typ",), {"sys_inputs": {"a": [1]}}, id="typst_val"),
         pytest.param(raster_pdf, ("doc.pdf", "out/"), {"resolution": 0}, id="raster_pdf_res"),
         pytest.param(raster_pdf, ("doc.pdf", "out.png"), {"quality": 0}, id="raster_pdf_qual"),
     ],

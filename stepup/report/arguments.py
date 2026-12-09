@@ -39,8 +39,8 @@ __all__ = (
     "check_latex_maxrep",
     "check_ordered_paths",
     "check_page_placeholders",
-    "check_sysinp",
-    "format_sysinp",
+    "check_sys_input",
+    "format_sys_inputs",
     "getenv_split_args",
     "has_page_placeholder",
     "make_path_out_flat",
@@ -147,7 +147,7 @@ def getenv_split_args(name: str, default: Sequence[str] = ()) -> Sequence[str]:
         raise ConfigError(f"Cannot split {name} like a shell command ({exc}): {value!r}") from exc
 
 
-def check_sysinp(key: Any, value: str, name: str):
+def check_sys_input(key: Any, value: str, name: str):
     """Check that Typst receives a key and a value of `--input key=value` unchanged.
 
     Typst 0.15 splits the pair at the first `=`
@@ -155,7 +155,8 @@ def check_sysinp(key: Any, value: str, name: str):
     It requires a non-empty key, but not an identifier,
     because a document can read any key with `sys.inputs.at("key")`.
     A key may not start with `-`,
-    because `sr-compile-typst` would read the pair as an option instead of a value of `--sysinp`.
+    because `sr-compile-typst` would read the pair as an option
+    instead of a value of `--sys-input`.
 
     Parameters
     ----------
@@ -188,45 +189,45 @@ def check_sysinp(key: Any, value: str, name: str):
         )
 
 
-def format_sysinp(sysinp: Mapping[str, str | int | float | StrPath] | None) -> str:
-    """Check the inputs of a Typst document and format them as the values of `--sysinp`.
+def format_sys_inputs(sys_inputs: Mapping[str, str | int | float | StrPath] | None) -> str:
+    """Check the inputs of a Typst document and format them as the values of `--sys-input`.
 
     Parameters
     ----------
-    sysinp
+    sys_inputs
         A mapping from keys to values of type `str`, `int` (but not `bool`), `float`,
         `path.Path` or `os.PathLike`, or `None` for no inputs.
-        Each pair must pass `check_sysinp()`.
+        Each pair must pass `check_sys_input()`.
 
     Returns
     -------
-    sysinp_quoted
+    sys_inputs_quoted
         One `key=value` word for each pair, in the order of the mapping, joined with spaces,
-        which `sr-compile-typst --sysinp` accepts.
+        which `sr-compile-typst --sys-input` accepts.
         The key and the value of each word are already shell-quoted,
         so the string can be embedded in a command as it is.
-        The string is empty when `sysinp` is `None` or empty.
+        The string is empty when `sys_inputs` is `None` or empty.
 
     Raises
     ------
     StepUpError
-        When `sysinp` is not a mapping,
+        When `sys_inputs` is not a mapping,
         when a value has an unsupported type,
         or when a pair would not reach Typst unchanged.
     """
-    if sysinp is None:
+    if sys_inputs is None:
         return ""
-    if not isinstance(sysinp, Mapping):
-        raise StepUpError(f"`sysinp` must be a mapping, got {type(sysinp).__name__}.")
+    if not isinstance(sys_inputs, Mapping):
+        raise StepUpError(f"`sys_inputs` must be a mapping, got {type(sys_inputs).__name__}.")
     words = []
-    for key, val in sysinp.items():
+    for key, val in sys_inputs.items():
         if isinstance(val, bool) or not isinstance(val, str | int | float | os.PathLike):
             raise StepUpError(
-                "A value of `sysinp` must be a str, int, float or path, "
+                "A value of `sys_inputs` must be a str, int, float or path, "
                 f"got {type(val).__name__} for {key!r}."
             )
         val_str = coerce_str(val) if isinstance(val, Path | os.PathLike) else str(val)
-        check_sysinp(key, val_str, "sysinp")
+        check_sys_input(key, val_str, "sys_inputs")
         words.append(f"{shlex.quote(key)}={shlex.quote(val_str)}")
     return " ".join(words)
 

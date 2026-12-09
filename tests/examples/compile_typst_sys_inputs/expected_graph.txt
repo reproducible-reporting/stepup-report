@@ -14,18 +14,18 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:template.typ
-             product   step:sr-compile-typst template.typ alice.pdf --sysinp name=Alic age=29
-             product   step:sr-compile-typst template.typ bob.pdf --sysinp name=Bob age=31
-             product   step:sr-compile-typst template.typ charlie.pdf --sysinp name=Charlie age=27
+             product   step:sr-compile-typst template.typ alice.pdf --sys-input name=Alic age=29
+             product   step:sr-compile-typst template.typ bob.pdf --sys-input name=Bob age=31
+             product   step:sr-compile-typst template.typ charlie.pdf --sys-input name=Charlie age=27
 
 file:template.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst template.typ alice.pdf --sysinp name=Alic age=29
-                sink   step:sr-compile-typst template.typ bob.pdf --sysinp name=Bob age=31
-                sink   step:sr-compile-typst template.typ charlie.pdf --sysinp name=Charlie age=27
+                sink   step:sr-compile-typst template.typ alice.pdf --sys-input name=Alic age=29
+                sink   step:sr-compile-typst template.typ bob.pdf --sys-input name=Bob age=31
+                sink   step:sr-compile-typst template.typ charlie.pdf --sys-input name=Charlie age=27
 
-step:sr-compile-typst template.typ alice.pdf --sysinp name=Alic age=29
+step:sr-compile-typst template.typ alice.pdf --sys-input name=Alic age=29
                state = SUCCEEDED
                 need = DEFAULT
            using_env = FONTCONFIG_FILE [dynamic]
@@ -48,10 +48,10 @@ step:sr-compile-typst template.typ alice.pdf --sysinp name=Alic age=29
 
 file:alice.pdf
                state = BUILT
-             creator   step:sr-compile-typst template.typ alice.pdf --sysinp name=Alic age=29
-              source   step:sr-compile-typst template.typ alice.pdf --sysinp name=Alic age=29
+             creator   step:sr-compile-typst template.typ alice.pdf --sys-input name=Alic age=29
+              source   step:sr-compile-typst template.typ alice.pdf --sys-input name=Alic age=29
 
-step:sr-compile-typst template.typ bob.pdf --sysinp name=Bob age=31
+step:sr-compile-typst template.typ bob.pdf --sys-input name=Bob age=31
                state = SUCCEEDED
                 need = DEFAULT
            using_env = FONTCONFIG_FILE [dynamic]
@@ -74,10 +74,10 @@ step:sr-compile-typst template.typ bob.pdf --sysinp name=Bob age=31
 
 file:bob.pdf
                state = BUILT
-             creator   step:sr-compile-typst template.typ bob.pdf --sysinp name=Bob age=31
-              source   step:sr-compile-typst template.typ bob.pdf --sysinp name=Bob age=31
+             creator   step:sr-compile-typst template.typ bob.pdf --sys-input name=Bob age=31
+              source   step:sr-compile-typst template.typ bob.pdf --sys-input name=Bob age=31
 
-step:sr-compile-typst template.typ charlie.pdf --sysinp name=Charlie age=27
+step:sr-compile-typst template.typ charlie.pdf --sys-input name=Charlie age=27
                state = SUCCEEDED
                 need = DEFAULT
            using_env = FONTCONFIG_FILE [dynamic]
@@ -100,5 +100,5 @@ step:sr-compile-typst template.typ charlie.pdf --sysinp name=Charlie age=27
 
 file:charlie.pdf
                state = BUILT
-             creator   step:sr-compile-typst template.typ charlie.pdf --sysinp name=Charlie age=27
-              source   step:sr-compile-typst template.typ charlie.pdf --sysinp name=Charlie age=27
+             creator   step:sr-compile-typst template.typ charlie.pdf --sys-input name=Charlie age=27
+              source   step:sr-compile-typst template.typ charlie.pdf --sys-input name=Charlie age=27

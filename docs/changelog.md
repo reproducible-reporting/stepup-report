@@ -177,6 +177,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       Its extension selects the format, and only `.aux` is supported.
     - `compile_latex(path_tex)`: `make_bbl` replaces `run_bibtex`,
       a name that does not depend on the program that writes the `.bbl` file.
+    - `compile_typst(path_typ)`: `sys_inputs` replaces `sysinp`,
+      after `sys.inputs`, through which the document reads these values.
 
 - **Breaking:** The command line of every command resembles its API function:
   the positional arguments come first, named after what they are, e.g. `sr-nup-pdf pdf dest`,
@@ -196,7 +198,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       with the options `--inkscape-args`, `--tectonic-args` and `--typst-args`,
       instead of after `--`.
       A value that starts with a dash must be written as `--typst-args=-X`.
-    - The options `--sysinp` of `sr-compile-typst` and `--css` of `sr-convert-markdown`
+    - The option `--sys-input` of `sr-compile-typst` replaces `--sysinp`.
+    - The options `--sys-input` of `sr-compile-typst` and `--css` of `sr-convert-markdown`
       take several values separated by spaces,
       and a repeated option adds its values to those of the earlier ones.
     - `sr-compile-latex` runs BibTeX by default, as `compile_latex()` does,
@@ -249,10 +252,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
     - A page format that PyMuPDF does not know, in `sr-nup-pdf` only.
     - A `margin` that leaves no room for the pages, given the page format, `nrow` and `ncol`,
       in `sr-nup-pdf` only.
-    - The keys and values of `sysinp` of `compile_typst()` (`--sysinp`)
+    - The keys and values of `sys_inputs` of `compile_typst()` (`--sys-input`)
       that Typst would split or strip, e.g. an empty key or a key with `=`,
       and keys starting with `-`, which `sr-compile-typst` would read as an option.
-      `sysinp` must be a `Mapping`.
+      `sys_inputs` must be a `Mapping`.
     - In the API functions only:
       a set for the extra arguments of a program, `paths_pdf` of `cat_pdf()`
       or `paths_css` of `convert_markdown()`, because the order of a set is not reproducible,
