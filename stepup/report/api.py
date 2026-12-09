@@ -1298,6 +1298,7 @@ def convert_markdown(
     The Markdown file may start with front matter,
     i.e. a YAML mapping between two lines with `---`.
     Empty front matter is allowed.
+    The keys are a subset of those that Pandoc uses for HTML output, with similar meanings.
     The following keys are used, and other keys are ignored:
 
     - `title`: the title of the HTML page.
