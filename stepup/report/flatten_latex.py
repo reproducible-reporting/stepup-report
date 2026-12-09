@@ -79,6 +79,7 @@ from .latex_deps import (
     find_latex_inclusion,
     scan_latex_document,
 )
+from .output_files import prepare_output, report_write_error
 from .text_files import read_text_utf8
 
 __all__ = ("main",)
@@ -99,7 +100,9 @@ def main(argv: Sequence[str] | None = None) -> None:
         amend(inp=filter_dependencies(inp_paths))
         if error is not None:
             raise ReportedError(error)
-        path_flat_tmp.copy(args.path_out)
+        prepare_output(args.path_out)
+        with report_write_error(args.path_out):
+            path_flat_tmp.copy(args.path_out)
     if args.info is not None:
         write_step_info(args.info)
 

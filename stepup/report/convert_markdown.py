@@ -26,6 +26,7 @@ from stepup.core.render_jinja import render_jinja_str
 
 from .arguments import check_css_path
 from .converters import css_files
+from .output_files import prepare_output, report_write_error
 from .text_files import read_text_utf8
 
 __all__ = ("main",)
@@ -57,7 +58,11 @@ def main(argv: Sequence[str] | None = None) -> None:
         text_html = convert_markdown(text_md, args.css, args.path_out.parent)
     except FrontMatterError as exc:
         raise FrontMatterError(f"{args.markdown}: {exc}") from exc
-    with open(args.path_out, "w", encoding="utf-8", newline="\n") as fh:
+    prepare_output(args.path_out)
+    with (
+        report_write_error(args.path_out),
+        open(args.path_out, "w", encoding="utf-8", newline="\n") as fh,
+    ):
         fh.write(text_html)
     if args.info is not None:
         write_step_info(args.info)

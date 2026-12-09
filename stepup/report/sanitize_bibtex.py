@@ -32,6 +32,7 @@ from .bibnames import BibtexNameError, normalize_name, split_name, split_names
 from .bibparser import format_bib, parse_bib
 from .config_file import load_config_file
 from .latex_aux import parse_aux_argument
+from .output_files import prepare_output, report_write_error
 from .text_files import read_text_utf8
 
 __all__ = ("BibsaneConfig", "main")
@@ -1485,8 +1486,10 @@ def write_output(entries: list[dict], fn_out: str, retcode: int) -> int:
                 if old_hash == new_hash:
                     retcode = RETURN_CODE_SUCCESS
             if retcode == RETURN_CODE_CHANGED:
+                prepare_output(fn_out)
+                with report_write_error(fn_out):
+                    shutil.copy(fn_tmp, fn_out)
                 print("💾 Please check the new or corrected file:", fn_out)
-                shutil.copy(fn_tmp, fn_out)
             else:
                 print("😀 No changes to", fn_out)
     else:

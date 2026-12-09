@@ -56,15 +56,17 @@ def test_raster_png_placeholders_new_dir(path_tmp: Path):
 def test_raster_png_write_error(path_tmp: Path):
     path_pdf = path_tmp / "doc.pdf"
     make_pdf(path_pdf, 1)
-    with pytest.raises(ReportedError, match=r"Could not write .*missing/doc\.png"):
-        raster_png(path_pdf, path_tmp / "missing/doc.png", 36)
+    (path_tmp / "file").write_text("", encoding="utf-8")
+    with pytest.raises(ReportedError, match=r"Could not write .*file/doc\.png"):
+        raster_png(path_pdf, path_tmp / "file/doc.png", 36)
 
 
 def test_raster_pdf_write_error(path_tmp: Path):
     path_pdf = path_tmp / "doc.pdf"
     make_pdf(path_pdf, 1)
-    with pytest.raises(ReportedError, match=r"Could not write .*missing/out\.pdf"):
-        raster_pdf(path_pdf, path_tmp / "missing/out.pdf", 36, 50)
+    (path_tmp / "file").write_text("", encoding="utf-8")
+    with pytest.raises(ReportedError, match=r"Could not write .*file/out\.pdf"):
+        raster_pdf(path_pdf, path_tmp / "file/out.pdf", 36, 50)
 
 
 def test_raster_png_multi_without_placeholder(path_tmp: Path):

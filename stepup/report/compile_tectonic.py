@@ -30,6 +30,7 @@ from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .arguments import amend_program, check_dest_dir, getenv_split_args, split_args
 from .latex_deps import find_latex_roots
+from .output_files import prepare_output
 from .text_files import read_text_generated
 from .tool_env import TECTONIC_ENV_VARS
 
@@ -63,6 +64,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     # Prepare the command to run Tectonic.
     tectonic_args = [amend_program(args.tectonic), "-c", "minimal", args.tex]
     if args.dest is not None:
+        prepare_output(args.path_out)
         tectonic_args.extend(["--outdir", args.dest])
     if args.tectonic_args is None:
         args.tectonic_args = getenv_split_args("STEPUP_REPORT_TECTONIC_ARGS")

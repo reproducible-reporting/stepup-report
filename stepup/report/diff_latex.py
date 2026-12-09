@@ -14,6 +14,7 @@ from stepup.core.extapi import check_input_file, console_script, run_subprocess
 from stepup.core.path import Path, check_dest_not_input, check_extension, make_path_out, to_slash
 
 from .arguments import amend_program, getenv_split_args, split_args
+from .output_files import prepare_output, report_write_error
 from .text_files import read_text_utf8
 
 __all__ = ("DEFAULT_LATEXDIFF_ARGS", "main")
@@ -64,7 +65,11 @@ def main(argv: Sequence[str] | None = None) -> None:
             "Files that latexdiff reads because of the extra arguments, "
             "e.g. the included files with --flatten, must also be encoded in UTF-8."
         ) from exc
-    with open(args.path_out, "w", encoding="utf-8", newline="\n") as fh:
+    prepare_output(args.path_out)
+    with (
+        report_write_error(args.path_out),
+        open(args.path_out, "w", encoding="utf-8", newline="\n") as fh,
+    ):
         fh.write(text)
 
 

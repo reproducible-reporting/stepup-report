@@ -34,7 +34,6 @@ from stepup.core.path import (
     check_extension,
     lower_extension,
     make_path_out,
-    parent_dir,
     to_slash,
 )
 
@@ -46,6 +45,7 @@ from .arguments import (
     has_page_placeholder,
     split_args,
 )
+from .output_files import prepare_output
 from .text_files import read_text_generated
 from .tool_env import TYPST_ENV_VARS
 
@@ -81,9 +81,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         args.typst_args = getenv_split_args("STEPUP_REPORT_TYPST_ARGS")
     typst_args.extend(args.typst_args)
 
-    if has_page_placeholder(args.path_out):
-        # No output is declared in advance, so StepUp does not create the directory.
-        Path(parent_dir(args.path_out)).makedirs_p()
+    prepare_output(args.path_out)
 
     do_amend_deps = False
     if args.keep_deps is None:
