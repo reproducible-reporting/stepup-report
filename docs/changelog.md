@@ -365,6 +365,13 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - `sanitize_bibtex()` writes the month abbreviations `jan` to `dec` as macros,
   e.g. `month = jan`, also when they were written as `{jan}` or `"jan"`.
   In 4.2, they were written as `month = {jan}`, which BibTeX prints literally.
+- `sanitize_bibtex()` with `normalize_braces` copies LaTeX commands, their arguments,
+  escaped braces and math verbatim, and keeps braces that protect uppercase letters,
+  e.g. `{Gaussian}` or `{B}`.
+  It removes only the braces that protect nothing and one pair of doubled braces,
+  and it preserves the whitespace in the value.
+  In 4.2, it removed all braces before adding new ones,
+  e.g. `\emph{in vitro}` became `\emphin vitro` and `{B}` lost its protection.
 
 [Unreleased]: https://github.com/reproducible-reporting/stepup-report
 [4.3.0]: https://github.com/reproducible-reporting/stepup-report/releases/tag/v4.3.0

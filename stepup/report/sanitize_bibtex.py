@@ -84,9 +84,15 @@ class BibsaneConfig:
     """
 
     normalize_braces: bool = attrs.field(default=False)
-    """Strip redundant braces and add them where needed.
+    """Remove redundant braces and protect words with capitals in braces.
 
     This only affects the fields `title`, `booktitle` and `journal`.
+    LaTeX commands, their arguments and math are copied verbatim.
+    A brace group is removed when it contains no uppercase letter and no command,
+    and a doubled group loses one pair, e.g. `{{DFT}}` becomes `{DFT}`.
+    A word with a capital beyond its first character is wrapped in braces,
+    e.g. `CamelCase` becomes `{CamelCase}`,
+    unless it already contains a brace group, a command or math.
     """
 
     sort: bool = attrs.field(default=False)
@@ -521,7 +527,10 @@ def abbreviate_journal_iso(entries: list[dict], custom: dict[str, str]):
 
 
 def normalize_braces(entries: list[dict]):
-    """Brace the words that must keep their capitalization in title, booktitle and journal."""
+    """Normalize the braces in the fields `title`, `booktitle` and `journal`.
+
+    See `brace_words()` for the rules.
+    """
     for entry in entries:
         for key in "title", "booktitle", "journal":
             value = entry.get(key)
@@ -531,18 +540,219 @@ def normalize_braces(entries: list[dict]):
 
 NEEDS_BRACES = re.compile(r"^.+[A-Z].*$")
 
+# Escaped characters that are typeset as the character itself.
+ESCAPED_TEXT = frozenset("&%$#_{}")
+
 
 def brace_words(title: str) -> str:
-    """Wrap every word with a capital beyond its first character in braces."""
-    # Remove all existing braces first.
-    title = re.sub(r"[{}]", "", title)
-    result = []
-    for word in title.split():
-        if NEEDS_BRACES.match(word):
-            result.append(f"{{{word}}}")
+    r"""Remove redundant braces from a field value and protect words with capitals.
+
+    The value is treated as LaTeX:
+
+    - Control sequences with their arguments (e.g. `\emph{in vitro}` or `\"{o}`)
+      and math (`$...$`, `$$...$$`, `\(...\)`, `\[...\]`) are copied verbatim.
+    - A brace group is removed when its content has no uppercase letter and no command,
+      e.g. `{in vitro}` becomes `in vitro`.
+      A doubled group loses one pair, e.g. `{{DFT}}` becomes `{DFT}`.
+      Empty groups and groups with an uppercase letter or a command are kept.
+    - A whitespace-separated word, punctuation included,
+      is wrapped in braces when it has a capital beyond its first character,
+      e.g. `IOData:` becomes `{IOData:}`.
+      A word that contains a brace group, a command or math is not wrapped.
+      Escaped special characters, such as `\&`, count as plain text.
+
+    Whitespace is preserved,
+    a value with unbalanced braces is returned unchanged,
+    and applying the function twice gives the same result as applying it once.
+
+    Parameters
+    ----------
+    title
+        The field value, without the outer braces or quotes.
+
+    Returns
+    -------
+    normalized
+        The field value with normalized braces.
+    """
+    return _wrap_words(_strip_redundant_groups(title))
+
+
+@attrs.define(frozen=True)
+class _Token:
+    """A piece of a LaTeX string, as produced by `_tokenize()`."""
+
+    kind: str
+    """One of `space`, `text`, `group` or `latex` (a command with its arguments, or math)."""
+
+    text: str
+    """The verbatim text of the token."""
+
+
+def _tokenize(text: str) -> list[_Token] | None:
+    """Split a LaTeX string into tokens, or return `None` when braces are unbalanced."""
+    tokens = []
+    pos = 0
+    while pos < len(text):
+        char = text[pos]
+        if char.isspace():
+            end = pos + 1
+            while end < len(text) and text[end].isspace():
+                end += 1
+            kind = "space"
+        elif char == "{":
+            end = _skip_group(text, pos)
+            if end is None:
+                return None
+            kind = "group"
+        elif char == "}":
+            return None
+        elif char == "$":
+            end = _skip_math(text, pos, "$$" if text.startswith("$$", pos) else "$")
+            kind = "latex"
+        elif char == "\\":
+            nxt = text[pos + 1 : pos + 2]
+            if nxt in ("(", "["):
+                end = _skip_math(text, pos, "\\" + nxt, "\\" + {"(": ")", "[": "]"}[nxt])
+                kind = "latex"
+            elif nxt in ESCAPED_TEXT:
+                end = pos + 2
+                kind = "text"
+            else:
+                end = _skip_command(text, pos)
+                if end is None:
+                    return None
+                kind = "latex"
         else:
-            result.append(word)
-    return " ".join(result)
+            end = pos + 1
+            while end < len(text) and not (text[end].isspace() or text[end] in "{}$\\"):
+                end += 1
+            kind = "text"
+        tokens.append(_Token(kind, text[pos:end]))
+        pos = end
+    return tokens
+
+
+def _skip_group(text: str, pos: int) -> int | None:
+    """Return the position after the brace group starting at `pos`, or `None` if unbalanced."""
+    depth = 0
+    while pos < len(text):
+        char = text[pos]
+        if char == "\\":
+            pos += 2
+            continue
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return pos + 1
+        pos += 1
+    return None
+
+
+def _skip_math(text: str, pos: int, opening: str, closing: str | None = None) -> int:
+    """Return the position after the math starting at `pos`, or the end of an unclosed math."""
+    if closing is None:
+        closing = opening
+    pos += len(opening)
+    while pos < len(text):
+        if text.startswith(closing, pos):
+            return pos + len(closing)
+        pos += 2 if text[pos] == "\\" else 1
+    return len(text)
+
+
+def _skip_command(text: str, pos: int) -> int | None:
+    """Return the position after the command at `pos` and its arguments.
+
+    The arguments are the brace groups that follow the command, optionally after whitespace,
+    and the optional arguments in square brackets that follow it directly.
+    `None` is returned when the braces in an argument are unbalanced.
+    """
+    end = pos + 1
+    if end < len(text) and text[end].isalpha():
+        while end < len(text) and text[end].isalpha():
+            end += 1
+    else:
+        end = min(end + 1, len(text))
+    while True:
+        arg = end
+        while arg < len(text) and text[arg].isspace():
+            arg += 1
+        if text.startswith("{", arg):
+            end = _skip_group(text, arg)
+            if end is None:
+                return None
+        elif text.startswith("[", end):
+            close = text.find("]", end)
+            if close < 0:
+                return end
+            end = close + 1
+        else:
+            return end
+
+
+def _contains_latex(tokens: list[_Token]) -> bool:
+    """Return `True` when the tokens contain a command or math, also inside groups."""
+    for token in tokens:
+        if token.kind == "latex":
+            return True
+        if token.kind == "group" and _contains_latex(_tokenize(token.text[1:-1])):
+            return True
+    return False
+
+
+def _strip_redundant_groups(text: str) -> str:
+    """Remove the brace groups that do not protect anything, see `brace_words()`."""
+    tokens = _tokenize(text)
+    if tokens is None:
+        return text
+    return "".join(
+        _simplify_group(token.text) if token.kind == "group" else token.text for token in tokens
+    )
+
+
+def _simplify_group(group: str) -> str:
+    """Return a brace group without redundant braces, see `brace_words()`."""
+    content = group[1:-1]
+    tokens = _tokenize(content)
+    if content == "" or _contains_latex(tokens):
+        return group
+    # Undouble, e.g. {{DFT}} becomes {DFT}.
+    while len(tokens) == 1 and tokens[0].kind == "group":
+        content = content[1:-1]
+        tokens = _tokenize(content)
+        if content == "":
+            return "{}"
+    if any(char.isupper() for char in content):
+        return f"{{{content}}}"
+    return _strip_redundant_groups(content)
+
+
+def _wrap_words(text: str) -> str:
+    """Wrap the plain words with a capital beyond their first character in braces."""
+    tokens = _tokenize(text)
+    if tokens is None:
+        return text
+    result = []
+    word = []
+
+    def flush():
+        word_text = "".join(token.text for token in word)
+        if all(token.kind == "text" for token in word) and NEEDS_BRACES.match(word_text):
+            word_text = f"{{{word_text}}}"
+        result.append(word_text)
+        word.clear()
+
+    for token in tokens:
+        if token.kind == "space":
+            flush()
+            result.append(token.text)
+        else:
+            word.append(token)
+    flush()
+    return "".join(result)
 
 
 def merge_entries(entries: list[dict], field) -> bool:

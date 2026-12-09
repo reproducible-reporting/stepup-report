@@ -29,6 +29,7 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "math",
         "minimal",
         "month-macro",
+        "normalize-braces-latex",
         "normalize-doi",
         "normalize-whitespace",
         "pages-empty",
@@ -79,10 +80,58 @@ def test_example(name: str):
                 assert not path_current.exists()
 
 
-def test_brace_word():
-    assert brace_words("word WORD") == "word {WORD}"
-    assert brace_words("This is CamelCase") == "This is {CamelCase}"
-    assert brace_words("Chemical formula CO2") == "Chemical formula {CO2}"
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        # Words with a capital beyond the first character are wrapped.
+        ("word WORD", "word {WORD}"),
+        ("This is CamelCase", "This is {CamelCase}"),
+        ("Chemical formula CO2", "Chemical formula {CO2}"),
+        ("IOData: tool", "{IOData:} tool"),
+        ("The DFT-D3 method", "The {DFT-D3} method"),
+        ("iPhone", "{iPhone}"),
+        ("Ab initio", "Ab initio"),
+        ("R\\&D costs", "{R\\&D} costs"),
+        # Whitespace is preserved.
+        ("a  b\tAB", "a  b\t{AB}"),
+        # LaTeX commands, their arguments and math are copied verbatim.
+        ("\\emph{in vitro} study", "\\emph{in vitro} study"),
+        ("\\textit {in vitro} study", "\\textit {in vitro} study"),
+        ("\\LaTeX{} Companion", "\\LaTeX{} Companion"),
+        ("$\\mathrm{CO}_{2}$", "$\\mathrm{CO}_{2}$"),
+        ("$$x^{2}$$ and \\(y_{i}\\)", "$$x^{2}$$ and \\(y_{i}\\)"),
+        ("The \\{x\\} set", "The \\{x\\} set"),
+        ('Schr{\\"o}dinger', 'Schr{\\"o}dinger'),
+        ('M\\"{o}ssbauer', 'M\\"{o}ssbauer'),
+        ('{\\"O}ber', '{\\"O}ber'),
+        ("{\\'e}tude", "{\\'e}tude"),
+        ("$\\alpha$-HeLix", "$\\alpha$-HeLix"),
+        # Groups protecting capitals are kept.
+        ("{Gaussian} basis sets for {B} atoms", "{Gaussian} basis sets for {B} atoms"),
+        ("An Example {Book Title}", "An Example {Book Title}"),
+        ("{A Sample Article Title}", "{A Sample Article Title}"),
+        ("{pH}-dependent", "{pH}-dependent"),
+        ("{AIChE} J.", "{AIChE} J."),
+        # Redundant groups are removed, doubled groups lose one pair.
+        ("{in vitro} study", "in vitro study"),
+        ("{{DFT}} study", "{DFT} study"),
+        ("{{{DFT}}} study", "{DFT} study"),
+        ("{{in vitro}}", "in vitro"),
+        ("{a {b} c}", "a b c"),
+        ("{a {B} c}", "{a {B} c}"),
+        ("{{A} b}", "{{A} b}"),
+        ("i{phone}", "iphone"),
+        ("x{dft}Y", "{xdftY}"),
+        ("f{}f", "f{}f"),
+        # Unbalanced braces are left alone.
+        ("{Unbalanced", "{Unbalanced"),
+        ("Unbalanced}", "Unbalanced}"),
+    ],
+)
+def test_brace_words(title: str, expected: str):
+    assert brace_words(title) == expected
+    # Idempotent
+    assert brace_words(expected) == expected
 
 
 @pytest.mark.parametrize(
