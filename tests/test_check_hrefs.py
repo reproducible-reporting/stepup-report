@@ -95,3 +95,40 @@ def test_main_missing_encoded_link(path_tmp: Path, capsys: pytest.CaptureFixture
     path_md.write_text("See [a](<my file.pdf>).\n", encoding="utf-8")
     with raises_reported_error(capsys, "sr-check-hrefs", "Some hyper references were invalid."):
         main([path_md])
+
+
+@pytest.mark.parametrize(
+    ("sub", "message"),
+    [
+        (
+            '["(", "x"]',
+            r"invalid regular expression '\(' in subs: missing \), unterminated subpattern",
+        ),
+        (
+            r'["(a)", "\\9"]',
+            r"invalid replacement '\\\\9' of '\(a\)' in subs: invalid group reference 9",
+        ),
+        (
+            r'["a", "\\g<x>"]',
+            r"invalid replacement '\\\\g<x>' of 'a' in subs: unknown group name 'x'",
+        ),
+    ],
+)
+def test_main_invalid_sub(
+    paths: tuple[Path, Path], capsys: pytest.CaptureFixture, sub: str, message: str
+):
+    path_md, path_config = paths
+    path_config.write_text(f"subs: [{sub}]\n", encoding="utf-8")
+    with raises_reported_error(capsys, "sr-check-hrefs", message):
+        main([path_md, "--config", path_config])
+
+
+def test_main_sub(paths: tuple[Path, Path], capsys: pytest.CaptureFixture):
+    path_md, path_config = paths
+    path_config.write_text(
+        'accept: ["https://example.org/eggs"]\n'
+        'subs: [["example\\\\.com/(s)pam", "example.org/\\\\1eggs"], ["/seggs", "/eggs"]]\n',
+        encoding="utf-8",
+    )
+    main([path_md, "--config", path_config])
+    assert capsys.readouterr().err == ""

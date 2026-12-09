@@ -438,6 +438,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, it failed with a `KeyError`.
 - `sr-check-hrefs` accepts a local link to an existing directory.
   In 4.2, it tried to make the directory an input of its step, which StepUp Core rejects.
+- `sr-check-hrefs` reports an invalid regular expression or replacement in `subs`
+  of its configuration file without a traceback, e.g. `(` or `\9` without a ninth group.
+  In 4.2, it failed with a `re.error` or an `IndexError`.
 - `convert_markdown()` accepts a `pathlib.Path` as `paths_css`, which raised a `TypeError` in 4.2,
   and more than one CSS file, which made `sr-convert-markdown` fail in 4.2.
 - A repeated option `--css` of `sr-convert-markdown` or `--sysinp` of `sr-compile-typst`

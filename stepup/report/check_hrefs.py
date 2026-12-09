@@ -82,6 +82,7 @@ class CheckHrefsConfig:
     A URL that no longer contains `://` after the substitutions is a local path,
     relative to the parent directory of the checked file,
     and becomes an input of the step.
+    An invalid pattern or replacement is rejected when the configuration is created.
     """
 
     @classmethod
@@ -103,6 +104,22 @@ class CheckHrefsConfig:
             return cls()
         converter = cattrs.preconf.pyyaml.PyyamlConverter(forbid_extra_keys=True)
         return load_config_file(path_config, cls, converter)
+
+    @subs.validator
+    def _check_subs(self, attribute: attrs.Attribute, value: list[tuple[str, str]]):
+        for pattern, replacement in value:
+            try:
+                compiled = re.compile(pattern)
+            except re.error as exc:
+                raise ValueError(f"invalid regular expression {pattern!r} in subs: {exc}") from exc
+            # As observed with Python 3.15, the replacement is parsed before the search,
+            # so an empty string suffices.
+            try:
+                compiled.sub(replacement, "")
+            except (re.error, IndexError) as exc:
+                raise ValueError(
+                    f"invalid replacement {replacement!r} of {pattern!r} in subs: {exc}"
+                ) from exc
 
 
 @attrs.define
