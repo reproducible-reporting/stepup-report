@@ -97,7 +97,6 @@ step:sr-convert-markdown random_00.md random_00.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_00.md
              product   file:random_00.html
@@ -126,7 +125,6 @@ step:sr-convert-markdown random_01.md random_01.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_01.md
              product   file:random_01.html
@@ -155,7 +153,6 @@ step:sr-convert-markdown random_02.md random_02.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_02.md
              product   file:random_02.html
@@ -184,7 +181,6 @@ step:sr-convert-markdown random_03.md random_03.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_03.md
              product   file:random_03.html
@@ -213,7 +209,6 @@ step:sr-convert-markdown random_04.md random_04.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_04.md
              product   file:random_04.html
@@ -242,7 +237,6 @@ step:sr-convert-markdown random_05.md random_05.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_05.md
              product   file:random_05.html
@@ -271,7 +265,6 @@ step:sr-convert-markdown random_06.md random_06.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_06.md
              product   file:random_06.html
@@ -300,7 +293,6 @@ step:sr-convert-markdown random_07.md random_07.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_07.md
              product   file:random_07.html
@@ -329,7 +321,6 @@ step:sr-convert-markdown random_08.md random_08.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_08.md
              product   file:random_08.html
@@ -358,7 +349,6 @@ step:sr-convert-markdown random_09.md random_09.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_09.md
              product   file:random_09.html
@@ -387,7 +377,6 @@ step:sr-convert-markdown random_10.md random_10.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_10.md
              product   file:random_10.html
@@ -416,7 +405,6 @@ step:sr-convert-markdown random_11.md random_11.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_11.md
              product   file:random_11.html
@@ -445,7 +433,6 @@ step:sr-convert-markdown random_12.md random_12.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_12.md
              product   file:random_12.html
@@ -474,7 +461,6 @@ step:sr-convert-markdown random_13.md random_13.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_13.md
              product   file:random_13.html
@@ -503,7 +489,6 @@ step:sr-convert-markdown random_14.md random_14.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_14.md
              product   file:random_14.html
@@ -532,7 +517,6 @@ step:sr-convert-markdown random_15.md random_15.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_15.md
              product   file:random_15.html
@@ -561,7 +545,6 @@ step:sr-convert-markdown random_16.md random_16.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_16.md
              product   file:random_16.html
@@ -590,7 +573,6 @@ step:sr-convert-markdown random_17.md random_17.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_17.md
              product   file:random_17.html
@@ -619,7 +601,6 @@ step:sr-convert-markdown random_18.md random_18.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_18.md
              product   file:random_18.html
@@ -648,7 +629,6 @@ step:sr-convert-markdown random_19.md random_19.html
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_MARKDOWN_CSS [dynamic]
              creator   step:./plan.py
               source   file:random_19.md
              product   file:random_19.html

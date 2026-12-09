@@ -4,11 +4,10 @@
 
 import pymupdf
 import pytest
-from conftest import raises_reported_error
 
 from stepup.core.exceptions import ReportedError
 from stepup.core.path import Path
-from stepup.report.raster_pdf import main, raster_pdf, raster_png
+from stepup.report.raster_pdf import raster_pdf, raster_png
 
 
 def make_pdf(path_pdf: Path, npage: int):
@@ -74,36 +73,6 @@ def test_raster_png_multi_without_placeholder(path_tmp: Path):
     make_pdf(path_pdf, 2)
     with pytest.raises(ReportedError, match="2 pages"):
         raster_png(path_pdf, path_tmp / "doc-{t}.png", 36)
-
-
-@pytest.mark.parametrize(
-    ("name", "name_out", "value"),
-    [
-        ("STEPUP_REPORT_RASTER_RESOLUTION", "out.png", "0"),
-        ("STEPUP_REPORT_RASTER_RESOLUTION", "out.png", "-5"),
-        ("STEPUP_REPORT_RASTER_RESOLUTION", "out.png", "high"),
-        ("STEPUP_REPORT_RASTER_QUALITY", "out.pdf", "0"),
-        ("STEPUP_REPORT_RASTER_QUALITY", "out.pdf", "-5"),
-        ("STEPUP_REPORT_RASTER_QUALITY", "out.pdf", "high"),
-        ("STEPUP_REPORT_RASTER_QUALITY", "out.pdf", "101"),
-    ],
-)
-def test_main_invalid_env(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture,
-    path_tmp: Path,
-    name: str,
-    name_out: str,
-    value: str,
-):
-    monkeypatch.delenv("STEPUP_REPORT_RASTER_RESOLUTION", raising=False)
-    monkeypatch.setenv(name, value)
-    path_pdf = path_tmp / "doc.pdf"
-    make_pdf(path_pdf, 1)
-    path_out = path_tmp / name_out
-    with raises_reported_error(capsys, "sr-raster-pdf", name):
-        main([path_pdf, path_out])
-    assert not path_out.exists()
 
 
 @pytest.mark.parametrize(("rotation", "width", "height"), [(0, 300, 100), (90, 100, 300)])

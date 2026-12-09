@@ -12,14 +12,12 @@ from collections.abc import Sequence
 import pymupdf
 
 from stepup.core.api import amend
-from stepup.core.converters import positive_int
 from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
     check_positive_int,
     console_script,
-    convert_env_var,
     write_step_info,
 )
 from stepup.core.path import (
@@ -31,7 +29,6 @@ from stepup.core.path import (
 )
 
 from .arguments import check_jpeg_quality, check_page_placeholders, has_page_placeholder
-from .converters import jpeg_quality
 from .output_files import prepare_output, report_write_error
 from .pdf_files import open_pdf
 
@@ -45,16 +42,13 @@ def main(argv: Sequence[str] | None = None) -> None:
     check_input_file(args.pdf, "pdf")
     if args.info is not None:
         check_in_step("--info")
-    if args.resolution is None:
-        args.resolution = convert_env_var("STEPUP_REPORT_RASTER_RESOLUTION", "100", positive_int)
     if args.extension == ".png":
         paths_png = raster_png(args.pdf, args.path_out, args.resolution)
         if has_page_placeholder(args.path_out):
             amend(out=paths_png)
     else:
-        if args.quality is None:
-            args.quality = convert_env_var("STEPUP_REPORT_RASTER_QUALITY", "50", jpeg_quality)
-        raster_pdf(args.pdf, args.path_out, args.resolution, args.quality)
+        quality = 50 if args.quality is None else args.quality
+        raster_pdf(args.pdf, args.path_out, args.resolution, quality)
     if args.info is not None:
         write_step_info(args.info)
 
@@ -86,14 +80,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--resolution",
         type=int,
-        help="The resolution of the bitmap in dots per inch. "
-        "The default is ${STEPUP_REPORT_RASTER_RESOLUTION}, or 100 when the variable is not set.",
+        default=100,
+        help="The resolution of the bitmap in dots per inch. The default is 100.",
     )
     parser.add_argument(
         "--quality",
         type=int,
         help="The JPEG quality of the bitmap, from 1 to 100. "
-        "The default is ${STEPUP_REPORT_RASTER_QUALITY}, or 50 when the variable is not set. "
+        "The default is 50. "
         "Only used for PDF output.",
     )
     parser.add_argument(

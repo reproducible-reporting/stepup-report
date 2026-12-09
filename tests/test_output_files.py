@@ -49,7 +49,7 @@ CASES = [
     pytest.param("raster_pdf", ["doc.pdf", "sub/out.pdf"], "sub/out.pdf", id="raster_pdf-pdf"),
     pytest.param("raster_pdf", ["doc.pdf", "sub/out.png"], "sub/out.png", id="raster_pdf-png"),
     pytest.param("unplot", ["plot.svg", "sub/out.json"], "sub/out.json"),
-    pytest.param("convert_markdown", ["doc.md", "sub/out.html", "--no-css"], "sub/out.html"),
+    pytest.param("convert_markdown", ["doc.md", "sub/out.html"], "sub/out.html"),
     pytest.param("diff_latex", ["old.tex", "new.tex", "sub/out.tex"], "sub/out.tex"),
     pytest.param("flatten_latex", ["doc.tex", "sub/"], "sub/doc.tex"),
     pytest.param("sanitize_bibtex", ["refs.bib", "sub/out.bib"], "sub/out.bib"),

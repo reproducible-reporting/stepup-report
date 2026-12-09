@@ -8,14 +8,12 @@ from collections.abc import Sequence
 
 import pymupdf
 
-from stepup.core.converters import non_negative_float, positive_int
 from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
     check_input_file,
     check_non_negative_float,
     check_positive_int,
     console_script,
-    convert_env_var,
 )
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
@@ -29,16 +27,6 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sr-nup-pdf` console script."""
     args = parse_args(argv)
     check_input_file(args.pdf, "pdf")
-    if args.nrow is None:
-        args.nrow = convert_env_var("STEPUP_REPORT_NUP_NROW", "2", positive_int)
-    if args.ncol is None:
-        args.ncol = convert_env_var("STEPUP_REPORT_NUP_NCOL", "2", positive_int)
-    if args.margin is None:
-        args.margin = convert_env_var("STEPUP_REPORT_NUP_MARGIN", "10.0", non_negative_float)
-    if args.page_format is None:
-        args.page_format = convert_env_var(
-            "STEPUP_REPORT_NUP_PAGE_FORMAT", "A4-L", known_page_format
-        )
     nup_pdf(args.pdf, args.path_out, args.nrow, args.ncol, args.margin, args.page_format)
 
 
@@ -63,29 +51,31 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--nrow",
-        help="The number of rows on each output sheet. "
-        "The default is ${STEPUP_REPORT_NUP_NROW}, or 2 when the variable is not set.",
+        help="The number of rows on each output sheet. The default is 2.",
         type=int,
+        default=2,
     )
     parser.add_argument(
         "--ncol",
-        help="The number of columns on each output sheet. "
-        "The default is ${STEPUP_REPORT_NUP_NCOL}, or 2 when the variable is not set.",
+        help="The number of columns on each output sheet. The default is 2.",
         type=int,
+        default=2,
     )
     parser.add_argument(
         "--margin",
         help="The margin in mm between the pages on each output sheet "
         "and at the edges of the sheet. "
         "The pages keep their aspect ratio, so the margin can be larger in one direction. "
-        "The default is ${STEPUP_REPORT_NUP_MARGIN}, or 10.0 when the variable is not set.",
+        "The default is 10.0.",
         type=float,
+        default=10.0,
     )
     parser.add_argument(
         "--page-format",
         help="The output page format, e.g. A4 or letter, "
         "optionally followed by -L for landscape or -P for portrait. "
-        "The default is ${STEPUP_REPORT_NUP_PAGE_FORMAT}, or A4-L when the variable is not set.",
+        "The default is A4-L.",
+        default="A4-L",
     )
     args = parser.parse_args(argv)
     try:
@@ -94,45 +84,15 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         check_positive_int(args.nrow, "--nrow")
         check_positive_int(args.ncol, "--ncol")
         check_non_negative_float(args.margin, "--margin")
-        if args.page_format is not None:
-            try:
-                known_page_format(args.page_format)
-            except StepUpError:
-                raise StepUpError(
-                    "`--page-format` must be a page format known to PyMuPDF, "
-                    "such as A4 or letter, optionally followed by -L or -P, "
-                    f"got {args.page_format!r}."
-                ) from None
+        if pymupdf.paper_size(args.page_format)[0] < 0:
+            raise StepUpError(
+                "`--page-format` must be a page format known to PyMuPDF, "
+                "such as A4 or letter, optionally followed by -L or -P, "
+                f"got {args.page_format!r}."
+            )
     except StepUpError as exc:
         parser.error(str(exc))
     return args
-
-
-def known_page_format(value: str) -> str:
-    """Check that a page format is known to PyMuPDF.
-
-    Parameters
-    ----------
-    value
-        The name of the page format, e.g. `A4` or `letter`,
-        optionally followed by `-L` for landscape or `-P` for portrait, in any case.
-
-    Returns
-    -------
-    page_format
-        The unchanged `value`.
-
-    Raises
-    ------
-    StepUpError
-        When PyMuPDF does not know the page format.
-    """
-    if pymupdf.paper_size(value)[0] < 0:
-        raise StepUpError(
-            f"unknown page format: {value!r}, expected a name such as A4 or letter, "
-            "optionally followed by -L or -P"
-        )
-    return value
 
 
 def nup_pdf(

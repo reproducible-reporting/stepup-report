@@ -318,19 +318,8 @@ def test_main_failure_with_log(monkeypatch, capsys, path_tmp: Path):
         main([path_tex])
 
 
-@pytest.mark.parametrize(
-    ("env", "option", "nrun"),
-    [
-        (None, [], 5),
-        ("3", [], 3),
-        ("2", [], 2),
-        ("3", ["--maxrep=2"], 2),
-    ],
-)
-def test_main_maxrep(
-    monkeypatch, capsys, path_tmp: Path, env: str | None, option: list[str], nrun: int
-):
-    """An omitted `--maxrep` falls back to the variable, or to 5 when it is not set."""
+@pytest.mark.parametrize(("option", "nrun"), [([], 5), (["--maxrep=3"], 3), (["--maxrep=2"], 2)])
+def test_main_maxrep(monkeypatch, capsys, path_tmp: Path, option: list[str], nrun: int):
     commands = []
 
     def fake_run_subprocess(command: str, workdir: str, check: bool):
@@ -344,31 +333,12 @@ def test_main_maxrep(
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
     monkeypatch.delenv("STEPUP_REPORT_LATEX_ARGS", raising=False)
-    if env is None:
-        monkeypatch.delenv("STEPUP_REPORT_LATEX_MAXREP", raising=False)
-    else:
-        monkeypatch.setenv("STEPUP_REPORT_LATEX_MAXREP", env)
     path_tex = path_tmp / "doc.tex"
     path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
     message = f"^The aux files still change after {nrun} LaTeX runs: {path_tmp}/doc.aux. "
     with raises_reported_error(capsys, "sr-compile-latex", message):
         main([path_tex, *option])
     assert len(commands) == nrun
-
-
-@pytest.mark.parametrize("value", ["0", "1", "-5", "many"])
-def test_main_invalid_env_maxrep(monkeypatch, capsys, path_tmp: Path, value: str):
-    def fake_run_subprocess(command: str, workdir: str, check: bool):
-        raise AssertionError("LaTeX must not run with an invalid variable.")
-
-    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
-    monkeypatch.setenv("STEPUP_REPORT_LATEX_MAXREP", value)
-    path_tex = path_tmp / "doc.tex"
-    path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
-    with raises_reported_error(
-        capsys, "sr-compile-latex", "^Invalid value of STEPUP_REPORT_LATEX_MAXREP: "
-    ):
-        main([path_tex])
 
 
 def test_read_fls(path_tmp: Path):

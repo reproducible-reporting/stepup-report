@@ -26,7 +26,6 @@ pytestmark = EXAMPLE_TIMEOUT_MARK
         "check_hrefs_md",
         "convert_markdown",
         pytest.param("convert_markdown_concurrency", marks=pytest.mark.heavy),
-        "convert_markdown_env",
         "copy_latex_with_deps",
         "flatten_latex",
         "flatten_latex_subdir",

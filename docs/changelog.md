@@ -79,9 +79,6 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   so the step is executed again when one of them changes.
   They are listed per program in the module `stepup.report.tool_env`.
   `compile_latex()` only depends on the variables of BibTeX when it runs BibTeX.
-- The new variable `STEPUP_REPORT_LATEX_MAXREP` sets the maximum number of LaTeX runs
-  of `compile_latex()`, which remains `5` when it is not set.
-  An explicit `maxrep` overrides the variable.
 - The `STEPUP_REPORT_*` variables are registered with StepUp Core,
   so `stepup config` lists them and reports invalid values.
 - The extension of a file is recognized in any case, e.g. `Paper.TEX` or `Fig.PNG`.
@@ -139,7 +136,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       and its module to `stepup.report.sanitize_bibtex`.
       The class `BibsaneConfig` and the field `bibsane` in a BibTeX entry keep their names.
     - The environment variables start with `STEPUP_REPORT_` instead of `REPREP_`,
-      e.g. `STEPUP_REPORT_LATEX` and `STEPUP_REPORT_NUP_NROW`.
+      e.g. `STEPUP_REPORT_LATEX` and `STEPUP_REPORT_TYPST_ARGS`.
       The single variable `STEPUP_REPORT_INKSCAPE_ARGS` replaces
       `REPREP_INKSCAPE_PDF_ARGS` and `REPREP_INKSCAPE_PNG_ARGS`,
       and applies to every output format of `convert_inkscape()`.
@@ -205,13 +202,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
     - The option `--cites` of `sr-sanitize-bibtex` replaces `--aux`.
 
 - **Breaking:** The arguments `tectonic_args`, `typst_args` and `inkscape_args`
-  of `compile_tectonic()`, `compile_typst()` and `convert_inkscape()`,
-  and `paths_css` of `convert_markdown()`, default to `None`,
+  of `compile_tectonic()`, `compile_typst()` and `convert_inkscape()` default to `None`,
   which falls back to the variable, as an omitted option of the command does.
   An empty list or tuple, or an empty option value, e.g. `--typst-args=`, ignores the variable,
   so a plan can turn off the variable for one step.
-  `sr-convert-markdown` has a new option `--no-css` for this purpose.
-  The CSS files given in the header of the Markdown file are still linked.
 
 - **Breaking:** `check_hrefs()` and `sr-check-hrefs` use the defaults
   of the new class [`CheckHrefsConfig`][stepup.report.check_hrefs.CheckHrefsConfig]
@@ -233,14 +227,13 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       and `.tex` or `.bbl` for `path_new` of `diff_latex()`,
       with the same extension for `path_old`.
     - The extension of the auxiliary files: `.json` for `path_info` (`--info`),
-      `.css` for `paths_css` (`--css`) and the files in `STEPUP_REPORT_MARKDOWN_CSS`,
+      `.css` for `paths_css` (`--css`),
       and `.yaml` or `.yml` for `path_config` (`--config`).
     - An output that is also an input of `add_notes_pdf()`, `cat_pdf()` or `diff_latex()`.
       For example, `sr-cat-pdf a.pdf b.pdf a.pdf` no longer silently overwrites `a.pdf`.
     - A `maxrep`, `resolution`, `nrow`, `ncol` or `quality` that is not a strictly positive integer,
       a `quality` above 100,
-      and a `margin` that is not a finite non-negative number,
-      also in the matching variables.
+      and a `margin` that is not a finite non-negative number.
     - A `maxrep` below 2,
       because `compile_latex()` detects that the aux files stopped changing
       by comparing two consecutive LaTeX runs.
@@ -444,6 +437,13 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   Pass `path_info` to each compile step that needs one.
 - **Breaking:** The variable `REPREP_CHECK_HREFS_CONFIG` has no successor,
   because `CheckHrefsConfig` provides the defaults, as explained above.
+- **Breaking:** The variables `REPREP_NUP_NROW`, `REPREP_NUP_NCOL`, `REPREP_NUP_MARGIN`,
+  `REPREP_NUP_PAGE_FORMAT`, `REPREP_RASTER_RESOLUTION`, `REPREP_RASTER_QUALITY`,
+  `REPREP_TYPST_RESOLUTION` and `REPREP_MARKDOWN_CSS` have no successor,
+  because they set choices of the document, which belong in `plan.py`.
+  Pass the corresponding arguments to `nup_pdf()`, `raster_pdf()`, `compile_typst()`
+  and `convert_markdown()` instead.
+  Their built-in defaults are unchanged.
 - **Breaking:** `convert_inkscape_pdf()`, `convert_inkscape_png()` and `convert_mutool_png()`,
   which `convert_inkscape()` and `raster_pdf()` replace.
 - **Breaking:** The short options of the commands, e.g. `-r` for `--resolution`.
@@ -697,13 +697,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, `sr-convert-inkscape` failed with a `FileNotFoundError` when an included file was missing.
 
 - `convert_markdown()` handles its CSS files consistently.
-  `paths_css` accepts a `pathlib.Path` and more than one file,
-  and the files in `STEPUP_REPORT_MARKDOWN_CSS` are inputs of the step,
-  as those given with `--css` already were.
-  A URL in `paths_css` (`--css`) or in `STEPUP_REPORT_MARKDOWN_CSS` is rejected,
+  `paths_css` accepts a `pathlib.Path` and more than one file.
+  A URL in `paths_css` (`--css`) is rejected,
   because these are local files, while a URL is still accepted in the `css` of the front matter.
   In 4.2, a `pathlib.Path` raised a `TypeError`, several files made `sr-convert-markdown` fail,
-  a missing file of the variable went unnoticed,
   and a URL made the step wait for a file that never exists.
 
 - `sr-convert-markdown` converts an empty Markdown file and accepts empty front matter.

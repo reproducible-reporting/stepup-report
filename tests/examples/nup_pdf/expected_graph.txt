@@ -24,9 +24,6 @@ file:src.pdf
 step:sr-nup-pdf src.pdf dst.pdf --page-format=A4
                state = SUCCEEDED
                 need = DEFAULT
-           using_env = STEPUP_REPORT_NUP_MARGIN [dynamic]
-                     = STEPUP_REPORT_NUP_NCOL [dynamic]
-                     = STEPUP_REPORT_NUP_NROW [dynamic]
              creator   step:./plan.py
               source   file:src.pdf
              product   file:dst.pdf

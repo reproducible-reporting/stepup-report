@@ -12,50 +12,6 @@ from stepup.core.path import Path
 from stepup.report.nup_pdf import main
 
 
-@pytest.mark.parametrize("value", ["0", "-5", "high"])
-@pytest.mark.parametrize("name", ["STEPUP_REPORT_NUP_NROW", "STEPUP_REPORT_NUP_NCOL"])
-def test_main_invalid_env(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture,
-    path_tmp: Path,
-    name: str,
-    value: str,
-):
-    for other in "STEPUP_REPORT_NUP_NROW", "STEPUP_REPORT_NUP_NCOL":
-        monkeypatch.delenv(other, raising=False)
-    monkeypatch.setenv(name, value)
-    # The input is empty, which fails when it is read, so the variables are checked before.
-    (path_tmp / "doc.pdf").write_text("", encoding="utf-8")
-    with raises_reported_error(capsys, "sr-nup-pdf", name):
-        main([path_tmp / "doc.pdf", path_tmp / "out.pdf"])
-
-
-@pytest.mark.parametrize("value", ["-1", "wide", "nan"])
-def test_main_invalid_env_margin(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture, path_tmp: Path, value: str
-):
-    monkeypatch.setenv("STEPUP_REPORT_NUP_MARGIN", value)
-    (path_tmp / "doc.pdf").write_text("", encoding="utf-8")
-    with raises_reported_error(
-        capsys, "sr-nup-pdf", "^Invalid value of STEPUP_REPORT_NUP_MARGIN: "
-    ):
-        main([path_tmp / "doc.pdf", path_tmp / "out.pdf", "--nrow=2", "--ncol=2"])
-
-
-@pytest.mark.parametrize("value", ["bogus", "A4-X", ""])
-def test_main_invalid_env_page_format(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture, path_tmp: Path, value: str
-):
-    monkeypatch.setenv("STEPUP_REPORT_NUP_PAGE_FORMAT", value)
-    (path_tmp / "doc.pdf").write_text("", encoding="utf-8")
-    with raises_reported_error(
-        capsys,
-        "sr-nup-pdf",
-        "^Invalid value of STEPUP_REPORT_NUP_PAGE_FORMAT: unknown page format: ",
-    ):
-        main([path_tmp / "doc.pdf", path_tmp / "out.pdf", "--nrow=2", "--ncol=2", "--margin=5"])
-
-
 @pytest.mark.parametrize(
     "options",
     [

@@ -56,7 +56,6 @@ step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=c
                      = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_BIBTEX [dynamic]
                      = STEPUP_REPORT_LATEX_ARGS [dynamic]
-                     = STEPUP_REPORT_LATEX_MAXREP [dynamic]
                      = T1FONTS [dynamic]
                      = TEXFONTMAPS [dynamic]
                      = TEXINPUTS [dynamic]

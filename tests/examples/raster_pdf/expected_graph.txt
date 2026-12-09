@@ -29,8 +29,6 @@ file:smile.pdf
 step:sr-raster-pdf smile.pdf rastered/smile.pdf
                state = SUCCEEDED
                 need = DEFAULT
-           using_env = STEPUP_REPORT_RASTER_QUALITY [dynamic]
-                     = STEPUP_REPORT_RASTER_RESOLUTION [dynamic]
              creator   step:./plan.py
               source   file:smile.pdf
              product   file:rastered/smile.pdf

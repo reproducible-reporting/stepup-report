@@ -409,7 +409,7 @@ def test_compile_latex_without_step_info(run_calls: list[RunCall]):
     args = parse_command(call)
     assert args.tex == "paper.tex"
     assert args.make_bbl
-    assert args.maxrep is None
+    assert args.maxrep == 5
     assert args.info is None
 
 
@@ -628,7 +628,7 @@ def test_convert_markdown_default_css(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-convert-markdown doc.md doc.html"
     assert call.kwargs["inp"] == ["doc.md"]
-    assert parse_command(call).css is None
+    assert parse_command(call).css == []
 
 
 @pytest.mark.parametrize("paths", [{"a.pdf", "b.pdf"}, frozenset(["a.pdf", "b.pdf"])])
@@ -651,15 +651,6 @@ def test_convert_markdown_css_url(run_calls: list[RunCall], paths_css: str | lis
     with pytest.raises(PathError, match=r"^`paths_css` must contain local files, not URLs, got "):
         convert_markdown("doc.md", paths_css=paths_css)
     assert run_calls == []
-
-
-@pytest.mark.parametrize("paths_css", [(), []])
-def test_convert_markdown_no_css(run_calls: list[RunCall], paths_css: list[StrPath]):
-    convert_markdown("doc.md", paths_css=paths_css)
-    (call,) = run_calls
-    assert call.command == "sr-convert-markdown doc.md doc.html --no-css"
-    assert call.kwargs["inp"] == ["doc.md"]
-    assert parse_command(call).css == []
 
 
 def test_convert_markdown_step_info(run_calls: list[RunCall]):
@@ -709,7 +700,7 @@ def test_nup_pdf_dest_dir(run_calls: list[RunCall]):
     assert call.kwargs["out"] == "nup/doc.pdf"
     args = parse_command(call)
     assert args.path_out == "nup/doc.pdf"
-    assert [args.nrow, args.ncol, args.margin, args.page_format] == [None] * 4
+    assert [args.nrow, args.ncol, args.margin, args.page_format] == [2, 2, 10.0, "A4-L"]
 
 
 def test_nup_pdf_options(run_calls: list[RunCall]):

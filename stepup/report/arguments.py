@@ -26,7 +26,7 @@ from stepup.core.path import (
     parent_dir,
 )
 
-from .converters import JPEG_QUALITY_MAX, LATEX_MAXREP_MIN, is_url, latex_args
+from .converters import is_url, latex_args
 
 __all__ = (
     "CITATION_EXTENSIONS",
@@ -54,6 +54,17 @@ CITATION_EXTENSIONS = (".aux",)
 The extension selects the format of the file:
 
 - `.aux`: the aux file of LaTeX, see `parse_aux()` in `stepup.report.sanitize_bibtex`.
+"""
+
+
+JPEG_QUALITY_MAX = 100
+"""The highest JPEG quality, above which PyMuPDF writes the same bytes."""
+
+LATEX_MAXREP_MIN = 2
+"""The lowest maximum number of LaTeX runs.
+
+`sr-compile-latex` removes the aux file before the first run,
+and detects convergence by comparing the aux files of two consecutive runs.
 """
 
 

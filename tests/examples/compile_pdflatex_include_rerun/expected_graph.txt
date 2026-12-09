@@ -42,7 +42,6 @@ step:sr-compile-latex paper.tex
                      = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_LATEX [dynamic]
                      = STEPUP_REPORT_LATEX_ARGS [dynamic]
-                     = STEPUP_REPORT_LATEX_MAXREP [dynamic]
                      = T1FONTS [dynamic]
                      = TEXFONTMAPS [dynamic]
                      = TEXINPUTS [dynamic]

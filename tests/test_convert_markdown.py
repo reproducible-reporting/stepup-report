@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.convert_markdown."""
 
-import os
-
 import pytest
 from conftest import raises_reported_error
 
@@ -15,41 +13,14 @@ def test_convert_empty():
     assert "<body>" in convert_markdown("", (), ".")
 
 
-def test_main_env_css(monkeypatch, path_tmp: Path):
-    """Without `--css`, the HTML file links to the CSS files of the variable."""
+def test_main_css(path_tmp: Path):
     (path_tmp / "doc.md").write_text("# Title\n", encoding="utf-8")
     (path_tmp / "a.css").write_text("", encoding="utf-8")
     (path_tmp / "b.CSS").write_text("", encoding="utf-8")
-    monkeypatch.setenv(
-        "STEPUP_REPORT_MARKDOWN_CSS", f"{path_tmp}/a.css{os.pathsep}{path_tmp}/b.CSS"
-    )
-    main([path_tmp / "doc.md"])
+    main([path_tmp / "doc.md", "--css", path_tmp / "a.css", path_tmp / "b.CSS"])
     html = (path_tmp / "doc.html").read_text(encoding="utf-8")
     assert '<link rel="stylesheet" href="a.css" />' in html
     assert '<link rel="stylesheet" href="b.CSS" />' in html
-
-
-def test_main_env_css_invalid(monkeypatch, capsys, path_tmp: Path):
-    (path_tmp / "doc.md").write_text("# Title\n", encoding="utf-8")
-    monkeypatch.setenv(
-        "STEPUP_REPORT_MARKDOWN_CSS", f"{path_tmp}/a.css{os.pathsep}{path_tmp}/b.txt"
-    )
-    with raises_reported_error(
-        capsys, "sr-convert-markdown", "Invalid value of STEPUP_REPORT_MARKDOWN_CSS: .*b.txt"
-    ):
-        main([path_tmp / "doc.md"])
-    assert not (path_tmp / "doc.html").exists()
-
-
-def test_main_env_css_substituted(monkeypatch, capsys, path_tmp: Path):
-    """The extension of a file with a shell variable is checked after the substitution."""
-    (path_tmp / "doc.md").write_text("# Title\n", encoding="utf-8")
-    monkeypatch.setenv("CSS", f"{path_tmp}/a.txt")
-    monkeypatch.setenv("STEPUP_REPORT_MARKDOWN_CSS", "${CSS}")
-    with raises_reported_error(
-        capsys, "sr-convert-markdown", "Invalid value of STEPUP_REPORT_MARKDOWN_CSS: .*a.txt"
-    ):
-        main([path_tmp / "doc.md"])
 
 
 def test_convert_empty_front_matter():
@@ -71,7 +42,7 @@ def test_convert_empty_front_matter():
 def test_main_invalid_front_matter(capsys, path_tmp: Path, front_matter: str, match: str):
     (path_tmp / "doc.md").write_text(f"---\n{front_matter}\n---\n# Title\n", encoding="utf-8")
     with raises_reported_error(capsys, "sr-convert-markdown", f"doc.md: .*{match}"):
-        main([path_tmp / "doc.md", "--no-css"])
+        main([path_tmp / "doc.md"])
     assert not (path_tmp / "doc.html").exists()
 
 
@@ -112,8 +83,7 @@ def test_convert_front_matter_url(monkeypatch):
     assert amended == ["out/b.css"]
 
 
-def test_main_not_utf8(monkeypatch, capsys, path_tmp: Path):
-    monkeypatch.delenv("STEPUP_REPORT_MARKDOWN_CSS", raising=False)
+def test_main_not_utf8(capsys, path_tmp: Path):
     (path_tmp / "doc.md").write_bytes(b"# Caf\xe9\n")
     message = r"'.*/doc\.md' is not valid UTF-8: the byte 0xe9 on line 1, column 6"
     with raises_reported_error(capsys, "sr-convert-markdown", message):
@@ -121,9 +91,8 @@ def test_main_not_utf8(monkeypatch, capsys, path_tmp: Path):
     assert not (path_tmp / "doc.html").exists()
 
 
-def test_main_bom(monkeypatch, path_tmp: Path):
+def test_main_bom(path_tmp: Path):
     """A byte order mark is not copied, so that the front matter is still recognized."""
-    monkeypatch.delenv("STEPUP_REPORT_MARKDOWN_CSS", raising=False)
     (path_tmp / "doc.md").write_bytes(b"\xef\xbb\xbf---\ntitle: Spam\n---\n# Eggs\n")
     main([path_tmp / "doc.md"])
     html = (path_tmp / "doc.html").read_text(encoding="utf-8")

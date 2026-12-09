@@ -510,7 +510,7 @@ def compile_latex(
         The step fails when the aux files still change after these runs.
         It must be at least `2`, because convergence is detected
         by comparing the aux files of two consecutive runs.
-        The default is `${STEPUP_REPORT_LATEX_MAXREP}`, or `5` when the variable is not set.
+        The default is `5`.
     latex
         The LaTeX executable, looked up in `PATH` unless it contains a `/`.
         See [Local Executables][stepup.report.api--local-executables].
@@ -939,7 +939,7 @@ def compile_typst(
         or as `#sys.inputs.key` when the key is a Typst identifier.
     resolution
         The resolution of the bitmap in dots per inch (dpi).
-        The default is `${STEPUP_REPORT_TYPST_RESOLUTION}`, or `144` when the variable is not set.
+        The default is `144`.
         Only used for PNG output.
     typst
         The Typst executable, looked up in `PATH` unless it contains a `/`.
@@ -1169,7 +1169,7 @@ def convert_markdown(
     dest: StrPath | None = None,
     *,
     inp: StrPath | Iterable[StrPath] = (),
-    paths_css: StrPath | Iterable[StrPath] | None = None,
+    paths_css: StrPath | Iterable[StrPath] = (),
     path_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
@@ -1199,11 +1199,6 @@ def convert_markdown(
         and are listed in `path_info` for archiving.
         CSS files may also be specified in the Markdown header,
         where a URL is accepted, linked as it is, and not an input of the step.
-        When `None`, `sr-convert-markdown` uses `${STEPUP_REPORT_MARKDOWN_CSS}`,
-        or no CSS files when the variable is not set.
-        The variable holds a list of files separated by `:`, or by `;` on Windows.
-        An empty list ignores the variable,
-        while the CSS files of the Markdown header are still linked to.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -1246,25 +1241,20 @@ def convert_markdown(
         su_path_md = subs_env(path_md)
         su_dest = subs_env(dest)
         su_inp = [subs_env(path) for path in coerce_paths(inp)]
-        su_paths_css = (
-            None if paths_css is None else [subs_env(path) for path in coerce_paths(paths_css)]
-        )
+        su_paths_css = [subs_env(path) for path in coerce_paths(paths_css)]
         su_path_info = subs_env(path_info)
     check_extension(su_path_md, ".md", "path_md")
     path_out = make_path_out(su_path_md, su_dest, ".html")
-    for path_css in su_paths_css or ():
+    for path_css in su_paths_css:
         check_css_path(path_css, "paths_css")
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
     paths_inp = [su_path_md, *su_inp]
     parts = ["sr-convert-markdown", shq(su_path_md), shq(path_out)]
     paths_out = [path_out]
-    if su_paths_css is not None:
-        if len(su_paths_css) == 0:
-            parts.append("--no-css")
-        else:
-            parts.append(f"--css {shq(su_paths_css)}")
-            paths_inp.extend(su_paths_css)
+    if len(su_paths_css) > 0:
+        parts.append(f"--css {shq(su_paths_css)}")
+        paths_inp.extend(su_paths_css)
     if su_path_info is not None:
         parts.append(f"--info={shq(su_path_info)}")
         paths_out.append(su_path_info)
@@ -1628,14 +1618,14 @@ def nup_pdf(
         A file must have the extension `.pdf`.
     nrow
         The number of rows on each output sheet.
-        The default is `${STEPUP_REPORT_NUP_NROW}`, or `2` when the variable is not set.
+        The default is `2`.
     ncol
         The number of columns on each output sheet.
-        The default is `${STEPUP_REPORT_NUP_NCOL}`, or `2` when the variable is not set.
+        The default is `2`.
     margin
         The margin in mm between the pages on each output sheet and at the edges of the sheet.
         The pages keep their aspect ratio, so the margin can be larger in one direction.
-        The default is `${STEPUP_REPORT_NUP_MARGIN}`, or `10.0` when the variable is not set.
+        The default is `10.0`.
     page_format
         The output page format, e.g. `A4` or `letter`,
         optionally followed by `-L` for landscape or `-P` for portrait.
@@ -1644,7 +1634,7 @@ def nup_pdf(
         in PyMuPDF (checked with PyMuPDF 2.1),
         so the set of valid names may change with a PyMuPDF release.
         An unknown name is only reported when the step runs.
-        The default is `${STEPUP_REPORT_NUP_PAGE_FORMAT}`, or `A4-L` when the variable is not set.
+        The default is `A4-L`.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -1736,10 +1726,10 @@ def raster_pdf(
         so they are amended as outputs of the step.
     resolution
         The resolution of the bitmap in dots per inch (dpi).
-        The default is `${STEPUP_REPORT_RASTER_RESOLUTION}`, or `100` when the variable is not set.
+        The default is `100`.
     quality
         The JPEG quality of the bitmap, from 1 to 100.
-        The default is `${STEPUP_REPORT_RASTER_QUALITY}`, or `50` when the variable is not set.
+        The default is `50`.
         Only used for PDF output.
     path_info
         A JSON file to which the dependencies of the step are written

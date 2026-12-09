@@ -28,7 +28,7 @@ def test_main_format_options(monkeypatch, path_tmp: Path, name_out: str, option:
         return subprocess.CompletedProcess(command, 0, "", "")
 
     monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
-    for name in "TYPST", "TYPST_ARGS", "TYPST_KEEP_DEPS", "TYPST_RESOLUTION":
+    for name in "TYPST", "TYPST_ARGS", "TYPST_KEEP_DEPS":
         monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
     (path_tmp / "Doc.TYP").write_text("", encoding="utf-8")
     main([path_tmp / "Doc.TYP", path_tmp / name_out])
@@ -74,21 +74,6 @@ def test_main_env_deps(monkeypatch, capsys, path_tmp: Path):
     assert sorted(amended_env) == sorted(TYPST_ENV_VARS)
 
 
-@pytest.mark.parametrize("value", ["0", "-5", "high"])
-def test_main_invalid_env_resolution(monkeypatch, capsys, path_tmp: Path, value: str):
-    commands = []
-    monkeypatch.setattr(
-        "stepup.report.compile_typst.run_subprocess",
-        lambda command, check: commands.append(command),
-    )
-    monkeypatch.delenv("STEPUP_REPORT_TYPST", raising=False)
-    monkeypatch.setenv("STEPUP_REPORT_TYPST_RESOLUTION", value)
-    (path_tmp / "doc.typ").write_text("", encoding="utf-8")
-    with raises_reported_error(capsys, "sr-compile-typst", "STEPUP_REPORT_TYPST_RESOLUTION"):
-        main([path_tmp / "doc.typ", path_tmp / "doc.png"])
-    assert commands == []
-
-
 def test_main_failure(monkeypatch, capsys, path_tmp: Path):
     """A failing Typst is reported with its exit status."""
 
@@ -121,7 +106,7 @@ def test_main_deps_not_utf8(monkeypatch, path_tmp: Path):
 
     monkeypatch.setattr("stepup.report.compile_typst.amend", fake_amend)
     monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
-    for name in "TYPST", "TYPST_ARGS", "TYPST_KEEP_DEPS", "TYPST_RESOLUTION":
+    for name in "TYPST", "TYPST_ARGS", "TYPST_KEEP_DEPS":
         monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
     (path_tmp / "doc.typ").write_text("", encoding="utf-8")
     (path_tmp / os.fsdecode(b"caf\xe9.typ")).write_text("", encoding="utf-8")

@@ -17,7 +17,7 @@ import tempfile
 from collections.abc import Sequence
 
 from stepup.core.api import amend, getenv
-from stepup.core.converters import boolean, positive_int
+from stepup.core.converters import boolean
 from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
     check_in_step,
@@ -70,7 +70,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         typst_args.append(args.path_out)
     if extension == ".png":
         if args.resolution is None:
-            args.resolution = convert_env_var("STEPUP_REPORT_TYPST_RESOLUTION", "144", positive_int)
+            args.resolution = 144
         typst_args.append(f"--ppi={args.resolution}")
     elif extension == ".html":
         typst_args.append("--features=html")
@@ -171,7 +171,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--resolution",
         type=int,
         help="The resolution of the bitmap in dots per inch. "
-        "The default is ${STEPUP_REPORT_TYPST_RESOLUTION}, or 144 when the variable is not set. "
+        "The default is 144. "
         "Only used for PNG output.",
     )
     parser.add_argument(

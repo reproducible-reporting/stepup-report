@@ -16,7 +16,6 @@ from stepup.core.extapi import (
     check_in_step,
     check_input_file,
     console_script,
-    convert_env_var,
     filter_dependencies,
     run_subprocess,
     write_step_info,
@@ -32,7 +31,6 @@ from .arguments import (
     split_args,
 )
 from .bibtex_log import parse_bibtex_log, read_bibtex_log_files
-from .converters import latex_maxrep
 from .latex_aux import parse_aux_argument
 from .latex_deps import scan_latex_deps
 from .latex_log import ErrorInfo, parse_latex_log
@@ -49,8 +47,6 @@ def main(argv: Sequence[str] | None = None) -> None:
     check_input_file(args.tex, "tex")
     if args.info is not None:
         check_in_step("--info")
-    if args.maxrep is None:
-        args.maxrep = convert_env_var("STEPUP_REPORT_LATEX_MAXREP", "5", latex_maxrep)
     if args.latex is None:
         args.latex = getenv("STEPUP_REPORT_LATEX", "pdflatex")
     if args.latex_args is None:
@@ -149,8 +145,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         raise ReportedError(
             f"The aux files still change after {args.maxrep} LaTeX runs: "
             f"{', '.join(changed)}. "
-            "Increase the `maxrep` argument of compile_latex(), the --maxrep option "
-            "or the STEPUP_REPORT_LATEX_MAXREP environment variable."
+            "Increase the `maxrep` argument of compile_latex() or the --maxrep option."
         )
 
     # Look for input files and output files from the fls file.
@@ -396,11 +391,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--maxrep",
         type=int,
+        default=5,
         help="The maximum number of LaTeX runs until the aux files stop changing, "
         "not counting the run before the bbl file is made. "
         "The step fails when the aux files still change after these runs. "
         "At least 2, because the aux files of two consecutive runs are compared. "
-        "The default is ${STEPUP_REPORT_LATEX_MAXREP}, or 5 when the variable is not set.",
+        "The default is 5.",
     )
     parser.add_argument(
         "--latex",
