@@ -12,6 +12,8 @@ from stepup.core.exceptions import PathError
 from stepup.core.extapi import check_input_file, console_script
 from stepup.core.path import Path, check_dest_not_input, check_extension, to_slash
 
+from .pdf_scrub import save_scrubbed, scrub
+
 __all__ = ("main",)
 
 
@@ -76,19 +78,14 @@ def cat_pdf(
     for path_src in paths_src:
         src = pymupdf.open(path_src)
         # See https://github.com/pymupdf/PyMuPDF/issues/3635
-        src.scrub()
+        scrub(src)
         dst.insert_pdf(src)
         if insert_blank and src.page_count % 2 == 1:
             last_page = src[-1]
             dst.insert_page(-1, width=last_page.rect.width, height=last_page.rect.height)
         src.close()
 
-    # Strip metadata for reproducibility and save
-    dst.set_metadata({})
-    dst.del_xml_metadata()
-    dst.xref_set_key(-1, "ID", "null")
-    dst.scrub()
-    dst.save(path_dst, garbage=4, deflate=True, no_new_id=True)
+    save_scrubbed(dst, path_dst)
 
     dst.close()
 

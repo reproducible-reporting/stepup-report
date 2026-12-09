@@ -19,6 +19,8 @@ from stepup.core.extapi import (
 )
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
+from .pdf_scrub import save_scrubbed, scrub
+
 __all__ = ("main",)
 
 
@@ -184,7 +186,7 @@ def nup_pdf(
 
     src = pymupdf.open(path_src)
     # See https://github.com/pymupdf/PyMuPDF/issues/3635
-    src.scrub()
+    scrub(src)
     dst = pymupdf.open()
 
     for icoarse in range(0, len(src), nup):
@@ -212,12 +214,7 @@ def nup_pdf(
                 rotate=-rotation,
             )
 
-    # Strip metadata for reproducibility and save
-    dst.set_metadata({})
-    dst.del_xml_metadata()
-    dst.xref_set_key(-1, "ID", "null")
-    dst.scrub()
-    dst.save(path_dst, garbage=4, deflate=True, no_new_id=True)
+    save_scrubbed(dst, path_dst)
 
     dst.close()
     src.close()

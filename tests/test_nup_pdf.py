@@ -6,6 +6,7 @@ import numpy as np
 import pymupdf
 import pytest
 from conftest import raises_reported_error
+from report_common import HIDDEN_TEXT, make_linked_pdf
 
 from stepup.core.path import Path
 from stepup.report.nup_pdf import main
@@ -134,3 +135,17 @@ def test_main_rotated_pages(path_tmp: Path, crop: bool, landscape: bool):
             expected = measure_page(src_page.get_pixmap(dpi=40))
             actual = measure_page(dst[0].get_pixmap(dpi=80, clip=quadrant))
             assert actual == pytest.approx(expected, abs=0.03), src_page.rotation
+
+
+def test_main_keeps_hidden_text(path_tmp: Path):
+    make_linked_pdf(path_tmp / "doc.pdf")
+    main([path_tmp / "doc.pdf", path_tmp / "out.pdf", "--nrow=2", "--ncol=2"])
+    with pymupdf.open(path_tmp / "out.pdf") as dst:
+        assert HIDDEN_TEXT in dst[0].get_text()
+
+
+def test_main_reproducible(path_tmp: Path):
+    make_linked_pdf(path_tmp / "doc.pdf")
+    main([path_tmp / "doc.pdf", path_tmp / "out1.pdf", "--nrow=2", "--ncol=2"])
+    main([path_tmp / "doc.pdf", path_tmp / "out2.pdf", "--nrow=2", "--ncol=2"])
+    assert (path_tmp / "out1.pdf").read_bytes() == (path_tmp / "out2.pdf").read_bytes()
