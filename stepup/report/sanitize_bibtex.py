@@ -9,6 +9,7 @@ import re
 import shutil
 import sys
 import tempfile
+import urllib.parse
 from collections.abc import Collection, Sequence
 
 import attrs
@@ -59,13 +60,21 @@ class BibsaneConfig:
     """The policy for duplicate BibTeX keys: fail, merge or ignore."""
 
     duplicate_doi: DuplicatePolicy = attrs.field(default=DuplicatePolicy.IGNORE)
-    """The policy for duplicate DOIs: fail, merge or ignore."""
+    """The policy for duplicate DOIs: fail, merge or ignore.
+
+    DOIs are compared as they appear in the entries,
+    after normalization when `normalize_doi` is `True`.
+    """
 
     drop_entry_types: list[str] = attrs.field(default=attrs.Factory(list))
     """The entry types to drop from the BibTeX database."""
 
     normalize_doi: bool = attrs.field(default=False)
-    """Set to `True` to normalize the DOIs in the entries."""
+    """When `True`, the DOIs in the entries are normalized.
+
+    Whitespace and prefixes such as `doi:` or `https://doi.org/` are removed,
+    percent escapes are decoded, and the DOI is converted to lowercase.
+    """
 
     normalize_whitespace: bool = attrs.field(default=False)
     """Set to `True` to normalize the whitespace in the field values."""
@@ -156,6 +165,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("    ❌ Stop early due to duplicate BibTeX entry keys")
             return RETURN_CODE_BROKEN
 
+    # The default return code, assuming some changes are made but no errors found.
+    retcode = RETURN_CODE_CHANGED
+
+    # Normalize the DOIs before they are compared to find duplicates.
+    if config.normalize_doi:
+        print("🔨 Normalize DOIs")
+        if not normalize_doi(entries):
+            retcode = RETURN_CODE_BROKEN
+
     if config.duplicate_doi == DuplicatePolicy.FAIL:
         print("🔨 Checking for duplicate DOIs")
         if not check_duplicate_dois(entries):
@@ -167,9 +185,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         drop_entry_types(entries, config.drop_entry_types)
         print(f"    {len(entries)} BibTeX entries left")
 
-    # The default return code, assuming some changes are made but no errors found.
-    retcode = RETURN_CODE_CHANGED
-
     if len(config.citation_policies) > 0:
         print("🔨 Apply and check citation policies")
         if not clean_entries(entries, config.citation_policies):
@@ -179,13 +194,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     print("🔨 Check for potential mistakes in BibTeX keys")
     if not case_consistent_keys(entries):
         retcode = RETURN_CODE_BROKEN
-
-    # Normalize the DOIs (lowercase and remove prefix)
-    if config.normalize_doi:
-        print("🔨 Normalize DOIs")
-        valid_dois = normalize_doi(entries)
-        if not valid_dois:
-            retcode = RETURN_CODE_BROKEN
 
     if config.normalize_whitespace:
         print("🔨 Normalize whitespace")
@@ -432,13 +440,7 @@ def case_consistent_keys(entries: list[dict]) -> bool:
     return valid
 
 
-DOI_PROXIES = [
-    "https://doi.org/",
-    "http://doi.org/",
-    "http://dx.doi.org/",
-    "https://dx.doi.org/",
-    "doi:",
-]
+DOI_PREFIX = re.compile(r"^(?:https?://(?:www\.)?(?:dx\.)?doi\.org/|doi:)\s*", re.IGNORECASE)
 
 
 def normalize_doi(entries: list[dict]) -> bool:
@@ -447,11 +449,8 @@ def normalize_doi(entries: list[dict]) -> bool:
     for entry in entries:
         doi = entry.get("doi")
         if doi is not None:
-            doi = doi.lower()
-            for proxy in DOI_PROXIES:
-                if doi.startswith(proxy):
-                    doi = doi[len(proxy) :]
-                    break
+            doi = DOI_PREFIX.sub("", doi.strip())
+            doi = urllib.parse.unquote(doi).strip().lower()
             if doi.count("/") == 0 or not doi.startswith("10."):
                 print("    🤕 invalid DOI:", doi)
                 valid = False

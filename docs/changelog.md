@@ -288,6 +288,11 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 
 ### Fixed
 
+- `sanitize_bibtex()` normalizes the DOIs before it looks for duplicates,
+  so DOIs that differ only in case or prefix are detected as duplicates when `normalize_doi` is set.
+  The normalization also removes whitespace, the prefix `https://www.doi.org/`
+  and percent escapes, such as in `doi: 10.1/x` or `https://doi.org/10.1002%2Fabc`.
+  In 4.2, duplicates were compared before the normalization, and such DOIs were rejected as invalid.
 - The tutorial on sanitizing BibTeX files uses the key `duplicate_key` instead of `duplicate_id`,
   and no longer shows the nonexistent key `preambles_allowed`.
   In 4.2, the example configuration had no effect for these keys.
