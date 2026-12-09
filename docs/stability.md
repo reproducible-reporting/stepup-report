@@ -15,20 +15,23 @@ StepUp Report follows [Effort-based Versioning](https://jacobtomlinson.dev/effve
 A release that requires you to change your project,
 e.g. your `plan.py`, your LaTeX sources or a configuration file,
 increments the macro or the meso version number.
-This stability is only guaranteed for interfaces listed on this page.
-All other aspects of StepUp Report are considered internal and may change between micro releases.
+This guarantee only covers the interfaces listed on this page,
+except those under [Not Covered](#not-covered).
+Everything else is internal and may change in any release.
+In Python code, this means that you should import only from `stepup.report.api`.
 
 ## Python API
 
 - The functions in [`stepup.report.api`](reference/stepup.report.api.md):
   their names, parameters and defaults,
   and the behavior described in their docstrings
-  and in the sections at the top of the API reference.
+  and in the module overview of the API reference.
+  Functions documented as experimental are excluded, see [Not Covered](#not-covered).
 - The `STEPUP_REPORT_*` environment variables
   that the API reference mentions as defaults of arguments,
   e.g. `STEPUP_REPORT_LATEX` and `STEPUP_REPORT_INKSCAPE`.
 
-## Files In Your Workflow
+## Files in Your Workflow
 
 The stability guarantee applies to the following parts of your workflow files:
 
@@ -56,18 +59,9 @@ The stability guarantee applies to the following parts of your workflow files:
 
 Several steps detect inputs by scanning your files,
 see [Detected Inputs][detected-inputs].
-A release may detect more files at any time, because this only adds dependencies.
-A release that stops detecting a file that the step uses is treated as a breaking change,
-because a project that relied on it could then build in the wrong order or miss a rebuild.
-A detected file that the step does not use is a bug,
-and a micro release may replace it by the file that the step uses.
-For example, LaTeX reads `sub.v2.tex` for `\input{sub.v2}` when that file exists,
-while StepUp Report detects `sub.v2`,
-as described with the other known limits in
-[Files Included in LaTeX Sources][files-included-in-latex-sources].
-This applies to:
+This concerns:
 
-- The LaTeX commands followed by [`compile_latex()`][stepup.report.api.compile_latex]
+- The LaTeX commands recognized by [`compile_latex()`][stepup.report.api.compile_latex]
   and [`flatten_latex()`][stepup.report.api.flatten_latex],
   see [Files Included in LaTeX Sources][files-included-in-latex-sources],
   and the code they skip,
@@ -83,27 +77,39 @@ This applies to:
   described in the reference of
   [`stepup.report.check_hrefs`](reference/stepup.report.check_hrefs.md).
 
-Lists that follow external tools may be extended in any release,
-e.g. the environments skipped in LaTeX sources when they are defined by another package,
-or the default value of `ignored_citations` in
-[`BibsaneConfig`][stepup.report.sanitize_bibtex.BibsaneConfig]
-when a new LaTeX template writes another control citation.
+For these detected inputs:
 
-## Output Files Of StepUp Report
+- A release may detect more files at any time, because this only adds dependencies.
+- A release that stops detecting a file that a step reads is a breaking change,
+  because your project could then build in the wrong order or miss a rebuild.
+- Detecting a file that a step does not read is a bug,
+  which a micro release may fix by detecting the file that the step reads instead.
+  The known cases are described in
+  [Files Included in LaTeX Sources][files-included-in-latex-sources].
+
+Unlike the other steps, [`check_hrefs()`][stepup.report.api.check_hrefs]
+also requires every local file that it detects to exist,
+and every remote URL to be accepted by its configuration.
+A future release may make it check more kinds of references,
+e.g. images or style sheets in addition to links,
+which may reveal broken references that went unnoticed before.
+Such a release is not treated as a breaking change.
+
+## Output Files of StepUp Report
 
 - The structure of the JSON file written by [`unplot()`][stepup.report.api.unplot],
   as explained in the [Unplot](tutorials/unplot.md) tutorial.
 - The paths of the outputs, as the docstrings describe them,
-  e.g. the rules of `dest` and the `.bbl` file of
-  [`compile_latex()`][stepup.report.api.compile_latex].
-- The files listed in a step info file, written with `path_info` or `--info`,
+  e.g. how `dest` determines the output paths,
+  or the `.bbl` file written by [`compile_latex()`][stepup.report.api.compile_latex].
+- The files listed in the step info file written with `path_info`,
   as far as the docstrings describe them.
-  The format of the step info file itself is defined by StepUp Core.
+  The format of this file itself is defined by StepUp Core.
 - The layout of the BibTeX file written by
   [`sanitize_bibtex()`][stepup.report.api.sanitize_bibtex], as described in its docstring.
-  A check without `fix` or `dest` compares `path_bib` byte for byte with this file,
+  A check without `fix` or `dest` expects this layout,
   so it keeps passing after a micro release.
-  One exception remains: with `abbreviate_journals`,
+  One exception: with `abbreviate_journals`,
   a new version of pyiso4 may abbreviate a journal differently,
   as explained in [`BibsaneConfig`][stepup.report.sanitize_bibtex.BibsaneConfig].
 
@@ -116,26 +122,32 @@ The following may change in any release:
 - All other modules of the `stepup.report` package,
   including the names listed in their `__all__`.
   These serve the implementation.
-- The entry point `stepup.env_vars`,
-  which is an interface between the packages of StepUp, not one for users.
 - The exact formatting of the LaTeX source written by
   [`flatten_latex()`][stepup.report.api.flatten_latex]
   and the HTML written by [`convert_markdown()`][stepup.report.api.convert_markdown].
-  Their meaning for LaTeX or a browser is covered, their layout is not.
+  Only their meaning for LaTeX or a browser is covered, not their layout.
 - Results that depend on the version of a library or program that StepUp Report uses,
-  e.g. the journal abbreviations of pyiso4, the page format names of PyMuPDF,
+  e.g. the page format names of PyMuPDF,
   the HTML rendered by markdown-it-py (including the `id` attributes of headings),
   and the files written by LaTeX, Inkscape or WeasyPrint.
 - The wording of messages and other output on the terminal.
-- The environment variables listed in
-  [`stepup.report.tool_env`](reference/stepup.report.tool_env.md).
-  A release may add a variable that changes the output of a program,
+- Which environment variables of external programs, e.g. `TEXMF`,
+  are tracked as inputs of a step,
+  as listed in [`stepup.report.tool_env`](reference/stepup.report.tool_env.md).
+  A release may track another variable that changes the output of a program,
   which makes the affected steps run again.
+- Additions to built-in lists that mirror the conventions of external tools,
+  e.g. the LaTeX environments skipped in your sources when another package defines them,
+  or the default value of `ignored_citations` in
+  [`BibsaneConfig`][stepup.report.sanitize_bibtex.BibsaneConfig]
+  when a new LaTeX template writes another control citation.
 - Features documented as experimental:
   [`compile_tectonic()`][stepup.report.api.compile_tectonic]
   and [`compile_typst()`][stepup.report.api.compile_typst],
   including their `STEPUP_REPORT_TECTONIC_*` and `STEPUP_REPORT_TYPST_*` variables
   and the dependency files they keep with `keep_deps`.
+- The entry point `stepup.env_vars`,
+  which is an interface between the packages of StepUp, not one for users.
 
 <!--
 The anchors of these sections are generated from the docstring of stepup.report.api,

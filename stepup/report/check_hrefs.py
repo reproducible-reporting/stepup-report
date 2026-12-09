@@ -4,6 +4,17 @@
 
 The check is offline, so a remote URL is valid only when the configuration accepts it.
 
+The following hyper references are checked:
+
+- the `href` attribute of the `<a>` elements in an HTML file,
+- the links in a Markdown file, i.e. the `href` attribute of the `<a>` elements
+  in the HTML rendered from it, including bare URLs and `<a>` elements in raw HTML,
+- the link annotations in a PDF file with a URI, Launch or GoToR action.
+
+Other references are not checked, e.g. images, style sheets and `<link>` elements.
+A future version may check more kinds of references,
+as explained on the [Stability](../stability.md#detected-inputs) page.
+
 A link in a Markdown or HTML file and the URI of a link in a PDF file are URLs.
 A URL without a scheme or with the `file:` scheme points to a local file.
 Its percent-encoding is decoded, and its query and fragment are ignored.
