@@ -187,7 +187,8 @@ class BibsaneConfig:
     `afterword`, `annotator`, `bookauthor`, `commentator`, `editora`, `editorb`, `editorc`,
     `foreword`, `holder`, `introduction`, `shortauthor`, `shorteditor`, `sortname`
     and `translator`.
-    A name with more than two commas outside braces is reported as a mistake,
+    A name with more than two commas outside braces,
+    or that ends with a comma outside braces, e.g. `Smith, John,`, is reported as a mistake,
     and then nothing is written.
     A comma that is part of a name must be in braces, e.g. `{Barnes, Noble and Co.}`.
     This check is also performed when `normalize_names` or `sort` is `True`.
@@ -199,8 +200,7 @@ class BibsaneConfig:
     Every name is written as `von Last, Jr, First`, or as `von Last, First` without a Jr part,
     e.g. `John Smith` becomes `Smith, John`
     and `Johannes Diderik van der Waals` becomes `van der Waals, Johannes Diderik`.
-    A name without First and Jr parts is written as `von Last`, e.g. `{World Health Organization}`,
-    with a trailing comma when BibTeX would otherwise read a First part, e.g. `Van der Waals,`.
+    A name without a First part is written as `von Last`, e.g. `{World Health Organization}`.
     The names in a field are separated by ` and `,
     whitespace between words is reduced to a single space,
     and the hyphens and ties (`~`) between words are kept.

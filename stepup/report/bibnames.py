@@ -5,7 +5,7 @@ r"""Split BibTeX name lists and names into their parts, following the rules of B
 A name list, e.g. the value of an `author` field, is split with `split_names()`,
 and each name is split into its First, von, Last and Jr parts with `split_name()`.
 The rules are those of `format.name$` in BibTeX 0.99,
-as described in []"Tame the BeaST" by Nicolas Markey](https://ctan.org/tex-archive/documentation/bibtex/tamethebeast):
+as described in ["Tame the BeaST" by Nicolas Markey](https://ctan.org/tex-archive/documentation/bibtex/tamethebeast):
 
 - Names in a list are separated by the word `and`, in any case,
   surrounded by whitespace and outside braces.
@@ -18,15 +18,17 @@ as described in []"Tame the BeaST" by Nicolas Markey](https://ctan.org/tex-archi
   except that the Last part always contains at least one word.
   In the form without commas, the von part runs from the first to the last lowercase word,
   and the First part consists of the words before it.
-  Without a von part, the Last part also contains the words joined to its first word by `-`,
-  e.g. `Smith-Jones` in `John Smith-Jones`.
+  Without a von part, the Last part also contains the words joined to its first word
+  by a separator that starts with `-`,
+  e.g. `Smith-Jones` in `John Smith-Jones` and in `John Smith- Jones`,
+  but not in `John Smith -Jones`.
 - The case of a word is that of its first letter outside braces.
   A brace group at the start of a special character, e.g. `{\"O}`,
   takes the case of the letter it represents, or has no case when it contains no letter.
   Other brace groups are skipped.
   A word without a case never belongs to the von part.
 
-There are two deviations from BibTeX 0.99:
+The known deviations from BibTeX 0.99 are:
 
 - Letters outside ASCII, e.g. `Ö`, have a case, as in biber and Typst.
   BibTeX 0.99e takes the case of a word from its first ASCII letter instead,
@@ -34,6 +36,8 @@ There are two deviations from BibTeX 0.99:
 - A name with more than two commas outside braces is rejected with a `BibtexNameError`,
   because such a name is usually a mistake.
   BibTeX reports an error but still splits the name.
+  The same holds for a name that ends with a comma outside braces, e.g. `Smith, John,`,
+  which BibTeX splits as if the comma were absent.
 """
 
 import re
@@ -123,9 +127,15 @@ def split_name(name: str) -> BibtexName:
     Raises
     ------
     BibtexNameError
-        When the name contains more than two commas outside braces.
+        When the name contains more than two commas outside braces,
+        or ends with a comma outside braces.
     """
     parts = _split_commas(name.strip())
+    if len(parts) > 1 and len(_split_words(parts[-1])) == 0:
+        raise BibtexNameError(
+            f"The name '{name}' ends with a comma. "
+            "Remove it, or put a comma that is part of the name in braces."
+        )
     if len(parts) > 3:
         raise BibtexNameError(
             f"Too many commas in the name '{name}'. Put a comma that is part of the name in braces."
@@ -138,7 +148,7 @@ def split_name(name: str) -> BibtexName:
             von_end = len(lowercase) - lowercase[::-1].index(True)
         else:
             von_begin = max(len(words) - 1, 0)
-            while von_begin > 0 and words[von_begin - 1][1] == "-":
+            while von_begin > 0 and words[von_begin - 1][1].startswith("-"):
                 von_begin -= 1
             von_end = von_begin
         return BibtexName(
@@ -168,10 +178,7 @@ def normalize_name(name: str) -> str:
 
     - `von Last, First` when there is no Jr part, e.g. `van der Waals, Johannes Diderik`.
     - `von Last, Jr, First` with a Jr part, e.g. `Ford, Jr., Henry`.
-    - `von Last` without First and Jr parts, e.g. `Aristotle` or `{World Health Organization}`.
-      A comma is appended when BibTeX would otherwise read a First part,
-      e.g. `Van der Waals,` or `World Health Organization,`.
-    - `von Last, Jr,` without a First part.
+    - `von Last` without a First part, e.g. `Aristotle` or `{World Health Organization}`.
 
     Parameters
     ----------
@@ -187,7 +194,8 @@ def normalize_name(name: str) -> str:
     Raises
     ------
     BibtexNameError
-        When the name contains more than two commas outside braces, or has no Last part.
+        When the name contains more than two commas outside braces,
+        ends with a comma outside braces, or has no Last part.
     """
     parts = split_name(name)
     first, von, last, jr = (
@@ -196,13 +204,14 @@ def normalize_name(name: str) -> str:
     if last == "":
         raise BibtexNameError(f"The name '{name}' has no last name.")
     head = last if von == "" else f"{von} {last}"
-    if jr != "":
-        return f"{head}, {jr}, {first}".rstrip()
-    if first != "":
-        return f"{head}, {first}"
-    if split_name(head) == BibtexName(von=von, last=last):
+    if first == "":
+        # A name with commas always has a First part, because it does not end with a comma.
+        # Without commas, a name has no First part only when it starts with the von part
+        # or consists of the Last part alone, so `head` is split in the same way.
         return head
-    return f"{head},"
+    if jr != "":
+        return f"{head}, {jr}, {first}"
+    return f"{head}, {first}"
 
 
 def _normalize_separators(part: str) -> str:

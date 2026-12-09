@@ -108,7 +108,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   the option `v1` of the `subfiles` package, or a subfile flattened on its own.
 - `sanitize_bibtex()` has a setting `check_names`,
   which reports names in `author`, `editor` and the name list fields of biblatex,
-  e.g. `translator`, that have more than two commas outside braces.
+  e.g. `translator`, that have more than two commas outside braces,
+  or that end with a comma outside braces, e.g. `Smith, John,`, on which BibTeX fails.
   A comma that is part of a name must be written in braces, e.g. `{Barnes, Noble and Co.}`.
   The check is also performed when `sort` is enabled.
 - `sanitize_bibtex()` has a setting `normalize_names`,

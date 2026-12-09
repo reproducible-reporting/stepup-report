@@ -64,9 +64,7 @@ SPLIT_NAME_CASES = [
     ("van der Waals, Johannes Diderik", "Johannes Diderik", "van der", "Waals", ""),
     ("De la Fontaine, Jean", "Jean", "De la", "Fontaine", ""),
     ("de La Fontaine, Jean", "Jean", "de", "La Fontaine", ""),
-    ("Smith,", "", "", "Smith", ""),
     (", John", "John", "", "", ""),
-    (",", "", "", "", ""),
     ("", "", "", "", ""),
     # von Last, Jr, First
     ("Ford, Jr., Henry", "Henry", "", "Ford", "Jr."),
@@ -96,6 +94,12 @@ SPLIT_NAME_CASES = [
     # Hyphens and ties
     ("John Smith-Jones", "John", "", "Smith-Jones", ""),
     ("John Paul Smith-Jones-Brown", "John Paul", "", "Smith-Jones-Brown", ""),
+    # A separator joins words with a hyphen when its first character is a hyphen.
+    ("John Smith- Jones", "John", "", "Smith- Jones", ""),
+    ("John Smith-\n  Jones", "John", "", "Smith-\n  Jones", ""),
+    ("John Smith-~Jones", "John", "", "Smith-~Jones", ""),
+    ("John Smith -Jones", "John Smith", "", "Jones", ""),
+    ("John Smith~-Jones", "John Smith", "", "Jones", ""),
     ("Smith-Jones, John", "John", "", "Smith-Jones", ""),
     ("Jean-Paul Sartre", "Jean-Paul", "", "Sartre", ""),
     ("jean-paul Sartre", "", "jean-paul", "Sartre", ""),
@@ -118,10 +122,40 @@ def test_split_name(name: str, first: str, von: str, last: str, jr: str):
     assert split_name(name) == BibtexName(first, von, last, jr)
 
 
-@pytest.mark.parametrize("name", ["Smith, John, Jr, Extra", "a,b,c,d", ",,,"])
+@pytest.mark.parametrize("name", ["Smith, John, Jr, Extra", "a,b,c,d", ",,,d"])
 def test_split_name_too_many_commas(name: str):
     with pytest.raises(BibtexNameError, match="Too many commas"):
         split_name(name)
+
+
+# BibTeX 0.99e reports these names as having a comma at the end,
+# drops the comma, and exits with status 2.
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Smith,",
+        "Smith, John,",
+        "Smith, Jr,",
+        "Van der Waals,",
+        "World Health Organization,",
+        "Smith, John, -",
+        "Smith, John,  ",
+        "Smith,,",
+        "Adams, Alice, B,",
+        ",",
+        ",,,",
+    ],
+)
+def test_split_name_trailing_comma(name: str):
+    with pytest.raises(BibtexNameError, match="ends with a comma"):
+        split_name(name)
+    with pytest.raises(BibtexNameError, match="ends with a comma"):
+        normalize_name(name)
+
+
+@pytest.mark.parametrize("name", ["{Smith,}", "Smith, John, {}", "Smith, , John"])
+def test_split_name_no_trailing_comma(name: str):
+    split_name(name)
 
 
 @pytest.mark.parametrize(
@@ -139,11 +173,6 @@ def test_split_name_too_many_commas(name: str):
         ("Henry Ford Jr.", "Jr., Henry Ford"),
         ("Ford, Jr., Henry", "Ford, Jr., Henry"),
         ("Jones, , John", "Jones, John"),
-        ("Ford , Jr. ,", "Ford, Jr.,"),
-        # A trailing comma is needed when the name would otherwise get a First part.
-        ("Smith,", "Smith"),
-        ("World Health Organization,", "World Health Organization,"),
-        ("Van der Waals,", "Van der Waals,"),
         ("{Barnes, Noble and Co.}", "{Barnes, Noble and Co.}"),
         ("{World Health Organization}", "{World Health Organization}"),
         ("J. D. {van der Waals}", "{van der Waals}, J. D."),
@@ -152,6 +181,9 @@ def test_split_name_too_many_commas(name: str):
         ("  Johannes\nDiderik  van~der\tWaals ", "van~der Waals, Johannes Diderik"),
         ("Jean-Paul Sartre", "Sartre, Jean-Paul"),
         ("John Paul Smith-Jones-Brown", "Smith-Jones-Brown, John Paul"),
+        ("John Smith- Jones", "Smith-Jones, John"),
+        ("John Smith -Jones", "Jones, John Smith"),
+        ("Smith- Jones", "Smith-Jones"),
         ("Ludwig van-Beethoven", "van Beethoven, Ludwig"),
         ("Smith, ~John", "Smith, John"),
         ("Smith, J. -P.", "Smith, J.-P."),
@@ -180,7 +212,7 @@ def test_normalize_name_roundtrip(name: str):
         assert re.split(r"[\s~-]+", old) == re.split(r"[\s~-]+", new)
 
 
-@pytest.mark.parametrize("name", ["Smith, John, Jr, Extra", ", John", ","])
+@pytest.mark.parametrize("name", ["Smith, John, Jr, Extra", ", John", ",", "Ford , Jr. ,"])
 def test_normalize_name_invalid(name: str):
     with pytest.raises(BibtexNameError):
         normalize_name(name)

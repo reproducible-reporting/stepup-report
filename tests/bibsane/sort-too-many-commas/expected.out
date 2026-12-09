@@ -3,5 +3,5 @@
 🔨 Check for potential mistakes in BibTeX keys
 🔨 Check names
     🤕 Field author of smith: Too many commas in the name 'Smith, John, Jr, Extra'. Put a comma that is part of the name in braces.
-    🤕 Field editor of proc: Too many commas in the name 'Adams, Alice, B,'. Put a comma that is part of the name in braces.
+    🤕 Field editor of proc: Too many commas in the name 'Adams, Alice, B, C'. Put a comma that is part of the name in braces.
 💥 Broken bibliography. Not writing: current.bib
