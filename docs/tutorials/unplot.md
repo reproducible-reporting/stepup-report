@@ -57,7 +57,13 @@ Unplot converts plots back into data points.
     - The paths over the curves should be given a `data` attribute
       whose value is a label to identify the data series in the output.
 
-7. In the menu, select "File" ➔ "Save As..." to save the file in SVG format.
+7. Keep the axes and the curves in one layer or group.
+   Unplot does not support axes and curves under different transforms,
+   i.e. different `transform` attributes on the paths or on the layers and groups that contain them,
+   and reports the first path whose transforms differ.
+   A transform shared by all axes and curves is fine.
+
+8. In the menu, select "File" ➔ "Save As..." to save the file in SVG format.
 
 ## Example
 

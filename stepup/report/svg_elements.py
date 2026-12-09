@@ -13,11 +13,12 @@ from stepup.core.exceptions import ReportedError
 __all__ = ("iter_svg_elements",)
 
 
-def iter_svg_elements(path_svg: str) -> Iterator[tuple[str, Element]]:
+def iter_svg_elements(path_svg: str) -> Iterator[tuple[str, Element, tuple[Element, ...]]]:
     """Iterate over the elements of an SVG file in document order.
 
-    Each element is cleared after the caller has processed it,
-    so its attributes are available but its children are not.
+    While an element is processed, its attributes and those of its ancestors are available,
+    but its children and text are not.
+    Elements are cleared after their end tag, so they must not be used later.
 
     Parameters
     ----------
@@ -30,6 +31,8 @@ def iter_svg_elements(path_svg: str) -> Iterator[tuple[str, Element]]:
         The tag of the element, without the namespace.
     elem
         The element, with its attributes.
+    ancestors
+        The elements that enclose `elem`, from the root element down to its parent.
 
     Raises
     ------
@@ -39,9 +42,14 @@ def iter_svg_elements(path_svg: str) -> Iterator[tuple[str, Element]]:
     """
     try:
         with open(path_svg, "rb") as fh:
-            for _, elem in iterparse(fh, events=("start",)):
-                yield elem.tag.rpartition("}")[2], elem
-                elem.clear()
+            stack: list[Element] = []
+            for event, elem in iterparse(fh, events=("start", "end")):
+                if event == "start":
+                    yield elem.tag.rpartition("}")[2], elem, tuple(stack)
+                    stack.append(elem)
+                else:
+                    stack.pop()
+                    elem.clear()
     except OSError as exc:
         raise ReportedError(
             f"Cannot read the SVG file {str(path_svg)!r}: {exc.strerror or exc}"

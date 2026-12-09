@@ -186,7 +186,7 @@ def iter_svg_image_hrefs(path_svg: str) -> Iterator[str]:
     ReportedError
         When the file cannot be read or parsed.
     """
-    for tag, elem in iter_svg_elements(path_svg):
+    for tag, elem, _ in iter_svg_elements(path_svg):
         if tag == "image":
             for key in "href", "{http://www.w3.org/1999/xlink}href":
                 href = elem.attrib.get(key)

@@ -511,6 +511,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   e.g. merging two entries with the same DOI silently removed a cited key.
 - `nup_pdf()` draws a rotated page as it is displayed, e.g. a page with `/Rotate 90` sideways.
   In 4.2, such a page was drawn upright, scaled to the wrong size and partly cut off.
+- `unplot()` reports an axis or a curve that it cannot interpret, naming its path,
+  e.g. a path without `d` or with invalid path data, parallel axes,
+  two axes or curves with the same label, a logarithmic axis with a limit that is not positive,
+  or axes and curves under different `transform` attributes, as in different Inkscape layers.
+  In 4.2, these failed with a traceback, e.g. a `KeyError` or a `LinAlgError`, gave NaN values,
+  silently kept only the last curve or axis with the same label, or silently gave wrong data.
 
 [Unreleased]: https://github.com/reproducible-reporting/stepup-report
 [4.3.0]: https://github.com/reproducible-reporting/stepup-report/releases/tag/v4.3.0
