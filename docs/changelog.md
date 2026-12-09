@@ -708,6 +708,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   they decode percent-encoding, ignore the query and fragment of local links,
   and ignore links with a scheme such as `tel:` or `data:`, protocol-relative links and
   site-root links such as `/assets/x`.
+  An image in an SVG file with an absolute path, such as `/home/me/img.png`, is read as a path.
   The file that a link in a PDF file launches or opens is read as a path, not as a URL,
   so an absolute path is checked and `%` or `#` in a file name is kept.
   In 4.2, a link to `my file.pdf` was looked up as `my%20file.pdf`.

@@ -99,6 +99,34 @@ def test_search_svg_deps_url_syntax(path_tmp: Path):
     assert search_svg_deps(path_tmp / "a.svg") == [path_tmp / "my fig.png", path_tmp / "fig.png"]
 
 
+def test_search_svg_deps_absolute_path(path_tmp: Path):
+    """A reference that starts with a slash is an absolute path, also when percent-encoded."""
+    path_img = (path_tmp / "my fig.png").absolute()
+    write_svg_with_images(
+        path_tmp / "a.svg", path_img, path_img.replace(" ", "%20"), "//host/x.png", "c.png"
+    )
+    assert search_svg_deps(path_tmp / "a.svg") == [path_img, path_tmp / "c.png"]
+
+
+def test_main_absolute_path_filter(monkeypatch, path_tmp: Path):
+    """An image with an absolute path is an input when it is inside `${STEPUP_ROOT}`."""
+    inputs = []
+    monkeypatch.setattr(
+        "stepup.report.convert_inkscape.amend", lambda *, inp, env: inputs.extend(inp)
+    )
+    monkeypatch.setattr("stepup.report.convert_inkscape.run_subprocess", lambda command: None)
+    path_root = (path_tmp / "root").absolute()
+    path_root.mkdir()
+    monkeypatch.chdir(path_root)
+    monkeypatch.setenv("STEPUP_ROOT", str(path_root))
+    monkeypatch.delenv("STEPUP_PATH_FILTER", raising=False)
+    write_svg_with_images(
+        Path("fig.svg"), path_root / "inside.png", (path_tmp / "outside.png").absolute()
+    )
+    main(["fig.svg"])
+    assert inputs == [Path("inside.png")]
+
+
 def test_search_svg_deps_missing_svg(path_tmp: Path):
     """A missing SVG file is listed but not scanned, so that StepUp can wait for it."""
     write_svg_with_images(path_tmp / "a.svg", "b.svg", "c.png")

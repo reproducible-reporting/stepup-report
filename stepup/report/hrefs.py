@@ -11,13 +11,18 @@ __all__ = ("href_to_local_path",)
 _WINDOWS_DRIVE = re.compile(r"[A-Za-z]:[/\\]")
 
 
-def href_to_local_path(href: str) -> str | None:
+def href_to_local_path(href: str, *, site_root_is_file: bool = False) -> str | None:
     """Convert a hyper reference to the local path it points to.
 
     Parameters
     ----------
     href
         A URL or a relative or absolute path, as found in Markdown, HTML, SVG or PDF.
+    site_root_is_file
+        When `True`, a site-root link (`/x`) is an absolute path,
+        as in a document whose base URL is a `file:` URL.
+        When `False`, a site-root link is ignored,
+        because the root of the web site is unknown.
 
     Returns
     -------
@@ -27,12 +32,15 @@ def href_to_local_path(href: str) -> str | None:
         A `file://` URL and a Windows drive path give an absolute path.
         This is `None` when the reference does not point to a local file:
         URLs with another scheme (e.g. `https:`, `mailto:`, `tel:` or `data:`),
-        protocol-relative URLs (`//host/x`), site-root links (`/x`),
+        protocol-relative URLs (`//host/x`),
+        site-root links (`/x`) when `site_root_is_file` is `False`,
         and references to the same document (`#top`).
     """
     href = href.strip()
-    if href.startswith(("//", "/")):
+    if href.startswith("//"):
         return None
+    if href.startswith("/"):
+        return url2pathname(urlsplit(href).path) if site_root_is_file else None
     if _WINDOWS_DRIVE.match(href):
         return unquote(re.split(r"[?#]", href, maxsplit=1)[0])
     parts = urlsplit(href)

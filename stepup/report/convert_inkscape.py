@@ -141,6 +141,7 @@ def search_svg_deps(src: str) -> list[Path]:
     paths
         The local files, without duplicates, in the order of their first occurrence.
         A relative reference is resolved against the directory of the SVG file that contains it.
+        A reference that starts with `/` is an absolute path.
         An SVG file that does not exist is included, but not scanned.
 
     Raises
@@ -156,7 +157,8 @@ def search_svg_deps(src: str) -> list[Path]:
     while idep < len(todo):
         path_svg = todo[idep]
         for href in iter_svg_image_hrefs(path_svg):
-            local = href_to_local_path(href)
+            # Inkscape 1.4 resolves a reference against the `file:` URL of the SVG file.
+            local = href_to_local_path(href, site_root_is_file=True)
             if local is not None:
                 # Without normalization, a cycle would produce ever longer spellings of a path.
                 path = (path_svg.parent / local).normpath()

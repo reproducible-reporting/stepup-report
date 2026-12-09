@@ -38,3 +38,17 @@ from stepup.report.hrefs import href_to_local_path
 )
 def test_href_to_local_path(href: str, expected: str | None):
     assert href_to_local_path(href) == expected
+
+
+@pytest.mark.parametrize(
+    ("href", "expected"),
+    [
+        ("/tmp/my%20fig.png?v=1#frag", "/tmp/my fig.png"),
+        ("/tmp/my fig.png", "/tmp/my fig.png"),
+        ("//fonts.example.com/x", None),
+        ("fig.png", "fig.png"),
+        ("https://example.com/x", None),
+    ],
+)
+def test_href_to_local_path_site_root_is_file(href: str, expected: str | None):
+    assert href_to_local_path(href, site_root_is_file=True) == expected
