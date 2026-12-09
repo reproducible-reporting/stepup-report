@@ -237,6 +237,33 @@ def test_main_missing_local_links(
     assert "Some hyper references were invalid." in err
 
 
+@pytest.mark.parametrize("in_step", [False, True])
+def test_main_directory_links(
+    path_tmp: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture, in_step: bool
+):
+    # A link with a trailing slash must be an existing directory, also when a file has that name.
+    monkeypatch.chdir(path_tmp)
+    monkeypatch.setenv("STEPUP_ROOT", str(path_tmp))
+    amended = []
+    if in_step:
+        monkeypatch.setattr("stepup.report.check_hrefs.get_job_i", lambda: 0)
+        monkeypatch.setattr(
+            "stepup.report.check_hrefs.amend", lambda *, inp: amended.extend(sorted(inp))
+        )
+    Path("sub").mkdir()
+    Path("missing").write_text("Not a directory.\n", encoding="utf-8")
+    Path("doc.md").write_text(
+        "See [a](sub/), [b](sub), [c](missing/) and [d](missing).\n", encoding="utf-8"
+    )
+    with pytest.raises(SystemExit) as exc_info:
+        main(["doc.md"])
+    assert exc_info.value.code == 1
+    err = capsys.readouterr().err
+    assert "FAILED LINK: missing/\n" in err
+    assert err.count("FAILED LINK") == 1
+    assert amended == (["missing"] if in_step else [])
+
+
 @pytest.mark.parametrize("ext", [".md", ".html"])
 def test_main_not_utf8(path_tmp: Path, capsys: pytest.CaptureFixture, ext: str):
     path_src = path_tmp / f"doc{ext}"

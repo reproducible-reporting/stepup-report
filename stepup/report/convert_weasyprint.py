@@ -182,12 +182,21 @@ def file_urls_to_paths(urls: Iterable[str]) -> list[Path]:
         The absolute paths of the `file:` URLs of the local host,
         without duplicates, in the order of their first occurrence.
         Other URLs, e.g. `data:` or `https:`, are ignored.
+        So are URLs of directories, i.e. with a trailing slash or of an existing directory,
+        because a directory cannot be an input of a step.
+        WeasyPrint reports its own error when it fails to load them.
     """
     paths = {}
     for url in urls:
         parts = urlsplit(url)
-        if parts.scheme == "file" and parts.netloc in ("", "localhost"):
-            paths[Path(url2pathname(parts.path))] = None
+        if (
+            parts.scheme == "file"
+            and parts.netloc in ("", "localhost")
+            and not parts.path.endswith("/")
+        ):
+            path = Path(url2pathname(parts.path))
+            if not path.is_dir():
+                paths[path] = None
     return list(paths)
 
 

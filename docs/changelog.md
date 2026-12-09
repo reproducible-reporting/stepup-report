@@ -618,7 +618,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - `sr-check-hrefs` ignores anchors without `href`, e.g. `<a id="top"></a>`.
   In 4.2, it failed with a `KeyError`.
 - `sr-check-hrefs` accepts a local link to an existing directory.
-  In 4.2, it tried to make the directory an input of its step, which StepUp Core rejects.
+  A link with a trailing slash, e.g. `docs/`, must be an existing directory.
+  In 4.2, it tried to make the directory an input of its step, which StepUp Core rejects,
+  and it treated a link with a trailing slash as a link to a file without the slash,
+  so a missing directory made the step wait for that file.
 - `sr-check-hrefs` reports an invalid regular expression or replacement in `subs`
   of its configuration file without a traceback, e.g. `(` or `\9` without a ninth group.
   In 4.2, it failed with a `re.error` or an `IndexError`.

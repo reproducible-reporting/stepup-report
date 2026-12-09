@@ -79,6 +79,29 @@ def test_main_amend_after_failure(monkeypatch, capsys, path_tmp: Path):
     assert amended == [["missing.png"]]
 
 
+@requires_weasyprint
+def test_main_directory_references(monkeypatch, path_tmp: Path):
+    """References to directories are not inputs, whether or not the directory exists."""
+    monkeypatch.chdir(path_tmp)
+    monkeypatch.setenv("STEPUP_ROOT", str(path_tmp))
+    monkeypatch.delenv("STEPUP_REPORT_WEASYPRINT_ARGS", raising=False)
+    amended = []
+
+    def fake_amend(*, inp=None, env=()):
+        if inp is not None:
+            amended.append(sorted(inp))
+
+    monkeypatch.setattr("stepup.report.convert_weasyprint.amend", fake_amend)
+    Path("sub").mkdir()
+    Path("doc.html").write_text(
+        '<html><head><link rel="stylesheet" href="sub/"></head>'
+        '<body><img src="sub"><img src="missing/"><img src="fig.png"></body></html>',
+        encoding="utf-8",
+    )
+    main(["doc.html"])
+    assert amended == [["fig.png"]]
+
+
 def test_main_env_deps(monkeypatch, path_tmp: Path):
     """The step depends on the variables of WeasyPrint."""
     amended_env = record_amended_env(monkeypatch, "stepup.report.convert_weasyprint")
@@ -106,6 +129,8 @@ def test_file_urls_to_paths(path_tmp: Path):
         url_dir.replace("file:", "FILE:", 1) + "/upper.png",
         f"{url_dir}/sprite.svg#icon",
         f"{url_dir}/style.css?v=1",
+        f"{url_dir}/missing/",
+        url_dir,
     ]
     assert file_urls_to_paths(urls) == [
         path_dir / "style.css",

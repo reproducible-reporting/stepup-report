@@ -17,6 +17,8 @@ In a step, the local files become inputs, as far as `${STEPUP_PATH_FILTER}` reta
 so a file that another step builds makes the step wait for it.
 The other local paths, including directories, must exist.
 Outside a step, every local path must exist, and each missing one is reported.
+A local path with a trailing slash, e.g. `docs/`, must be an existing directory,
+also when a file with that name exists.
 """
 
 import argparse
@@ -255,7 +257,10 @@ def check_hrefs(hrefs: list[HRef], root: Path, accept: set[str]):
         seen.add(key)
         local = href.url if href.is_path else href_to_local_path(href.translated)
         if local is not None:
-            local_paths.setdefault((root / Path(local)).normpath(), href.url)
+            path = Path(local)
+            # The trailing slash of a link to a directory does not survive `normpath()`.
+            key = (path.endswith("/"), (root / path).normpath())
+            local_paths.setdefault(key, href.url)
         elif ("://" in href.translated or href.translated.startswith("//")) and (
             href.translated not in accept
         ):
@@ -263,11 +268,15 @@ def check_hrefs(hrefs: list[HRef], root: Path, accept: set[str]):
             some_failed = True
     if get_job_i() >= 0:
         # A directory cannot be an input, so a link to one is only checked for its existence.
-        amend(inp=filter_dependencies(path for path in local_paths if not path.is_dir()))
+        amend(
+            inp=filter_dependencies(
+                path for is_dir, path in local_paths if not (is_dir or path.is_dir())
+            )
+        )
     # The amended files exist when amend() returns,
     # but the paths that are not amended must be checked here.
-    for path, url in local_paths.items():
-        if not path.exists():
+    for (is_dir, path), url in local_paths.items():
+        if not (path.is_dir() if is_dir else path.exists()):
             print(f"FAILED LINK: {url}", file=sys.stderr)
             some_failed = True
     if some_failed:
