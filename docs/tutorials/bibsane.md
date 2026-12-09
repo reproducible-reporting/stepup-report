@@ -47,6 +47,20 @@ A field that appears twice in one entry is also reported as an error,
 even when both values are the same or the names differ only in case, e.g. `doi` and `DOI`,
 because such a repetition is usually a mistake, and only you can tell which value is right.
 
+`sr-sanitize-bibtex` treats the BibTeX file as a table of entries,
+so it drops everything else from the cleaned-up file:
+text and `%` comment lines outside entries, `%` comment lines between fields,
+and `@comment` blocks, such as the metadata that JabRef writes.
+A concatenation with `#` of values in braces or quotes is written as one value in braces.
+What it cannot represent is reported as an error:
+`@string` and `@preamble` entries, macros other than the months,
+and an `@` in a `%` comment line or an `@comment` block,
+which BibTeX reads as the start of an entry, while biber ignores it.
+Field values follow the rules of BibTeX:
+every brace counts, also when it is escaped as `\{` or `\}`,
+and a double quote outside braces ends a quoted value, also when it is escaped as `\"`.
+Write such a double quote in braces instead, e.g. `title = "A {\"o}"`.
+
 The `sanitize_bibtex()` function also accepts a `path_config` argument
 to specify a YAML configuration file for `sr-sanitize-bibtex`,
 i.e. the script that actually implements the cleanup.

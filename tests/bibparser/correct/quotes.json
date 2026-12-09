@@ -1,0 +1,8 @@
+[
+  {
+    "title": "A {\"}quoted{\"} word and a {\\\"o}",
+    "note": "Braces {inside {nested}} a quoted value",
+    "__ETYPE__": "misc",
+    "__KEY__": "key1"
+  }
+]

@@ -1,0 +1,13 @@
+[
+  {
+    "title": "First",
+    "year": "2020",
+    "__ETYPE__": "article",
+    "__KEY__": "key1"
+  },
+  {
+    "title": "Second",
+    "__ETYPE__": "misc",
+    "__KEY__": "key2"
+  }
+]

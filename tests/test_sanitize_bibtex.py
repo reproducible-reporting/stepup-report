@@ -32,6 +32,7 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "duplicate-doi-merge-cited",
         "duplicate-doi-merge-fail",
         "duplicate-doi-merge-pass",
+        "jabref",
         "math",
         "minimal",
         "month-macro",

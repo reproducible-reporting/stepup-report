@@ -101,6 +101,14 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   It fails on what a flattened file cannot reproduce,
   e.g. a subfile without `\begin{document}` on a line of its own,
   the option `v1` of the `subfiles` package, or a subfile flattened on its own.
+- `sanitize_bibtex()` reads files written by JabRef and similar tools:
+  it accepts `@comment` blocks in any case, e.g. `@Comment{jabref-meta: databaseType:bibtex;}`,
+  and comment lines starting with `%` between the fields of an entry, which biber also accepts.
+  Both are dropped from the cleaned file, like the comments outside entries.
+  A concatenation of literal values with `#`, e.g. `title = "First" # { and second}`,
+  is written as one braced value.
+  A concatenation with a macro, e.g. `month = jan # "~1"`, is rejected,
+  because the macro cannot be expanded.
 
 ### Changed
 
@@ -224,6 +232,21 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, the last value silently replaced the first,
   while BibTeX uses the first and ignores the others.
 
+- **Breaking:** `sanitize_bibtex()` reads field values with the rules of BibTeX:
+  it counts every brace, also the escaped `\{` and `\}`,
+  and a double quote outside braces ends a quoted value, also the escaped `\"`.
+  A value with unbalanced braces, e.g. `title = {a \{ b}`, is rejected,
+  and so is `title = "a \" b"`, which can be written as `title = "a {\"} b"`.
+  It also rejects a `%` followed by an `@` on the same line, e.g. a commented-out entry,
+  and an `@comment` block that contains an `@`,
+  because BibTeX reads an entry from that `@`, while biber ignores it.
+  The `@string` and `@preamble` entries remain unsupported,
+  but are now reported with a message that says so.
+  A syntax error is reported with its line, column and context.
+  In 4.2, escaped braces and double quotes were read as text,
+  so the cleaned file was misread by BibTeX,
+  and a line starting with `%` was ignored, also when it contained an `@`.
+
 - **Breaking:** `sanitize_bibtex()` rejects unknown keys in its configuration file,
   as `check_hrefs()` does.
   It also rejects two entry types, or two fields of one entry type, in `citation_policies`
@@ -296,6 +319,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 
 ### Fixed
 
+- `sanitize_bibtex()` accepts text between entries, which BibTeX ignores,
+  a final comment line without a newline, entries without fields, e.g. `@misc{key}`,
+  and a double quote inside braces in a quoted value, e.g. `title = "A {"}word{"}"`.
+  In 4.2, these gave a parse error.
 - `sanitize_bibtex()` normalizes the DOIs before it looks for duplicates,
   so DOIs that differ only in case or prefix are detected as duplicates when `normalize_doi` is set.
   The normalization also removes whitespace, the prefix `https://www.doi.org/`

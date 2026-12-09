@@ -1,58 +1,55 @@
 // SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-// Lark grammar for BibTeX files.
+// Lark grammar for BibTeX files, read as a table of entries.
 //
-// Note that whitespace is not ignored to allow for parsing
-// nested braces without losing whitespace.
-// Known limitations:
-// - No @string entries
-// - No @preamble entries
-// - No @comment entries
-// The grammar is designed to be unambiguous for LALR parsing.
+// Whitespace is not ignored, to keep the whitespace inside values.
+// The grammar follows the lexical rules of BibTeX:
+// text outside entries is ignored, braces are always counted, also after a backslash,
+// and a double quote at brace depth zero ends a quoted value.
+// Comments starting with %, outside entries and between fields, are dropped.
+// The transformer in bibparser.py rejects what cannot be represented,
+// e.g. @string, @preamble and macros other than the month abbreviations.
+//
+// The grammar is designed to be unambiguous for LALR parsing with the contextual lexer.
+// The terminals that can follow one parser state never overlap,
+// e.g. TXT inside values excludes the braces and double quotes.
 
-// A bib file consists of multiple entries
-start: WS? (entry | _comment)*
+// A BibTeX file consists of entries and @comment blocks, with ignored text in between.
+start: (JUNK | COMMENT | entry | comment)*
 
-// Comments on separate lines, starting with %, only outside entries
-_comment: "%" /[^\n]*\n/ WS?
+// Text outside entries, up to the next @ or %.
+JUNK: /[^@%]+/
+// A comment line, outside entries or between fields.
+COMMENT: /%[^\n]*/
+_ws: (WS | COMMENT)+
 
-// An entry starts with @, followed by entry type, key, and fields
-entry: AT WS? entry_type WS? ( LBRACE WS? key WS? COMMA WS? field_list WS? (COMMA WS?)? RBRACE | LPAREN WS? key WS? COMMA WS? field_list WS? (COMMA WS?)? RPAREN ) WS?
+// A @comment block with a braced body, in which the braces are balanced.
+comment: AT WS? COMMENT_TYPE WS? comment_body
+comment_body: LBRACE (nested | TXT | QUOTE)* RBRACE
+COMMENT_TYPE.2: /comment(?![A-Za-z0-9_\-])/i
+
+// An entry starts with @, followed by entry type, key, and an optional list of fields.
+entry: AT WS? entry_type WS? ( LBRACE _body RBRACE | LPAREN _body RPAREN )
+// Comments are only allowed after a comma and after a value,
+// where the terminals that can follow them do not overlap.
+_body: WS? key WS? (COMMA _ws? (field COMMA _ws?)* field?)?
 // Entry type is a name
 entry_type: NAME
 // Keys cannot contain percentages, commas, spaces, braces, or parentheses.
 key: /[^%,\s{}()]+/
 
-// List of fields with optional trailing comma
-field_list: field_list WS? COMMA WS? field | field
+// A field value may be a concatenation of parts with #.
+// The value includes the whitespace after it, to keep the grammar LALR.
 field: NAME WS? EQUAL WS? value
-value: braced_text | quoted_text | INT | NAME
+value: _part _ws? (HASH WS? _part _ws?)*
+_part: braced_value | quoted_value | INT | NAME
 
-// Braced values with nesting
-braced_text: LBRACE ( braced_text | nobrace_char )* RBRACE
-?nobrace_char: TXT
-    | LPAREN
-    | RPAREN
-    | COMMA
-    | EQUAL
-    | AT
-    | QUOTE
-    | ESCAPED_CHAR
-    | WS
-
-// Quoted values
-quoted_text: QUOTE noquote_char* QUOTE
-?noquote_char: TXT
-    | LBRACE
-    | RBRACE
-    | LPAREN
-    | RPAREN
-    | COMMA
-    | EQUAL
-    | AT
-    | ESCAPED_CHAR
-    | WS
+// Braced values, in which the braces must be balanced.
+braced_value: LBRACE (nested | TXT | QUOTE)* RBRACE
+// Quoted values, which end at a double quote outside braces.
+quoted_value: QUOTE (nested | TXT)* QUOTE
+nested: LBRACE (nested | TXT | QUOTE)* RBRACE
 
 // Simple terminals
 LBRACE: "{"
@@ -63,11 +60,11 @@ COMMA: ","
 EQUAL: "="
 AT: "@"
 QUOTE: "\""
-ESCAPED_CHAR: /\\./
+HASH: "#"
 
-// Longer sequences, not overlapping with the simple terminals and with each other
+// Text inside values, and whitespace outside values.
+TXT: /[^{}"]+/
 WS: /[ \t\r\n]+/
-TXT: /[^ \t\r\n{}(),=@"\\]+/
 
 // For field names, entry types and unquoted values
 NAME: /[A-Za-z_][A-Za-z0-9_\-]*/

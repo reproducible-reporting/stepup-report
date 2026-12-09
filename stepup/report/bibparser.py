@@ -1,26 +1,38 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Minimalistic bibtex parser.
+"""Minimalistic BibTeX parser, which reads a BibTeX file as a table of entries.
 
-Known limitations (by design) to keep things simple:
+What does not belong to an entry is dropped:
 
-- No support for @preamble entries.
-- No support for string concatenation with #.
-- No support for string definitions with @string.
-- No support for macros in field values, except for the month abbreviations `jan` to `dec`,
+- Text outside entries, including comment lines starting with `%`.
+- Comment lines starting with `%` between the fields of an entry,
+  which biber accepts, but BibTeX does not.
+- `@comment` blocks, e.g. the metadata that JabRef writes.
+
+Values are read with the lexical rules of BibTeX:
+braces are always counted, also when escaped as `\\{` or `\\}`,
+and a double quote outside braces ends a quoted value, also when escaped as `\\"`.
+A concatenation of literal values with `#` is joined into one value.
+
+What cannot be represented is rejected with a `BibtexParseError`:
+
+- `@string` and `@preamble` entries.
+- Macros in field values, except for the month abbreviations `jan` to `dec`,
   which BibTeX styles define.
-  Other macros, e.g. `journal = jcp`, are rejected.
-- No support for comments with @comment.
-- A field that appears twice in one entry is rejected,
+  Other macros, e.g. `journal = jcp`, and concatenations with any macro are rejected.
+- A field that appears twice in one entry,
   also when the names differ only in case.
-- No special handling of LaTeX commands or special characters.
-- Overwrites fields __KEY__ and __ETYPE__ if present in the BibTeX entry.
+- A `%` followed by `@` on the same line, or a `@comment` block that contains an `@`,
+  because BibTeX reads an entry at the `@`, while biber ignores it.
+
+There is no special handling of LaTeX commands or special characters.
+The fields `__KEY__` and `__ETYPE__` are overwritten if present in the BibTeX entry.
 """
 
 from importlib import resources
 
 from lark import Lark, Token, Transformer
-from lark.exceptions import LarkError
+from lark.exceptions import LarkError, UnexpectedInput, UnexpectedToken
 
 from stepup.core.exceptions import ReportedError
 
@@ -35,17 +47,34 @@ MONTH_MACROS = frozenset(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 )
 
+UNSUPPORTED_ENTRY_TYPES = {
+    "string": "Replace every use of the macro by its value in braces, e.g. journal = {...}.",
+    "preamble": "Move its contents to the preamble of the LaTeX document.",
+}
+
 
 class BibTransformer(Transformer):
     def start(self, items):
         return [x for x in items if isinstance(x, dict)]
 
+    def comment(self, items):
+        body = items[-1]
+        if "@" in body:
+            raise BibtexParseError(
+                f"The @comment block on line {items[0].line} contains an @. "
+                "BibTeX ignores only the text up to that @ and reads an entry from there, "
+                "while biber ignores the whole block. "
+                "Remove the @ or the block."
+            )
+
+    def comment_body(self, items):
+        return "".join(items)
+
     def entry(self, items):
-        items = [item for item in items if not isinstance(item, Token)]
-        etype, key, fields = items
+        etype, key, *fields = (item for item in items if not isinstance(item, Token))
         entry = {}
         lines = {}
-        for name_token, value in fields:
+        for name_token, parts in fields:
             name = name_token.lower()
             if name in entry:
                 raise BibtexParseError(
@@ -53,68 +82,92 @@ class BibTransformer(Transformer):
                     f"on lines {lines[name]} and {name_token.line}. "
                     "Remove one of them, because it is not clear which value is right."
                 )
-            entry[name] = _expand_macro(key, name, value)
+            entry[name] = _join_parts(key, name, parts)
             lines[name] = name_token.line
-        entry["__ETYPE__"] = str(etype)
-        entry["__KEY__"] = str(key)
+        entry["__ETYPE__"] = etype
+        entry["__KEY__"] = key
         return entry
 
     def entry_type(self, items):
-        return str(items[0]).lower()
+        etype = items[0].lower()
+        hint = UNSUPPORTED_ENTRY_TYPES.get(etype)
+        if hint is not None:
+            raise BibtexParseError(
+                f"The @{items[0]} on line {items[0].line} is not supported. {hint}"
+            )
+        return etype
 
     def key(self, items):
         return str(items[0])
-
-    def field_list(self, items):
-        # The grammar is left-recursive: items holds the preceding fields as a list and one field.
-        fields = []
-        for item in items:
-            if isinstance(item, list):
-                fields.extend(item)
-            elif isinstance(item, tuple):
-                fields.append(item)
-        return fields
 
     def field(self, items):
         # The name is kept as a token, to report its line number.
         return items[0], items[-1]
 
     def value(self, items):
-        result = items[0]
-        if isinstance(result, Token):
-            # A macro is kept as a token, to be checked once the entry key is known.
-            return result if result.type == "NAME" else str(result)
-        if result[0] == "{" and result[-1] == "}":
-            return result[1:-1]
-        if result[0] == '"' and result[-1] == '"':
-            return result[1:-1]
-        return result
+        # A macro is kept as a token, to be checked once the entry key is known.
+        parts = []
+        for item in items:
+            if not isinstance(item, Token):
+                parts.append(item)
+            elif item.type == "INT":
+                parts.append(str(item))
+            elif item.type == "NAME":
+                parts.append(item)
+        return parts
 
-    def braced_text(self, items):
-        return "".join(str(x) for x in items)
+    def braced_value(self, items):
+        return "".join(items[1:-1])
 
-    def quoted_text(self, items):
-        return "".join(str(x) for x in items)
+    def quoted_value(self, items):
+        return "".join(items[1:-1])
+
+    def nested(self, items):
+        return "".join(items)
 
 
-def _expand_macro(key: str, name: str, value: str | Token) -> str:
-    """Return the value of a field, replacing a month macro by its name in lowercase.
+def _join_parts(key: str, name: str, parts: list[str | Token]) -> str:
+    """Return the value of a field, joining the parts of a concatenation with `#`.
+
+    A month macro is replaced by its name in lowercase.
 
     Raises
     ------
     BibtexParseError
-        When the value is a macro other than a month abbreviation.
+        When a part is a macro other than a month abbreviation,
+        or when a concatenation contains a macro.
     """
-    if not isinstance(value, Token):
-        return value
-    month = value.lower()
+    macros = [part for part in parts if isinstance(part, Token)]
+    if len(macros) == 0:
+        return "".join(parts)
+    macro = macros[0]
+    if len(parts) > 1:
+        raise BibtexParseError(
+            f"Entry {key} on line {macro.line} has a field {name} "
+            f"that concatenates the BibTeX macro {macro} with other parts. "
+            "Macros cannot be expanded, so write the value of the field in braces, "
+            f"e.g. {name} = {{...}}."
+        )
+    month = macro.lower()
     if name == "month" and month in MONTH_MACROS:
         return month
     raise BibtexParseError(
-        f"Entry {key} on line {value.line} has a field {name} = {value} with a BibTeX macro, "
+        f"Entry {key} on line {macro.line} has a field {name} = {macro} with a BibTeX macro, "
         "which is only supported for the months jan to dec. "
         f"Write the value of the field in braces, e.g. {name} = {{...}}."
     )
+
+
+def _check_comment(token: Token) -> Token:
+    """Reject a comment line that contains an `@`."""
+    if "@" in token:
+        raise BibtexParseError(
+            f"Line {token.line} contains a % followed by an @. "
+            "BibTeX has no comments and reads an entry from the @, "
+            "while biber ignores the rest of the line. "
+            "Remove the line or the @."
+        )
+    return token
 
 
 PARSER = Lark(
@@ -122,17 +175,64 @@ PARSER = Lark(
     start="start",
     parser="lalr",
     lexer="contextual",
-    # strict=True,
-    # debug=True,
+    lexer_callbacks={"COMMENT": _check_comment},
     transformer=BibTransformer(),
 )
 
 
 def parse_bib(text: str) -> list[dict]:
+    """Parse BibTeX entries.
+
+    Parameters
+    ----------
+    text
+        The contents of a BibTeX file.
+
+    Returns
+    -------
+    entries
+        One dictionary per entry, with the lowercase field names as keys,
+        and the entry type and key under `__ETYPE__` and `__KEY__`.
+
+    Raises
+    ------
+    BibtexParseError
+        When the text is not valid BibTeX,
+        or when it contains something that cannot be represented, see the module docstring.
+    """
     try:
         return PARSER.parse(text)
+    except UnexpectedToken as e:
+        if e.token.type != "$END":
+            raise BibtexParseError(_describe_unexpected(e, text)) from e
+        # The @ of the unfinished entry or @comment is still on the value stack.
+        starts = [
+            token.line
+            for token in e.state.value_stack
+            if isinstance(token, Token) and token.type == "AT"
+        ]
+        where = f" on line {starts[-1]}" if len(starts) > 0 else ""
+        raise BibtexParseError(
+            f"The BibTeX input ends inside the entry that starts{where}. "
+            "Check that the braces are balanced, also the escaped ones like \\{, "
+            "which BibTeX counts too, and that the entry is closed."
+        ) from e
+    except UnexpectedInput as e:
+        raise BibtexParseError(_describe_unexpected(e, text)) from e
     except LarkError as e:
         raise BibtexParseError(str(e)) from e
+
+
+def _describe_unexpected(e: UnexpectedInput, text: str) -> str:
+    """Describe a syntax error with its location and context."""
+    return (
+        f"Unexpected input in BibTeX on line {e.line}, column {e.column}:\n\n"
+        f"{e.get_context(text).rstrip()}\n\n"
+        "Common causes are a missing comma between fields, "
+        "unbalanced braces (BibTeX also counts escaped braces like \\{), "
+        'and a \\" in a quoted value, which BibTeX reads as the end of the value. '
+        'Write an escaped double quote in braces, e.g. {\\"o}.'
+    )
 
 
 def format_bib(entries: list[dict], indent: str = " ") -> str:
