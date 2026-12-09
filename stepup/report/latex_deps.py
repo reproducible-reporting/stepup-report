@@ -94,8 +94,10 @@ def iter_latex_references(tex_no_comments):
         yield ".", fn_inc, ".txt"
     for fn_inc in re.findall(RE_INCLUDEGRAPHICS, tex_no_comments):
         yield ".", fn_inc, ".pdf"
-    for fn_inc in re.findall(RE_BIBLIOGRAPHY, tex_no_comments):
-        yield ".", fn_inc, ".bib"
+    for fn_incs in re.findall(RE_BIBLIOGRAPHY, tex_no_comments):
+        for fn_inc in fn_incs.split(","):
+            if fn_inc.strip():
+                yield ".", fn_inc, ".bib"
     for new_root, fn_inc in re.findall(RE_IMPORT, tex_no_comments):
         yield new_root, fn_inc, ".tex"
     for fn_inc in re.findall(RE_INCLUDPDF, tex_no_comments):

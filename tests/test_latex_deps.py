@@ -65,6 +65,23 @@ def test_scan_latex_deps(monkeypatch, path_tmp):
     assert vol == ["volatile.txt"]
 
 
+@pytest.mark.parametrize(
+    "source",
+    [
+        r"\bibliography{a,b}",
+        r"\bibliography{ a , b }",
+        "\\bibliography{a,\n  b,}",
+    ],
+)
+def test_scan_latex_deps_bibliography_list(monkeypatch, path_tmp, source):
+    """Several BibTeX databases in one `\\bibliography` are separate dependencies."""
+    monkeypatch.chdir(path_tmp)
+    with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(source + "\n")
+    _, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert bib == ["a.bib", "b.bib"]
+
+
 def test_scan_latex_deps_amend_suffix_any_case(monkeypatch, path_tmp):
     """A LaTeX source with the extension `.tex` in any case is amended as an input."""
     monkeypatch.chdir(path_tmp)
