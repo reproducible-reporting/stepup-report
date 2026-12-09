@@ -258,6 +258,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - `compile_latex()` detects the files included with `\include` and the files they refer to.
   In 4.2, they were not inputs of the step, although the documentation said so,
   and LaTeX silently left out a chapter that was not built yet.
+- `flatten_latex()` substitutes the files included with `\include`,
+  between two `\clearpage` commands as LaTeX does, and makes them inputs of the step.
+  It fails on `\includeonly` and on a nested `\include`, which a flattened file cannot reproduce.
+  In 4.2, `\include` was copied unchanged, so the flattened file was silently incomplete.
 - `compile_latex()` accepts several BibTeX files in `\bibliography`, e.g. `\bibliography{a,b}`.
   In 4.2, the step waited for a nonexistent input `a,b.bib`.
 - `diff_latex()` reads `STEPUP_REPORT_LATEXDIFF_ARGS` when `latexdiff_args` is not given.

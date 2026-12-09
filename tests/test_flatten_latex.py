@@ -102,6 +102,74 @@ def test_latex_flat_escaped_percent(path_tmp):
     assert error == rf"Could not parse '50\%of\input{{table}}' on line 1 of '{path_tmp}/main.tex'."
 
 
+INCLUDE_MAIN_TEX = r"""\begin{document}
+\include{ch1}
+\include {sub/ch2.tex}
+\end{document}
+"""
+
+INCLUDE_EXPECTED = r"""\begin{document}
+\clearpage
+Chapter one.
+\clearpage
+\clearpage
+Chapter two.
+\includegraphics{../smile}
+This is a table.
+\clearpage
+\end{document}
+"""
+
+
+def test_latex_flat_include(path_tmp: Path):
+    r"""An `\include` is replaced by the file between two `\clearpage` commands."""
+    (path_tmp / "sub").makedirs_p()
+    (path_tmp / "flat").makedirs_p()
+    (path_tmp / "main.tex").write_text(INCLUDE_MAIN_TEX, encoding="utf-8")
+    (path_tmp / "ch1.tex").write_text("Chapter one.\n", encoding="utf-8")
+    # Paths in a file included with `\include` are relative to the main file, not to `sub`.
+    (path_tmp / "sub/ch2.tex").write_text(
+        "Chapter two.\n\\includegraphics{smile}\n\\input{table}\n", encoding="utf-8"
+    )
+    (path_tmp / "table.tex").write_text(TABLE_TEX, encoding="utf-8")
+    with open(path_tmp / "flat/main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp / "flat")
+    assert error is None
+    assert inp_paths == [path_tmp / "ch1.tex", path_tmp / "sub/ch2.tex", path_tmp / "table.tex"]
+    assert (path_tmp / "flat/main.tex").read_text(encoding="utf-8") == INCLUDE_EXPECTED
+
+
+@pytest.mark.parametrize("nested", [r"\include{ch2}", r"\input{part}"])
+def test_latex_flat_include_nested(path_tmp: Path, nested: str):
+    r"""An `\include` in a file included with `\include` is an error, as in LaTeX."""
+    (path_tmp / "main.tex").write_text("\\include{ch1}\n", encoding="utf-8")
+    (path_tmp / "ch1.tex").write_text(f"Chapter one.\n{nested}\n", encoding="utf-8")
+    (path_tmp / "part.tex").write_text("\\include{ch2}\n", encoding="utf-8")
+    (path_tmp / "ch2.tex").write_text("Chapter two.\n", encoding="utf-8")
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    path_nested = path_tmp / ("ch1.tex" if nested.startswith(r"\include") else "part.tex")
+    line = 2 if nested.startswith(r"\include") else 1
+    assert error == (
+        rf"Could not flatten '\include{{ch2}}' on line {line} of '{path_nested}', "
+        r"because \include cannot be nested."
+    )
+
+
+def test_latex_flat_includeonly(path_tmp: Path):
+    r"""An `\includeonly` is an error, because the flattened file contains every chapter."""
+    (path_tmp / "main.tex").write_text(
+        "\\includeonly{ch1}\n\\begin{document}\n\\include{ch1}\n", encoding="utf-8"
+    )
+    (path_tmp / "ch1.tex").write_text("Chapter one.\n", encoding="utf-8")
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error == (
+        rf"Could not flatten '\includeonly{{ch1}}' on line 1 of '{path_tmp}/main.tex', "
+        r"because a flattened file contains every file included with \include."
+    )
+
+
 ABSOLUTE_PATHS = ["/data/smile.pdf"]
 if sys.platform == "win32":
     ABSOLUTE_PATHS.append("D:/data/smile.pdf")
@@ -119,6 +187,8 @@ def test_rewrite_line_absolute(path):
         (r"\input{missing}", "Could not locate the input file '{root}/missing.tex' on line 2"),
         (r"\input{table} extra", r"Could not parse '\input{{table}}extra' on line 2"),
         (r"\import{sub}", r"Could not parse '\import{{sub}}' on line 2"),
+        (r"\include{missing}", "Could not locate the input file '{root}/missing.tex' on line 2"),
+        (r"\include{table} extra", r"Could not parse '\include{{table}}extra' on line 2"),
     ],
 )
 def test_latex_flat_error(path_tmp: Path, line: str, message: str):

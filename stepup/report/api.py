@@ -1176,7 +1176,13 @@ def flatten_latex(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    r"""Flatten a LaTeX source by substituting the files included with `\input` and `\import`.
+    r"""Flatten a LaTeX source by substituting its `\input`, `\import` and `\include` commands.
+
+    An `\include{file}` is replaced by the flattened file between two `\clearpage` commands,
+    which gives the same document as LaTeX when all files are included.
+    The step fails on `\includeonly`, which a flattened file cannot reproduce,
+    and on an `\include` in a file included with `\include`, which LaTeX rejects too.
+    The hooks `include/before`, `include/end` and `include/after` of LaTeX are not executed.
 
     Parameters
     ----------
@@ -1189,7 +1195,7 @@ def flatten_latex(
         A file must have the extension `.tex`.
     inp
         Additional inputs of the LaTeX source, e.g. a table that another step generates.
-        The files included with `\input` and `\import` are detected automatically
+        The files included with `\input`, `\import` and `\include` are detected automatically
         when the step runs, see [Detected Inputs][stepup.report.api--detected-inputs].
     path_info
         A JSON file to which the dependencies of the step are written

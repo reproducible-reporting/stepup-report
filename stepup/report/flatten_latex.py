@@ -1,10 +1,16 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-r"""Flatten a LaTeX source by substituting the files included with `\input` and `\import`.
+r"""Flatten a LaTeX source by substituting its `\input`, `\import` and `\include` commands.
 
 The included files are flattened recursively.
 The command `\import{dir}{file}` is like `\input`,
 except that paths in the included file are relative to `dir`.
+The command `\include{file}` is replaced by the flattened file between two `\clearpage` commands,
+which gives the same document as LaTeX when all files are included.
+Because a flattened file has no separate `.aux` file for each included file,
+`\includeonly` cannot be flattened and is an error,
+and the hooks `include/before`, `include/end` and `include/after` are not executed.
+As in LaTeX, an `\include` in a file included with `\include` is an error.
 The following commands are rewritten to be consistent with the location of the flattened output:
 
 - `\includegraphics`
@@ -12,7 +18,7 @@ The following commands are rewritten to be consistent with the location of the f
 - `\verbatiminput`
 
 This script is intentionally somewhat limited.
-It expects that `\input` and `\import` commands are the only ones present on their line,
+It expects that `\input`, `\import` and `\include` commands are the only ones present on their line,
 to avoid ambiguities.
 If this is not the case, the script will fail.
 The script also assumes the `\includegraphics`, `\thebibliography` and `\verbatiminput`
@@ -74,7 +80,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="sr-flatten-latex",
         description="Flatten a LaTeX source "
-        r"by substituting the files included with \input and \import.",
+        r"by substituting the files included with \input, \import and \include.",
     )
     parser.add_argument("tex", type=Path, help="The main LaTeX source file.")
     parser.add_argument(
@@ -91,7 +97,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         metavar="PATH",
         type=Path,
         help="Write a step info file with the dependencies of the step, "
-        r"including the files included with \input and \import, useful for archiving. "
+        r"including the files included with \input, \import and \include, "
+        "useful for archiving. "
         "Only possible in a step of StepUp.",
     )
     args = parser.parse_args(argv)
@@ -106,9 +113,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 
 def flatten_latex(
-    path_tex: str, fh_out: TextIO, out_root: str, tex_root: str | None = None
+    path_tex: str,
+    fh_out: TextIO,
+    out_root: str,
+    tex_root: str | None = None,
+    *,
+    in_include: bool = False,
 ) -> tuple[str | None, list[str]]:
-    """Write a flattened LaTeX file.
+    r"""Write a flattened LaTeX file.
 
     Parameters
     ----------
@@ -121,6 +133,9 @@ def flatten_latex(
         The directory of the output file, needed to fix relative paths.
     tex_root
         The directory with respect to which paths in the LaTeX source must be interpreted.
+    in_include
+        When `True`, `path_tex` is read by an `\include`, directly or through `\input`,
+        so another `\include` in it is an error.
 
     Returns
     -------
@@ -143,6 +158,7 @@ def flatten_latex(
             sub_path_tex = None
             new_root = tex_root
             location = f"on line {iline + 1} of {str(path_tex)!r}"
+            is_include = False
             if r"\input{" in stripped:
                 if stripped.startswith(r"\input{") and stripped.endswith("}"):
                     sub_path_tex = tex_root / stripped[7:-1]
@@ -150,6 +166,24 @@ def flatten_latex(
                         sub_path_tex = sub_path_tex.with_suffix(".tex")
                 else:
                     error = f"Could not parse '{stripped}' {location}."
+            elif r"\include{" in stripped:
+                if not (stripped.startswith(r"\include{") and stripped.endswith("}")):
+                    error = f"Could not parse '{stripped}' {location}."
+                elif in_include:
+                    error = (
+                        f"Could not flatten '{stripped}' {location}, "
+                        r"because \include cannot be nested."
+                    )
+                else:
+                    # Unlike \input, \include appends `.tex` even when the name contains a dot.
+                    name = stripped[9:-1]
+                    sub_path_tex = tex_root / (name if name.endswith(".tex") else f"{name}.tex")
+                    is_include = True
+            elif r"\includeonly{" in stripped:
+                error = (
+                    f"Could not flatten '{stripped}' {location}, "
+                    r"because a flattened file contains every file included with \include."
+                )
             elif r"\import{" in stripped:
                 if stripped.startswith(r"\import{") and "}{" in stripped and stripped.endswith("}"):
                     new_root, sub_path_tex = stripped[8:-1].split("}{")
@@ -168,10 +202,16 @@ def flatten_latex(
             if error is not None:
                 break
             if sub_path_tex is not None:
-                error, sub_inp_paths = flatten_latex(sub_path_tex, fh_out, out_root, new_root)
+                if is_include:
+                    fh_out.write("\\clearpage\n")
+                error, sub_inp_paths = flatten_latex(
+                    sub_path_tex, fh_out, out_root, new_root, in_include=in_include or is_include
+                )
                 inp_paths.extend(sub_inp_paths)
                 if error is not None:
                     break
+                if is_include:
+                    fh_out.write("\\clearpage\n")
             else:
                 fh_out.write(rewrite_line(line, tex_root, out_root))
     return error, inp_paths
