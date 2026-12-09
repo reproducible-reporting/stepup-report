@@ -1188,7 +1188,7 @@ def _bibtex_balanced(text: str) -> bool:
     return depth == 0
 
 
-@attrs.define(frozen=True)
+@attrs.frozen
 class _Token:
     """A piece of a LaTeX string, as produced by `_tokenize()`."""
 

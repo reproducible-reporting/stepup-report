@@ -81,7 +81,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return args
 
 
-@attrs.define
+@attrs.frozen
 class Axis:
     """Extracted data of an x- or y-axis."""
 

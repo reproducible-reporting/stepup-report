@@ -53,7 +53,7 @@ class BibtexNameError(ReportedError, ValueError):
     """A name cannot be split into its parts."""
 
 
-@attrs.define(frozen=True)
+@attrs.frozen
 class BibtexName:
     """The parts of a name as recognized by BibTeX.
 

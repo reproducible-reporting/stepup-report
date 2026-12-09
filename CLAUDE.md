@@ -51,7 +51,7 @@ Alternatively prefix commands with `uv run`.
 - **En and em dashes** never appear in prose (comments, docstrings, Markdown),
   in neither glyph (–, —) nor ASCII (--) form.
   Use "which"/"because"/"that", or split the sentence.
-- **Data classes use `attrs`** (`@attrs.define`, `frozen=True` for value objects),
+- **Data classes use `attrs`** (`@attrs.define`, or `@attrs.frozen` for value objects),
   not `dataclasses`, `NamedTuple`, or a hand-written `__init__`.
 - **Do not add `# noqa`**
   unless the violation is a genuine false positive that cannot be resolved by restructuring.

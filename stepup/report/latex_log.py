@@ -11,7 +11,7 @@ from stepup.core.path import Path
 __all__ = ("DEFAULT_MESSAGE", "ErrorInfo", "parse_latex_log")
 
 
-@attrs.define
+@attrs.frozen
 class ErrorInfo:
     """An error extracted from the log file of LaTeX or BibTeX."""
 
