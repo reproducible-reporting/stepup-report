@@ -1,0 +1,24 @@
+\documentclass{article}
+
+% Make PDFLaTeX builds reproducible
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\pdftrailerid{}
+
+% Write a bib file and add it to every bibliography, as the achemso class does.
+\newwrite\controlbib
+\immediate\openout\controlbib=\jobname-control.bib
+\immediate\write\controlbib{@Misc{control, title = {Written by LaTeX}}}
+\immediate\closeout\controlbib
+\makeatletter
+\let\control@bibliography\bibliography
+\renewcommand*{\bibliography}[1]{\control@bibliography{\jobname-control,#1}}
+\makeatother
+
+\begin{document}
+    Some sentence. \cite{knuth:1984}
+    \nocite{control}
+
+    \bibliography{references}
+    \bibliographystyle{unsrt}
+\end{document}

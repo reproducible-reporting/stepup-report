@@ -536,6 +536,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   e.g. `mystyle.bst` of `\bibliographystyle{mystyle}`,
   and declares the `.blg` file of BibTeX and the `.synctex.gz` file of `-synctex=1`
   as volatile outputs.
+  A file that BibTeX reads after LaTeX wrote it is a volatile output instead,
+  e.g. the bib file with the settings of the `achemso` class.
 
 - `compile_latex()` and `flatten_latex()` support all commands of the `import` package:
   `\subimport`, `\inputfrom`, `\subinputfrom`, `\includefrom` and `\subincludefrom`,

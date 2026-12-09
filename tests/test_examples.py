@@ -95,6 +95,7 @@ def has_texlive_2026():
         "compile_pdflatex_args",
         "compile_pdflatex_bbl",
         "compile_pdflatex_bibtex",
+        "compile_pdflatex_bibtex_generated",
         "compile_pdflatex_bibtex_include",
         "compile_pdflatex_bst",
         pytest.param(

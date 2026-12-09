@@ -123,7 +123,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         cp = run_subprocess(shlex.join([bibtex, stem]), workdir=workdir, check=False)
         # Also after a failure, so that a fix of a local style file reruns the step.
         if path_blg.is_file():
-            _amend_bibtex_inputs(path_blg, workdir)
+            _amend_bibtex_inputs(path_blg, path_fls, workdir)
         if cp.returncode != 0:
             _report_failure(cp, args.bibtex, path_blg, parse_bibtex_log)
 
@@ -215,22 +215,27 @@ def _check_latex_outputs(program: str, paths: list[Path]):
             )
 
 
-def _amend_bibtex_inputs(path_blg: Path, workdir: Path):
+def _amend_bibtex_inputs(path_blg: Path, path_fls: Path, workdir: Path):
     """Amend the local style and database files that BibTeX read as inputs.
 
     The fls file of LaTeX does not list the files that BibTeX reads.
     A file named in the log file that is not found in `workdir` comes from elsewhere,
     e.g. a style file in the TeX tree,
     and the files that `${STEPUP_PATH_FILTER}` does not retain are ignored.
+    A file that the LaTeX run before BibTeX wrote is not an input,
+    e.g. the bib file with the settings of the `achemso` class.
 
     Parameters
     ----------
     path_blg
         The log file written by BibTeX.
+    path_fls
+        The fls file written by the LaTeX run before BibTeX.
     workdir
         The directory in which BibTeX ran.
     """
-    known = set(get_amended_info().inp)
+    _, latex_out = _read_fls(path_fls, workdir)
+    known = set(get_amended_info().inp) | latex_out
     paths = {(workdir / name).normpath() for name in read_bibtex_log_files(path_blg)}
     paths = {path for path in paths if path not in known and path.is_file()}
     amend(inp=sorted(filter_dependencies(paths)))
