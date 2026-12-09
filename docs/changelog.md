@@ -363,6 +363,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and read the last line of a LaTeX source that does not end with a newline.
   In 4.2, such lines could lose their `\input` or `\includegraphics`,
   e.g. `flatten_latex()` failed on a final `\input{sub}` without a newline.
+- `flatten_latex()` rewrites the files of `\bibliography` when the output is in another directory,
+  also when it lists several files.
+  In 4.2, it rewrote `\thebibliography` instead, so `\bibliography` kept pointing
+  relative to the old location.
 - The help of `sr-convert-inkscape` names `STEPUP_REPORT_INKSCAPE_PNG_ARGS`
   for PNG output, instead of the variable for PDF output.
 - `sr-convert-inkscape`, `sr-convert-weasyprint` and `sr-unplot` close the files they parse,

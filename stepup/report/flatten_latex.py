@@ -27,14 +27,14 @@ and a file with the class `subfiles` cannot be flattened on its own.
 The following commands are rewritten to be consistent with the location of the flattened output:
 
 - `\includegraphics`
-- `\thebibliography`
+- `\bibliography`, for each of the comma-separated files
 - `\verbatiminput`
 
 This script is intentionally somewhat limited.
 It expects that each command that includes a file is the only one present on its line,
 to avoid ambiguities.
 If this is not the case, the script will fail.
-The script also assumes the `\includegraphics`, `\thebibliography` and `\verbatiminput`
+The script also assumes the `\includegraphics`, `\bibliography` and `\verbatiminput`
 commands are contained within a single line.
 """
 
@@ -320,7 +320,7 @@ def uses_subfiles_v1(stripped: str) -> bool:
 # which then leave it alone, so that it is not rewritten twice.
 # Braces in a path, e.g. `{fig.v2}.pdf`, are kept.
 RE_REWRITE = re.compile(
-    r"(?P<comopt>\\(?:includegraphics|thebibliography|verbatiminput)"
+    r"(?P<comopt>\\(?P<command>includegraphics|bibliography|verbatiminput)(?![a-zA-Z@])"
     r"(?:\s*\[.*?])?\s*)\{(?P<path>(?:(?!\\subfix)[^{}]|\{[^{}]*})*)}"
     r"|\\subfix\s*\{(?P<subfix>[^{}]*)}"
 )
@@ -333,7 +333,7 @@ def rewrite_line(line: str, tex_root: Path, out_root: str) -> str:
     ----------
     line
         A line of LaTeX source code, possibly containing `\includegraphics`,
-        `\thebibliography`, `\verbatiminput` or `\subfix` commands that need fixing.
+        `\bibliography`, `\verbatiminput` or `\subfix` commands that need fixing.
         The `\subfix` command of the `subfiles` package is replaced by the path it fixes.
     tex_root
         The directory with respect to which paths in the LaTeX source should be interpreted.
@@ -347,14 +347,24 @@ def rewrite_line(line: str, tex_root: Path, out_root: str) -> str:
         A line in which the paths are fixed.
     """
 
+    def fix(path: str) -> Path:
+        return (tex_root / path).relpath(out_root).normpath()
+
     def repl(m):
+        if m.group("command") == "bibliography":
+            # Several files may be listed, each of which is relative to the same location.
+            items = [
+                item if item == "" or Path(item).isabs() else str(fix(item))
+                for item in (item.strip() for item in m.group("path").split(","))
+            ]
+            return f"{m.group('comopt')}{{{','.join(items)}}}"
         is_subfix = m.group("subfix") is not None
         old_path = Path(m.group("subfix") if is_subfix else m.group("path"))
         # An absolute path does not depend on the location of the file that contains it,
         # and on Windows, it may lie on a drive from which no relative path to `out_root` exists.
         if old_path.isabs():
             return m.group(0)
-        new_path = (tex_root / old_path).relpath(out_root).normpath()
+        new_path = fix(old_path)
         if is_subfix:
             return str(new_path)
         # Concatenation with a `Path` would pass the LaTeX command through the `Path` constructor,

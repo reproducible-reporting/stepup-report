@@ -22,7 +22,7 @@ TABLE_TEX = "This is a table.\n"
 
 FOO_TEX = r"""This is a foo.
 \includegraphics[width=5cm]{smile.pdf}
-\thebibliography{references}
+\bibliography{references}
 \input{other.tex}
 """
 
@@ -34,7 +34,7 @@ This is a table.
 \includegraphics{../smile}\cite{knuth:1984}
 This is a foo.
 \includegraphics[width=5cm]{../sub/smile.pdf}
-\thebibliography{../sub/references}
+\bibliography{../sub/references}
 Another line.
 \end{document}
 """
@@ -168,6 +168,21 @@ def test_latex_flat_includeonly(path_tmp: Path):
         rf"Could not flatten '\includeonly{{ch1}}' on line 1 of '{path_tmp}/main.tex', "
         r"because a flattened file contains every file included with \include."
     )
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        (r"\bibliography{refs}", r"\bibliography{../refs}"),
+        (r"\bibliography {a, b}", r"\bibliography {../a,../b}"),
+        (r"\bibliography{a,/abs/b}", r"\bibliography{../a,/abs/b}"),
+        (r"\bibliographystyle{plain}", r"\bibliographystyle{plain}"),
+        (r"\thebibliography{refs}", r"\thebibliography{refs}"),
+    ],
+)
+def test_rewrite_line_bibliography(line: str, expected: str):
+    r"""Each file of `\bibliography` is rewritten, but `\bibliographystyle` is not."""
+    assert rewrite_line(line, Path("."), "flat") == expected
 
 
 ABSOLUTE_PATHS = ["/data/smile.pdf"]
