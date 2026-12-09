@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.nup_pdf."""
 
+import numpy as np
 import pymupdf
 import pytest
 from conftest import raises_reported_error
@@ -81,3 +82,55 @@ def test_main_margin_tight(path_tmp: Path):
     # Each panel is (297 - 80) / 2 - 80 = 28.5 mm wide.
     main([path_tmp / "doc.pdf", path_tmp / "out.pdf", "--margin=80", "--nrow=1"])
     assert (path_tmp / "out.pdf").is_file()
+
+
+def measure_page(pix: pymupdf.Pixmap) -> tuple[float, float, float]:
+    """Measure where a page with a blue background and a red mark is drawn on a white pixmap.
+
+    Returns
+    -------
+    aspect
+        The ratio of width to height of the drawn page.
+    red_x, red_y
+        The center of the red mark, relative to the drawn page, from 0 to 1.
+    """
+    rgb = np.frombuffer(pix.samples, np.uint8).reshape(pix.h, pix.w, pix.n)[..., :3].astype(int)
+    ys, xs = np.nonzero((rgb < 240).any(axis=2))
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    red_ys, red_xs = np.nonzero((rgb[..., 0] > 200) & (rgb[..., 1] < 60) & (rgb[..., 2] < 60))
+    return (
+        (x1 - x0) / (y1 - y0),
+        (red_xs.mean() - x0) / (x1 - x0),
+        (red_ys.mean() - y0) / (y1 - y0),
+    )
+
+
+@pytest.mark.parametrize("crop", [False, True])
+@pytest.mark.parametrize("landscape", [False, True])
+def test_main_rotated_pages(path_tmp: Path, crop: bool, landscape: bool):
+    width, height = (842, 595) if landscape else (595, 842)
+    with pymupdf.open() as doc:
+        for rotation in 0, 90, 180, 270:
+            page = doc.new_page(width=width, height=height)
+            page.draw_rect(page.rect, color=None, fill=(0, 0, 1))
+            page.draw_rect(pymupdf.Rect(20, 20, 220, 120), color=None, fill=(1, 0, 0))
+            if crop:
+                page.set_cropbox(pymupdf.Rect(10, 10, width - 100, height - 50))
+            page.set_rotation(rotation)
+        doc.save(path_tmp / "doc.pdf")
+    main([path_tmp / "doc.pdf", path_tmp / "out.pdf", "--nrow=2", "--ncol=2"])
+    with pymupdf.open(path_tmp / "doc.pdf") as src, pymupdf.open(path_tmp / "out.pdf") as dst:
+        assert len(dst) == 1
+        sheet = dst[0].rect
+        for ipage, src_page in enumerate(src):
+            # Each panel of a 2x2 layout lies within one quadrant of the sheet.
+            irow, icol = divmod(ipage, 2)
+            quadrant = pymupdf.Rect(
+                sheet.width * icol / 2,
+                sheet.height * irow / 2,
+                sheet.width * (icol + 1) / 2,
+                sheet.height * (irow + 1) / 2,
+            )
+            expected = measure_page(src_page.get_pixmap(dpi=40))
+            actual = measure_page(dst[0].get_pixmap(dpi=80, clip=quadrant))
+            assert actual == pytest.approx(expected, abs=0.03), src_page.rotation

@@ -491,6 +491,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   but the cleaned file is still not written.
   In 4.2, the citations were checked first,
   e.g. merging two entries with the same DOI silently removed a cited key.
+- `nup_pdf()` draws a rotated page as it is displayed, e.g. a page with `/Rotate 90` sideways.
+  In 4.2, such a page was drawn upright, scaled to the wrong size and partly cut off.
 
 [Unreleased]: https://github.com/reproducible-reporting/stepup-report
 [4.3.0]: https://github.com/reproducible-reporting/stepup-report/releases/tag/v4.3.0
