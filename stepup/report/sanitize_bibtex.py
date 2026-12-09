@@ -223,9 +223,10 @@ class BibsaneConfig:
     A tie (`~`) is not whitespace and is kept.
     """
 
-    fix_page_double_hyphen: bool = attrs.field(default=False)
-    """When `True`, page ranges are written with a double hyphen, e.g. `123--456`.
+    normalize_pages: bool = attrs.field(default=False)
+    """When `True`, the `pages` field is normalized.
 
+    Page ranges are written with a double hyphen, e.g. `123--456`.
     Every en dash in the `pages` field becomes `--`,
     and the whitespace around the value is removed.
     A value is a range when it consists of two page numbers
@@ -477,9 +478,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("🔨 Normalize whitespace")
         normalize_whitespace(entries)
 
-    if config.fix_page_double_hyphen:
-        print("🔨 Fix double hyphen in page ranges")
-        fix_page_double_hyphen(entries)
+    if config.normalize_pages:
+        print("🔨 Normalize pages")
+        normalize_pages(entries)
 
     if config.abbreviate_journals:
         print("🔨 Abbreviate journal names")
@@ -903,21 +904,21 @@ HYPFUN_REGEX = (
 PAGE_PAIR = re.compile(rf"([A-Za-z]*)([0-9]+)\s*({HYPFUN_REGEX}+)\s*([A-Za-z]*)([0-9]+)")
 
 
-def fix_page_double_hyphen(entries: list[BibtexEntry]):
-    """Write page ranges with a double hyphen.
+def normalize_pages(entries: list[BibtexEntry]):
+    """Normalize the `pages` field of the entries.
 
-    See `BibsaneConfig.fix_page_double_hyphen` for the rules.
+    See `BibsaneConfig.normalize_pages` for the rules.
     """
     for entry in entries:
         pages = entry.fields.get("pages")
         if pages is not None:
-            entry.fields["pages"] = fix_pages(pages)
+            entry.fields["pages"] = normalize_pages_value(pages)
 
 
-def fix_pages(pages: str) -> str:
-    """Return the value of a `pages` field with a double hyphen in a page range.
+def normalize_pages_value(pages: str) -> str:
+    """Return the normalized value of a `pages` field.
 
-    See `BibsaneConfig.fix_page_double_hyphen` for the rules.
+    See `BibsaneConfig.normalize_pages` for the rules.
 
     Parameters
     ----------
@@ -926,8 +927,8 @@ def fix_pages(pages: str) -> str:
 
     Returns
     -------
-    fixed
-        The value with the en dashes, the range separator and the whitespace fixed.
+    normalized
+        The value with the en dashes, the range separator and the whitespace normalized.
     """
     # LaTeX reads `--` as an en dash.
     pages = pages.replace("\u2013", "--").strip()

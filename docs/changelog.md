@@ -145,6 +145,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
     - The key `entry_policies` in the configuration file of `sanitize_bibtex()`
       replaces `citation_policies`,
       because it holds the required and optional fields of each entry type.
+    - The key `normalize_pages` in the configuration file of `sanitize_bibtex()`
+      replaces `fix_page_double_hyphen`,
+      because it normalizes more than the separator of page ranges.
 
 - **Breaking:** The argument `path_info` of `compile_latex()`, `compile_tectonic()`
   and `compile_typst()` replaces `inventory`,
@@ -511,7 +514,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       such as `https://doi.org/10.1002%2Fabc`.
       In 4.2, such DOIs were rejected as invalid,
       and entries with an empty `doi` were reported or merged as duplicates.
-    - With `fix_page_double_hyphen`, it only writes a range with `--`
+    - With `normalize_pages`, it only writes a range with `--`
       when the `pages` field holds two page numbers with the same letter prefix,
       separated by hyphens, dashes or minus signs,
       and the first is not larger than the second, e.g. `S1-S12`, `12-12` or `123—456`.

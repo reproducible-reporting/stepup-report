@@ -20,10 +20,10 @@ from stepup.report.sanitize_bibtex import (
     brace_words,
     case_consistent_keys,
     check_duplicate_keys,
-    fix_pages,
     get_doi,
     merge_entries,
     normalize_doi,
+    normalize_pages_value,
     parse_aux,
     sort_entries,
 )
@@ -282,10 +282,10 @@ def test_normalize_doi_empty(doi: str):
         ("1" * 5000 + "-2", "1" * 5000 + "-2"),
     ],
 )
-def test_fix_pages(pages: str, expected: str):
-    assert fix_pages(pages) == expected
+def test_normalize_pages_value(pages: str, expected: str):
+    assert normalize_pages_value(pages) == expected
     # Idempotent
-    assert fix_pages(expected) == expected
+    assert normalize_pages_value(expected) == expected
 
 
 def test_sort_entries():

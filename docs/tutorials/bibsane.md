@@ -91,7 +91,7 @@ normalize_doi: true
 duplicate_key: merge  # other options: fail or ignore
 duplicate_doi: merge  # other options: fail or ignore
 normalize_whitespace: true
-fix_page_double_hyphen: true
+normalize_pages: true
 # PyISO4 can be used to abbreviate journal names.
 abbreviate_journals: true
 custom_abbreviations:

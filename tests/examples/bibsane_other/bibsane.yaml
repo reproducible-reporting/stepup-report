@@ -1,6 +1,6 @@
 normalize_doi: true
 normalize_whitespace: true
-fix_page_double_hyphen: true
+normalize_pages: true
 abbreviate_journals: true
 custom_abbreviations:
   Proceedings: Proc.
