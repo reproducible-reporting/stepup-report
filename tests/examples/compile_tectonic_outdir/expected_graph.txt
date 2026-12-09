@@ -30,7 +30,6 @@ step:sr-compile-tectonic sub/paper.tex out/ --info=current_step_info.json
                      = SOURCE_DATE_EPOCH [dynamic]
                      = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_TECTONIC [dynamic]
-                     = STEPUP_REPORT_TECTONIC_ARGS [dynamic]
                      = STEPUP_REPORT_TECTONIC_KEEP_DEPS [dynamic]
                      = TECTONIC_UNTRUSTED_MODE [dynamic]
                      = XDG_CONFIG_HOME [dynamic]

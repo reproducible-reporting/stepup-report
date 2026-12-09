@@ -40,7 +40,6 @@ step:sr-compile-typst source/document.typ out.pdf --keep-deps --info=current_ste
                      = SOURCE_DATE_EPOCH [dynamic]
                      = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_TYPST [dynamic]
-                     = STEPUP_REPORT_TYPST_ARGS [dynamic]
                      = TYPST_FEATURES [dynamic]
                      = TYPST_FONT_PATHS [dynamic]
                      = TYPST_IGNORE_EMBEDDED_FONTS [dynamic]

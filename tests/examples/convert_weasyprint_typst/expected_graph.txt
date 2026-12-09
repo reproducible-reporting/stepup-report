@@ -29,7 +29,6 @@ step:sr-compile-typst doc.typ doc.html
                      = SOURCE_DATE_EPOCH [dynamic]
                      = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_TYPST [dynamic]
-                     = STEPUP_REPORT_TYPST_ARGS [dynamic]
                      = STEPUP_REPORT_TYPST_KEEP_DEPS [dynamic]
                      = TYPST_FEATURES [dynamic]
                      = TYPST_FONT_PATHS [dynamic]
@@ -56,7 +55,6 @@ step:sr-convert-weasyprint doc.html doc.pdf
                      = FONTCONFIG_PATH [dynamic]
                      = FONTCONFIG_SYSROOT [dynamic]
                      = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_WEASYPRINT_ARGS [dynamic]
                      = XDG_CONFIG_HOME [dynamic]
                      = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py

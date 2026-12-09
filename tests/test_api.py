@@ -30,6 +30,7 @@ from stepup.report.api import (
     sanitize_bibtex,
     unplot,
 )
+from stepup.report.diff_latex import DEFAULT_LATEXDIFF_ARGS
 
 
 @pytest.mark.parametrize("dest", ["other.pdf", "out"])
@@ -193,10 +194,9 @@ def test_no_extra_args(run_calls: list[RunCall], func, path_src: str, kwarg: str
     func(path_src)
     func(path_src, **{kwarg: ()})
     call_default, call_empty = run_calls
-    # The default lets the command fall back to the variable, while () overrides it.
     assert call_default.command == expected
-    assert call_empty.command == f"{expected} --{kwarg.replace('_', '-')}=''"
-    assert getattr(parse_command(call_default), kwarg) is None
+    assert call_empty.command == expected
+    assert getattr(parse_command(call_default), kwarg) == []
     assert getattr(parse_command(call_empty), kwarg) == []
 
 
@@ -462,9 +462,7 @@ def test_compile_latex_options(run_calls: list[RunCall]):
     assert args.info == "paper.json"
 
 
-def test_diff_latex_default_args(run_calls: list[RunCall], monkeypatch):
-    # The variable is read by the command, not while the plan is made.
-    monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--type='CFONT")
+def test_diff_latex_default_args(run_calls: list[RunCall]):
     diff_latex("old.tex", "new.tex", "diff.tex")
     (call,) = run_calls
     assert call.command == "sr-diff-latex old.tex new.tex diff.tex"
@@ -474,7 +472,7 @@ def test_diff_latex_default_args(run_calls: list[RunCall], monkeypatch):
     args = parse_command(call)
     assert [args.old, args.new] == call.kwargs["inp"]
     assert args.path_out == "diff.tex"
-    assert args.latexdiff_args is None
+    assert args.latexdiff_args == DEFAULT_LATEXDIFF_ARGS
 
 
 def test_diff_latex_options(run_calls: list[RunCall]):
@@ -586,7 +584,7 @@ def test_convert_inkscape_default(run_calls: list[RunCall]):
     args = parse_command(call)
     assert args.svg == "fig.svg"
     assert args.path_out == "fig.pdf"
-    assert args.inkscape_args is None
+    assert args.inkscape_args == []
     assert args.info is None
 
 

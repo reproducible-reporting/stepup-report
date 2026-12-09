@@ -29,7 +29,6 @@ from .arguments import (
     amend_program,
     check_latex_args,
     check_latex_max_runs,
-    getenv_split_args,
     split_args,
 )
 from .bibtex_log import parse_bibtex_log, read_bibtex_log_files
@@ -51,9 +50,6 @@ def main(argv: Sequence[str] | None = None) -> None:
         check_in_step("--info")
     if args.latex is None:
         args.latex = getenv("STEPUP_REPORT_LATEX", "pdflatex")
-    if args.latex_args is None:
-        args.latex_args = getenv_split_args("STEPUP_REPORT_LATEX_ARGS")
-        check_latex_args(args.latex_args, "STEPUP_REPORT_LATEX_ARGS")
 
     workdir, fn_tex = args.tex.splitpath()
     workdir = workdir.normpath()
@@ -469,6 +465,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--latex-args",
         metavar="ARGS",
+        default="",
         help="Additional arguments for every run of LaTeX, split like a shell command, "
         "e.g. --latex-args=-shell-escape. "
         "A value that starts with a dash must be given as --latex-args=ARGS. "
@@ -480,9 +477,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "are not allowed either: -jobname, -output-directory, -output-format, -draftmode, "
         "-no-pdf of XeTeX, and -aux-directory and -job-name of MiKTeX. "
         "Files that LaTeX writes with -shell-escape and reads afterwards "
-        "must be declared in the LaTeX source with %%REPREP vol or %%REPREP out. "
-        "The default is ${STEPUP_REPORT_LATEX_ARGS}, "
-        "or no additional arguments when the variable is not set.",
+        "must be declared in the LaTeX source with %%REPREP vol or %%REPREP out.",
     )
     parser.add_argument(
         "--info",
@@ -498,9 +493,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         check_latex_max_runs(args.max_runs, "--max-runs")
         if not args.make_bbl and args.bibtex is not None:
             raise StepUpError("`--bibtex` does not apply with `--no-make-bbl`.")
-        if args.latex_args is not None:
-            args.latex_args = split_args(args.latex_args, "--latex-args")
-            check_latex_args(args.latex_args, "--latex-args")
+        args.latex_args = split_args(args.latex_args, "--latex-args")
+        check_latex_args(args.latex_args, "--latex-args")
         if args.info is not None:
             check_extension(args.info, ".json", "--info")
     except StepUpError as exc:

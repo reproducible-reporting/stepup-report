@@ -7,6 +7,7 @@ import importlib
 import pytest
 
 from stepup.core.path import Path
+from stepup.report.diff_latex import DEFAULT_LATEXDIFF_ARGS
 
 
 def parse_args(module: str, argv: list[str]):
@@ -120,7 +121,7 @@ def test_compile_tectonic_args():
 def test_compile_latex_args():
     args = parse_args("compile_latex", ["doc.tex", "--latex-args=-shell-escape -halt-on-error"])
     assert args.latex_args == ["-shell-escape", "-halt-on-error"]
-    assert parse_args("compile_latex", ["doc.tex"]).latex_args is None
+    assert parse_args("compile_latex", ["doc.tex"]).latex_args == []
 
 
 def test_compile_latex_args_jobname(capsys: pytest.CaptureFixture):
@@ -133,7 +134,7 @@ def test_convert_weasyprint_args():
     args = parse_args("convert_weasyprint", ["doc.html", "--weasyprint-args=--pdf-variant 'a b'"])
     assert args.path_out == "doc.pdf"
     assert args.weasyprint_args == ["--pdf-variant", "a b"]
-    assert parse_args("convert_weasyprint", ["doc.html"]).weasyprint_args is None
+    assert parse_args("convert_weasyprint", ["doc.html"]).weasyprint_args == []
 
 
 @pytest.mark.parametrize(
@@ -311,7 +312,7 @@ def test_diff_latex_args():
     assert args.latexdiff_args == ["--type=CFONT"]
     args = parse_args("diff_latex", ["old.tex", "new.tex", "diff.tex"])
     assert args.latexdiff is None
-    assert args.latexdiff_args is None
+    assert args.latexdiff_args == DEFAULT_LATEXDIFF_ARGS
 
 
 def test_diff_latex_args_unbalanced_quote(capsys: pytest.CaptureFixture):
@@ -331,7 +332,7 @@ def test_convert_inkscape_args():
 def test_args_omitted(module: str):
     path_src = {"compile_tectonic": "doc.tex", "compile_typst": "doc.typ"}.get(module, "fig.svg")
     name = module.split("_")[1]
-    assert getattr(parse_args(module, [path_src]), f"{name}_args") is None
+    assert getattr(parse_args(module, [path_src]), f"{name}_args") == []
 
 
 @pytest.mark.parametrize("module", ["compile_tectonic", "compile_typst", "convert_inkscape"])

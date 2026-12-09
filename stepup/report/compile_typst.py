@@ -42,7 +42,6 @@ from .arguments import (
     check_format_option,
     check_page_placeholders,
     check_sys_input,
-    getenv_split_args,
     has_page_placeholder,
     split_args,
 )
@@ -78,8 +77,6 @@ def main(argv: Sequence[str] | None = None) -> None:
     for keyval in args.sys_inputs:
         typst_args.append("--input")
         typst_args.append(keyval)
-    if args.typst_args is None:
-        args.typst_args = getenv_split_args("STEPUP_REPORT_TYPST_ARGS")
     typst_args.extend(args.typst_args)
 
     prepare_output(args.path_out)
@@ -195,10 +192,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--typst-args",
         metavar="ARGS",
+        default="",
         help="Additional arguments for Typst, split like a shell command. "
-        "A value that starts with a dash must be given as --typst-args=ARGS. "
-        "The default is ${STEPUP_REPORT_TYPST_ARGS}, "
-        "or no additional arguments when the variable is not set.",
+        "A value that starts with a dash must be given as --typst-args=ARGS.",
     )
     parser.add_argument(
         "--info",
@@ -222,8 +218,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             if sep == "":
                 raise StepUpError(f"`--sys-input` must be KEY=VALUE, got {keyval!r}.")
             check_sys_input(key, value, "--sys-input")
-        if args.typst_args is not None:
-            args.typst_args = split_args(args.typst_args, "--typst-args")
+        args.typst_args = split_args(args.typst_args, "--typst-args")
         if args.info is not None:
             check_extension(args.info, ".json", "--info")
     except StepUpError as exc:

@@ -26,7 +26,7 @@ All other aspects of StepUp Report are considered internal and may change betwee
   and in the sections at the top of the API reference.
 - The `STEPUP_REPORT_*` environment variables
   that the API reference mentions as defaults of arguments,
-  e.g. `STEPUP_REPORT_LATEX` and `STEPUP_REPORT_INKSCAPE_ARGS`.
+  e.g. `STEPUP_REPORT_LATEX` and `STEPUP_REPORT_INKSCAPE`.
 
 ## Files In Your Workflow
 

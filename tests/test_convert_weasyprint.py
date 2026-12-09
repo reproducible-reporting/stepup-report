@@ -21,39 +21,23 @@ requires_weasyprint = pytest.mark.skipif(
 @pytest.mark.parametrize(
     ("option", "extra"),
     [
-        ([], ["--pdf-variant", "pdf/a-3b"]),
+        ([], []),
+        (["--weasyprint-args=--pdf-variant pdf/a-3b"], ["--pdf-variant", "pdf/a-3b"]),
         (["--weasyprint-args="], []),
         (["--weasyprint-args=-u x"], ["-u", "x"]),
     ],
 )
 def test_main_weasyprint_args(monkeypatch, path_tmp: Path, option: list[str], extra: list[str]):
-    """An omitted option falls back to the variable, while an empty one adds nothing."""
+    """The words of `--weasyprint-args` are passed to WeasyPrint."""
     calls = []
     monkeypatch.setattr(
         "stepup.report.convert_weasyprint.run_weasyprint", lambda argv, urls: calls.append(argv)
     )
-    monkeypatch.setenv("STEPUP_REPORT_WEASYPRINT_ARGS", "--pdf-variant pdf/a-3b")
     path_html = path_tmp / "doc.html"
     path_html.write_text("<html><body></body></html>", encoding="utf-8")
     main([path_html, *option])
     (argv,) = calls
     assert argv == [*extra, path_html, path_tmp / "doc.pdf"]
-
-
-def test_main_env_args_unbalanced_quote(monkeypatch, capsys, path_tmp: Path):
-    """An unbalanced quote in the variable is reported before WeasyPrint runs."""
-    calls = []
-    monkeypatch.setattr(
-        "stepup.report.convert_weasyprint.run_weasyprint", lambda argv, urls: calls.append(argv)
-    )
-    monkeypatch.setenv("STEPUP_REPORT_WEASYPRINT_ARGS", "--title=Toon's")
-    path_html = path_tmp / "doc.html"
-    path_html.write_text("", encoding="utf-8")
-    with raises_reported_error(
-        capsys, "sr-convert-weasyprint", "Cannot split STEPUP_REPORT_WEASYPRINT_ARGS"
-    ):
-        main([path_html])
-    assert calls == []
 
 
 def test_main_amend_after_failure(monkeypatch, capsys, path_tmp: Path):
@@ -84,7 +68,6 @@ def test_main_directory_references(monkeypatch, path_tmp: Path):
     """References to directories are not inputs, whether or not the directory exists."""
     monkeypatch.chdir(path_tmp)
     monkeypatch.setenv("STEPUP_ROOT", str(path_tmp))
-    monkeypatch.delenv("STEPUP_REPORT_WEASYPRINT_ARGS", raising=False)
     amended = []
 
     def fake_amend(*, inp=None, env=()):
@@ -106,7 +89,6 @@ def test_main_env_deps(monkeypatch, path_tmp: Path):
     """The step depends on the variables of WeasyPrint."""
     amended_env = record_amended_env(monkeypatch, "stepup.report.convert_weasyprint")
     monkeypatch.setattr("stepup.report.convert_weasyprint.run_weasyprint", lambda argv, urls: None)
-    monkeypatch.delenv("STEPUP_REPORT_WEASYPRINT_ARGS", raising=False)
     path_html = path_tmp / "doc.html"
     path_html.write_text("<html><body></body></html>", encoding="utf-8")
     main([path_html])

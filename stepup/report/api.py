@@ -34,6 +34,30 @@ A local executable is an input of the step.
 Like any other input, it must be declared with `static()` or built by another step.
 Any other program is a name looked up in `PATH` or an absolute path.
 
+## Environment Variables
+
+The `STEPUP_REPORT_*` variables configure the machine, not the document.
+They choose a program, e.g. `STEPUP_REPORT_LATEX`,
+or an option for debugging, e.g. `STEPUP_REPORT_TYPST_KEEP_DEPS`.
+Other choices, such as additional arguments of a program, are made in `plan.py`.
+A project whose arguments differ between machines can read them from a variable of its own,
+with `getenv()` of StepUp Core, which makes `plan.py` depend on that variable:
+
+```python
+from stepup.core.api import getenv
+from stepup.report.api import compile_latex
+
+compile_latex("paper.tex", latex_args=getenv("MY_LATEX_ARGS", ""))
+```
+
+Settings of a program that depend on the machine, e.g. search paths of fonts or packages,
+can also be given with the program's own environment variables,
+e.g. `TEXINPUTS` or `TYPST_FONT_PATHS`.
+A step depends on those that can change its output,
+as listed in [`stepup.report.tool_env`][stepup.report.tool_env].
+An option that a machine always needs, but that no variable provides,
+can be added by a wrapper script whose absolute path is the value of the program's variable.
+
 ## Files Included in LaTeX Sources
 
 [`compile_latex()`][stepup.report.api.compile_latex]
@@ -550,8 +574,6 @@ def compile_latex(
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a sequence of strings, e.g. a list, each item is one argument.
-        When `None`, `sr-compile-latex` uses `${STEPUP_REPORT_LATEX_ARGS}`,
-        split like a shell command, or no additional arguments when the variable is not set.
         LaTeX always runs with `-interaction=errorstopmode` and `-file-line-error`,
         and with the variable `max_print_line` set to its largest value,
         so that a failure can be reported with the source file and the line of the error.
@@ -713,7 +735,8 @@ def compile_latex(
     if latex_args is not None:
         words = split_args(latex_args, "latex_args")
         check_latex_args(words, "latex_args")
-        parts.append(f"--latex-args={shlex.quote(shlex.join(words))}")
+        if len(words) > 0:
+            parts.append(f"--latex-args={shlex.quote(shlex.join(words))}")
     if su_path_info is not None:
         parts.append(f"--info={shq(su_path_info)}")
         paths_out.append(su_path_info)
@@ -784,6 +807,10 @@ def compile_tectonic(
 
     The step depends on the environment variables in
     [`TECTONIC_ENV_VARS`][stepup.report.tool_env.TECTONIC_ENV_VARS].
+    When StepUp runs offline, e.g. with `sb --offline`,
+    Tectonic is given `--only-cached`, so it only uses resource files that are already cached,
+    and the step fails when a file is missing from the cache.
+    The output does not depend on this mode, so the step does not run again when it changes.
 
     Parameters
     ----------
@@ -815,8 +842,6 @@ def compile_tectonic(
         so a word with spaces or backslashes needs quotes inside the string.
         In a sequence of strings, e.g. a list, each item is one argument.
         Tectonic runs in `workdir`, so relative paths in these arguments are relative to `workdir`.
-        When `None`, `sr-compile-tectonic` uses `${STEPUP_REPORT_TECTONIC_ARGS}`,
-        split like a shell command, or no additional arguments when the variable is not set.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -890,7 +915,8 @@ def compile_tectonic(
             parts.append("--no-keep-deps")
     if tectonic_args is not None:
         words = split_args(tectonic_args, "tectonic_args")
-        parts.append(f"--tectonic-args={shlex.quote(shlex.join(words))}")
+        if len(words) > 0:
+            parts.append(f"--tectonic-args={shlex.quote(shlex.join(words))}")
     if su_path_info is not None:
         parts.append(f"--info={shq(su_path_info)}")
         paths_out.append(su_path_info)
@@ -988,8 +1014,6 @@ def compile_typst(
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a sequence of strings, e.g. a list, each item is one argument.
-        When `None`, `sr-compile-typst` uses `${STEPUP_REPORT_TYPST_ARGS}`,
-        split like a shell command, or no additional arguments when the variable is not set.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -1068,7 +1092,8 @@ def compile_typst(
             parts.append("--no-keep-deps")
     if typst_args is not None:
         words = split_args(typst_args, "typst_args")
-        parts.append(f"--typst-args={shlex.quote(shlex.join(words))}")
+        if len(words) > 0:
+            parts.append(f"--typst-args={shlex.quote(shlex.join(words))}")
     if su_path_info is not None:
         parts.append(f"--info={shq(su_path_info)}")
         paths_out.append(su_path_info)
@@ -1129,9 +1154,6 @@ def convert_inkscape(
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a sequence of strings, e.g. a list, each item is one argument.
-        When `None`, `sr-convert-inkscape` uses
-        `${STEPUP_REPORT_INKSCAPE_ARGS}`, split like a shell command,
-        or no additional arguments when the variable is not set.
         Files that Inkscape reads because of these arguments, e.g. with `--actions-file`,
         are not detected, so they must be declared with `inp`.
     path_info
@@ -1187,7 +1209,8 @@ def convert_inkscape(
         parts.append(f"--inkscape={quote_program(inkscape, 'inkscape')}")
     if inkscape_args is not None:
         words = split_args(inkscape_args, "inkscape_args")
-        parts.append(f"--inkscape-args={shlex.quote(shlex.join(words))}")
+        if len(words) > 0:
+            parts.append(f"--inkscape-args={shlex.quote(shlex.join(words))}")
     if su_path_info is not None:
         parts.append(f"--info={shq(su_path_info)}")
         paths_out.append(su_path_info)
@@ -1375,8 +1398,6 @@ def convert_weasyprint(
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a sequence of strings, e.g. a list, each item is one argument.
-        When `None`, `sr-convert-weasyprint` uses `${STEPUP_REPORT_WEASYPRINT_ARGS}`,
-        split like a shell command, or no additional arguments when the variable is not set.
         Files that WeasyPrint reads because of these arguments, e.g. with `--stylesheet`,
         are not detected, so they must be declared with `inp`.
     path_info
@@ -1429,7 +1450,8 @@ def convert_weasyprint(
     paths_out = [path_out]
     if weasyprint_args is not None:
         words = split_args(weasyprint_args, "weasyprint_args")
-        parts.append(f"--weasyprint-args={shlex.quote(shlex.join(words))}")
+        if len(words) > 0:
+            parts.append(f"--weasyprint-args={shlex.quote(shlex.join(words))}")
     if su_path_info is not None:
         parts.append(f"--info={shq(su_path_info)}")
         paths_out.append(su_path_info)
@@ -1481,8 +1503,7 @@ def diff_latex(
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a sequence of strings, e.g. a list, each item is one argument.
-        When `None`, `sr-diff-latex` uses `${STEPUP_REPORT_LATEXDIFF_ARGS}`,
-        split like a shell command, or the following default when the variable is not set:
+        When `None`, `sr-diff-latex` uses the following default:
 
         ```text
         --append-context2cmd=abstract,supplementary,dataavailability,funding,authorcontributions,conflictsofinterest,abbreviations

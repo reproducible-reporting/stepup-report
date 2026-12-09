@@ -12,8 +12,8 @@ from collections.abc import Collection, Iterable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from typing import Any
 
-from stepup.core.api import amend, getenv, subs_env_vars
-from stepup.core.exceptions import ConfigError, PathError, StepUpError
+from stepup.core.api import amend, subs_env_vars
+from stepup.core.exceptions import PathError, StepUpError
 from stepup.core.extapi import check_positive_int
 from stepup.core.path import (
     Path,
@@ -41,7 +41,6 @@ __all__ = (
     "check_page_placeholders",
     "check_sys_input",
     "format_sys_inputs",
-    "getenv_split_args",
     "has_page_placeholder",
     "make_path_out_flat",
     "quote_program",
@@ -114,37 +113,6 @@ def split_args(args: str | Sequence[str], name: str) -> Sequence[str]:
         return shlex.split(args)
     except ValueError as exc:
         raise StepUpError(f"Cannot split `{name}` like a shell command ({exc}): {args!r}") from exc
-
-
-def getenv_split_args(name: str, default: Sequence[str] = ()) -> Sequence[str]:
-    """Get the extra arguments for an executable from an environment variable of a step.
-
-    The variable is added to the `env_deps` of the calling step.
-
-    Parameters
-    ----------
-    name
-        The name of the environment variable, whose value is split like a shell command.
-    default
-        The arguments used when the variable is not set, one item for each argument.
-
-    Returns
-    -------
-    words
-        One item for each argument of the executable.
-
-    Raises
-    ------
-    ConfigError
-        When the value cannot be split like a shell command.
-    """
-    value = getenv(name)
-    if value is None:
-        return default
-    try:
-        return shlex.split(value)
-    except ValueError as exc:
-        raise ConfigError(f"Cannot split {name} like a shell command ({exc}): {value!r}") from exc
 
 
 def check_sys_input(key: Any, value: str, name: str):

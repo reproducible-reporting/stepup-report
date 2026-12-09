@@ -20,7 +20,7 @@ from stepup.core.extapi import (
 )
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
-from .arguments import getenv_split_args, split_args
+from .arguments import split_args
 from .output_files import prepare_output
 from .tool_env import WEASYPRINT_ENV_VARS
 
@@ -37,8 +37,6 @@ def main(argv: Sequence[str] | None = None) -> None:
     check_input_file(args.html, "html")
     if args.info is not None:
         check_in_step("--info")
-    if args.weasyprint_args is None:
-        args.weasyprint_args = getenv_split_args("STEPUP_REPORT_WEASYPRINT_ARGS")
     amend(env=WEASYPRINT_ENV_VARS)
     prepare_output(args.path_out)
     urls = []
@@ -87,10 +85,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--weasyprint-args",
         metavar="ARGS",
+        default="",
         help="Additional arguments for WeasyPrint, split like a shell command. "
-        "A value that starts with a dash must be given as --weasyprint-args=ARGS. "
-        "The default is ${STEPUP_REPORT_WEASYPRINT_ARGS}, "
-        "or no additional arguments when the variable is not set.",
+        "A value that starts with a dash must be given as --weasyprint-args=ARGS.",
     )
     parser.add_argument(
         "--info",
@@ -104,8 +101,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     try:
         check_extension(args.html, ".html", "html")
         args.path_out = make_path_out(args.html, args.dest, ".pdf", reject_existing_dir=True)
-        if args.weasyprint_args is not None:
-            args.weasyprint_args = split_args(args.weasyprint_args, "--weasyprint-args")
+        args.weasyprint_args = split_args(args.weasyprint_args, "--weasyprint-args")
         if args.info is not None:
             check_extension(args.info, ".json", "--info")
     except StepUpError as exc:

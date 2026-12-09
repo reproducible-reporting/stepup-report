@@ -40,7 +40,6 @@ def commands(monkeypatch: pytest.MonkeyPatch, stdout: list[bytes]) -> list[list[
 
     monkeypatch.setattr("stepup.report.diff_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.delenv("STEPUP_REPORT_LATEXDIFF", raising=False)
-    monkeypatch.delenv("STEPUP_REPORT_LATEXDIFF_ARGS", raising=False)
     return commands
 
 
@@ -64,33 +63,26 @@ def test_main_default(commands: list[list[str]], path_tmp: Path):
 
 def test_main_env_vars(commands: list[list[str]], monkeypatch, path_tmp: Path):
     monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF", "my latexdiff")
-    monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--type=CFONT '--exclude-textcmd=a b'")
     write_inputs(path_tmp / "old.bbl", path_tmp / "new.bbl")
-    main([path_tmp / "old.bbl", path_tmp / "new.bbl", path_tmp / "diff.bbl"])
+    main(
+        [
+            path_tmp / "old.bbl",
+            path_tmp / "new.bbl",
+            path_tmp / "diff.bbl",
+            "--latexdiff-args=--type=CFONT '--exclude-textcmd=a b'",
+        ]
+    )
     assert commands[0][:3] == ["my latexdiff", "--type=CFONT", "--exclude-textcmd=a b"]
 
 
 def test_main_options(commands: list[list[str]], monkeypatch, path_tmp: Path):
     monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF", "ignored")
-    monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--ignored")
     write_inputs(path_tmp / "old.tex", path_tmp / "new.tex")
     argv = [path_tmp / "old.tex", path_tmp / "new.tex", path_tmp / "diff.tex", "--latexdiff=ld"]
     main([*argv, "--latexdiff-args=--type=CFONT"])
     main([*argv, "--latexdiff-args="])
     assert commands[0][:2] == ["ld", "--type=CFONT"]
     assert commands[1][:2] == ["ld", path_tmp / "old.tex"]
-
-
-def test_main_env_args_unbalanced_quote(
-    commands: list[list[str]], monkeypatch, capsys, path_tmp: Path
-):
-    monkeypatch.setenv("STEPUP_REPORT_LATEXDIFF_ARGS", "--type='CFONT")
-    write_inputs(path_tmp / "old.tex", path_tmp / "new.tex")
-    with raises_reported_error(
-        capsys, "sr-diff-latex", "Cannot split STEPUP_REPORT_LATEXDIFF_ARGS"
-    ):
-        main([path_tmp / "old.tex", path_tmp / "new.tex", path_tmp / "diff.tex"])
-    assert commands == []
 
 
 def test_main_input_not_utf8(commands: list[list[str]], capsys, path_tmp: Path):

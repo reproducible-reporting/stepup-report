@@ -51,7 +51,6 @@ step:sr-compile-latex sub/paper.tex --info=current_step_info.json
                      = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_BIBTEX [dynamic]
                      = STEPUP_REPORT_LATEX [dynamic]
-                     = STEPUP_REPORT_LATEX_ARGS [dynamic]
                      = T1FONTS [dynamic]
                      = TEXFONTMAPS [dynamic]
                      = TEXINPUTS [dynamic]

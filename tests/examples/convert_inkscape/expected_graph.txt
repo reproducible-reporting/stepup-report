@@ -39,7 +39,6 @@ step:sr-convert-inkscape glasses.svg glasses.png
                      = SOURCE_DATE_EPOCH [dynamic]
                      = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_INKSCAPE [dynamic]
-                     = STEPUP_REPORT_INKSCAPE_ARGS [dynamic]
                      = XDG_CONFIG_HOME [dynamic]
                      = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py
@@ -64,7 +63,6 @@ step:sr-convert-inkscape smile.svg final.pdf --info=current_step_info.json
                      = SOURCE_DATE_EPOCH [dynamic]
                      = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_INKSCAPE [dynamic]
-                     = STEPUP_REPORT_INKSCAPE_ARGS [dynamic]
                      = XDG_CONFIG_HOME [dynamic]
                      = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py

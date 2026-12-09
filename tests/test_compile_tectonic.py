@@ -10,6 +10,7 @@ import sys
 import pytest
 from conftest import raises_reported_error, record_amended_env
 
+from stepup.core.api import track_amend
 from stepup.core.path import Path
 from stepup.report.compile_tectonic import (
     find_missing_inputs,
@@ -106,7 +107,7 @@ def test_main_failure(monkeypatch, capsys, path_tmp: Path):
         return subprocess.CompletedProcess(command, 3, "", "error: something bad happened\n")
 
     monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
-    for name in "TECTONIC", "TECTONIC_ARGS", "TECTONIC_KEEP_DEPS":
+    for name in "TECTONIC", "TECTONIC_KEEP_DEPS":
         monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
     (path_tmp / "doc.tex").write_text("", encoding="utf-8")
     message = r"^tectonic failed with exit status 3\.$"
@@ -122,7 +123,7 @@ def test_main_env_deps(monkeypatch, capsys, path_tmp: Path):
         return subprocess.CompletedProcess(command, 3, "", "")
 
     monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
-    for name in "TECTONIC", "TECTONIC_ARGS", "TECTONIC_KEEP_DEPS":
+    for name in "TECTONIC", "TECTONIC_KEEP_DEPS":
         monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
     (path_tmp / "doc.tex").write_text("", encoding="utf-8")
     with raises_reported_error(capsys, "sr-compile-tectonic", "exit status 3"):
@@ -148,7 +149,7 @@ def test_main_deps_not_utf8(monkeypatch, path_tmp: Path):
 
     monkeypatch.setattr("stepup.report.compile_tectonic.amend", fake_amend)
     monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
-    for name in "TECTONIC", "TECTONIC_ARGS", "TECTONIC_KEEP_DEPS":
+    for name in "TECTONIC", "TECTONIC_KEEP_DEPS":
         monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
     (path_tmp / "doc.tex").write_text("", encoding="utf-8")
     (path_tmp / os.fsdecode(b"caf\xe9.tex")).write_text("", encoding="utf-8")
@@ -164,10 +165,48 @@ def test_main_not_utf8(monkeypatch, capsys, path_tmp: Path):
         return subprocess.CompletedProcess(command, 1, "", stderr)
 
     monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
-    for name in "TECTONIC", "TECTONIC_ARGS", "TECTONIC_KEEP_DEPS":
+    for name in "TECTONIC", "TECTONIC_KEEP_DEPS":
         monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
     (path_tmp / "doc.tex").write_bytes(b"\\input{sub.tex}\n")
     (path_tmp / "sub.tex").write_bytes(b"Caf\xe9\n\\input{gen.tex}\n")
     message = r"'.*/sub\.tex' is not valid UTF-8: the byte 0xe9 on line 1, column 4"
     with raises_reported_error(capsys, "sr-compile-tectonic", message):
         main([path_tmp / "doc.tex"])
+
+
+@pytest.mark.parametrize(
+    ("offline", "option", "extra"),
+    [
+        (None, [], []),
+        ("0", [], []),
+        ("1", [], ["--only-cached"]),
+        ("1", ["--tectonic-args=-Z search-path=x"], ["-Z", "search-path=x", "--only-cached"]),
+        ("1", ["--tectonic-args=-C"], ["-C"]),
+        ("1", ["--tectonic-args=--only-cached"], ["--only-cached"]),
+        ("0", ["--tectonic-args=-C"], ["-C"]),
+    ],
+)
+def test_main_offline(
+    monkeypatch, path_tmp: Path, offline: str | None, option: list[str], extra: list[str]
+):
+    """Offline, Tectonic only uses cached files, and the step does not depend on the mode."""
+    commands = []
+
+    def fake_run_subprocess(command: str, check: bool):
+        commands.append(shlex.split(command))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
+    for name in "TECTONIC", "TECTONIC_KEEP_DEPS":
+        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    if offline is None:
+        monkeypatch.delenv("STEPUP_BUILD_OFFLINE", raising=False)
+    else:
+        monkeypatch.setenv("STEPUP_BUILD_OFFLINE", offline)
+    path_tex = path_tmp / "doc.tex"
+    path_tex.write_text("", encoding="utf-8")
+    with track_amend() as tracker:
+        main([path_tex, *option])
+    (argv,) = commands
+    assert argv[4 : argv.index("--makefile-rules")] == extra
+    assert "STEPUP_BUILD_OFFLINE" not in tracker.env

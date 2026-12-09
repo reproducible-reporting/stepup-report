@@ -69,15 +69,15 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - `compile_latex()` has an argument `latex_args`
   and `convert_weasyprint()` has an argument `weasyprint_args`,
   for extra arguments of LaTeX and WeasyPrint.
-  They fall back to the new variables `STEPUP_REPORT_LATEX_ARGS`
-  and `STEPUP_REPORT_WEASYPRINT_ARGS`.
   The arguments of `compile_latex()` are passed to every run of LaTeX.
   Options that conflict with those set by `sr-compile-latex` are rejected,
   e.g. `-interaction`, `-jobname` or `-output-directory`.
 - The arguments for extra arguments of a program, e.g. `typst_args`, also accept a string,
   which is split like a shell command, e.g. `typst_args="--pages 2 --no-pdf-tags"`.
-  An unbalanced quote, also in a variable, is reported with the name
-  of the argument, option or variable it comes from.
+  An unbalanced quote is reported with the name of the argument or option it comes from.
+- `compile_tectonic()` passes `--only-cached` to Tectonic when StepUp runs offline,
+  e.g. with `sb --offline`, so Tectonic does not try to download resource files.
+  The option is not added twice when `tectonic_args` already contains it.
 - Every API function that detects inputs when its step runs has an optional argument `inp`,
   as `compile_typst()` already had.
   It declares inputs built by other steps in advance, which improves scheduling,
@@ -148,10 +148,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
     - `raster_pdf()` is renamed to `rasterize_pdf()`, so that its name starts with a verb,
       and its command `srr-raster-pdf` to `sr-rasterize-pdf`.
     - The environment variables start with `STEPUP_REPORT_` instead of `REPREP_`,
-      e.g. `STEPUP_REPORT_LATEX` and `STEPUP_REPORT_TYPST_ARGS`.
-      The single variable `STEPUP_REPORT_INKSCAPE_ARGS` replaces
-      `REPREP_INKSCAPE_PDF_ARGS` and `REPREP_INKSCAPE_PNG_ARGS`,
-      and applies to every output format of `convert_inkscape()`.
+      e.g. `STEPUP_REPORT_LATEX` and `STEPUP_REPORT_TYPST`.
     - The `%REPREP inp`, `out`, `vol` and `ignore` markers in LaTeX sources keep their names.
     - The key `entry_policies` in the configuration file of `sanitize_bibtex()`
       replaces `citation_policies`,
@@ -230,12 +227,6 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
     - `sr-compile-latex` runs BibTeX by default, as `compile_latex()` does,
       and the option `--no-make-bbl` replaces `--run-bibtex`.
     - The option `--cites` of `sr-sanitize-bibtex` replaces `--aux`.
-
-- **Breaking:** The arguments `tectonic_args`, `typst_args` and `inkscape_args`
-  of `compile_tectonic()`, `compile_typst()` and `convert_inkscape()` default to `None`,
-  which falls back to the variable, as an omitted option of the command does.
-  An empty list or tuple, or an empty option value, e.g. `--typst-args=`, ignores the variable,
-  so a plan can turn off the variable for one step.
 
 - **Breaking:** `check_hrefs()` and `sr-check-hrefs` use the defaults
   of the new class [`CheckHrefsConfig`][stepup.report.check_hrefs.CheckHrefsConfig]
@@ -376,8 +367,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - **Breaking:** `sr-compile-tectonic` runs Tectonic in the working directory of the step,
   instead of in the directory of the LaTeX source.
   Tectonic still looks for included files in the directory of the main file.
-  Relative paths in `tectonic_args` of `compile_tectonic()`
-  and in `STEPUP_REPORT_TECTONIC_ARGS`, e.g. `--bundle bundle.tar`,
+  Relative paths in `tectonic_args` of `compile_tectonic()`, e.g. `--bundle bundle.tar`,
   are therefore relative to the working directory of the step, like the other path arguments.
 
 - **Breaking:** WeasyPrint is no longer installed with StepUp Report by default,
@@ -464,11 +454,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 
 - `diff_latex()` defines a step with the new command `sr-diff-latex`,
   instead of a shell command that redirects the output of latexdiff.
-  The variables `STEPUP_REPORT_LATEXDIFF` and `STEPUP_REPORT_LATEXDIFF_ARGS`
-  are therefore read when the step runs, as for the other commands,
-  and the step no longer needs a POSIX shell on Windows.
-  `STEPUP_REPORT_LATEXDIFF_ARGS` is used whenever `latexdiff_args` is not given.
-  In 4.2, `REPREP_LATEXDIFF_ARGS` only had an effect with `latexdiff_args=None`.
+  The variable `STEPUP_REPORT_LATEXDIFF` is therefore read when the step runs,
+  as for the other commands, and the step no longer needs a POSIX shell on Windows.
   `sr-diff-latex` always passes `--encoding=utf8` to latexdiff,
   which otherwise follows `\usepackage[..]{inputenc}` in the preamble.
 
@@ -510,6 +497,16 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and `convert_markdown()` instead.
   Their built-in defaults are unchanged,
   except for the resolution of `rasterize_pdf()`, as explained above.
+- **Breaking:** The variables with extra arguments of a program,
+  `REPREP_INKSCAPE_PDF_ARGS`, `REPREP_INKSCAPE_PNG_ARGS`, `REPREP_LATEXDIFF_ARGS`,
+  `REPREP_TECTONIC_ARGS` and `REPREP_TYPST_ARGS`, have no successor, for the same reason.
+  Pass `inkscape_args`, `latexdiff_args`, `tectonic_args` or `typst_args` instead.
+  A project whose arguments differ between machines can read them in `plan.py`
+  from a variable of its own with `getenv()` of StepUp Core.
+  Settings of the machine, e.g. the search paths of fonts or packages,
+  can be given with the program's own variables, e.g. `TYPST_FONT_PATHS`.
+  The remaining `STEPUP_REPORT_*` variables only choose a program
+  or an option for debugging.
 - **Breaking:** `convert_inkscape_pdf()`, `convert_inkscape_png()` and `convert_mutool_png()`,
   which `convert_inkscape()` and `rasterize_pdf()` replace.
 - **Breaking:** The short options of the commands, e.g. `-r` for `--resolution`.

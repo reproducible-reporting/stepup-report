@@ -19,13 +19,14 @@ from stepup.report.tool_env import BIBTEX_ENV_VARS, LATEX_ENV_VARS
 @pytest.mark.parametrize(
     ("option", "extra"),
     [
-        ([], ["-shell-escape", "-halt-on-error"]),
+        ([], []),
         (["--latex-args="], []),
         (["--latex-args=-synctex=1"], ["-synctex=1"]),
+        (["--latex-args=-shell-escape -halt-on-error"], ["-shell-escape", "-halt-on-error"]),
     ],
 )
 def test_main_latex_args(monkeypatch, path_tmp: Path, option: list[str], extra: list[str]):
-    """An omitted `--latex-args` falls back to the variable, while an empty one adds nothing."""
+    """The words of `--latex-args` are passed to LaTeX before the options of `sr-compile-latex`."""
     commands = []
 
     def fake_run_subprocess(command: str, workdir: str, check: bool):
@@ -36,7 +37,6 @@ def test_main_latex_args(monkeypatch, path_tmp: Path, option: list[str], extra: 
 
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
-    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "-shell-escape -halt-on-error")
     path_tex = path_tmp / "doc.tex"
     path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
     main([path_tex, *option])
@@ -84,18 +84,6 @@ def test_main_rejected_latex_args_option(monkeypatch, capsys, path_tmp: Path, wo
     assert f"`--latex-args` must not contain {word!r}, because" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("word", REJECTED_LATEX_ARGS)
-def test_main_rejected_latex_args_env(monkeypatch, capsys, path_tmp: Path, word: str):
-    """Options that override those needed to locate an error are rejected in the variable."""
-    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", None)
-    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", f"-shell-escape {word}")
-    path_tex = path_tmp / "doc.tex"
-    path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
-    message = f"^`STEPUP_REPORT_LATEX_ARGS` must not contain '{word}', because"
-    with raises_reported_error(capsys, "sr-compile-latex", message):
-        main([path_tex])
-
-
 @pytest.mark.parametrize("missing", ["aux", "fls"])
 def test_main_missing_output(monkeypatch, capsys, path_tmp: Path, missing: str):
     """A successful LaTeX run that does not write the aux or fls file is reported."""
@@ -108,7 +96,6 @@ def test_main_missing_output(monkeypatch, capsys, path_tmp: Path, missing: str):
 
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
-    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
     path_tex = path_tmp / "doc.tex"
     path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
     message = f"^pdflatex succeeded without writing {path_tmp}/doc\\.{missing}\\."
@@ -129,7 +116,6 @@ def test_main_bibtex_stem_with_space(monkeypatch, path_tmp: Path):
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
     monkeypatch.setenv("STEPUP_REPORT_BIBTEX", "bibtex")
-    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
     monkeypatch.chdir(path_tmp)
     (path_tmp / "refs.bib").write_text("", encoding="utf-8")
     path_tex = path_tmp / "my doc.tex"
@@ -153,7 +139,6 @@ def test_main_bibtex_returncode(monkeypatch, capsys, path_tmp: Path, returncode:
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
     monkeypatch.setenv("STEPUP_REPORT_BIBTEX", "bibtexu")
-    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
     monkeypatch.chdir(path_tmp)
     Path("refs.bib").write_text("", encoding="utf-8")
     Path("doc.tex").write_text(
@@ -193,7 +178,6 @@ def test_main_old_bbl(
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
     monkeypatch.setenv("STEPUP_REPORT_BIBTEX", "bibtex")
-    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
     monkeypatch.chdir(path_tmp)
     Path("refs.bib").write_text("", encoding="utf-8")
     Path("doc.bbl").write_text("old", encoding="utf-8")
@@ -229,7 +213,6 @@ def test_main_local_executables(
 
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_BIBTEX", bibtex)
-    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
     monkeypatch.chdir(path_tmp)
     Path("sub").mkdir()
     Path("sub/refs.bib").write_text("", encoding="utf-8")
@@ -256,7 +239,6 @@ def test_main_failure_without_log(monkeypatch, capsys, path_tmp: Path):
 
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
-    monkeypatch.delenv("STEPUP_REPORT_LATEX_ARGS", raising=False)
     path_tex = path_tmp / "doc.tex"
     path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
     message = (
@@ -290,7 +272,6 @@ def test_main_env_deps(
 
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
-    monkeypatch.delenv("STEPUP_REPORT_LATEX_ARGS", raising=False)
     monkeypatch.chdir(path_tmp)
     Path("refs.bib").write_text("", encoding="utf-8")
     Path("doc.tex").write_text(f"\\documentclass{{article}}\n{source}", encoding="utf-8")
@@ -309,7 +290,6 @@ def test_main_failure_with_log(monkeypatch, capsys, path_tmp: Path):
 
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
-    monkeypatch.delenv("STEPUP_REPORT_LATEX_ARGS", raising=False)
     path_tex = path_tmp / "doc.tex"
     path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
     message = (
@@ -336,7 +316,6 @@ def test_main_max_runs(monkeypatch, capsys, path_tmp: Path, option: list[str], n
 
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
-    monkeypatch.delenv("STEPUP_REPORT_LATEX_ARGS", raising=False)
     path_tex = path_tmp / "doc.tex"
     path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
     message = f"^The aux files still change after {nrun} LaTeX runs: {path_tmp}/doc.aux. "
@@ -424,7 +403,6 @@ def test_main_include_aux(monkeypatch, capsys, path_tmp: Path, nconverge: int, m
 
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
-    monkeypatch.delenv("STEPUP_REPORT_LATEX_ARGS", raising=False)
     path_tex = path_tmp / "doc.tex"
     path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
     argv = [path_tex, f"--max-runs={max_runs}"]
@@ -454,7 +432,6 @@ def test_main_declared_generated_file(monkeypatch, path_tmp: Path, kind: str):
 
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
-    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "-shell-escape")
     monkeypatch.chdir(path_tmp)
     path_tex = Path("doc.tex")
     path_tex.write_text(
@@ -464,7 +441,7 @@ def test_main_declared_generated_file(monkeypatch, path_tmp: Path, kind: str):
         encoding="utf-8",
     )
     with track_amend() as tracker:
-        main([path_tex])
+        main([path_tex, "--latex-args=-shell-escape"])
     path_gen = Path("gen.txt")
     assert path_gen not in tracker.inp
     assert path_gen in getattr(tracker, kind)
@@ -506,7 +483,6 @@ def test_main_failure_amends_inputs(
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
     monkeypatch.setenv("STEPUP_REPORT_BIBTEX", "bibtex")
-    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
     monkeypatch.chdir(path_tmp)
     Path("refs.bib").write_text("", encoding="utf-8")
     Path("mystyle.sty").write_text("", encoding="utf-8")
@@ -549,7 +525,6 @@ def test_main_failure_after_earlier_run(monkeypatch, capsys, path_tmp: Path):
 
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
-    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
     monkeypatch.chdir(path_tmp)
     Path("mystyle.sty").write_text("", encoding="utf-8")
     Path("doc.tex").write_text("\\documentclass{article}\n", encoding="utf-8")
@@ -580,7 +555,6 @@ def test_main_failure_file_of_earlier_build(monkeypatch, capsys, path_tmp: Path)
 
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
-    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
     monkeypatch.chdir(path_tmp)
     Path("mystyle.sty").write_text("", encoding="utf-8")
     Path("doc.nav").write_text("", encoding="utf-8")

@@ -55,7 +55,6 @@ step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=c
                      = SOURCE_DATE_EPOCH [dynamic]
                      = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_BIBTEX [dynamic]
-                     = STEPUP_REPORT_LATEX_ARGS [dynamic]
                      = T1FONTS [dynamic]
                      = TEXFONTMAPS [dynamic]
                      = TEXINPUTS [dynamic]

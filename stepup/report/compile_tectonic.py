@@ -14,7 +14,7 @@ import sys
 import tempfile
 from collections.abc import Sequence
 
-from stepup.core.api import amend, getenv
+from stepup.core.api import amend, getenv, is_offline
 from stepup.core.converters import boolean
 from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
@@ -28,7 +28,7 @@ from stepup.core.extapi import (
 )
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
-from .arguments import amend_program, check_dest_dir, getenv_split_args, split_args
+from .arguments import amend_program, check_dest_dir, split_args
 from .latex_deps import find_latex_roots
 from .output_files import prepare_output
 from .text_files import read_text_generated
@@ -46,6 +46,12 @@ As of Tectonic 0.17, a halted run also dumps the engine transcript to the same s
 and the definition of `\@missingfileerror` quoted in it matches the same phrase.
 The group `source` is the LaTeX source in which the error occurred, followed by a line number,
 and the group `name` is the missing file as LaTeX names it.
+"""
+
+ONLY_CACHED_OPTIONS = frozenset(["-C", "--only-cached"])
+"""The spellings of the Tectonic option that disables downloads.
+
+Tectonic 0.17 rejects the option when it is given twice.
 """
 
 
@@ -66,9 +72,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.dest is not None:
         prepare_output(args.path_out)
         tectonic_args.extend(["--outdir", args.dest])
-    if args.tectonic_args is None:
-        args.tectonic_args = getenv_split_args("STEPUP_REPORT_TECTONIC_ARGS")
     tectonic_args.extend(args.tectonic_args)
+    if is_offline() and not ONLY_CACHED_OPTIONS.intersection(args.tectonic_args):
+        tectonic_args.append("--only-cached")
 
     # Prepare keep_deps argument
     do_amend_deps = False
@@ -236,10 +242,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--tectonic-args",
         metavar="ARGS",
+        default="",
         help="Additional arguments for Tectonic, split like a shell command. "
         "A value that starts with a dash must be given as --tectonic-args=ARGS. "
-        "The default is ${STEPUP_REPORT_TECTONIC_ARGS}, "
-        "or no additional arguments when the variable is not set.",
+        "When StepUp runs offline, --only-cached is added, "
+        "so that Tectonic only uses resource files that are already cached.",
     )
     parser.add_argument(
         "--info",
@@ -254,8 +261,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         check_extension(args.tex, ".tex", "tex")
         check_dest_dir(args.dest)
         args.path_out = make_path_out(args.tex, args.dest, ".pdf")
-        if args.tectonic_args is not None:
-            args.tectonic_args = split_args(args.tectonic_args, "--tectonic-args")
+        args.tectonic_args = split_args(args.tectonic_args, "--tectonic-args")
         if args.info is not None:
             check_extension(args.info, ".json", "--info")
     except StepUpError as exc:

@@ -112,7 +112,6 @@ def test_missing_directory_external(
     """The directory is created before an external tool writes the output."""
     monkeypatch.chdir(path_tmp)
     monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
-    monkeypatch.setenv("STEPUP_REPORT_WEASYPRINT_ARGS", "")
     make_inputs(path_tmp)
     importlib.import_module(f"stepup.report.{module}").main(argv)
     assert Path("sub").is_dir()

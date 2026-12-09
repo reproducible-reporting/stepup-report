@@ -9,9 +9,9 @@ import re
 import pytest
 from conftest import raises_reported_error
 
-from stepup.core.exceptions import ConfigError, StepUpError
+from stepup.core.exceptions import StepUpError
 from stepup.core.path import Path
-from stepup.report.arguments import amend_program, format_sys_inputs, getenv_split_args, split_args
+from stepup.report.arguments import amend_program, format_sys_inputs, split_args
 
 
 @pytest.mark.parametrize(
@@ -134,22 +134,6 @@ def test_format_sys_inputs_invalid():
         format_sys_inputs({"a=b": 1})
 
 
-def test_getenv_split_args(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.delenv("STEPUP_REPORT_FOO_ARGS", raising=False)
-    assert getenv_split_args("STEPUP_REPORT_FOO_ARGS") == ()
-    assert getenv_split_args("STEPUP_REPORT_FOO_ARGS", ["-x"]) == ["-x"]
-    monkeypatch.setenv("STEPUP_REPORT_FOO_ARGS", "")
-    assert getenv_split_args("STEPUP_REPORT_FOO_ARGS", ["-x"]) == []
-    monkeypatch.setenv("STEPUP_REPORT_FOO_ARGS", "-a 'b c'")
-    assert getenv_split_args("STEPUP_REPORT_FOO_ARGS", ["-x"]) == ["-a", "b c"]
-
-
-def test_getenv_split_args_unbalanced_quote(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("STEPUP_REPORT_FOO_ARGS", "--title=Toon's")
-    with pytest.raises(ConfigError, match="Cannot split STEPUP_REPORT_FOO_ARGS"):
-        getenv_split_args("STEPUP_REPORT_FOO_ARGS")
-
-
 @pytest.mark.parametrize(
     ("module", "name_src", "name"),
     [
@@ -176,40 +160,4 @@ def test_main_env_keep_deps_invalid(
     main = importlib.import_module(f"stepup.report.{module}").main
     with raises_reported_error(capsys, main.prog, f"^Invalid value of {name}: must be a boolean"):
         main([path_tmp / name_src])
-    assert commands == []
-
-
-@pytest.mark.parametrize(
-    ("module", "name_src", "name_out", "name"),
-    [
-        ("compile_latex", "doc.tex", None, "STEPUP_REPORT_LATEX_ARGS"),
-        ("compile_tectonic", "doc.tex", None, "STEPUP_REPORT_TECTONIC_ARGS"),
-        ("compile_typst", "doc.typ", None, "STEPUP_REPORT_TYPST_ARGS"),
-        ("convert_inkscape", "fig.svg", "fig.pdf", "STEPUP_REPORT_INKSCAPE_ARGS"),
-        ("convert_inkscape", "fig.svg", "fig.png", "STEPUP_REPORT_INKSCAPE_ARGS"),
-    ],
-)
-def test_main_env_args_unbalanced_quote(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture,
-    path_tmp: Path,
-    module: str,
-    name_src: str,
-    name_out: str | None,
-    name: str,
-):
-    """An unbalanced quote in a variable is reported before the executable runs."""
-    commands = []
-    monkeypatch.setattr(
-        f"stepup.report.{module}.run_subprocess",
-        lambda command, **kwargs: commands.append(command),
-    )
-    monkeypatch.setenv(name, "--title=Toon's")
-    (path_tmp / name_src).write_text("", encoding="utf-8")
-    argv = [path_tmp / name_src]
-    if name_out is not None:
-        argv.append(path_tmp / name_out)
-    main = importlib.import_module(f"stepup.report.{module}").main
-    with raises_reported_error(capsys, main.prog, f"Cannot split {name}"):
-        main(argv)
     assert commands == []

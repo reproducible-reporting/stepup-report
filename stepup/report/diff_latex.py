@@ -13,7 +13,7 @@ from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import check_input_file, console_script, run_subprocess
 from stepup.core.path import Path, check_dest_not_input, check_extension, make_path_out, to_slash
 
-from .arguments import amend_program, getenv_split_args, split_args
+from .arguments import amend_program, split_args
 from .output_files import prepare_output, report_write_error
 from .text_files import read_text_utf8
 
@@ -24,7 +24,7 @@ DEFAULT_LATEXDIFF_ARGS = (
     "--append-context2cmd=abstract,supplementary,dataavailability,funding,"
     "authorcontributions,conflictsofinterest,abbreviations",
 )
-"""The extra arguments for latexdiff when `${STEPUP_REPORT_LATEXDIFF_ARGS}` is not set."""
+"""The extra arguments for latexdiff when no others are given."""
 
 
 @console_script("sr-diff-latex")
@@ -37,10 +37,6 @@ def main(argv: Sequence[str] | None = None) -> None:
     read_text_utf8(args.new)
     if args.latexdiff is None:
         args.latexdiff = getenv("STEPUP_REPORT_LATEXDIFF", "latexdiff")
-    if args.latexdiff_args is None:
-        args.latexdiff_args = getenv_split_args(
-            "STEPUP_REPORT_LATEXDIFF_ARGS", DEFAULT_LATEXDIFF_ARGS
-        )
     words = [
         amend_program(args.latexdiff),
         *args.latexdiff_args,
@@ -109,8 +105,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Additional arguments for latexdiff, split like a shell command, "
         "e.g. --latexdiff-args=--type=CFONT. "
         "A value that starts with a dash must be given as --latexdiff-args=ARGS. "
-        "The default is ${STEPUP_REPORT_LATEXDIFF_ARGS}, "
-        f"or {shlex.join(DEFAULT_LATEXDIFF_ARGS)} when the variable is not set. "
+        f"The default is {shlex.join(DEFAULT_LATEXDIFF_ARGS)}. "
         "The options --no-label and --encoding=utf8 are always added, "
         "to make the output reproducible and encoded in UTF-8.",
     )
@@ -121,7 +116,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(args.new, args.dest, None, reject_existing_dir=True)
         check_dest_not_input([args.old], args.path_out)
         check_extension(args.path_out, extension, "dest")
-        if args.latexdiff_args is not None:
+        if args.latexdiff_args is None:
+            args.latexdiff_args = DEFAULT_LATEXDIFF_ARGS
+        else:
             args.latexdiff_args = split_args(args.latexdiff_args, "--latexdiff-args")
     except StepUpError as exc:
         parser.error(str(exc))

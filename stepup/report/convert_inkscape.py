@@ -19,7 +19,7 @@ from stepup.core.extapi import (
 )
 from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
-from .arguments import amend_program, getenv_split_args, split_args
+from .arguments import amend_program, split_args
 from .hrefs import href_to_local_path
 from .output_files import report_write_error
 from .svg_elements import iter_svg_elements
@@ -40,8 +40,6 @@ def main(argv: Sequence[str] | None = None) -> None:
     extension = lower_extension(path_out)
     if args.inkscape is None:
         args.inkscape = getenv("STEPUP_REPORT_INKSCAPE", "inkscape")
-    if args.inkscape_args is None:
-        args.inkscape_args = getenv_split_args("STEPUP_REPORT_INKSCAPE_ARGS")
     inp_paths = filter_dependencies(search_svg_deps(args.svg))
     amend(inp=inp_paths, env=INKSCAPE_ENV_VARS)
     # SELF_CALL=x works around an Inkscape bug that was observed up to Inkscape 1.4.4,
@@ -105,11 +103,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--inkscape-args",
         metavar="ARGS",
+        default="",
         help="Additional arguments for Inkscape, split like a shell command, "
         "e.g. --inkscape-args=-T to convert text to paths. "
-        "A value that starts with a dash must be given as --inkscape-args=ARGS. "
-        "The default is ${STEPUP_REPORT_INKSCAPE_ARGS}, "
-        "or no additional arguments when the variable is not set.",
+        "A value that starts with a dash must be given as --inkscape-args=ARGS.",
     )
     parser.add_argument(
         "--info",
@@ -125,8 +122,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(
             args.svg, args.dest, ".pdf", [".png"], reject_existing_dir=True
         )
-        if args.inkscape_args is not None:
-            args.inkscape_args = split_args(args.inkscape_args, "--inkscape-args")
+        args.inkscape_args = split_args(args.inkscape_args, "--inkscape-args")
         if args.info is not None:
             check_extension(args.info, ".json", "--info")
     except StepUpError as exc:

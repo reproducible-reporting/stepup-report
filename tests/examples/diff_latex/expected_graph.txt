@@ -31,7 +31,6 @@ step:sr-diff-latex old.tex new.tex diff.tex
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_REPORT_LATEXDIFF [dynamic]
-                     = STEPUP_REPORT_LATEXDIFF_ARGS [dynamic]
              creator   step:./plan.py
               source   file:new.tex
               source   file:old.tex

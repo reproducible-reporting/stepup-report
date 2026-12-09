@@ -35,7 +35,6 @@ step:sr-compile-typst document.typ document.pdf
                      = SOURCE_DATE_EPOCH [dynamic]
                      = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_TYPST [dynamic]
-                     = STEPUP_REPORT_TYPST_ARGS [dynamic]
                      = STEPUP_REPORT_TYPST_KEEP_DEPS [dynamic]
                      = TYPST_FEATURES [dynamic]
                      = TYPST_FONT_PATHS [dynamic]

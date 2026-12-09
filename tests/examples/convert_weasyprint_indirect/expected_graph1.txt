@@ -74,7 +74,6 @@ step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
                      = FONTCONFIG_PATH [dynamic]
                      = FONTCONFIG_SYSROOT [dynamic]
                      = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_WEASYPRINT_ARGS [dynamic]
                      = XDG_CONFIG_HOME [dynamic]
                      = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py
