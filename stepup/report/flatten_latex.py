@@ -82,6 +82,7 @@ from .latex_deps import (
     find_latex_inclusion,
     scan_latex_document,
 )
+from .latex_paths import is_absolute_latex_path, join_latex_path
 from .output_files import prepare_output, report_write_error
 from .text_files import read_text_utf8
 
@@ -576,29 +577,27 @@ def rewrite_line(line: str, tex_root: Path, out_root: str, bib_root: Path | None
         A line in which the paths are fixed.
     """
 
-    def fix(path: str, root: Path = tex_root) -> Path:
-        return (root / path).relpath(out_root).normpath()
+    def fix(path: str, root: Path = tex_root) -> str:
+        return join_latex_path(root.relpath(out_root), path)
 
     def repl(m):
         if m.group("command") == "bibliography":
             # Several files may be listed, each of which is relative to the same location.
             root = tex_root if bib_root is None else bib_root
             items = [
-                item if item == "" or Path(item).isabs() else str(fix(item, root))
+                item if item == "" or is_absolute_latex_path(item) else fix(item, root)
                 for item in (item.strip() for item in m.group("path").split(","))
             ]
             return f"{m.group('comopt')}{{{','.join(items)}}}"
         is_subfix = m.group("subfix") is not None
-        old_path = Path(m.group("subfix") if is_subfix else m.group("path"))
+        old_path = m.group("subfix") if is_subfix else m.group("path")
         # An absolute path does not depend on the location of the file that contains it,
         # and on Windows, it may lie on a drive from which no relative path to `out_root` exists.
-        if old_path.isabs():
+        if is_absolute_latex_path(old_path):
             return m.group(0)
         new_path = fix(old_path)
         if is_subfix:
-            return str(new_path)
-        # Concatenation with a `Path` would pass the LaTeX command through the `Path` constructor,
-        # which replaces its backslash on Windows.
+            return new_path
         return f"{m.group('comopt')}{{{new_path}}}"
 
     return RE_REWRITE.sub(repl, line)

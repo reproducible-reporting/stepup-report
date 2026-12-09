@@ -588,6 +588,7 @@ def test_rewrite_line_subfix():
         (r"\includegraphics{{fig.v2}.pdf}", r"\includegraphics{../sub/{fig.v2}.pdf}"),
         (r"\includegraphics{\jobname-fig}", r"\includegraphics{../sub/\jobname-fig}"),
         (r"\subfix{\jobname.py}", r"../sub/\jobname.py"),
+        (r"\bibliography{\jobname,refs}", r"\bibliography{../sub/\jobname,../sub/refs}"),
     ],
 )
 def test_rewrite_line_braces_macros(line: str, expected: str):

@@ -15,6 +15,8 @@ from stepup.report import api
 
 class TestConventions(ConventionTests):
     package = "stepup.report"
+    # Paths in LaTeX source keep a backslash that starts a macro, see `latex_paths.py`.
+    native_path_modules = ("latex_paths.py",)
     # Each of these names a program, which is looked up in PATH unless it is given as a path.
     # It is not a file in the workflow, so the long names of path arguments do not apply.
     api_exceptions = (
