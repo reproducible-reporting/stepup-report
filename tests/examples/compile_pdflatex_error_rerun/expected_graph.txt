@@ -1,0 +1,103 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:mystyle.sty
+             product   file:slides.tex
+             product   step:sr-compile-latex slides.tex
+
+file:mystyle.sty
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-latex slides.tex
+
+file:slides.tex
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-latex slides.tex
+
+step:sr-compile-latex slides.tex
+               state = FAILED
+                need = DEFAULT
+           using_env = ENCFONTS [dynamic]
+                     = FONTCONFIG_FILE [dynamic]
+                     = FONTCONFIG_PATH [dynamic]
+                     = FONTCONFIG_SYSROOT [dynamic]
+                     = FORCE_SOURCE_DATE [dynamic]
+                     = LUAINPUTS [dynamic]
+                     = OPENTYPEFONTS [dynamic]
+                     = OSFONTDIR [dynamic]
+                     = SOURCE_DATE_EPOCH [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_LATEX [dynamic]
+                     = STEPUP_REPORT_LATEX_ARGS [dynamic]
+                     = T1FONTS [dynamic]
+                     = TEXFONTMAPS [dynamic]
+                     = TEXINPUTS [dynamic]
+                     = TEXMF [dynamic]
+                     = TEXMFCNF [dynamic]
+                     = TEXMFHOME [dynamic]
+                     = TFMFONTS [dynamic]
+                     = TTFONTS [dynamic]
+                     = VFFONTS [dynamic]
+                     = XDG_CONFIG_HOME [dynamic]
+                     = XDG_DATA_HOME [dynamic]
+                     = shell_escape [dynamic]
+             creator   step:./plan.py
+              source   file:mystyle.sty [dynamic]
+              source   file:slides.tex
+             product   file:slides.aux
+             product   file:slides.fls
+             product   file:slides.log
+             product   file:slides.out
+             product   file:slides.pdf
+                sink   file:slides.aux
+                sink   file:slides.fls
+                sink   file:slides.log [dynamic]
+                sink   file:slides.out [dynamic]
+                sink   file:slides.pdf
+
+file:slides.aux
+               state = OUTDATED
+             creator   step:sr-compile-latex slides.tex
+              source   step:sr-compile-latex slides.tex
+
+file:slides.fls
+               state = OUTDATED
+             creator   step:sr-compile-latex slides.tex
+              source   step:sr-compile-latex slides.tex
+
+file:slides.pdf
+               state = PLANNED
+             creator   step:sr-compile-latex slides.tex
+              source   step:sr-compile-latex slides.tex
+
+file:slides.log
+               state = VOLATILE
+             creator   step:sr-compile-latex slides.tex
+              source   step:sr-compile-latex slides.tex
+
+(file:slides.nav)
+               state = VOLATILE
+
+file:slides.out
+               state = VOLATILE
+             creator   step:sr-compile-latex slides.tex
+              source   step:sr-compile-latex slides.tex
+
+(file:slides.snm)
+               state = VOLATILE
+
+(file:slides.toc)
+               state = VOLATILE

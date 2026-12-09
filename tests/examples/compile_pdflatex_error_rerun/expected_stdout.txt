@@ -1,0 +1,35 @@
+ STARTUP │ (Re)initialized boot script
+   PHASE │ build
+   START │ ./plan.py
+ SUCCESS │ ./plan.py
+   START │ sr-compile-latex slides.tex
+ SUCCESS │ sr-compile-latex slides.tex
+DIRECTOR │ Ran 2 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+ UPDATED │ mystyle.sty
+   PHASE │ build
+   START │ sr-compile-latex slides.tex
+    FAIL │ sr-compile-latex slides.tex
+──────────────────────────────── Failed command ────────────────────────────────
+sr-compile-latex slides.tex  # exit=1
+───────────────────────── Expected outputs not created ─────────────────────────
+slides.pdf
+──────────────────────────────── Standard error ────────────────────────────────
+(stripped)
+────────────────────────────────────────────────────────────────────────────────
+DIRECTOR │ Ran 1 job(s).
+ WARNING │ 1 step(s) failed.
+ WARNING │ Scheduler is draining. Not reporting pending steps.
+ WARNING │ Skipping file cleanup due to incomplete build
+ WARNING │ Check logs: .stepup/fail.log .stepup/warning.log
+   PHASE │ watch
+DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and current_graph_dependency.dot
+ UPDATED │ mystyle.sty
+   PHASE │ build
+   START │ sr-compile-latex slides.tex
+ SUCCESS │ sr-compile-latex slides.tex
+DIRECTOR │ Ran 1 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+DIRECTOR │ See you!

@@ -10,6 +10,8 @@ import sys
 from collections.abc import Callable, Sequence
 from typing import NoReturn
 
+import attrs
+
 from stepup.core.api import amend, get_amended_info, getenv
 from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
@@ -63,7 +65,6 @@ def main(argv: Sequence[str] | None = None) -> None:
     path_bbl = Path(f"{path_stem}.bbl")
     path_blg = Path(f"{path_stem}.blg")
     path_fls = Path(f"{path_stem}.fls")
-    path_synctex = Path(f"{path_stem}.synctex.gz")
 
     # Remove existing outputs from a previous run,
     # which could potentially conflict with the new tex source files.
@@ -86,6 +87,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     else:
         amend(inp=[*deps.inp, path_bbl], out=deps.out, vol=deps.vol)
     amend(env=LATEX_ENV_VARS)
+
+    skip = [args.tex.normpath(), path_aux, Path(f"{path_stem}.pdf")]
+    if args.info is not None:
+        skip.append(args.info.normpath())
+    recorded = _RecordedFiles(workdir, path_stem, skip)
 
     # `parse_latex_log()` relies on the options after the extra arguments,
     # which come last because the last occurrence of an option wins
@@ -111,7 +117,9 @@ def main(argv: Sequence[str] | None = None) -> None:
             workdir=workdir,
             check=False,
         )
+        recorded.collect(cp.returncode == 0)
         if cp.returncode != 0:
+            recorded.amend()
             _report_failure(cp, args.latex, Path(f"{path_stem}.log"), parse_latex_log)
         _check_latex_outputs(args.latex, [path_aux, path_fls])
         aux_digest_hist.append(_digest_aux_files(path_fls, workdir, path_aux))
@@ -124,6 +132,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         # Exit status 1 means that BibTeX only printed warnings, e.g. for a missing citation.
         # (Observed with bibtex8 and bibtexu of TeX Live 2026, while bibtex exits with 0.)
         if cp.returncode not in (0, 1):
+            recorded.amend()
             _report_failure(cp, args.bibtex, path_blg, parse_bibtex_log)
 
     # Keep running LaTeX until the aux files converge.
@@ -131,13 +140,16 @@ def main(argv: Sequence[str] | None = None) -> None:
         cp = run_subprocess(
             latex_prefix + shlex.join([*latex_words, stem]), workdir=workdir, check=False
         )
+        recorded.collect(cp.returncode == 0)
         if cp.returncode != 0:
+            recorded.amend()
             _report_failure(cp, args.latex, Path(f"{path_stem}.log"), parse_latex_log)
         _check_latex_outputs(args.latex, [path_aux, path_fls])
         aux_digest_hist.append(_digest_aux_files(path_fls, workdir, path_aux))
         if len(aux_digest_hist) > 1 and aux_digest_hist[-1] == aux_digest_hist[-2]:
             break
     else:
+        recorded.amend()
         last, previous = aux_digest_hist[-1], aux_digest_hist[-2]
         changed = sorted(
             path for path in last.keys() | previous.keys() if last.get(path) != previous.get(path)
@@ -147,46 +159,89 @@ def main(argv: Sequence[str] | None = None) -> None:
             f"{', '.join(changed)}. "
             "Increase the `max_runs` argument of compile_latex() or the --max-runs option."
         )
-
-    # Look for input files and output files from the fls file.
-    # The files already known from scanning the sources are skipped,
-    # including the volatile files, which LaTeX may read after writing them with shell escape.
-    amended = get_amended_info()
-    skip = {
-        *amended.inp,
-        *amended.out,
-        *amended.vol,
-        args.tex.normpath(),
-        path_aux,
-        Path(f"{path_stem}.pdf"),
-    }
-    if args.info is not None:
-        skip.add(args.info.normpath())
-    fls_inp, fls_out = _read_fls(path_fls, workdir)
-    # BibTeX and SyncTeX write files that LaTeX does not list in the fls file.
-    fls_out |= {path for path in [path_blg, path_synctex] if path.is_file()}
-    fls_out -= skip
-    fls_inp -= skip | fls_out
-    # The aux files of the sources excluded by `\includeonly` are read but not written.
-    # They are kept from an earlier run of this step, so they are outputs, not inputs.
-    # Without declaring them, StepUp would remove them at the end of the build.
-    include_aux = _read_include_aux(path_aux, workdir) - skip
-    fls_inp -= include_aux
-    fls_out |= {path for path in include_aux if path.is_file()}
-    # Both inputs and outputs must be filtered
-    # because, strangely, LaTeX sometimes outputs files in the weirdest places,
-    # e.g. in the TEXMF tree.
-    fls_inp = filter_dependencies(fls_inp)
-    fls_out = filter_dependencies(fls_out)
-    # The other aux files, e.g. those of the files included with `\include`,
-    # are regular outputs like the main aux file, so that other steps may use them as inputs,
-    # which StepUp does not allow for volatile outputs.
-    fls_aux = [path for path in fls_out if path.endswith(".aux")]
-    fls_vol = [path for path in fls_out if not path.endswith(".aux")]
-    amend(inp=fls_inp, out=fls_aux, vol=fls_vol)
+    recorded.amend()
 
     if args.info is not None:
         write_step_info(args.info, exclude=[path_fls])
+
+
+@attrs.define
+class _RecordedFiles:
+    r"""The files that the LaTeX runs of one `sr-compile-latex` command record in the fls file.
+
+    Every LaTeX run overwrites the fls file, so the outputs are collected after each run.
+    A failed run may read files that an earlier run wrote, without writing them again,
+    e.g. the aux files of the sources included with `\include`
+    when it fails before the first `\include`.
+    """
+
+    workdir: Path = attrs.field()
+    """The directory in which LaTeX runs."""
+
+    path_stem: Path = attrs.field()
+    """The main LaTeX source without its extension, relative to the current directory."""
+
+    skip: frozenset[Path] = attrs.field(converter=frozenset)
+    """Files that are never amended, e.g. the main source and the PDF."""
+
+    outputs: set[Path] = attrs.field(init=False, factory=set)
+    """The outputs of all LaTeX runs so far, which need not exist."""
+
+    complete: bool = attrs.field(init=False, default=True)
+    """When `False`, the last LaTeX run failed, so it may have stopped before writing its files."""
+
+    def collect(self, complete: bool):
+        """Collect the outputs of the last LaTeX run.
+
+        Parameters
+        ----------
+        complete
+            When `False`, the run failed, and its fls and aux files may be incomplete or missing.
+        """
+        self.complete = complete
+        path_fls = Path(f"{self.path_stem}.fls")
+        if path_fls.is_file():
+            self.outputs.update(_read_fls(path_fls, self.workdir)[1])
+        path_aux = Path(f"{self.path_stem}.aux")
+        if path_aux.is_file():
+            # The aux files of the sources excluded by `\includeonly` are read but not written.
+            # They are kept from an earlier build of this step, so they are outputs, not inputs.
+            # Without declaring them, StepUp would remove them at the end of the build.
+            self.outputs.update(_read_include_aux(path_aux, self.workdir))
+
+    def amend(self):
+        """Amend the inputs of the last LaTeX run and the outputs of all runs.
+
+        The files that are already amended are skipped, e.g. those found in the sources,
+        including the volatile files, which LaTeX may read after writing them with shell escape.
+        """
+        amended = get_amended_info()
+        skip = self.skip | {*amended.inp, *amended.out, *amended.vol}
+        path_fls = Path(f"{self.path_stem}.fls")
+        inp = _read_fls(path_fls, self.workdir)[0] if path_fls.is_file() else set()
+        inp -= skip | self.outputs
+        if not self.complete:
+            # A failed run may read a file from an earlier build of this step
+            # and stop before it writes that file again,
+            # e.g. the nav file of beamer, which is read at `\begin{document}`
+            # and written at `\end{document}` (observed with TeX Live 2026).
+            # As an input, StepUp would wait for that file instead of reporting the error.
+            # Such files are assumed to be named after the main source.
+            inp = {path for path in inp if not path.startswith(f"{self.path_stem}.")}
+        # BibTeX and SyncTeX write files that LaTeX does not list in the fls file.
+        unlisted = {Path(f"{self.path_stem}.blg"), Path(f"{self.path_stem}.synctex.gz")}
+        out = {path for path in self.outputs | unlisted if path.is_file()} - skip
+        # Both inputs and outputs must be filtered
+        # because, strangely, LaTeX sometimes outputs files in the weirdest places,
+        # e.g. in the TEXMF tree.
+        inp = filter_dependencies(inp)
+        out = filter_dependencies(out)
+        # The other aux files, e.g. those of the files included with `\include`,
+        # are regular outputs like the main aux file, so that other steps may use them as inputs,
+        # which StepUp does not allow for volatile outputs.
+        out_aux = [path for path in out if path.endswith(".aux")]
+        out_vol = [path for path in out if not path.endswith(".aux")]
+        amend(inp=inp, out=out_aux, vol=out_vol)
 
 
 def _check_latex_outputs(program: str, paths: list[Path]):

@@ -653,6 +653,13 @@ def compile_latex(
     A file declared with `%REPREP out` or `%REPREP vol` is never an input of the step,
     also when the scanner finds it, e.g. in `\input`.
 
+    The files that LaTeX reads are inputs of the step also when the step fails,
+    as far as LaTeX got before the error,
+    so that fixing an error in such a file reruns the step, e.g. in a local style file.
+    After a failure, the files next to `path_tex` whose name starts with its stem and a dot
+    are left out, e.g. `slides.nav` of beamer for `slides.tex`,
+    because LaTeX may read them from an earlier build without writing them again before the error.
+
     BibTeX does not report its files in the `.fls` file.
     Instead, the style and database files named in its `.blg` file
     are inputs of the step when they exist in the directory of `path_tex`,

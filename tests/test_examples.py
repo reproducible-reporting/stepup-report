@@ -97,6 +97,7 @@ def has_texlive_2026():
         "compile_pdflatex_bibtex_generated",
         "compile_pdflatex_bibtex_include",
         "compile_pdflatex_bst",
+        "compile_pdflatex_error_rerun",
         pytest.param(
             "compile_pdflatex_executable",
             # The wrapper scripts only run as programs with permission bits.

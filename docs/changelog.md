@@ -615,6 +615,16 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   A file that BibTeX reads after LaTeX wrote it is a volatile output instead,
   e.g. the bib file with the settings of the `achemso` class.
 
+- `compile_latex()` makes the files that LaTeX read inputs of the step also when the step fails,
+  as far as LaTeX got before the error, so that fixing an error in such a file reruns the step,
+  e.g. in a local style file.
+  The files that an earlier LaTeX run of the step wrote remain outputs,
+  also when the failed run only read them, e.g. the aux files of `\include`.
+  After a failure, the files next to the LaTeX source whose name starts with its stem and a dot
+  are not inputs, e.g. `slides.nav` of beamer for `slides.tex`,
+  because LaTeX may read them from an earlier build without writing them again before the error.
+  In 4.2, the inputs of a failed step were only the files found by scanning the LaTeX sources.
+
 - `compile_latex()` and `flatten_latex()` support all commands of the `import` package:
   `\subimport`, `\inputfrom`, `\subinputfrom`, `\includefrom` and `\subincludefrom`,
   also with a star, e.g. `\import*`.

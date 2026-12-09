@@ -1,0 +1,10 @@
+.stepup/
+current_*
+slides.aux
+slides.fls
+slides.log
+slides.nav
+slides.out
+slides.pdf
+slides.snm
+slides.toc

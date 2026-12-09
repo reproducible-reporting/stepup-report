@@ -10,6 +10,8 @@ from collections.abc import Iterator
 
 import pytest
 
+import stepup.core.api
+
 # As a plugin, `stepup.core.pytest` also gets its assertions rewritten.
 pytest_plugins = ("stepup.core.pytest",)
 
@@ -23,6 +25,17 @@ def _unset_stepup_debug(monkeypatch: pytest.MonkeyPatch):
     The examples are unaffected, because `run_example` sets it in the child environment.
     """
     monkeypatch.delenv("STEPUP_DEBUG", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _fresh_amend_history(monkeypatch: pytest.MonkeyPatch):
+    """Start every test with an empty history of `amend()` calls.
+
+    In a step, a console script runs in a new process, whose history starts empty.
+    The tests call it in one process, in which the history would otherwise accumulate,
+    so that `get_amended_info()` would also return the paths amended by earlier tests.
+    """
+    monkeypatch.setattr(stepup.core.api, "_AMEND_HISTORY", stepup.core.api.AmendTracker())
 
 
 def has_weasyprint_libraries() -> bool:

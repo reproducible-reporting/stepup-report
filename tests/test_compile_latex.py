@@ -470,6 +470,127 @@ def test_main_declared_generated_file(monkeypatch, path_tmp: Path, kind: str):
     assert path_gen in getattr(tracker, kind)
 
 
+@pytest.mark.parametrize(
+    ("failure", "message"),
+    [
+        ("latex", "pdflatex failed with exit status 1"),
+        ("bibtex", "bibtex failed with exit status 2"),
+        ("max_runs", "The aux files still change after 5 LaTeX runs"),
+    ],
+)
+def test_main_failure_amends_inputs(
+    monkeypatch, capsys, path_tmp: Path, failure: str, message: str
+):
+    """The files that LaTeX read are inputs of the step, also when the step fails."""
+    commands = []
+
+    def fake_run_subprocess(command: str, workdir: str, check: bool):
+        commands.append(command)
+        workdir = Path(workdir)
+        program = "bibtex" if command.startswith("bibtex") else "latex"
+        if program == "latex":
+            (workdir / "doc.fls").write_text(
+                "INPUT doc.tex\nINPUT mystyle.sty\nOUTPUT doc.log\nOUTPUT doc.aux\n",
+                encoding="utf-8",
+            )
+            if failure == "latex":
+                # A failure in the preamble, before LaTeX writes the aux and log files.
+                return subprocess.CompletedProcess(command, 1, "", "")
+            (workdir / "doc.log").write_text("", encoding="utf-8")
+            # The aux file changes in every run, so it never converges.
+            (workdir / "doc.aux").write_text(f"{len(commands)}\n", encoding="utf-8")
+        elif failure == "bibtex":
+            return subprocess.CompletedProcess(command, 2, "", "")
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
+    monkeypatch.setenv("STEPUP_REPORT_BIBTEX", "bibtex")
+    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
+    monkeypatch.chdir(path_tmp)
+    Path("refs.bib").write_text("", encoding="utf-8")
+    Path("mystyle.sty").write_text("", encoding="utf-8")
+    source = "\\bibliography{refs.bib}\n" if failure == "bibtex" else ""
+    Path("doc.tex").write_text(f"\\documentclass{{article}}\n{source}", encoding="utf-8")
+    with track_amend() as tracker, raises_reported_error(capsys, "sr-compile-latex", message):
+        main([Path("doc.tex")])
+    assert Path("mystyle.sty") in tracker.inp
+
+
+def test_main_failure_after_earlier_run(monkeypatch, capsys, path_tmp: Path):
+    r"""A file that an earlier run wrote is an output, also when a failed run only reads it.
+
+    The second run fails before `\include`,
+    so it reads the aux file of the included source without writing it again,
+    and the main aux file only contains `\relax`.
+    """
+    commands = []
+
+    def fake_run_subprocess(command: str, workdir: str, check: bool):
+        commands.append(command)
+        workdir = Path(workdir)
+        (workdir / "doc.log").write_text("", encoding="utf-8")
+        if len(commands) == 1:
+            (workdir / "doc.fls").write_text(
+                "INPUT doc.tex\nINPUT mystyle.sty\n"
+                "OUTPUT doc.log\nOUTPUT doc.aux\nOUTPUT ch1.aux\n",
+                encoding="utf-8",
+            )
+            (workdir / "doc.aux").write_text("\\@input{ch1.aux}\n", encoding="utf-8")
+            (workdir / "ch1.aux").write_text("\\relax\n", encoding="utf-8")
+            return subprocess.CompletedProcess(command, 0, "", "")
+        (workdir / "doc.fls").write_text(
+            "INPUT doc.tex\nINPUT doc.aux\nINPUT ch1.aux\nINPUT mystyle.sty\n"
+            "OUTPUT doc.log\nOUTPUT doc.aux\n",
+            encoding="utf-8",
+        )
+        (workdir / "doc.aux").write_text("\\relax\n", encoding="utf-8")
+        return subprocess.CompletedProcess(command, 1, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
+    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
+    monkeypatch.chdir(path_tmp)
+    Path("mystyle.sty").write_text("", encoding="utf-8")
+    Path("doc.tex").write_text("\\documentclass{article}\n", encoding="utf-8")
+    with track_amend() as tracker, raises_reported_error(capsys, "sr-compile-latex", "LaTeX"):
+        main([Path("doc.tex")])
+    assert len(commands) == 2
+    assert tracker.inp == {Path("mystyle.sty")}
+    assert tracker.out == {Path("ch1.aux")}
+    assert tracker.vol == {Path("doc.log")}
+
+
+def test_main_failure_file_of_earlier_build(monkeypatch, capsys, path_tmp: Path):
+    r"""A file named after the source is no input when the run that reads it fails.
+
+    Beamer reads its nav file from an earlier build at `\begin{document}`,
+    and only writes it again at `\end{document}`, which a failed run does not reach.
+    """
+
+    def fake_run_subprocess(command: str, workdir: str, check: bool):
+        workdir = Path(workdir)
+        (workdir / "doc.log").write_text("", encoding="utf-8")
+        (workdir / "doc.fls").write_text(
+            "INPUT doc.tex\nINPUT mystyle.sty\nINPUT doc.nav\nOUTPUT doc.log\nOUTPUT doc.aux\n",
+            encoding="utf-8",
+        )
+        (workdir / "doc.aux").write_text("\\relax\n", encoding="utf-8")
+        return subprocess.CompletedProcess(command, 1, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
+    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
+    monkeypatch.chdir(path_tmp)
+    Path("mystyle.sty").write_text("", encoding="utf-8")
+    Path("doc.nav").write_text("", encoding="utf-8")
+    Path("doc.tex").write_text("\\documentclass{beamer}\n", encoding="utf-8")
+    with track_amend() as tracker, raises_reported_error(capsys, "sr-compile-latex", "LaTeX"):
+        main([Path("doc.tex")])
+    assert tracker.inp == {Path("mystyle.sty")}
+    assert tracker.vol == {Path("doc.log")}
+
+
 def test_main_not_utf8(monkeypatch, capsys, path_tmp: Path):
     """A LaTeX source that is not UTF-8 is reported before LaTeX runs."""
     monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", None)
