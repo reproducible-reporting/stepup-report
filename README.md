@@ -11,7 +11,6 @@ SPDX-License-Identifier: LGPL-3.0-or-later
 [![PyPI Version](https://img.shields.io/pypi/v/stepup-report)](https://pypi.org/project/stepup-report/)
 ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/stepup-report)
 ![LGPL-3 License](https://img.shields.io/badge/License-LGPL_v3-blue.svg)
-[![CodeFactor](https://www.codefactor.io/repository/github/reproducible-reporting/stepup-report/badge)](https://www.codefactor.io/repository/github/reproducible-reporting/stepup-report)
 
 <!-- snipwise.md BEGIN abstract -->
 StepUp Report is an extension of the

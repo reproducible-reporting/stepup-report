@@ -94,6 +94,6 @@ because the step info file is one of its inputs.
 See [Inventory Files][data-inventory-files] in the documentation of StepUp Data
 for all options of `make_inventory()` and `zip_inventory()`.
 
-[core-step-info-files]: https://reproducible-reporting.github.io/stepup-core/tutorials/step_info/#step-info-files
+[core-step-info-files]: https://reproducible-reporting.github.io/stepup-core/advanced_topics/step_info/#step-info-files
 [stepup-data]: https://reproducible-reporting.github.io/stepup-data/
 [data-inventory-files]: https://reproducible-reporting.github.io/stepup-data/tutorials/inventory_files/
