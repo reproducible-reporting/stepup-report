@@ -13,6 +13,7 @@ import re
 import shutil
 import sys
 import tempfile
+import unicodedata
 import urllib.parse
 from collections.abc import Collection, Sequence
 
@@ -26,6 +27,7 @@ from stepup.core.extapi import check_input_file, console_script
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, StrPath, check_extension, make_path_out, to_slash
 
+from .bibnames import BibtexNameError, split_name, split_names
 from .bibparser import format_bib, parse_bib
 from .config_file import load_config_file
 
@@ -178,9 +180,17 @@ class BibsaneConfig:
     """
 
     sort: bool = attrs.field(default=False)
-    """When `True`, the entries are sorted by year, then by BibTeX key, then by title.
+    """When `True`, the entries are sorted by year, then by first author, then by title.
 
-    The BibTeX key and the title are compared case-insensitively.
+    The first author is compared by the Last part of the name, without the von part,
+    e.g. `Waals` in `Johannes Diderik van der Waals`.
+    When an entry has no `author`, the first `editor` is used instead.
+    Names and titles are compared case-insensitively,
+    without braces, LaTeX commands and accents, e.g. `{\\"O}zt{\\"u}rk` as `ozturk`.
+    A missing year, name or title counts as an empty string, which sorts first.
+    A name with more than two commas outside braces is reported as a mistake,
+    and then nothing is written.
+    A comma that is part of a name must be in braces, e.g. `{Barnes, Noble and Co.}`.
     """
 
     @classmethod
@@ -324,8 +334,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 retcode = RETURN_CODE_BROKEN
 
     if config.sort:
-        print("🔨 Sort by year, BibTeX key and title")
-        sort_entries(entries)
+        print("🔨 Sort by year, first author and title")
+        if check_names(entries):
+            sort_entries(entries)
+        else:
+            retcode = RETURN_CODE_BROKEN
 
     fn_out = args.bib if args.path_out is None else args.path_out
     retcode = write_output(entries, fn_out, retcode)
@@ -945,17 +958,64 @@ def merge_entries(entries: list[dict], field) -> bool:
     return merge_conflict
 
 
-def sort_entries(entries: list[dict]):
-    """Sort the entries by year, then by BibTeX key, then by title, ignoring case."""
+def check_names(entries: list[dict]) -> bool:
+    """Report the names in `author` and `editor` that cannot be split.
 
-    def keyfn(entry):
-        return (
-            entry.get("year", "0000")
-            + entry.get("__KEY__", "aaaa0000").lower()
-            + entry.get("title", "Title").lower()
-        )
+    Returns
+    -------
+    valid
+        `True` when all names can be split.
+    """
+    valid = True
+    for entry in entries:
+        for field in ("author", "editor"):
+            for name in split_names(entry.get(field, "")):
+                try:
+                    split_name(name)
+                except BibtexNameError as exc:
+                    print(f"    🤕 Field {field} of {entry['__KEY__']}: {exc}")
+                    valid = False
+    return valid
+
+
+def sort_entries(entries: list[dict]):
+    """Sort the entries by year, first author and title, as described in `BibsaneConfig.sort`.
+
+    The names must have been validated with `check_names()`.
+    """
+
+    def keyfn(entry: dict) -> tuple[str, str, str]:
+        names = split_names(entry.get("author") or entry.get("editor") or "")
+        last = split_name(names[0]).last if names else ""
+        return (entry.get("year", ""), _sort_text(last), _sort_text(entry.get("title", "")))
 
     entries.sort(key=keyfn)
+
+
+# Commands for letters that do not consist of an ASCII letter with an accent, e.g. `\o` for ø.
+SORT_LETTERS = {
+    "aa": "a",
+    "AA": "a",
+    "ae": "ae",
+    "AE": "ae",
+    "oe": "oe",
+    "OE": "oe",
+    "o": "o",
+    "O": "o",
+    "l": "l",
+    "L": "l",
+    "i": "i",
+    "j": "j",
+    "ss": "ss",
+}
+
+
+def _sort_text(text: str) -> str:
+    """Return the text without braces, LaTeX commands and accents, in lowercase."""
+    text = re.sub(r"\\([a-zA-Z]+|.)", lambda match: SORT_LETTERS.get(match.group(1), ""), text)
+    text = unicodedata.normalize("NFKD", text.replace("{", "").replace("}", ""))
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    return " ".join(text.replace("~", " ").split()).casefold()
 
 
 def write_output(entries: list[dict], fn_out: str, retcode: int) -> int:

@@ -10,7 +10,7 @@ from conftest import raises_reported_error
 
 from stepup.core.path import Path
 from stepup.core.pytest import overwrite_expected_requested
-from stepup.report.sanitize_bibtex import BibsaneConfig, brace_words
+from stepup.report.sanitize_bibtex import BibsaneConfig, brace_words, sort_entries
 from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
 
 
@@ -53,6 +53,7 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "preserve-commands",
         "sort",
         "sort-missing-fields",
+        "sort-too-many-commas",
         "strip-braces",
     ],
 )
@@ -142,6 +143,32 @@ def test_brace_words(title: str, expected: str):
     assert brace_words(title) == expected
     # Idempotent
     assert brace_words(expected) == expected
+
+
+def test_sort_entries():
+    # The entries are listed in the expected order, and shuffled before sorting.
+    expected = [
+        {"__KEY__": "noyear", "author": "Zed, Z."},
+        {"__KEY__": "noauthor", "title": "Zebra", "year": "2019"},
+        {"__KEY__": "editor", "editor": "Adams, A.", "year": "2019"},
+        # The von part is ignored: Vos comes before Waals, but after van der Waals.
+        {"__KEY__": "vos", "author": "Vos, V.", "year": "2019"},
+        {"__KEY__": "vonform1", "author": "Johannes Diderik van der Waals", "year": "2019"},
+        {"__KEY__": "vonform2", "author": "van der Waals, J. D. and Adams, A.", "year": "2020"},
+        {"__KEY__": "accent", "author": '{\\"O}zt{\\"u}rk, A.', "year": "2021"},
+        {"__KEY__": "plain", "author": "Bert Ozturk", "year": "2021", "title": "Bar"},
+        {"__KEY__": "smith2022a", "author": "Smith, J.", "title": "{Ice}", "year": "2022"},
+        {"__KEY__": "smith2022", "author": "Smith, J.", "title": "water", "year": "2022"},
+        {
+            "__KEY__": "smithb",
+            "author": "Bob Smith and Alice Adams",
+            "title": "Zinc",
+            "year": "2022",
+        },
+    ]
+    entries = [expected[i] for i in [5, 8, 0, 3, 10, 9, 1, 7, 4, 2, 6]]
+    sort_entries(entries)
+    assert [entry["__KEY__"] for entry in entries] == [entry["__KEY__"] for entry in expected]
 
 
 @pytest.mark.parametrize(

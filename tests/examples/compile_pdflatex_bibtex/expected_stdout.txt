@@ -24,7 +24,7 @@
     Found 1 citations
     Found 1 unique citations
 🔨 Checking unused and missing citations
-🔨 Sort by year, BibTeX key and title
+🔨 Sort by year, first author and title
 😀 No changes to references.bib
 ────────────────────────────────────────────────────────────────────────────────
 DIRECTOR │ Ran 3 job(s).

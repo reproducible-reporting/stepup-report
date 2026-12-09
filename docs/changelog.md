@@ -253,6 +253,18 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   that only differ in case, e.g. `Article` and `article`.
   In 4.2, unknown keys were silently ignored, and so were entry types and fields not in lowercase.
 
+- **Breaking:** `sanitize_bibtex()` with `sort` orders the entries by year,
+  then by the last name of the first author (or editor), then by title,
+  as the documentation of StepUp RepRep 4.2 described.
+  Names and titles are compared without braces, LaTeX commands, accents and case.
+  A name with more than two commas outside braces is reported as a mistake,
+  and a comma that is part of a name must be written in braces, e.g. `{Barnes, Noble and Co.}`.
+  A sorted BibTeX file is therefore rewritten once,
+  and the step fails once to report the change.
+  In 4.2, the entries were sorted by the year, the key and the title glued into one string,
+  so the title was compared with the end of the key,
+  and e.g. `smith2020a` could end up before `smith2020`.
+
 - The commands report a failure that the user can fix
   as a message of the form `sr-unplot: error: ...` with exit status 1, without a traceback,
   both in a step and when they are run by hand.

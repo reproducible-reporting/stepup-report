@@ -79,7 +79,7 @@ fix_page_double_hyphen: true
 abbreviate_journals: true
 custom_abbreviations:
     CRAZY J0rnAL: Crazy J.
-sort: true  # sort by year, then by BibTeX key, then by title
+sort: true  # sort by year, then by first author, then by title
 citation_policies:
   article:
     author: must
