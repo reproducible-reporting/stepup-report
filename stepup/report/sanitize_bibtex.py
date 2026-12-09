@@ -37,7 +37,7 @@ from stepup.core.path import (
 
 from .arguments import CITATION_EXTENSIONS
 from .bibnames import BibtexNameError, normalize_name, split_name, split_names
-from .bibparser import format_bib, parse_bib
+from .bibparser import BibtexEntry, format_bib, parse_bib
 from .config_file import load_config_file
 from .latex_aux import parse_aux_argument
 from .output_files import prepare_output, report_write_error
@@ -505,12 +505,12 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if config.duplicate_key == DuplicatePolicy.MERGE:
         print("🔨 Merge references by BibTeX key")
-        if merge_entries(entries, "__KEY__"):
+        if merge_entries(entries, "key", lambda entry: entry.key):
             retcode = RETURN_CODE_BROKEN
         print(f"    {len(entries)} entries left")
     if config.duplicate_doi == DuplicatePolicy.MERGE:
         print("🔨 Merge references by DOI")
-        if merge_entries(entries, "doi"):
+        if merge_entries(entries, "doi", get_doi):
             retcode = RETURN_CODE_BROKEN
         print(f"    {len(entries)} entries left")
 
@@ -605,19 +605,19 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return args
 
 
-def check_duplicate_keys(entries: list[dict]) -> bool:
+def check_duplicate_keys(entries: list[BibtexEntry]) -> bool:
     """Report duplicate BibTeX keys and return `True` when there are none."""
     seen_ids = set()
     valid = True
     for entry in entries:
-        if entry["__KEY__"] in seen_ids:
-            print(f"    ‼️ Duplicate BibTeX entry: {entry['__KEY__']}")
+        if entry.key in seen_ids:
+            print(f"    ‼️ Duplicate BibTeX entry: {entry.key}")
             valid = False
-        seen_ids.add(entry["__KEY__"])
+        seen_ids.add(entry.key)
     return valid
 
 
-def check_duplicate_dois(entries: list[dict]) -> bool:
+def check_duplicate_dois(entries: list[BibtexEntry]) -> bool:
     """Report duplicate DOIs and return `True` when there are none."""
     seen_dois = set()
     valid = True
@@ -721,7 +721,7 @@ def read_citations(fn_cites: StrPath) -> list[str]:
     return CITATION_READERS[lower_extension(fn_cites)](fn_cites)
 
 
-def check_citations(entries: list[dict], citations: Collection[str]) -> bool:
+def check_citations(entries: list[BibtexEntry], citations: Collection[str]) -> bool:
     r"""Report unused entries and missing citations.
 
     The citation `*`, written by `\nocite{*}`, cites all entries.
@@ -733,7 +733,7 @@ def check_citations(entries: list[dict], citations: Collection[str]) -> bool:
         Unused entries do not affect this result.
     """
     # Check for undefined references
-    defined = {entry["__KEY__"] for entry in entries}
+    defined = {entry.key for entry in entries}
     valid = True
     for citation in citations:
         if citation != "*" and citation not in defined:
@@ -744,25 +744,25 @@ def check_citations(entries: list[dict], citations: Collection[str]) -> bool:
     if "*" in citations:
         return valid
     for entry in entries:
-        if entry["__KEY__"] not in citations:
-            print("    🧹 Unused key:", entry["__KEY__"])
+        if entry.key not in citations:
+            print("    🧹 Unused key:", entry.key)
             continue
     return valid
 
 
-def drop_entry_types(entries: list[dict], drop: Collection[str]):
+def drop_entry_types(entries: list[BibtexEntry], drop: Collection[str]):
     """Remove the entries of the given lowercase types from `entries`."""
     result = []
     for entry in entries:
-        if entry["__ETYPE__"] in drop:
-            print("    🧹 Dropping irrelevant entry type:", entry["__ETYPE__"])
+        if entry.etype in drop:
+            print("    🧹 Dropping irrelevant entry type:", entry.etype)
             continue
         result.append(entry)
     entries[:] = result
 
 
 def clean_entries(
-    entries: list[dict], citation_policies: dict[str, dict[str, FieldPolicy]]
+    entries: list[BibtexEntry], citation_policies: dict[str, dict[str, FieldPolicy]]
 ) -> bool:
     """Apply the citation policies to the entries in place.
 
@@ -774,13 +774,14 @@ def clean_entries(
         `True` when every entry has a policy and all its required fields.
     """
     valid = True
-    for old_entry in entries:
-        etype = old_entry["__ETYPE__"]
-        key = old_entry["__KEY__"]
-        new_entry = {"__ETYPE__": etype, "__KEY__": key}
-        if "bibsane" in old_entry:
-            new_entry["bibsane"] = old_entry.pop("bibsane")
-            etype = new_entry["bibsane"].lower()
+    for entry in entries:
+        etype = entry.etype
+        key = entry.key
+        old_fields = entry.fields
+        new_fields = {}
+        if "bibsane" in old_fields:
+            new_fields["bibsane"] = old_fields.pop("bibsane")
+            etype = new_fields["bibsane"].lower()
         entry_policy = citation_policies.get(etype)
         if entry_policy is None:
             print(f"    🤔 {key}: @{etype} is not configured")
@@ -788,25 +789,22 @@ def clean_entries(
             continue
         for field, policy in entry_policy.items():
             if policy == FieldPolicy.MUST:
-                if field not in old_entry:
+                if field not in old_fields:
                     print(f"    🫥 {key}: @{etype} missing field {field}")
                     valid = False
                 else:
-                    new_entry[field] = old_entry.pop(field)
+                    new_fields[field] = old_fields.pop(field)
             else:
                 assert policy == FieldPolicy.MAY
-                if field in old_entry:
-                    new_entry[field] = old_entry.pop(field)
-        if len(old_entry) > 0:
-            for field in old_entry:
-                if field not in ("__ETYPE__", "__KEY__"):
-                    print(f"    💨 {key}: @{etype} discarding field {field}")
-        old_entry.clear()
-        old_entry.update(new_entry)
+                if field in old_fields:
+                    new_fields[field] = old_fields.pop(field)
+        for field in old_fields:
+            print(f"    💨 {key}: @{etype} discarding field {field}")
+        entry.fields = new_fields
     return valid
 
 
-def case_consistent_keys(entries: list[dict]) -> bool:
+def case_consistent_keys(entries: list[BibtexEntry]) -> bool:
     """Report BibTeX keys that only differ in case and return `True` when there are none.
 
     Such keys are most likely typos.
@@ -814,7 +812,7 @@ def case_consistent_keys(entries: list[dict]) -> bool:
     """
     id_case_map = {}
     for entry in entries:
-        id_case_map.setdefault(entry["__KEY__"].lower(), set()).add(entry["__KEY__"])
+        id_case_map.setdefault(entry.key.lower(), set()).add(entry.key)
 
     valid = True
     for spellings in id_case_map.values():
@@ -828,15 +826,15 @@ DOI_PREFIX = re.compile(r"^(?:https?://(?:www\.)?(?:dx\.)?doi\.org/|doi:)\s*", r
 ENCODED_BRACE = re.compile(r"(%7[bd])", re.IGNORECASE)
 
 
-def get_doi(entry: dict) -> str | None:
+def get_doi(entry: BibtexEntry) -> str | None:
     """Return the DOI of an entry, or `None` when it has no DOI or an empty one."""
-    doi = entry.get("doi")
+    doi = entry.fields.get("doi")
     if doi is None or doi.strip() == "":
         return None
     return doi
 
 
-def normalize_doi(entries: list[dict]) -> bool:
+def normalize_doi(entries: list[BibtexEntry]) -> bool:
     """Normalize the DOIs in the entries and return `True` when all of them are valid.
 
     See `BibsaneConfig.normalize_doi` for the rules.
@@ -857,18 +855,18 @@ def normalize_doi(entries: list[dict]) -> bool:
             if doi.count("/") == 0 or not doi.startswith("10."):
                 print("    🤕 invalid DOI:", doi)
                 valid = False
-            entry["doi"] = doi
+            entry.fields["doi"] = doi
     return valid
 
 
-def normalize_whitespace(entries: list[dict]):
+def normalize_whitespace(entries: list[BibtexEntry]):
     """Replace every run of whitespace in the field values by a single space.
 
     See `BibsaneConfig.normalize_whitespace` for the rules.
     """
     for entry in entries:
-        for key, value in list(entry.items()):
-            entry[key] = re.sub(r"\s+", " ", value)
+        for name, value in entry.fields.items():
+            entry.fields[name] = re.sub(r"\s+", " ", value)
 
 
 # All dash punctuation (Unicode category Pd, as of Unicode 17.0) and the minus sign.
@@ -881,15 +879,15 @@ HYPFUN_REGEX = (
 PAGE_PAIR = re.compile(rf"([A-Za-z]*)([0-9]+)\s*({HYPFUN_REGEX}+)\s*([A-Za-z]*)([0-9]+)")
 
 
-def fix_page_double_hyphen(entries: list[dict]):
+def fix_page_double_hyphen(entries: list[BibtexEntry]):
     """Write page ranges with a double hyphen.
 
     See `BibsaneConfig.fix_page_double_hyphen` for the rules.
     """
     for entry in entries:
-        pages = entry.get("pages")
+        pages = entry.fields.get("pages")
         if pages is not None:
-            entry["pages"] = fix_pages(pages)
+            entry.fields["pages"] = fix_pages(pages)
 
 
 def fix_pages(pages: str) -> str:
@@ -1025,7 +1023,7 @@ def _dropped_words(original: str, abbrev: str) -> list[str]:
     return dropped
 
 
-def abbreviate_journal_iso(entries: list[dict], custom: dict[str, str]) -> bool:
+def abbreviate_journal_iso(entries: list[BibtexEntry], custom: dict[str, str]) -> bool:
     """Replace journal names by their ISO 4 abbreviation.
 
     See `BibsaneConfig.abbreviate_journals` and `BibsaneConfig.custom_abbreviations`
@@ -1047,7 +1045,7 @@ def abbreviate_journal_iso(entries: list[dict], custom: dict[str, str]) -> bool:
     custom_values = set(custom.values())
     valid = True
     for entry in entries:
-        journal = entry.get("journal")
+        journal = entry.fields.get("journal")
         if journal is None or "." in journal:
             continue
         plain = plain_journal(journal)
@@ -1078,20 +1076,20 @@ def abbreviate_journal_iso(entries: list[dict], custom: dict[str, str]) -> bool:
                     print("       Add a custom abbreviation if the dropped words are needed.")
         if abbrev != plain:
             print(f"    📓 {plain} -> {abbrev}")
-        entry["journal"] = abbrev.replace("&", r"\&")
+        entry.fields["journal"] = abbrev.replace("&", r"\&")
     return valid
 
 
-def normalize_braces(entries: list[dict]):
+def normalize_braces(entries: list[BibtexEntry]):
     """Normalize the braces in the fields `title` and `booktitle`.
 
     See `brace_words()` for the rules.
     """
     for entry in entries:
-        for key in "title", "booktitle":
-            value = entry.get(key)
+        for name in "title", "booktitle":
+            value = entry.fields.get(name)
             if value is not None:
-                entry[key] = brace_words(value)
+                entry.fields[name] = brace_words(value)
 
 
 NEEDS_BRACES = re.compile(r"^.+[A-Z].*$")
@@ -1346,49 +1344,62 @@ def _wrap_words(text: str) -> str:
     return "".join(result)
 
 
-def merge_entries(entries: list[dict], field) -> bool:
-    """Merge the entries that have the same value for the given field.
+def merge_entries(
+    entries: list[BibtexEntry], label: str, identify: Callable[[BibtexEntry], str | None]
+) -> bool:
+    """Merge the entries that have the same identifier.
 
     Each group of entries is merged into its first entry,
     which keeps its BibTeX key and receives the fields it lacks from the others.
-    Entries without the field, or with an empty value, are kept as they are and moved to the end.
+    Entries without an identifier, or with an empty one, are kept as they are
+    and moved to the end.
 
     Parameters
     ----------
     entries
         The BibTeX entries, which are modified in place.
-    field
-        The field to compare, e.g. `doi`, or `__KEY__` for the BibTeX key.
+    label
+        The name of the identifier in the printed messages, e.g. `key` or `doi`.
+    identify
+        A function that returns the identifier of an entry, or `None` when it has none.
 
     Returns
     -------
     conflict
-        `True` when merged entries have different values for the same field.
+        `True` when merged entries have different entry types,
+        or different values for the same field.
         Unlike the return value of the checks in this module, `True` signals a problem here.
     """
     lookup = {}
-    missing_field = []
+    missing_identifier = []
     merge_conflict = False
     for entry in entries:
-        identifier = entry.get(field)
+        identifier = identify(entry)
         if identifier is None or identifier.strip() == "":
-            print(f"    👽 Cannot merge entry without {field}:", entry["__KEY__"])
-            missing_field.append(entry)
-        else:
-            other = lookup.setdefault(identifier)
-            if other is None:
-                lookup[identifier] = entry
-            else:
-                for key, value in entry.items():
-                    if key not in other:
-                        other[key] = value
-                    elif key != "__KEY__" and other[key] != value:
-                        print(f"    😭 Same {field}={identifier}, different {key}:")
-                        print(f"        {value}")
-                        print(f"        {other[key]}")
-                        merge_conflict = True
-                print(f"    🔗 Merged entries with same {field} = {identifier}")
-    result = list(lookup.values()) + missing_field
+            print(f"    👽 Cannot merge entry without {label}:", entry.key)
+            missing_identifier.append(entry)
+            continue
+        other = lookup.setdefault(identifier)
+        if other is None:
+            lookup[identifier] = entry
+            continue
+        if entry.etype != other.etype:
+            print(f"    😭 Same {label}={identifier}, different entry type:")
+            print(f"        {entry.etype}")
+            print(f"        {other.etype}")
+            merge_conflict = True
+        for name, value in entry.fields.items():
+            if name not in other.fields:
+                other.fields[name] = value
+                if name in entry.lines:
+                    other.lines[name] = entry.lines[name]
+            elif other.fields[name] != value:
+                print(f"    😭 Same {label}={identifier}, different {name}:")
+                print(f"        {value}")
+                print(f"        {other.fields[name]}")
+                merge_conflict = True
+        print(f"    🔗 Merged entries with same {label} = {identifier}")
+    result = list(lookup.values()) + missing_identifier
     entries[:] = result
     return merge_conflict
 
@@ -1414,7 +1425,7 @@ NAME_FIELDS = (
 )
 
 
-def check_names(entries: list[dict], normalize: bool = False) -> bool:
+def check_names(entries: list[BibtexEntry], normalize: bool = False) -> bool:
     """Report the invalid names in the fields of `NAME_FIELDS`, and optionally normalize them.
 
     Parameters
@@ -1434,7 +1445,7 @@ def check_names(entries: list[dict], normalize: bool = False) -> bool:
     valid = True
     for entry in entries:
         for field in NAME_FIELDS:
-            names = split_names(entry.get(field, ""))
+            names = split_names(entry.fields.get(field, ""))
             if len(names) == 0:
                 continue
             normalized = []
@@ -1442,23 +1453,24 @@ def check_names(entries: list[dict], normalize: bool = False) -> bool:
                 try:
                     normalized.append(normalize_name(name) if normalize else split_name(name))
                 except BibtexNameError as exc:
-                    print(f"    🤕 Field {field} of {entry['__KEY__']}: {exc}")
+                    print(f"    🤕 Field {field} of {entry.key}: {exc}")
                     valid = False
             if normalize and len(normalized) == len(names):
-                entry[field] = " and ".join(normalized)
+                entry.fields[field] = " and ".join(normalized)
     return valid
 
 
-def sort_entries(entries: list[dict]):
+def sort_entries(entries: list[BibtexEntry]):
     """Sort the entries by year, first author and title, as described in `BibsaneConfig.sort`.
 
     The names must have been validated with `check_names()`.
     """
 
-    def keyfn(entry: dict) -> tuple[str, str, str]:
-        names = split_names(entry.get("author") or entry.get("editor") or "")
+    def keyfn(entry: BibtexEntry) -> tuple[str, str, str]:
+        fields = entry.fields
+        names = split_names(fields.get("author") or fields.get("editor") or "")
         last = split_name(names[0]).last if names else ""
-        return (entry.get("year", ""), _sort_text(last), _sort_text(entry.get("title", "")))
+        return (fields.get("year", ""), _sort_text(last), _sort_text(fields.get("title", "")))
 
     entries.sort(key=keyfn)
 
@@ -1489,7 +1501,7 @@ def _sort_text(text: str) -> str:
     return " ".join(text.replace("~", " ").split()).casefold()
 
 
-def write_output(entries: list[dict], fn_out: str, retcode: int) -> int:
+def write_output(entries: list[BibtexEntry], fn_out: str, retcode: int) -> int:
     """Write the cleaned BibTeX file, unless it is broken or unchanged.
 
     Parameters

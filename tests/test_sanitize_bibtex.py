@@ -12,7 +12,7 @@ from conftest import raises_reported_error
 from stepup.core.path import Path
 from stepup.core.pytest import overwrite_expected_requested
 from stepup.report.arguments import CITATION_EXTENSIONS
-from stepup.report.bibparser import BibtexParseError, parse_bib
+from stepup.report.bibparser import BibtexEntry, BibtexParseError, parse_bib
 from stepup.report.sanitize_bibtex import (
     CITATION_READERS,
     BibsaneConfig,
@@ -20,6 +20,8 @@ from stepup.report.sanitize_bibtex import (
     brace_words,
     case_consistent_keys,
     fix_pages,
+    get_doi,
+    merge_entries,
     normalize_doi,
     parse_aux,
     sort_entries,
@@ -205,7 +207,7 @@ def _bibtex_round_trip(title: str) -> str | None:
         entries = parse_bib(f"@article{{x, title = {{{title}}}}}")
     except BibtexParseError:
         return None
-    return entries[0]["title"] if len(entries) == 1 else None
+    return entries[0].fields["title"] if len(entries) == 1 else None
 
 
 @pytest.mark.parametrize(
@@ -223,19 +225,19 @@ def _bibtex_round_trip(title: str) -> str | None:
     ],
 )
 def test_normalize_doi(doi: str, expected: str):
-    entries = [{"__ETYPE__": "article", "__KEY__": "x", "doi": doi}]
+    entries = [BibtexEntry("article", "x", {"doi": doi})]
     assert normalize_doi(entries)
-    assert entries[0]["doi"] == expected
+    assert entries[0].fields["doi"] == expected
     # Idempotent
     assert normalize_doi(entries)
-    assert entries[0]["doi"] == expected
+    assert entries[0].fields["doi"] == expected
 
 
 @pytest.mark.parametrize("doi", ["", "  "])
 def test_normalize_doi_empty(doi: str):
-    entries = [{"__ETYPE__": "article", "__KEY__": "x", "doi": doi}]
+    entries = [BibtexEntry("article", "x", {"doi": doi})]
     assert normalize_doi(entries)
-    assert entries[0]["doi"] == doi
+    assert entries[0].fields["doi"] == doi
 
 
 @pytest.mark.parametrize(
@@ -288,27 +290,34 @@ def test_fix_pages(pages: str, expected: str):
 def test_sort_entries():
     # The entries are listed in the expected order, and shuffled before sorting.
     expected = [
-        {"__KEY__": "noyear", "author": "Zed, Z."},
-        {"__KEY__": "noauthor", "title": "Zebra", "year": "2019"},
-        {"__KEY__": "editor", "editor": "Adams, A.", "year": "2019"},
+        BibtexEntry("article", "noyear", {"author": "Zed, Z."}),
+        BibtexEntry("article", "noauthor", {"title": "Zebra", "year": "2019"}),
+        BibtexEntry("article", "editor", {"editor": "Adams, A.", "year": "2019"}),
         # The von part is ignored: Vos comes before Waals, but after van der Waals.
-        {"__KEY__": "vos", "author": "Vos, V.", "year": "2019"},
-        {"__KEY__": "vonform1", "author": "Johannes Diderik van der Waals", "year": "2019"},
-        {"__KEY__": "vonform2", "author": "van der Waals, J. D. and Adams, A.", "year": "2020"},
-        {"__KEY__": "accent", "author": '{\\"O}zt{\\"u}rk, A.', "year": "2021"},
-        {"__KEY__": "plain", "author": "Bert Ozturk", "year": "2021", "title": "Bar"},
-        {"__KEY__": "smith2022a", "author": "Smith, J.", "title": "{Ice}", "year": "2022"},
-        {"__KEY__": "smith2022", "author": "Smith, J.", "title": "water", "year": "2022"},
-        {
-            "__KEY__": "smithb",
-            "author": "Bob Smith and Alice Adams",
-            "title": "Zinc",
-            "year": "2022",
-        },
+        BibtexEntry("article", "vos", {"author": "Vos, V.", "year": "2019"}),
+        BibtexEntry(
+            "article", "vonform1", {"author": "Johannes Diderik van der Waals", "year": "2019"}
+        ),
+        BibtexEntry(
+            "article", "vonform2", {"author": "van der Waals, J. D. and Adams, A.", "year": "2020"}
+        ),
+        BibtexEntry("article", "accent", {"author": '{\\"O}zt{\\"u}rk, A.', "year": "2021"}),
+        BibtexEntry("article", "plain", {"author": "Bert Ozturk", "year": "2021", "title": "Bar"}),
+        BibtexEntry(
+            "article", "smith2022a", {"author": "Smith, J.", "title": "{Ice}", "year": "2022"}
+        ),
+        BibtexEntry(
+            "article", "smith2022", {"author": "Smith, J.", "title": "water", "year": "2022"}
+        ),
+        BibtexEntry(
+            "article",
+            "smithb",
+            {"author": "Bob Smith and Alice Adams", "title": "Zinc", "year": "2022"},
+        ),
     ]
     entries = [expected[i] for i in [5, 8, 0, 3, 10, 9, 1, 7, 4, 2, 6]]
     sort_entries(entries)
-    assert [entry["__KEY__"] for entry in entries] == [entry["__KEY__"] for entry in expected]
+    assert [entry.key for entry in entries] == [entry.key for entry in expected]
 
 
 @pytest.mark.parametrize(
@@ -323,9 +332,30 @@ def test_sort_entries():
     ],
 )
 def test_case_consistent_keys(keys: list[str], message: str, capsys: pytest.CaptureFixture):
-    entries = [{"__ETYPE__": "article", "__KEY__": key} for key in keys]
+    entries = [BibtexEntry("article", key) for key in keys]
     assert case_consistent_keys(entries) == (message == "")
     assert capsys.readouterr().out == message
+
+
+def test_merge_entries_by_doi(capsys: pytest.CaptureFixture):
+    entries = [
+        BibtexEntry("article", "a", {"doi": "10.1000/x", "title": "T"}, {"doi": 2, "title": 3}),
+        BibtexEntry("misc", "b", {"doi": "10.1000/x", "year": "2020"}, {"doi": 6, "year": 7}),
+        BibtexEntry("article", "c", {"title": "U"}),
+    ]
+    assert merge_entries(entries, "doi", get_doi)
+    assert entries == [
+        BibtexEntry("article", "a", {"doi": "10.1000/x", "title": "T", "year": "2020"}),
+        BibtexEntry("article", "c", {"title": "U"}),
+    ]
+    assert entries[0].lines == {"doi": 2, "title": 3, "year": 7}
+    assert capsys.readouterr().out == (
+        "    😭 Same doi=10.1000/x, different entry type:\n"
+        "        misc\n"
+        "        article\n"
+        "    🔗 Merged entries with same doi = 10.1000/x\n"
+        "    👽 Cannot merge entry without doi: c\n"
+    )
 
 
 @pytest.mark.parametrize(
@@ -509,9 +539,9 @@ def test_abbreviate_journal_iso(
     expected: str | None,
     message: str,
 ):
-    entries = [{"__ETYPE__": "article", "__KEY__": "a", "journal": journal}]
+    entries = [BibtexEntry("article", "a", {"journal": journal})]
     assert abbreviate_journal_iso(entries, custom)
-    assert entries[0]["journal"] == (journal if expected is None else expected)
+    assert entries[0].fields["journal"] == (journal if expected is None else expected)
     assert capsys.readouterr().out == message
 
 
@@ -519,9 +549,9 @@ def test_abbreviate_journal_iso(
     "journal", ["J Chem Theory Comput", "Angew Chem Int Ed", "J Phys: Condens Matter"]
 )
 def test_abbreviate_journal_iso_unperioded(capsys: pytest.CaptureFixture, journal: str):
-    entries = [{"__ETYPE__": "article", "__KEY__": "a", "journal": journal}]
+    entries = [BibtexEntry("article", "a", {"journal": journal})]
     assert not abbreviate_journal_iso(entries, {})
-    assert entries[0]["journal"] == journal
+    assert entries[0].fields["journal"] == journal
     assert capsys.readouterr().out == (
         f"    ❌ Looks like an abbreviation without periods: {journal}\n"
         "       Write it with periods, or add it to custom_abbreviations.\n"

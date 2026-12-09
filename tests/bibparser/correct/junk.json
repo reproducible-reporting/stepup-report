@@ -1,13 +1,24 @@
 [
   {
-    "title": "First",
-    "year": "2020",
-    "__ETYPE__": "article",
-    "__KEY__": "key1"
+    "etype": "article",
+    "key": "key1",
+    "fields": {
+      "title": "First",
+      "year": "2020"
+    },
+    "lines": {
+      "title": 4,
+      "year": 5
+    }
   },
   {
-    "title": "Second",
-    "__ETYPE__": "misc",
-    "__KEY__": "key2"
+    "etype": "misc",
+    "key": "key2",
+    "fields": {
+      "title": "Second"
+    },
+    "lines": {
+      "title": 10
+    }
   }
 ]

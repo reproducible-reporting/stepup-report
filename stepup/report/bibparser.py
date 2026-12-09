@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-r"""Minimalistic BibTeX parser, which reads a BibTeX file as a table of entries.
+r"""Minimalistic BibTeX parser, which reads a BibTeX file as a list of `BibtexEntry` objects.
 
 What does not belong to an entry is dropped:
 
@@ -24,9 +24,6 @@ What cannot be represented is rejected with a `BibtexParseError`:
   also when the names differ only in case.
 - A `crossref` field, also an empty one,
   because an entry with a `crossref` field is not complete without the entry it refers to.
-- A field named `__key__` or `__etype__`, in any case,
-  because these names look like the keys under which the entry type and key are stored,
-  so such a field is most likely a mistake.
 - A `%` followed by `@` on the same line, or a `@comment` block that contains an `@`,
   because BibTeX reads an entry at the `@`, while biber ignores it.
 
@@ -35,23 +32,46 @@ There is no special handling of LaTeX commands or special characters.
 
 from importlib import resources
 
+import attrs
 from lark import Lark, Token, Transformer
 from lark.exceptions import LarkError, UnexpectedInput, UnexpectedToken
 
 from stepup.core.exceptions import ReportedError
 
-__all__ = ("BibtexParseError", "format_bib", "parse_bib")
+__all__ = ("BibtexEntry", "BibtexParseError", "format_bib", "parse_bib")
 
 
 class BibtexParseError(ReportedError, RuntimeError):
     """The BibTeX input cannot be parsed."""
 
 
+@attrs.define
+class BibtexEntry:
+    """A BibTeX entry.
+
+    The fields can be modified in place, but the entry type and key cannot be reassigned.
+    """
+
+    etype: str = attrs.field(on_setattr=attrs.setters.frozen)
+    """The entry type in lowercase, e.g. `article`."""
+
+    key: str = attrs.field(on_setattr=attrs.setters.frozen)
+    """The citation key, e.g. `smith2020`."""
+
+    fields: dict[str, str] = attrs.field(factory=dict)
+    """The field values, with lowercase field names as keys."""
+
+    lines: dict[str, int] = attrs.field(factory=dict, eq=False)
+    """The line numbers of the fields in the BibTeX file they were read from.
+
+    A field that was not read from a file has no line number.
+    This attribute is ignored when entries are compared.
+    """
+
+
 MONTH_MACROS = frozenset(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 )
-
-RESERVED_FIELD_NAMES = frozenset(["__etype__", "__key__"])
 
 UNSUPPORTED_ENTRY_TYPES = {
     "string": "Replace every use of the macro by its value in braces, e.g. journal = {...}.",
@@ -61,7 +81,7 @@ UNSUPPORTED_ENTRY_TYPES = {
 
 class BibTransformer(Transformer):
     def start(self, items):
-        return [x for x in items if isinstance(x, dict)]
+        return [x for x in items if isinstance(x, BibtexEntry)]
 
     def comment(self, items):
         body = items[-1]
@@ -78,16 +98,9 @@ class BibTransformer(Transformer):
 
     def entry(self, items):
         etype, key, *fields = (item for item in items if not isinstance(item, Token))
-        entry = {}
-        lines = {}
+        entry = BibtexEntry(etype, key)
         for name_token, parts in fields:
             name = name_token.lower()
-            if name in RESERVED_FIELD_NAMES:
-                raise BibtexParseError(
-                    f"Entry {key} on line {name_token.line} has a field {name_token}, "
-                    "whose name is reserved for the entry type and key. "
-                    "Remove or rename the field."
-                )
             if name == "crossref":
                 raise BibtexParseError(
                     f"Entry {key} on line {name_token.line} has a field {name_token}, "
@@ -95,16 +108,14 @@ class BibTransformer(Transformer):
                     "Copy the fields it inherits from the entry it refers to, "
                     "and remove the crossref field."
                 )
-            if name in entry:
+            if name in entry.fields:
                 raise BibtexParseError(
                     f"Entry {key} has the field {name} twice, "
-                    f"on lines {lines[name]} and {name_token.line}. "
+                    f"on lines {entry.lines[name]} and {name_token.line}. "
                     "Remove one of them, because it is not clear which value is right."
                 )
-            entry[name] = _join_parts(key, name, parts)
-            lines[name] = name_token.line
-        entry["__ETYPE__"] = etype
-        entry["__KEY__"] = key
+            entry.fields[name] = _join_parts(key, name, parts)
+            entry.lines[name] = name_token.line
         return entry
 
     def entry_type(self, items):
@@ -199,7 +210,7 @@ PARSER = Lark(
 )
 
 
-def parse_bib(text: str) -> list[dict]:
+def parse_bib(text: str) -> list[BibtexEntry]:
     """Parse BibTeX entries.
 
     Parameters
@@ -210,8 +221,7 @@ def parse_bib(text: str) -> list[dict]:
     Returns
     -------
     entries
-        One dictionary per entry, with the lowercase field names as keys,
-        and the entry type and key under `__ETYPE__` and `__KEY__`.
+        The entries in the order of the text, with the line numbers of their fields.
 
     Raises
     ------
@@ -254,7 +264,7 @@ def _describe_unexpected(e: UnexpectedInput, text: str) -> str:
     )
 
 
-def format_bib(entries: list[dict], indent: str = " ") -> str:
+def format_bib(entries: list[BibtexEntry], indent: str = " ") -> str:
     """Format BibTeX entries as text.
 
     Every value is written in braces,
@@ -262,14 +272,12 @@ def format_bib(entries: list[dict], indent: str = " ") -> str:
     """
     out = []
     for entry in entries:
-        out.append(f"@{entry['__ETYPE__']}{{{entry['__KEY__']}")
-        for key, value in sorted(entry.items()):
-            if key in ("__ETYPE__", "__KEY__"):
-                continue
-            if key == "month" and value in MONTH_MACROS:
-                out.append(f",\n{indent}{key} = {value}")
+        out.append(f"@{entry.etype}{{{entry.key}")
+        for name, value in sorted(entry.fields.items()):
+            if name == "month" and value in MONTH_MACROS:
+                out.append(f",\n{indent}{name} = {value}")
             else:
-                out.append(f",\n{indent}{key} = {{{value}}}")
+                out.append(f",\n{indent}{name} = {{{value}}}")
         out.append("\n}\n")
         out.append("\n")
     if out:

@@ -1,8 +1,14 @@
 [
   {
-    "title": "First and second and 3",
-    "note": "ABC",
-    "__ETYPE__": "misc",
-    "__KEY__": "key1"
+    "etype": "misc",
+    "key": "key1",
+    "fields": {
+      "title": "First and second and 3",
+      "note": "ABC"
+    },
+    "lines": {
+      "title": 2,
+      "note": 3
+    }
   }
 ]

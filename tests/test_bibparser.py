@@ -4,11 +4,12 @@
 
 import json
 
+import attrs
 import pytest
 
 from stepup.core.exceptions import ReportedError
 from stepup.core.pytest import overwrite_expected_requested
-from stepup.report.bibparser import BibtexParseError, format_bib, parse_bib
+from stepup.report.bibparser import BibtexEntry, BibtexParseError, format_bib, parse_bib
 
 
 @pytest.mark.parametrize(
@@ -29,17 +30,18 @@ def test_correct(name: str) -> None:
     with open(f"tests/bibparser/correct/{name}.bib", encoding="utf-8") as fp:
         entries = parse_bib(fp.read())
 
-    # Compare against expected output
+    # Compare against expected output, including the line numbers.
+    data = [attrs.asdict(entry) for entry in entries]
     if overwrite_expected_requested():
         with open(
             f"tests/bibparser/correct/{name}.json", "w", encoding="utf-8", newline="\n"
         ) as fp:
-            json.dump(entries, fp, indent=2)
+            json.dump(data, fp, indent=2)
             fp.write("\n")
     else:
         with open(f"tests/bibparser/correct/{name}.json", encoding="utf-8") as fp:
             expected = json.load(fp)
-        assert entries == expected
+        assert data == expected
 
     # Consistency check: re-format and parse again
     formatted = format_bib(entries)
@@ -148,27 +150,14 @@ def test_repeated_field_error(first: str, second: str) -> None:
     assert "lines 2 and 4" in message
 
 
-@pytest.mark.parametrize("name", ["__KEY__", "__key__", "__ETYPE__", "__Etype__"])
-def test_reserved_field_error(name: str) -> None:
-    """Test that a field with the name of an internal key is rejected, in any case."""
-    text = f"@article{{key1,\n  title = {{Title}},\n  {name} = {{value}},\n}}\n"
-    with pytest.raises(BibtexParseError) as exc_info:
-        parse_bib(text)
-    message = str(exc_info.value)
-    assert "key1" in message
-    assert "line 3" in message
-    assert f"field {name}," in message
-
-
-def test_other_dunder_field() -> None:
-    """Test that other field names starting with two underscores are accepted.
+@pytest.mark.parametrize("name", ["__markedentry", "__KEY__", "__etype__"])
+def test_dunder_field(name: str) -> None:
+    """Test that field names starting with two underscores are accepted.
 
     JabRef 2 and 3 wrote a field `__markedentry` for marked entries.
     """
-    text = "@article{key1,\n  __markedentry = {[user:1]},\n}\n"
-    assert parse_bib(text) == [
-        {"__markedentry": "[user:1]", "__ETYPE__": "article", "__KEY__": "key1"}
-    ]
+    text = f"@article{{key1,\n  {name} = {{[user:1]}},\n}}\n"
+    assert parse_bib(text) == [BibtexEntry("article", "key1", {name.lower(): "[user:1]"})]
 
 
 @pytest.mark.parametrize(
@@ -182,4 +171,4 @@ def test_other_dunder_field() -> None:
 )
 def test_text_outside_entries(text: str) -> None:
     """Test cases of ignored text that the pre-commit hooks would remove from a fixture."""
-    assert parse_bib(text) == [{"__ETYPE__": "misc", "__KEY__": "key1"}]
+    assert parse_bib(text) == [BibtexEntry("misc", "key1")]

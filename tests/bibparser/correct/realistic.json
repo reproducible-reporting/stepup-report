@@ -1,989 +1,1976 @@
 [
   {
-    "bibsane": "misc.url",
-    "note": "\\url{https://github.com/pbrod/numdifftools}, last accessed March 24, 2025",
-    "title": "numdifftools 0.9.41",
-    "__ETYPE__": "misc",
-    "__KEY__": "Brodtkorb2015"
-  },
-  {
-    "bibsane": "misc.url",
-    "note": "\\url{https://zarr.dev}, last accessed March 24, 2025",
-    "title": "ZARR: chunked, compressed, N-dimensional arrays",
-    "__ETYPE__": "misc",
-    "__KEY__": "ZARR2025"
-  },
-  {
-    "author": "Toon Verstraelen and G\\\"{o}zdenur Toraman",
-    "bibsane": "misc.url",
-    "note": "\\url{https://molmod.github.io/stacie}, last accessed Wednesday, June 25, 2025",
-    "title": "STable AutoCorrelation Integral Estimator (STACIE), version 1.0.0",
-    "__ETYPE__": "misc",
-    "__KEY__": "STACIE"
-  },
-  {
-    "author": "Toon Verstraelen",
-    "bibsane": "misc.url",
-    "note": "\\url{https://reproducible-reporting.github.io/stepup-core}, last accessed Wednesday, June 25, 2025",
-    "title": "StepUp: a simple, powerful and universal build tool, version 3.0.3",
-    "__ETYPE__": "misc",
-    "__KEY__": "StepUp"
-  },
-  {
-    "author": "Green, Melville S.",
-    "doi": "10.1063/1.1740082",
-    "journal": "J. Chem. Phys.",
-    "number": "3",
-    "pages": "398--413",
-    "title": "Markoff Random Processes and the Statistical Mechanics of Time-Dependent Phenomena. II. Irreversible Processes in Fluids",
-    "volume": "22",
-    "year": "1954",
-    "__ETYPE__": "article",
-    "__KEY__": "Green1954"
-  },
-  {
-    "author": "Kubo, Ryogo",
-    "doi": "10.1143/jpsj.12.570",
-    "journal": "J. Phys. Soc. Jpn.",
-    "number": "6",
-    "pages": "570--586",
-    "title": "Statistical-Mechanical Theory of Irreversible Processes. I. General Theory and Simple Applications to Magnetic and Conduction Problems",
-    "volume": "12",
-    "year": "1957",
-    "__ETYPE__": "article",
-    "__KEY__": "Kubo1957"
-  },
-  {
-    "author": "Helfand, Eugene",
-    "doi": "10.1103/physrev.119.1",
-    "journal": "Phys. Rev.",
-    "number": "1",
-    "pages": "1--9",
-    "title": "Transport Coefficients from Dissipation in a Canonical Ensemble",
-    "volume": "119",
-    "year": "1960",
-    "__ETYPE__": "article",
-    "__KEY__": "Helfand1960"
-  },
-  {
-    "author": "Friedberg, R. and Cameron, J. E.",
-    "doi": "10.1063/1.1672907",
-    "journal": "J. Chem. Phys.",
-    "number": "12",
-    "pages": "6049--6058",
-    "title": "Test of the Monte Carlo Method: Fast Simulation of a Small Ising Lattice",
-    "volume": "52",
-    "year": "1970",
-    "__ETYPE__": "article",
-    "__KEY__": "Friedberg1970"
-  },
-  {
-    "author": "Levesque, D. and Verlet, L. and K\\\"urkijarvi, Juhani",
-    "doi": "10.1103/physreva.7.1690",
-    "journal": "Phys. Rev. A",
-    "pages": "1690--1700",
-    "title": "Computer \"Experiments\" on Classical Fluids. IV. Transport Properties and Time-Correlation Functions of the Lennard-Jones Liquid near Its Triple Point",
-    "volume": "7",
-    "year": "1973",
-    "__ETYPE__": "article",
-    "__KEY__": "Levesque1973"
-  },
-  {
-    "author": "Ryckaert, Jean-Paul and Ciccotti, Giovanni and Berendsen, Herman J.C",
-    "doi": "10.1016/0021-9991(77)90098-5",
-    "journal": "J. Comput. Phys.",
-    "number": "3",
-    "pages": "327--341",
-    "title": "Numerical integration of the cartesian equations of motion of a system with constraints: molecular dynamics of n-alkanes",
-    "volume": "23",
-    "year": "1977",
-    "__ETYPE__": "article",
-    "__KEY__": "Ryckaert1977"
-  },
-  {
-    "author": "M. S. Bartlett",
-    "isbn": "9780521215855",
-    "publisher": "Cambridge University Press",
-    "title": "Introduction to Stochastic Processes With Special Reference to Methods and Applications",
-    "year": "1980",
-    "__ETYPE__": "book",
-    "__KEY__": "Bartlett1980"
-  },
-  {
-    "author": "Priestley, M B",
-    "isbn": "9780125649223",
-    "month": "October",
-    "publisher": "Academic Press",
-    "remarks": "See section 6.3.1 \"Sampling Properties of the Periodogram\"",
-    "title": "Spectral analysis and time series, two-volume set: Volume 1-2",
-    "year": "1982",
-    "__ETYPE__": "book",
-    "__KEY__": "Priestley1982"
-  },
-  {
-    "author": "Berendsen, H. J. C. and Grigera, J. R. and Straatsma, T. P.",
-    "doi": "10.1021/j100308a038",
-    "journal": "J. Phys. Chem.",
-    "number": "24",
-    "pages": "6269--6271",
-    "title": "The missing term in effective pair potentials",
-    "volume": "91",
-    "year": "1987",
-    "__ETYPE__": "article",
-    "__KEY__": "Berendsen1987"
-  },
-  {
-    "author": "Fumio Yamazaki and Masanobu Shinozuka ",
-    "doi": "10.1061/(asce)0733-9399(1988)114:7(1183)",
-    "journal": "J. Eng. Mech.",
-    "number": "7",
-    "pages": "1183--1197",
-    "title": "Digital Generation of Non\u2010Gaussian Stochastic Fields",
-    "volume": "114",
-    "year": "1988",
-    "__ETYPE__": "article",
-    "__KEY__": "Yamazaki1988"
-  },
-  {
-    "author": "Flyvbjerg, H. and Petersen, H. G.",
-    "doi": "10.1063/1.457480",
-    "journal": "J. Chem. Phys.",
-    "number": "1",
-    "pages": "461--466",
-    "title": "Error estimates on averages of correlated data",
-    "volume": "91",
-    "year": "1989",
-    "__ETYPE__": "article",
-    "__KEY__": "Flyvbjerg1989"
-  },
-  {
-    "author": "Fuller, W.A.",
-    "isbn": "9780471552390",
-    "publisher": "Wiley",
-    "remarks": "Chi-squared distribution of spectrum in section 7.1 on page 357",
-    "title": "Introduction to Statistical Time Series",
-    "year": "1995",
-    "__ETYPE__": "book",
-    "__KEY__": "Fuller1995"
-  },
-  {
-    "author": "Kneller, Gerald R. and Keiner, Volker and Kneller, Meinhard and Schiller, Matthias",
-    "doi": "10.1016/0010-4655(95)00048-k",
-    "journal": "Comput. Phys. Commun.",
-    "number": "1\u20133",
-    "pages": "191--214",
-    "title": "nMOLDYN: A program package for a neutron scattering oriented analysis of Molecular Dynamics simulations",
-    "volume": "91",
-    "year": "1995",
-    "__ETYPE__": "article",
-    "__KEY__": "Kneller1995"
-  },
-  {
-    "author": "Fan, Jianqing and Farmen, Mark and Gijbels, Irene",
-    "doi": "10.1111/1467-9868.00142",
-    "journal": "J. R. Stat. Soc. B: Stat. Methodol.",
-    "number": "3",
-    "pages": "591--608",
-    "title": "Local Maximum Likelihood Estimation and Inference",
-    "volume": "60",
-    "year": "1998",
-    "__ETYPE__": "article",
-    "__KEY__": "Fan1998"
-  },
-  {
-    "author": "van der Spoel, David and van Maaren, Paul J. and Berendsen, Herman J. C.",
-    "doi": "10.1063/1.476482",
-    "journal": "J. Chem. Phys.",
-    "number": "24",
-    "pages": "10220--10230",
-    "title": "A systematic study of water models for molecular simulation: Derivation of water models optimized for use with a reaction field",
-    "volume": "108",
-    "year": "1998",
-    "__ETYPE__": "article",
-    "__KEY__": "vanderSpoel1998"
-  },
-  {
-    "author": "Oppenheim, A.V. and Schafer, R.W. and Buck, J.R.",
-    "isbn": "9780137549207",
-    "publisher": "Prentice Hall",
-    "remarks": "Power spectra of discrete random time series in Section 10.7. Aliasing in section 4.2 on page 144-145",
-    "title": "Discrete-time Signal Processing",
-    "year": "1999",
-    "__ETYPE__": "book",
-    "__KEY__": "Oppenheim1999"
-  },
-  {
-    "author": "Be\u0161ter-Roga\u010d, M. and Neueder, R. and Barthel, J.",
-    "doi": "10.1023/a:1005114500861",
-    "journal": "J. Solut. Chem.",
-    "number": "1",
-    "pages": "51--61",
-    "title": "Conductivity of Sodium Chloride in Water + 1,4-Dioxane Mixtures from 5 to 35\u00b0C II. Concentrated Solution",
-    "volume": "29",
-    "year": "2000",
-    "__ETYPE__": "article",
-    "__KEY__": "BeterRoga2000"
-  },
-  {
-    "author": "Guo, Guan-Jun and Zhang, Yi-Gang",
-    "doi": "10.1080/00268970010011762",
-    "journal": "Mol. Phys.",
-    "number": "4",
-    "pages": "283--289",
-    "title": "Equilibrium molecular dynamics calculation of the bulk viscosity of liquid water",
-    "volume": "99",
-    "year": "2001",
-    "__ETYPE__": "article",
-    "__KEY__": "Guo2001"
-  },
-  {
-    "author": "Daan Frenkel and Berend Smit",
-    "doi": "10.1016/b978-0-12-267351-1.x5000-7",
-    "isbn": "9780122673511",
-    "publisher": "Elsevier",
-    "title": "Understanding Molecular Simulation",
-    "year": "2002",
-    "__ETYPE__": "book",
-    "__KEY__": "Frenkel2002"
-  },
-  {
-    "author": "GUO, GUANG-JUN and ZHANG, YI-GANG and REFSON, KEITH and ZHAO, YA-JUAN",
-    "doi": "10.1080/00268970210133477",
-    "journal": "Mol. Phys.",
-    "number": "16",
-    "pages": "2617--2627",
-    "title": "Viscosity and stress autocorrelation function in supercooled water: a molecular dynamics study",
-    "volume": "100",
-    "year": "2002",
-    "__ETYPE__": "article",
-    "__KEY__": "Guo2002"
-  },
-  {
-    "author": "Hess, Berk",
-    "doi": "10.1063/1.1421362",
-    "journal": "J. Chem. Phys.",
-    "number": "1",
-    "pages": "209--217",
-    "title": "Determining the shear viscosity of model liquids from molecular dynamics simulations",
-    "volume": "116",
-    "year": "2002",
-    "__ETYPE__": "article",
-    "__KEY__": "Hess2002"
-  },
-  {
-    "author": "Ricker, D.W.",
-    "isbn": "9781402073953",
-    "publisher": "Springer US",
-    "remarks": "Derivation of the theorem in section 1.6",
-    "title": "Echo Signal Processing",
-    "year": "2003",
-    "__ETYPE__": "book",
-    "__KEY__": "Ricker2003"
-  },
-  {
-    "author": "Weerasinghe, Samantha and Smith, Paul E.",
-    "doi": "10.1063/1.1622372",
-    "journal": "J. Chem. Phys.",
-    "number": "21",
-    "pages": "11342--11349",
-    "title": "A Kirkwood\u2013Buff derived force field for sodium chloride in water",
-    "volume": "119",
-    "year": "2003",
-    "__ETYPE__": "article",
-    "__KEY__": "Weerasinghe2003"
-  },
-  {
-    "author": "Muronga, Azwinndini",
-    "doi": "10.1103/physrevc.69.044901",
-    "journal": "Phys. Rev. C",
-    "number": "4",
-    "pages": "044901",
-    "title": "Shear viscosity coefficient from microscopic models",
-    "volume": "69",
-    "year": "2004",
-    "__ETYPE__": "article",
-    "__KEY__": "Muronga2004"
-  },
-  {
-    "author": "MacKay, David J.C.",
-    "isbn": "9780521642989",
-    "publisher": "Cambridge University Press",
-    "remarks": "Laplace's method in Chapter 27",
-    "title": "Information Theory, Inference and Learning Algorithms",
-    "year": "2005",
-    "__ETYPE__": "book",
-    "__KEY__": "MacKay2005"
-  },
-  {
-    "author": "Rasmussen, Carl Edward and Williams, Christopher K I",
-    "isbn": "0-262-18253-X",
-    "month": "November",
-    "publisher": "MIT Press",
-    "title": "Gaussian processes for machine learning",
-    "year": "2005",
-    "__ETYPE__": "book",
-    "__KEY__": "Rasmussen2005"
-  },
-  {
-    "author": "Wang, Xiaogang and Zidek, James V.",
-    "doi": "10.1214/009053604000001309",
-    "journal": "Ann. Stat.",
-    "number": "2",
-    "pages": "463--500",
-    "title": "Selecting likelihood weights by cross-validation",
-    "volume": "33",
-    "year": "2005",
-    "__ETYPE__": "article",
-    "__KEY__": "Wang2005"
-  },
-  {
-    "author": "Proakis, John G. and Manolakis, Dimitris G.",
-    "doi": "10.1016/123",
-    "isbn": "978-1-292-02573-5",
-    "publisher": "Pearson Education",
-    "remarks": "Wiener--Khinchin theorem in section 4.4.2, page 285",
-    "title": "Digital Signal Processing: Principles, Algorithms, and Applications",
-    "year": "2007",
-    "__ETYPE__": "book",
-    "__KEY__": "Proakis2007"
-  },
-  {
-    "author": "Viscardy, S. and Servantie, J. and Gaspard, P.",
-    "doi": "10.1063/1.2724820",
-    "journal": "J. Chem. Phys.",
-    "number": "18",
-    "pages": "184512",
-    "title": "Transport and Helfand moments in the Lennard-Jones fluid. I. Shear viscosity",
-    "volume": "126",
-    "year": "2007",
-    "__ETYPE__": "article",
-    "__KEY__": "Viscardy2007"
-  },
-  {
-    "author": "Chen, Ting and Smit, Berend and Bell, Alexis T.",
-    "doi": "10.1063/1.3274802",
-    "journal": "J. Chem. Phys.",
-    "number": "24",
-    "pages": "246101",
-    "title": "Are pressure fluctuation-based equilibrium methods really worse than nonequilibrium methods for calculating viscosities?",
-    "volume": "131",
-    "year": "2009",
-    "__ETYPE__": "article",
-    "__KEY__": "Chen2009"
-  },
-  {
-    "author": "Dubbeldam, David and Ford, Denise C. and Ellis, Donald E. and Snurr, Randall Q.",
-    "doi": "10.1080/08927020902818039",
-    "journal": "Mol. Simul.",
-    "number": "12\u201313",
-    "pages": "1084--1097",
-    "title": "A new perspective on the order-nalgorithm for computing correlation functions",
-    "volume": "35",
-    "year": "2009",
-    "__ETYPE__": "article",
-    "__KEY__": "Dubbeldam2009"
-  },
-  {
-    "author": "Francq, Christian and Zako\u00efan, Jean\u2010Michel",
-    "doi": "10.1111/j.1467-9892.2009.00623.x",
-    "journal": "J. Time Ser. Anal.",
-    "number": "4",
-    "pages": "449--465",
-    "title": "Bartlett\u2019s formula for a general class of nonlinear processes",
-    "volume": "30",
-    "year": "2009",
-    "__ETYPE__": "article",
-    "__KEY__": "Francq2009"
-  },
-  {
-    "author": "Goodman, Jonathan and Weare, Jonathan",
-    "doi": "10.2140/camcos.2010.5.65",
-    "journal": "Commun. Appl. Math. Comput. Sci.",
-    "number": "1",
-    "pages": "65--80",
-    "title": "Ensemble samplers with affine invariance",
-    "volume": "5",
-    "year": "2010",
-    "__ETYPE__": "article",
-    "__KEY__": "Goodman2010"
-  },
-  {
-    "author": "Michaud\u2010Agrawal, Naveen and Denning, Elizabeth J. and Woolf, Thomas B. and Beckstein, Oliver",
-    "doi": "10.1002/jcc.21787",
-    "journal": "J. Comput. Chem.",
-    "number": "10",
-    "pages": "2319--2327",
-    "title": "MDAnalysis: A toolkit for the analysis of molecular dynamics simulations",
-    "volume": "32",
-    "year": "2011",
-    "__ETYPE__": "article",
-    "__KEY__": "MichaudAgrawal2011"
-  },
-  {
-    "author": "Danel, J.-F. and Kazandjian, L. and Z\u00e9rah, G.",
-    "doi": "10.1103/physreve.85.066701",
-    "journal": "Phys. Rev. E",
-    "number": "6",
-    "pages": "066701",
-    "title": "Numerical convergence of the self-diffusion coefficient and viscosity obtained with Thomas-Fermi-Dirac molecular dynamics",
-    "volume": "85",
-    "year": "2012",
-    "__ETYPE__": "article",
-    "__KEY__": "Danel2012"
-  },
-  {
-    "author": "Jones, Reese E. and Mandadapu, Kranthi K.",
-    "doi": "10.1063/1.3700344",
-    "journal": "J. Chem. Phys.",
-    "number": "15",
-    "pages": "154102",
-    "title": "Adaptive Green--Kubo estimates of transport coefficients from molecular dynamics based on robust error analysis",
-    "volume": "136",
-    "year": "2012",
-    "__ETYPE__": "article",
-    "__KEY__": "Reese2012"
-  },
-  {
-    "author": "Foreman-Mackey, Daniel and Hogg, David W. and Lang, Dustin and Goodman, Jonathan",
-    "doi": "10.1086/670067",
-    "journal": "Publ. Astron. Soc. Pac.",
-    "number": "925",
-    "pages": "306--312",
-    "title": "<tt>emcee</tt>: The MCMC Hammer",
-    "volume": "125",
-    "year": "2013",
-    "__ETYPE__": "article",
-    "__KEY__": "ForemanMackey2013"
-  },
-  {
-    "author": "Jean-Pierre Hansen and Ian R. McDonald",
-    "doi": "10.1016/b978-0-12-387032-2.00013-1",
-    "isbn": "978-0-12-387032-2",
-    "publisher": "Academic Press",
-    "title": "Theory of Simple Liquids (Fourth Edition)",
-    "year": "2013",
-    "__ETYPE__": "book",
-    "__KEY__": "Hansen2013"
-  },
-  {
-    "author": "Pranami, Gaurav and Lamm, Monica H.",
-    "doi": "10.1021/acs.jctc.5b00574",
-    "journal": "J. Chem. Theory Comput.",
-    "number": "10",
-    "pages": "4586--4592",
-    "title": "Estimating Error in Diffusion Coefficients Derived from Molecular Dynamics Simulations",
-    "volume": "11",
-    "year": "2015",
-    "__ETYPE__": "article",
-    "__KEY__": "Pranami2015"
-  },
-  {
-    "author": "Zhang, Yong and Otani, Akihito and Maginn, Edward J.",
-    "doi": "10.1021/acs.jctc.5b00351",
-    "journal": "J. Chem. Theory Comput.",
-    "number": "8",
-    "pages": "3537--3546",
-    "title": "Reliable Viscosity Calculation from Equilibrium Molecular Dynamics Simulations: A Time Decomposition Method",
-    "volume": "11",
-    "year": "2015",
-    "__ETYPE__": "article",
-    "__KEY__": "Zhang2015"
-  },
-  {
-    "author": "Chu, Steven and Cui, Yi and Liu, Nian",
-    "doi": "10.1038/nmat4834",
-    "journal": "Nat. Mater.",
-    "number": "1",
-    "pages": "16--22",
-    "title": "The path towards sustainable energy",
-    "volume": "16",
-    "year": "2016",
-    "__ETYPE__": "article",
-    "__KEY__": "Chu2016"
-  },
-  {
-    "address": "Austin, Texas",
-    "author": "Gowers, Richard and Linke, Max and Barnoud, Jonathan and Reddy, Tyler and Melo, Manuel and Seyler, Sean and Doma\u0144ski, Jan and Dotson, David and Buchoux, S\u00e9bastien and Kenney, Ian and Beckstein, Oliver",
-    "booktitle": "Proceedings of the 15th Python in Science Conference",
-    "note": "DOI: \\doi{10.25080/majora-629e541a-00e}",
-    "pages": "98--105",
-    "title": "MDAnalysis: A Python Package for the Rapid Analysis of Molecular Dynamics Simulations",
-    "year": "2016",
-    "__ETYPE__": "inproceedings",
-    "__KEY__": "Gowers2016"
-  },
-  {
-    "author": "Allen, Michael P. and Tildesley, Dominic J.",
-    "doi": "10.1093/oso/9780198803195.001.0001",
-    "isbn": "9780198803195",
-    "publisher": "Oxford University Press",
-    "title": "Computer Simulation of Liquids (second edition)",
-    "year": "2017",
-    "__ETYPE__": "book",
-    "__KEY__": "Allen2017"
-  },
-  {
-    "author": "Ercole, Loris and Marcolongo, Aris and Baroni, Stefano",
-    "doi": "10.1038/s41598-017-15843-2",
-    "journal": "Sci. Rep.",
-    "number": "1",
-    "pages": "1--11",
-    "title": "Accurate thermal conductivities from optimally short molecular dynamics simulations",
-    "volume": "7",
-    "year": "2017",
-    "__ETYPE__": "article",
-    "__KEY__": "Ercole2017"
-  },
-  {
-    "author": "Foreman-Mackey, Daniel and Agol, Eric and Ambikasaran, Sivaram and Angus, Ruth",
-    "doi": "10.3847/1538-3881/aa9332",
-    "journal": "Astron. J.",
-    "number": "6",
-    "pages": "220",
-    "title": "Fast and Scalable Gaussian Process Modeling with Applications to Astronomical Time Series",
-    "volume": "154",
-    "year": "2017",
-    "__ETYPE__": "article",
-    "__KEY__": "ForemanMackey2017"
-  },
-  {
-    "author": "Shumway, R.H. and Stoffer, D.S.",
-    "isbn": "9783319524528",
-    "publisher": "Springer International Publishing",
-    "remarks": "Chi-squared distribution of spectrum in section 4.3 on page 188",
-    "title": "Time Series Analysis and Its Applications: With R Examples",
-    "year": "2017",
-    "__ETYPE__": "book",
-    "__KEY__": "Shumway2017"
-  },
-  {
-    "address": "Cham",
-    "author": "Baroni, Stefano and Bertossa, Riccardo and Ercole, Loris and Grasselli, Federico and Marcolongo, Aris",
-    "booktitle": "Handbook of Materials Modeling: Applications: Current and Emerging Materials",
-    "doi": "10.1007/978-3-319-50257-1_12-1",
-    "editor": "Andreoni, Wanda and Yip, Sidney",
-    "isbn": "978-3-319-50257-1",
-    "pages": "1--36",
-    "publisher": "Springer International Publishing",
-    "title": "Heat Transport in Insulators from Ab Initio Green--Kubo Theory",
-    "year": "2018",
-    "__ETYPE__": "incollection",
-    "__KEY__": "Baroni2018"
-  },
-  {
-    "author": "de Buyl, Pierre",
-    "doi": "10.21105/joss.00877",
-    "journal": "J. Open Source Softw.",
-    "number": "28",
-    "pages": "877",
-    "title": "tidynamics: A tiny package to compute the dynamics of stochastic and molecular simulations",
-    "volume": "3",
-    "year": "2018",
-    "__ETYPE__": "article",
-    "__KEY__": "deBuyl2018"
-  },
-  {
-    "author": "Miller, Jeffrey W. and Dunson, David B.",
-    "doi": "10.1080/01621459.2018.1469995",
-    "journal": "J. Am. Stat. Assoc.",
-    "number": "527",
-    "pages": "1113--1125",
-    "title": "Robust Bayesian Inference via Coarsening",
-    "volume": "114",
-    "year": "2018",
-    "__ETYPE__": "article",
-    "__KEY__": "Miller2018"
-  },
-  {
-    "author": "Bertossa, Riccardo and Grasselli, Federico and Ercole, Loris and Baroni, Stefano",
-    "doi": "10.1103/physrevlett.122.255901",
-    "journal": "Phys. Rev. Lett.",
-    "pages": "255901",
-    "title": "Theory and Numerical Simulation of Heat Transport in Multicomponent Systems",
-    "volume": "122",
-    "year": "2019",
-    "__ETYPE__": "article",
-    "__KEY__": "Bertossa2019"
-  },
-  {
-    "author": "Boone, Paul and Babaei, Hasan and Wilmer, Christopher E.",
-    "doi": "10.1021/acs.jctc.9b00252",
-    "journal": "J. Chem. Theory Comput.",
-    "number": "10",
-    "pages": "5579--5587",
-    "title": "Heat Flux for Many-Body Interactions: Corrections to LAMMPS",
-    "volume": "15",
-    "year": "2019",
-    "__ETYPE__": "article",
-    "__KEY__": "Boone2019"
-  },
-  {
-    "author": "Humbert, Michael T. and Zhang, Yong and Maginn, Edward J.",
-    "doi": "10.1021/acs.jcim.9b00066",
-    "journal": "J. Chem. Inf. Model.",
-    "number": "4",
-    "pages": "1301--1305",
-    "title": "PyLAT: Python LAMMPS Analysis Tools",
-    "volume": "59",
-    "year": "2019",
-    "__ETYPE__": "article",
-    "__KEY__": "Humbert2019"
-  },
-  {
-    "author": "Jamali, Seyed Hossein and Wolff, Ludger and Becker, Tim M. and de Groen, Mari\u00ebtte and Ramdin, Mahinder and Hartkamp, Remco and Bardow, Andr\u00e9 and Vlugt, Thijs J. H. and Moultos, Othonas A.",
-    "doi": "10.1021/acs.jcim.8b00939",
-    "journal": "J. Chem. Inf. Model.",
-    "number": "4",
-    "pages": "1290--1294",
-    "title": "OCTP: A Tool for On-the-Fly Calculation of Transport Properties of Fluids with the Order-nAlgorithm in LAMMPS",
-    "volume": "59",
-    "year": "2019",
-    "__ETYPE__": "article",
-    "__KEY__": "Jamali2019"
-  },
-  {
-    "address": "Dali, Yunnan Province, China",
-    "author": "Shao, Weiming and Ge, Zhiqiang and Song, Zhihuan and Zhou, Le",
-    "booktitle": "2019 IEEE 8th Data Driven Control and Learning Systems Conference (DDCLS)",
-    "note": "DOI: \\doi{10.1109/ddcls.2019.8909077}",
-    "pages": "545--550",
-    "title": "Data-Driven Predictive Model Based on Locally Weighted Bayesian Gaussian Regression",
-    "year": "2019",
-    "__ETYPE__": "inproceedings",
-    "__KEY__": "Shao2019"
-  },
-  {
-    "author": "Smidstrup, S\u00f8ren and Markussen, Troels and Vancraeyveld, Pieter and Wellendorff, Jess and Schneider, Julian and Gunst, Tue and Verstichel, Brecht and Stradi, Daniele and Khomyakov, Petr A and Vej-Hansen, Ulrik G and Lee, Maeng-Eun and Chill, Samuel T and Rasmussen, Filip and Penazzi, Gabriele and Corsetti, Fabiano and Ojanper\\\"{a}, Ari and Jensen, Kristian and Palsgaard, Mattias L N and Martinez, Umberto and Blom, Anders and Brandbyge, Mads and Stokbro, Kurt",
-    "doi": "10.1088/1361-648x/ab4007",
-    "journal": "J. Phys.: Condens. Matter",
-    "number": "1",
-    "pages": "015901",
-    "title": "QuantumATK: an integrated platform of electronic and atomic-scale modelling tools",
-    "volume": "32",
-    "year": "2019",
-    "__ETYPE__": "article",
-    "__KEY__": "Smidstrup2019"
-  },
-  {
-    "author": "Brehm, M. and Thomas, M. and Gehrke, S. and Kirchner, B.",
-    "doi": "10.1063/5.0005078",
-    "journal": "J. Chem. Phys.",
-    "number": "16",
-    "pages": "164116410502",
-    "title": "TRAVIS\u2014A free analyzer for trajectories from molecular simulation",
-    "volume": "152",
-    "year": "2020",
-    "__ETYPE__": "article",
-    "__KEY__": "Brehm2020"
-  },
-  {
-    "author": "Fong, Kara D. and Bergstrom, Helen K. and McCloskey, Bryan D. and Mandadapu, Kranthi K.",
-    "doi": "10.1002/aic.17091",
-    "journal": "AIChE J.",
-    "number": "12",
-    "pages": "e17091",
-    "title": "Transport phenomena in electrolyte solutions: Nonequilibrium thermodynamics and statistical mechanics",
-    "volume": "66",
-    "year": "2020",
-    "__ETYPE__": "article",
-    "__KEY__": "Fong2020"
-  },
-  {
-    "author": "Charles R. Harris and K. Jarrod Millman and St{\\'{e}}fan J. van der Walt and Ralf Gommers and Pauli Virtanen and David Cournapeau and Eric Wieser and Julian Taylor and Sebastian Berg and Nathaniel J. Smith and Robert Kern and Matti Picus and Stephan Hoyer and Marten H. van Kerkwijk and Matthew Brett and Allan Haldane and Jaime Fern{\\'{a}}ndez del R{\\'{i}}o and Mark Wiebe and Pearu Peterson and Pierre G{\\'{e}}rard-Marchant and Kevin Sheppard and Tyler Reddy and Warren Weckesser and Hameer Abbasi and Christoph Gohlke and Travis E. Oliphant",
-    "doi": "10.1038/s41586-020-2649-2",
-    "journal": "Nature",
-    "number": "7825",
-    "pages": "357--362",
-    "title": "Array programming with {NumPy}",
-    "volume": "585",
-    "year": "2020",
-    "__ETYPE__": "article",
-    "__KEY__": "Harris2020"
-  },
-  {
-    "author": "Edward J. Maginn and Richard A. Messerly and Daniel J. Carlson and Daniel R. Roe and J. Richard Elliot",
-    "doi": "10.33011/livecoms.1.1.6324",
-    "journal": "Living J. Comput. Mol. Sci.",
-    "number": "1",
-    "pages": "6324",
-    "title": "Best Practices for Computing Transport Properties 1. Self-Diffusivity and Viscosity from Equilibrium Molecular Dynamics [Article v1.0]",
-    "volume": "2",
-    "year": "2020",
-    "__ETYPE__": "article",
-    "__KEY__": "Maginn2020"
-  },
-  {
-    "author": "P\u00e1ll, Szil\u00e1rd and Zhmurov, Artem and Bauer, Paul and Abraham, Mark and Lundborg, Magnus and Gray, Alan and Hess, Berk and Lindahl, Erik",
-    "doi": "10.1063/5.0018516",
-    "journal": "J. Chem. Phys.",
-    "number": "13",
-    "pages": "134110",
-    "title": "Heterogeneous parallelization and acceleration of molecular dynamics simulations in GROMACS",
-    "volume": "153",
-    "year": "2020",
-    "__ETYPE__": "article",
-    "__KEY__": "Pll2020"
-  },
-  {
-    "author": "Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and {van der Walt}, St{\\'e}fan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C J and Polat, {\\.I}lhan and Feng, Yu and Moore, Eric W. and {VanderPlas}, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Ant{\\^o}nio H. and Pedregosa, Fabian and {van Mulbregt}, Paul and {SciPy 1.0 Contributors}",
-    "doi": "10.1038/s41592-019-0686-2",
-    "journal": "Nat. Methods",
-    "pages": "261--272",
-    "title": "{{SciPy} 1.0: Fundamental Algorithms for Scientific Computing in Python}",
-    "volume": "17",
-    "year": "2020",
-    "__ETYPE__": "article",
-    "__KEY__": "Virtanen2020"
-  },
-  {
-    "author": "Wang, Haimeng and DeFever, Ryan S. and Zhang, Yong and Wu, Fei and Roy, Santanu and Bryantsev, Vyacheslav S. and Margulis, Claudio J. and Maginn, Edward J.",
-    "doi": "10.1063/5.0023225",
-    "journal": "J. Chem. Phys.",
-    "number": "21",
-    "pages": "214502",
-    "title": "Comparison of fixed charge and polarizable models for predicting the structural, thermodynamic, and transport properties of molten alkali chlorides",
-    "volume": "153",
-    "year": "2020",
-    "__ETYPE__": "article",
-    "__KEY__": "Wang2020"
-  },
-  {
-    "author": "C\u00f3rdoba, Andr\u00e9s and Schieber, Jay D.",
-    "doi": "10.1007/s00397-021-01312-1",
-    "journal": "Rheol. Acta",
-    "number": "1",
-    "pages": "49--57",
-    "title": "MUnCH: a calculator for propagating statistical and other sources of error in passive microrheology",
-    "volume": "61",
-    "year": "2021",
-    "__ETYPE__": "article",
-    "__KEY__": "Crdoba2021"
-  },
-  {
-    "author": "Huang, Dong and Lu, Shaoyu and Feng, Yan",
-    "doi": "10.1103/physreve.103.013211",
-    "journal": "Phys. Rev.",
-    "number": "1",
-    "pages": "013211",
-    "title": "Determination of viscosity in shear-induced melting two-dimensional dusty plasmas using Green--Kubo relation",
-    "volume": "103",
-    "year": "2021",
-    "__ETYPE__": "article",
-    "__KEY__": "Huang2021"
-  },
-  {
-    "author": "Manjunatha, Likhith and Takamatsu, Hiroshi and Cannon, James J.",
-    "doi": "10.1038/s41598-021-84446-9",
-    "journal": "Sci. Rep.",
-    "number": "1",
-    "pages": "5597",
-    "title": "Atomic-level breakdown of Green--Kubo relations provides new insight into the mechanisms of thermal conduction",
-    "volume": "11",
-    "year": "2021",
-    "__ETYPE__": "article",
-    "__KEY__": "Manjunatha2021"
-  },
-  {
-    "author": "Carlson, Daniel J. and Giles, Neil F. and Wilding, W. Vincent and Knotts, Thomas A.",
-    "doi": "10.1016/j.fluid.2022.113522",
-    "journal": "Fluid Ph. Equilibria",
-    "pages": "113522",
-    "title": "Liquid viscosity oriented parameterization of the Mie potential for reliable predictions of normal alkanes and alkylbenzenes",
-    "volume": "561",
-    "year": "2022",
-    "__ETYPE__": "article",
-    "__KEY__": "Carlson2022"
-  },
-  {
-    "author": "Ercole, Loris and Bertossa, Riccardo and Bisacchi, Sebastiano and Baroni, Stefano",
-    "doi": "10.1016/j.cpc.2022.108470",
-    "journal": "Comput. Phys. Commun.",
-    "pages": "108470",
-    "title": "SporTran: A code to estimate transport coefficients from the cepstral analysis of (multivariate) current time series",
-    "volume": "280",
-    "year": "2022",
-    "__ETYPE__": "article",
-    "__KEY__": "Ercole2022"
-  },
-  {
-    "author": "Hafner, Ren\u00e9 and Guevara-Carrion, Gabriela and Vrabec, Jadran and Klein, Peter",
-    "doi": "10.1021/acs.jpcb.2c06035",
-    "journal": "J. Phys. Chem. B",
-    "number": "48",
-    "pages": "10172--10184",
-    "title": "Sampling the Bulk Viscosity of Water with Molecular Dynamics Simulation in the Canonical Ensemble",
-    "volume": "126",
-    "year": "2022",
-    "__ETYPE__": "article",
-    "__KEY__": "Hafner2022"
-  },
-  {
-    "author": "Thompson, Aidan P. and Aktulga, H. Metin and Berger, Richard and Bolintineanu, Dan S. and Brown, W. Michael and Crozier, Paul S. and in \u2019t Veld, Pieter J. and Kohlmeyer, Axel and Moore, Stan G. and Nguyen, Trung Dac and Shan, Ray and Stevens, Mark J. and Tranchida, Julien and Trott, Christian and Plimpton, Steven J.",
-    "doi": "10.1016/j.cpc.2021.108171",
-    "journal": "Comput. Phys. Commun.",
-    "pages": "108171",
-    "title": "LAMMPS - a flexible simulation tool for particle-based materials modeling at the atomic, meso, and continuum scales",
-    "volume": "271",
-    "year": "2022",
-    "__ETYPE__": "article",
-    "__KEY__": "Thompson2022"
-  },
-  {
-    "author": "Gullbrekke, {\\O}ystein and R{\\o}e, Ingeborg Treu and Selbach, Sverre Magnus and Schnell, Sondre Kvalv{\\aa}g",
-    "bibsane": "misc.dataset",
-    "note": "DOI: \\doi{10.5281/zenodo.7691585} Accessed on Monday, April 14, 2025, Version v1",
-    "publisher": "Zenodo",
-    "title": "Charge Transport in Water-NaCl Electrolytes with Molecular Dynamics Simulations",
-    "year": "2023",
-    "__ETYPE__": "misc",
-    "__KEY__": "GullbrekkenZenodo2023"
-  },
-  {
-    "author": "Gullbrekken, Oystein and Roe, Ingeborg Treu and Selbach, Sverre Magnus and Schnell, Sondre Kvalvag",
-    "doi": "10.1021/acs.jpcb.2c08047",
-    "journal": "J. Phys. Chem. B",
-    "number": "12",
-    "pages": "2729--2738",
-    "title": "Charge Transport in Water\u2013NaCl Electrolytes with Molecular Dynamics Simulations",
-    "volume": "127",
-    "year": "2023",
-    "__ETYPE__": "article",
-    "__KEY__": "Gullbrekken2023"
-  },
-  {
-    "author": "Knoop, Florian and Scheffler, Matthias and Carbogno, Christian",
-    "doi": "10.1103/physrevb.107.224304",
-    "journal": "Phys. Rev. B",
-    "pages": "224304",
-    "title": "Ab initio Green--Kubo simulations of heat transport in solids: Method and implementation",
-    "volume": "107",
-    "year": "2023",
-    "__ETYPE__": "article",
-    "__KEY__": "Knoop2023"
-  },
-  {
-    "author": "G\\\"{o}zdenur Toraman and Toon Verstraelen and Dieter Fauconnier",
-    "doi": "10.3390/lubricants11040183",
-    "journal": "Lubricants",
-    "number": "4",
-    "pages": "183",
-    "title": "Impact of Ad Hoc Post-Processing Parameters on the Lubricant Viscosity Calculated with Equilibrium Molecular Dynamics Simulations",
-    "volume": "11",
-    "year": "2023",
-    "__ETYPE__": "article",
-    "__KEY__": "Toraman2023"
-  },
-  {
-    "author": "Drigo, Enrico and Baroni, Stefano and Pegolo, Paolo",
-    "doi": "10.1021/acs.jctc.4c00124",
-    "journal": "J. Chem. Theory Comput.",
-    "number": "14",
-    "pages": "6152--6159",
-    "title": "Seebeck Coefficient of Ionic Conductors from Bayesian Regression Analysis",
-    "volume": "20",
-    "year": "2024",
-    "__ETYPE__": "article",
-    "__KEY__": "Drigo2024"
-  },
-  {
-    "author": "Gissinger, Jacob R. and Nikiforov, Ilia and Afshar, Yaser and Waters, Brendon and Choi, Moon-ki and Karls, Daniel S. and Stukowski, Alexander and Im, Wonpil and Heinz, Hendrik and Kohlmeyer, Axel and Tadmor, Ellad B.",
-    "doi": "10.1021/acs.jpcb.3c08419",
-    "journal": "J. Phys. Chem. B",
-    "number": "13",
-    "pages": "3282--3297",
-    "title": "Type Label Framework for Bonded Force Fields in LAMMPS",
-    "volume": "128",
-    "year": "2024",
-    "__ETYPE__": "article",
-    "__KEY__": "Gissinger2024"
-  },
-  {
-    "author": "Liu, Xin and Guo, Xuhong and Liao, Qi",
-    "doi": "10.1016/j.polymer.2023.126519",
-    "journal": "Polymer",
-    "pages": "126519",
-    "title": "Accurate estimation of transport coefficients using time correlation functions without fitting any analytic forms in equilibrium simulations",
-    "volume": "290",
-    "year": "2024",
-    "__ETYPE__": "article",
-    "__KEY__": "Liu2024"
-  },
-  {
-    "author": "Moustafa, Sabry G. and Schultz, Andrew J. and Douglas, Jack F.",
-    "doi": "10.1063/5.0188081",
-    "journal": "J. Chem. Phys.",
-    "number": "2",
-    "pages": "024114",
-    "title": "Efficient single-run implementation of generalized Einstein relation to compute transport coefficients: A binary-based time sampling",
-    "volume": "160",
-    "year": "2024",
-    "__ETYPE__": "article",
-    "__KEY__": "Moustafa2024"
-  },
-  {
-    "author": "Baerends, Evert Jan and Aguirre, Nestor F. and Austin, Nick D. and Autschbach, Jochen and Bickelhaupt, F. Matthias and Bulo, Rosa and Cappelli, Chiara and van Duin, Adri C. T. and Egidi, Franco and Fonseca Guerra, C\u00e9lia and F\\\"{o}rster, Arno and Franchini, Mirko and Goumans, Theodorus P. M. and Heine, Thomas and Hellstr\\\"{o}m, Matti and Jacob, Christoph R. and Jensen, Lasse and Krykunov, Mykhaylo and van Lenthe, Erik and Michalak, Artur and Mitoraj, Mariusz M. and Neugebauer, Johannes and Nicu, Valentin Paul and Philipsen, Pier and Ramanantoanina, Harry and R\\\"{u}ger, Robert and Schreckenbach, Georg and Stener, Mauro and Swart, Marcel and Thijssen, Jos M. and Trnka, Tom\u00e1\u0161 and Visscher, Lucas and Yakovlev, Alexei and van Gisbergen, Stan",
-    "doi": "10.1063/5.0258496",
-    "journal": "J. Chem. Phys.",
-    "number": "16",
-    "pages": "162501",
-    "title": "The Amsterdam Modeling Suite",
-    "volume": "162",
-    "year": "2025",
-    "__ETYPE__": "article",
-    "__KEY__": "Baerends2025"
-  },
-  {
-    "author": "Pegolo, Paolo and Drigo, Enrico and Grasselli, Federico and Baroni, Stefano",
-    "doi": "10.1063/5.0249677",
-    "journal": "J. Chem. Phys.",
-    "number": "6",
-    "pages": "064111",
-    "title": "Transport coefficients from equilibrium molecular dynamics",
-    "volume": "162",
-    "year": "2025",
-    "__ETYPE__": "article",
-    "__KEY__": "Pegolo2025"
-  },
-  {
-    "author": "G\\\"{o}zdenur Toraman and Toon Verstraelen and Dieter Fauconnier",
-    "doi": "10.5281/todo",
-    "journal": "",
-    "number": "",
-    "pages": "in preparation",
-    "title": "Assessing the required simulation time to derive viscosity from high-pressure equilibrium molecular dynamics simulations: A case study of 2,2,4-trimethylhexane",
-    "volume": "",
-    "year": "2025",
-    "__ETYPE__": "article",
-    "__KEY__": "Toraman2025viscosity"
-  },
-  {
-    "author": "Gozdenur Toraman and Dieter Fauconnier and Toon Verstraelen",
-    "bibsane": "misc.dataset",
-    "note": "DOI: \\doi{10.5281/zenodo.15722903}, Version 1.0.0, Wednesday, June 25, 2025",
-    "publisher": "Zenodo",
-    "title": "The AutoCorrelation Integral Drill (ACID) Test Set",
-    "year": "2025",
-    "__ETYPE__": "misc",
-    "__KEY__": "ACID"
-  },
-  {
-    "author": "Gozdenur Toraman and Toon Verstraelen",
-    "bibsane": "misc.dataset",
-    "note": "DOI: \\doi{10.5281/zenodo.15699684}, Version 1.0.0, Wednesday, June 25, 2025",
-    "publisher": "Zenodo",
-    "title": "Sodium Chloride Electrolyte Equilibrium Molecular Dynamics Simulations",
-    "year": "2025",
-    "__ETYPE__": "misc",
-    "__KEY__": "md-electrolyte"
-  },
-  {
-    "author": "Gozdenur Toraman and Toon Verstraelen",
-    "bibsane": "misc.dataset",
-    "note": "DOI: \\doi{10.5281/zenodo.15543903}, Version 1.0.0, Wednesday, June 25, 2025",
-    "publisher": "Zenodo",
-    "title": "Example Trajectory Data and Jupyter Notebooks Showing How to Compute Various Properties with STACIE",
-    "year": "2025",
-    "__ETYPE__": "misc",
-    "__KEY__": "worked-examples"
+    "etype": "misc",
+    "key": "Brodtkorb2015",
+    "fields": {
+      "bibsane": "misc.url",
+      "note": "\\url{https://github.com/pbrod/numdifftools}, last accessed March 24, 2025",
+      "title": "numdifftools 0.9.41"
+    },
+    "lines": {
+      "bibsane": 2,
+      "note": 3,
+      "title": 4
+    }
+  },
+  {
+    "etype": "misc",
+    "key": "ZARR2025",
+    "fields": {
+      "bibsane": "misc.url",
+      "note": "\\url{https://zarr.dev}, last accessed March 24, 2025",
+      "title": "ZARR: chunked, compressed, N-dimensional arrays"
+    },
+    "lines": {
+      "bibsane": 8,
+      "note": 9,
+      "title": 10
+    }
+  },
+  {
+    "etype": "misc",
+    "key": "STACIE",
+    "fields": {
+      "author": "Toon Verstraelen and G\\\"{o}zdenur Toraman",
+      "bibsane": "misc.url",
+      "note": "\\url{https://molmod.github.io/stacie}, last accessed Wednesday, June 25, 2025",
+      "title": "STable AutoCorrelation Integral Estimator (STACIE), version 1.0.0"
+    },
+    "lines": {
+      "author": 14,
+      "bibsane": 15,
+      "note": 16,
+      "title": 17
+    }
+  },
+  {
+    "etype": "misc",
+    "key": "StepUp",
+    "fields": {
+      "author": "Toon Verstraelen",
+      "bibsane": "misc.url",
+      "note": "\\url{https://reproducible-reporting.github.io/stepup-core}, last accessed Wednesday, June 25, 2025",
+      "title": "StepUp: a simple, powerful and universal build tool, version 3.0.3"
+    },
+    "lines": {
+      "author": 21,
+      "bibsane": 22,
+      "note": 23,
+      "title": 24
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Green1954",
+    "fields": {
+      "author": "Green, Melville S.",
+      "doi": "10.1063/1.1740082",
+      "journal": "J. Chem. Phys.",
+      "number": "3",
+      "pages": "398--413",
+      "title": "Markoff Random Processes and the Statistical Mechanics of Time-Dependent Phenomena. II. Irreversible Processes in Fluids",
+      "volume": "22",
+      "year": "1954"
+    },
+    "lines": {
+      "author": 28,
+      "doi": 29,
+      "journal": 30,
+      "number": 31,
+      "pages": 32,
+      "title": 33,
+      "volume": 34,
+      "year": 35
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Kubo1957",
+    "fields": {
+      "author": "Kubo, Ryogo",
+      "doi": "10.1143/jpsj.12.570",
+      "journal": "J. Phys. Soc. Jpn.",
+      "number": "6",
+      "pages": "570--586",
+      "title": "Statistical-Mechanical Theory of Irreversible Processes. I. General Theory and Simple Applications to Magnetic and Conduction Problems",
+      "volume": "12",
+      "year": "1957"
+    },
+    "lines": {
+      "author": 39,
+      "doi": 40,
+      "journal": 41,
+      "number": 42,
+      "pages": 43,
+      "title": 44,
+      "volume": 45,
+      "year": 46
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Helfand1960",
+    "fields": {
+      "author": "Helfand, Eugene",
+      "doi": "10.1103/physrev.119.1",
+      "journal": "Phys. Rev.",
+      "number": "1",
+      "pages": "1--9",
+      "title": "Transport Coefficients from Dissipation in a Canonical Ensemble",
+      "volume": "119",
+      "year": "1960"
+    },
+    "lines": {
+      "author": 50,
+      "doi": 51,
+      "journal": 52,
+      "number": 53,
+      "pages": 54,
+      "title": 55,
+      "volume": 56,
+      "year": 57
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Friedberg1970",
+    "fields": {
+      "author": "Friedberg, R. and Cameron, J. E.",
+      "doi": "10.1063/1.1672907",
+      "journal": "J. Chem. Phys.",
+      "number": "12",
+      "pages": "6049--6058",
+      "title": "Test of the Monte Carlo Method: Fast Simulation of a Small Ising Lattice",
+      "volume": "52",
+      "year": "1970"
+    },
+    "lines": {
+      "author": 61,
+      "doi": 62,
+      "journal": 63,
+      "number": 64,
+      "pages": 65,
+      "title": 66,
+      "volume": 67,
+      "year": 68
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Levesque1973",
+    "fields": {
+      "author": "Levesque, D. and Verlet, L. and K\\\"urkijarvi, Juhani",
+      "doi": "10.1103/physreva.7.1690",
+      "journal": "Phys. Rev. A",
+      "pages": "1690--1700",
+      "title": "Computer \"Experiments\" on Classical Fluids. IV. Transport Properties and Time-Correlation Functions of the Lennard-Jones Liquid near Its Triple Point",
+      "volume": "7",
+      "year": "1973"
+    },
+    "lines": {
+      "author": 72,
+      "doi": 73,
+      "journal": 74,
+      "pages": 75,
+      "title": 76,
+      "volume": 77,
+      "year": 78
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Ryckaert1977",
+    "fields": {
+      "author": "Ryckaert, Jean-Paul and Ciccotti, Giovanni and Berendsen, Herman J.C",
+      "doi": "10.1016/0021-9991(77)90098-5",
+      "journal": "J. Comput. Phys.",
+      "number": "3",
+      "pages": "327--341",
+      "title": "Numerical integration of the cartesian equations of motion of a system with constraints: molecular dynamics of n-alkanes",
+      "volume": "23",
+      "year": "1977"
+    },
+    "lines": {
+      "author": 82,
+      "doi": 83,
+      "journal": 84,
+      "number": 85,
+      "pages": 86,
+      "title": 87,
+      "volume": 88,
+      "year": 89
+    }
+  },
+  {
+    "etype": "book",
+    "key": "Bartlett1980",
+    "fields": {
+      "author": "M. S. Bartlett",
+      "isbn": "9780521215855",
+      "publisher": "Cambridge University Press",
+      "title": "Introduction to Stochastic Processes With Special Reference to Methods and Applications",
+      "year": "1980"
+    },
+    "lines": {
+      "author": 93,
+      "isbn": 94,
+      "publisher": 95,
+      "title": 96,
+      "year": 97
+    }
+  },
+  {
+    "etype": "book",
+    "key": "Priestley1982",
+    "fields": {
+      "author": "Priestley, M B",
+      "isbn": "9780125649223",
+      "month": "October",
+      "publisher": "Academic Press",
+      "remarks": "See section 6.3.1 \"Sampling Properties of the Periodogram\"",
+      "title": "Spectral analysis and time series, two-volume set: Volume 1-2",
+      "year": "1982"
+    },
+    "lines": {
+      "author": 101,
+      "isbn": 102,
+      "month": 103,
+      "publisher": 104,
+      "remarks": 105,
+      "title": 106,
+      "year": 107
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Berendsen1987",
+    "fields": {
+      "author": "Berendsen, H. J. C. and Grigera, J. R. and Straatsma, T. P.",
+      "doi": "10.1021/j100308a038",
+      "journal": "J. Phys. Chem.",
+      "number": "24",
+      "pages": "6269--6271",
+      "title": "The missing term in effective pair potentials",
+      "volume": "91",
+      "year": "1987"
+    },
+    "lines": {
+      "author": 111,
+      "doi": 112,
+      "journal": 113,
+      "number": 114,
+      "pages": 115,
+      "title": 116,
+      "volume": 117,
+      "year": 118
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Yamazaki1988",
+    "fields": {
+      "author": "Fumio Yamazaki and Masanobu Shinozuka ",
+      "doi": "10.1061/(asce)0733-9399(1988)114:7(1183)",
+      "journal": "J. Eng. Mech.",
+      "number": "7",
+      "pages": "1183--1197",
+      "title": "Digital Generation of Non\u2010Gaussian Stochastic Fields",
+      "volume": "114",
+      "year": "1988"
+    },
+    "lines": {
+      "author": 122,
+      "doi": 123,
+      "journal": 124,
+      "number": 125,
+      "pages": 126,
+      "title": 127,
+      "volume": 128,
+      "year": 129
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Flyvbjerg1989",
+    "fields": {
+      "author": "Flyvbjerg, H. and Petersen, H. G.",
+      "doi": "10.1063/1.457480",
+      "journal": "J. Chem. Phys.",
+      "number": "1",
+      "pages": "461--466",
+      "title": "Error estimates on averages of correlated data",
+      "volume": "91",
+      "year": "1989"
+    },
+    "lines": {
+      "author": 133,
+      "doi": 134,
+      "journal": 135,
+      "number": 136,
+      "pages": 137,
+      "title": 138,
+      "volume": 139,
+      "year": 140
+    }
+  },
+  {
+    "etype": "book",
+    "key": "Fuller1995",
+    "fields": {
+      "author": "Fuller, W.A.",
+      "isbn": "9780471552390",
+      "publisher": "Wiley",
+      "remarks": "Chi-squared distribution of spectrum in section 7.1 on page 357",
+      "title": "Introduction to Statistical Time Series",
+      "year": "1995"
+    },
+    "lines": {
+      "author": 144,
+      "isbn": 145,
+      "publisher": 146,
+      "remarks": 147,
+      "title": 148,
+      "year": 149
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Kneller1995",
+    "fields": {
+      "author": "Kneller, Gerald R. and Keiner, Volker and Kneller, Meinhard and Schiller, Matthias",
+      "doi": "10.1016/0010-4655(95)00048-k",
+      "journal": "Comput. Phys. Commun.",
+      "number": "1\u20133",
+      "pages": "191--214",
+      "title": "nMOLDYN: A program package for a neutron scattering oriented analysis of Molecular Dynamics simulations",
+      "volume": "91",
+      "year": "1995"
+    },
+    "lines": {
+      "author": 153,
+      "doi": 154,
+      "journal": 155,
+      "number": 156,
+      "pages": 157,
+      "title": 158,
+      "volume": 159,
+      "year": 160
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Fan1998",
+    "fields": {
+      "author": "Fan, Jianqing and Farmen, Mark and Gijbels, Irene",
+      "doi": "10.1111/1467-9868.00142",
+      "journal": "J. R. Stat. Soc. B: Stat. Methodol.",
+      "number": "3",
+      "pages": "591--608",
+      "title": "Local Maximum Likelihood Estimation and Inference",
+      "volume": "60",
+      "year": "1998"
+    },
+    "lines": {
+      "author": 164,
+      "doi": 165,
+      "journal": 166,
+      "number": 167,
+      "pages": 168,
+      "title": 169,
+      "volume": 170,
+      "year": 171
+    }
+  },
+  {
+    "etype": "article",
+    "key": "vanderSpoel1998",
+    "fields": {
+      "author": "van der Spoel, David and van Maaren, Paul J. and Berendsen, Herman J. C.",
+      "doi": "10.1063/1.476482",
+      "journal": "J. Chem. Phys.",
+      "number": "24",
+      "pages": "10220--10230",
+      "title": "A systematic study of water models for molecular simulation: Derivation of water models optimized for use with a reaction field",
+      "volume": "108",
+      "year": "1998"
+    },
+    "lines": {
+      "author": 175,
+      "doi": 176,
+      "journal": 177,
+      "number": 178,
+      "pages": 179,
+      "title": 180,
+      "volume": 181,
+      "year": 182
+    }
+  },
+  {
+    "etype": "book",
+    "key": "Oppenheim1999",
+    "fields": {
+      "author": "Oppenheim, A.V. and Schafer, R.W. and Buck, J.R.",
+      "isbn": "9780137549207",
+      "publisher": "Prentice Hall",
+      "remarks": "Power spectra of discrete random time series in Section 10.7. Aliasing in section 4.2 on page 144-145",
+      "title": "Discrete-time Signal Processing",
+      "year": "1999"
+    },
+    "lines": {
+      "author": 186,
+      "isbn": 187,
+      "publisher": 188,
+      "remarks": 189,
+      "title": 190,
+      "year": 191
+    }
+  },
+  {
+    "etype": "article",
+    "key": "BeterRoga2000",
+    "fields": {
+      "author": "Be\u0161ter-Roga\u010d, M. and Neueder, R. and Barthel, J.",
+      "doi": "10.1023/a:1005114500861",
+      "journal": "J. Solut. Chem.",
+      "number": "1",
+      "pages": "51--61",
+      "title": "Conductivity of Sodium Chloride in Water + 1,4-Dioxane Mixtures from 5 to 35\u00b0C II. Concentrated Solution",
+      "volume": "29",
+      "year": "2000"
+    },
+    "lines": {
+      "author": 195,
+      "doi": 196,
+      "journal": 197,
+      "number": 198,
+      "pages": 199,
+      "title": 200,
+      "volume": 201,
+      "year": 202
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Guo2001",
+    "fields": {
+      "author": "Guo, Guan-Jun and Zhang, Yi-Gang",
+      "doi": "10.1080/00268970010011762",
+      "journal": "Mol. Phys.",
+      "number": "4",
+      "pages": "283--289",
+      "title": "Equilibrium molecular dynamics calculation of the bulk viscosity of liquid water",
+      "volume": "99",
+      "year": "2001"
+    },
+    "lines": {
+      "author": 206,
+      "doi": 207,
+      "journal": 208,
+      "number": 209,
+      "pages": 210,
+      "title": 211,
+      "volume": 212,
+      "year": 213
+    }
+  },
+  {
+    "etype": "book",
+    "key": "Frenkel2002",
+    "fields": {
+      "author": "Daan Frenkel and Berend Smit",
+      "doi": "10.1016/b978-0-12-267351-1.x5000-7",
+      "isbn": "9780122673511",
+      "publisher": "Elsevier",
+      "title": "Understanding Molecular Simulation",
+      "year": "2002"
+    },
+    "lines": {
+      "author": 217,
+      "doi": 218,
+      "isbn": 219,
+      "publisher": 220,
+      "title": 221,
+      "year": 222
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Guo2002",
+    "fields": {
+      "author": "GUO, GUANG-JUN and ZHANG, YI-GANG and REFSON, KEITH and ZHAO, YA-JUAN",
+      "doi": "10.1080/00268970210133477",
+      "journal": "Mol. Phys.",
+      "number": "16",
+      "pages": "2617--2627",
+      "title": "Viscosity and stress autocorrelation function in supercooled water: a molecular dynamics study",
+      "volume": "100",
+      "year": "2002"
+    },
+    "lines": {
+      "author": 226,
+      "doi": 227,
+      "journal": 228,
+      "number": 229,
+      "pages": 230,
+      "title": 231,
+      "volume": 232,
+      "year": 233
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Hess2002",
+    "fields": {
+      "author": "Hess, Berk",
+      "doi": "10.1063/1.1421362",
+      "journal": "J. Chem. Phys.",
+      "number": "1",
+      "pages": "209--217",
+      "title": "Determining the shear viscosity of model liquids from molecular dynamics simulations",
+      "volume": "116",
+      "year": "2002"
+    },
+    "lines": {
+      "author": 237,
+      "doi": 238,
+      "journal": 239,
+      "number": 240,
+      "pages": 241,
+      "title": 242,
+      "volume": 243,
+      "year": 244
+    }
+  },
+  {
+    "etype": "book",
+    "key": "Ricker2003",
+    "fields": {
+      "author": "Ricker, D.W.",
+      "isbn": "9781402073953",
+      "publisher": "Springer US",
+      "remarks": "Derivation of the theorem in section 1.6",
+      "title": "Echo Signal Processing",
+      "year": "2003"
+    },
+    "lines": {
+      "author": 248,
+      "isbn": 249,
+      "publisher": 250,
+      "remarks": 251,
+      "title": 252,
+      "year": 253
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Weerasinghe2003",
+    "fields": {
+      "author": "Weerasinghe, Samantha and Smith, Paul E.",
+      "doi": "10.1063/1.1622372",
+      "journal": "J. Chem. Phys.",
+      "number": "21",
+      "pages": "11342--11349",
+      "title": "A Kirkwood\u2013Buff derived force field for sodium chloride in water",
+      "volume": "119",
+      "year": "2003"
+    },
+    "lines": {
+      "author": 257,
+      "doi": 258,
+      "journal": 259,
+      "number": 260,
+      "pages": 261,
+      "title": 262,
+      "volume": 263,
+      "year": 264
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Muronga2004",
+    "fields": {
+      "author": "Muronga, Azwinndini",
+      "doi": "10.1103/physrevc.69.044901",
+      "journal": "Phys. Rev. C",
+      "number": "4",
+      "pages": "044901",
+      "title": "Shear viscosity coefficient from microscopic models",
+      "volume": "69",
+      "year": "2004"
+    },
+    "lines": {
+      "author": 268,
+      "doi": 269,
+      "journal": 270,
+      "number": 271,
+      "pages": 272,
+      "title": 273,
+      "volume": 274,
+      "year": 275
+    }
+  },
+  {
+    "etype": "book",
+    "key": "MacKay2005",
+    "fields": {
+      "author": "MacKay, David J.C.",
+      "isbn": "9780521642989",
+      "publisher": "Cambridge University Press",
+      "remarks": "Laplace's method in Chapter 27",
+      "title": "Information Theory, Inference and Learning Algorithms",
+      "year": "2005"
+    },
+    "lines": {
+      "author": 279,
+      "isbn": 280,
+      "publisher": 281,
+      "remarks": 282,
+      "title": 283,
+      "year": 284
+    }
+  },
+  {
+    "etype": "book",
+    "key": "Rasmussen2005",
+    "fields": {
+      "author": "Rasmussen, Carl Edward and Williams, Christopher K I",
+      "isbn": "0-262-18253-X",
+      "month": "November",
+      "publisher": "MIT Press",
+      "title": "Gaussian processes for machine learning",
+      "year": "2005"
+    },
+    "lines": {
+      "author": 288,
+      "isbn": 289,
+      "month": 290,
+      "publisher": 291,
+      "title": 292,
+      "year": 293
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Wang2005",
+    "fields": {
+      "author": "Wang, Xiaogang and Zidek, James V.",
+      "doi": "10.1214/009053604000001309",
+      "journal": "Ann. Stat.",
+      "number": "2",
+      "pages": "463--500",
+      "title": "Selecting likelihood weights by cross-validation",
+      "volume": "33",
+      "year": "2005"
+    },
+    "lines": {
+      "author": 297,
+      "doi": 298,
+      "journal": 299,
+      "number": 300,
+      "pages": 301,
+      "title": 302,
+      "volume": 303,
+      "year": 304
+    }
+  },
+  {
+    "etype": "book",
+    "key": "Proakis2007",
+    "fields": {
+      "author": "Proakis, John G. and Manolakis, Dimitris G.",
+      "doi": "10.1016/123",
+      "isbn": "978-1-292-02573-5",
+      "publisher": "Pearson Education",
+      "remarks": "Wiener--Khinchin theorem in section 4.4.2, page 285",
+      "title": "Digital Signal Processing: Principles, Algorithms, and Applications",
+      "year": "2007"
+    },
+    "lines": {
+      "author": 308,
+      "doi": 309,
+      "isbn": 310,
+      "publisher": 311,
+      "remarks": 312,
+      "title": 313,
+      "year": 314
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Viscardy2007",
+    "fields": {
+      "author": "Viscardy, S. and Servantie, J. and Gaspard, P.",
+      "doi": "10.1063/1.2724820",
+      "journal": "J. Chem. Phys.",
+      "number": "18",
+      "pages": "184512",
+      "title": "Transport and Helfand moments in the Lennard-Jones fluid. I. Shear viscosity",
+      "volume": "126",
+      "year": "2007"
+    },
+    "lines": {
+      "author": 318,
+      "doi": 319,
+      "journal": 320,
+      "number": 321,
+      "pages": 322,
+      "title": 323,
+      "volume": 324,
+      "year": 325
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Chen2009",
+    "fields": {
+      "author": "Chen, Ting and Smit, Berend and Bell, Alexis T.",
+      "doi": "10.1063/1.3274802",
+      "journal": "J. Chem. Phys.",
+      "number": "24",
+      "pages": "246101",
+      "title": "Are pressure fluctuation-based equilibrium methods really worse than nonequilibrium methods for calculating viscosities?",
+      "volume": "131",
+      "year": "2009"
+    },
+    "lines": {
+      "author": 329,
+      "doi": 330,
+      "journal": 331,
+      "number": 332,
+      "pages": 333,
+      "title": 334,
+      "volume": 335,
+      "year": 336
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Dubbeldam2009",
+    "fields": {
+      "author": "Dubbeldam, David and Ford, Denise C. and Ellis, Donald E. and Snurr, Randall Q.",
+      "doi": "10.1080/08927020902818039",
+      "journal": "Mol. Simul.",
+      "number": "12\u201313",
+      "pages": "1084--1097",
+      "title": "A new perspective on the order-nalgorithm for computing correlation functions",
+      "volume": "35",
+      "year": "2009"
+    },
+    "lines": {
+      "author": 340,
+      "doi": 341,
+      "journal": 342,
+      "number": 343,
+      "pages": 344,
+      "title": 345,
+      "volume": 346,
+      "year": 347
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Francq2009",
+    "fields": {
+      "author": "Francq, Christian and Zako\u00efan, Jean\u2010Michel",
+      "doi": "10.1111/j.1467-9892.2009.00623.x",
+      "journal": "J. Time Ser. Anal.",
+      "number": "4",
+      "pages": "449--465",
+      "title": "Bartlett\u2019s formula for a general class of nonlinear processes",
+      "volume": "30",
+      "year": "2009"
+    },
+    "lines": {
+      "author": 351,
+      "doi": 352,
+      "journal": 353,
+      "number": 354,
+      "pages": 355,
+      "title": 356,
+      "volume": 357,
+      "year": 358
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Goodman2010",
+    "fields": {
+      "author": "Goodman, Jonathan and Weare, Jonathan",
+      "doi": "10.2140/camcos.2010.5.65",
+      "journal": "Commun. Appl. Math. Comput. Sci.",
+      "number": "1",
+      "pages": "65--80",
+      "title": "Ensemble samplers with affine invariance",
+      "volume": "5",
+      "year": "2010"
+    },
+    "lines": {
+      "author": 362,
+      "doi": 363,
+      "journal": 364,
+      "number": 365,
+      "pages": 366,
+      "title": 367,
+      "volume": 368,
+      "year": 369
+    }
+  },
+  {
+    "etype": "article",
+    "key": "MichaudAgrawal2011",
+    "fields": {
+      "author": "Michaud\u2010Agrawal, Naveen and Denning, Elizabeth J. and Woolf, Thomas B. and Beckstein, Oliver",
+      "doi": "10.1002/jcc.21787",
+      "journal": "J. Comput. Chem.",
+      "number": "10",
+      "pages": "2319--2327",
+      "title": "MDAnalysis: A toolkit for the analysis of molecular dynamics simulations",
+      "volume": "32",
+      "year": "2011"
+    },
+    "lines": {
+      "author": 373,
+      "doi": 374,
+      "journal": 375,
+      "number": 376,
+      "pages": 377,
+      "title": 378,
+      "volume": 379,
+      "year": 380
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Danel2012",
+    "fields": {
+      "author": "Danel, J.-F. and Kazandjian, L. and Z\u00e9rah, G.",
+      "doi": "10.1103/physreve.85.066701",
+      "journal": "Phys. Rev. E",
+      "number": "6",
+      "pages": "066701",
+      "title": "Numerical convergence of the self-diffusion coefficient and viscosity obtained with Thomas-Fermi-Dirac molecular dynamics",
+      "volume": "85",
+      "year": "2012"
+    },
+    "lines": {
+      "author": 384,
+      "doi": 385,
+      "journal": 386,
+      "number": 387,
+      "pages": 388,
+      "title": 389,
+      "volume": 390,
+      "year": 391
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Reese2012",
+    "fields": {
+      "author": "Jones, Reese E. and Mandadapu, Kranthi K.",
+      "doi": "10.1063/1.3700344",
+      "journal": "J. Chem. Phys.",
+      "number": "15",
+      "pages": "154102",
+      "title": "Adaptive Green--Kubo estimates of transport coefficients from molecular dynamics based on robust error analysis",
+      "volume": "136",
+      "year": "2012"
+    },
+    "lines": {
+      "author": 395,
+      "doi": 396,
+      "journal": 397,
+      "number": 398,
+      "pages": 399,
+      "title": 400,
+      "volume": 401,
+      "year": 402
+    }
+  },
+  {
+    "etype": "article",
+    "key": "ForemanMackey2013",
+    "fields": {
+      "author": "Foreman-Mackey, Daniel and Hogg, David W. and Lang, Dustin and Goodman, Jonathan",
+      "doi": "10.1086/670067",
+      "journal": "Publ. Astron. Soc. Pac.",
+      "number": "925",
+      "pages": "306--312",
+      "title": "<tt>emcee</tt>: The MCMC Hammer",
+      "volume": "125",
+      "year": "2013"
+    },
+    "lines": {
+      "author": 406,
+      "doi": 407,
+      "journal": 408,
+      "number": 409,
+      "pages": 410,
+      "title": 411,
+      "volume": 412,
+      "year": 413
+    }
+  },
+  {
+    "etype": "book",
+    "key": "Hansen2013",
+    "fields": {
+      "author": "Jean-Pierre Hansen and Ian R. McDonald",
+      "doi": "10.1016/b978-0-12-387032-2.00013-1",
+      "isbn": "978-0-12-387032-2",
+      "publisher": "Academic Press",
+      "title": "Theory of Simple Liquids (Fourth Edition)",
+      "year": "2013"
+    },
+    "lines": {
+      "author": 417,
+      "doi": 418,
+      "isbn": 419,
+      "publisher": 420,
+      "title": 421,
+      "year": 422
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Pranami2015",
+    "fields": {
+      "author": "Pranami, Gaurav and Lamm, Monica H.",
+      "doi": "10.1021/acs.jctc.5b00574",
+      "journal": "J. Chem. Theory Comput.",
+      "number": "10",
+      "pages": "4586--4592",
+      "title": "Estimating Error in Diffusion Coefficients Derived from Molecular Dynamics Simulations",
+      "volume": "11",
+      "year": "2015"
+    },
+    "lines": {
+      "author": 426,
+      "doi": 427,
+      "journal": 428,
+      "number": 429,
+      "pages": 430,
+      "title": 431,
+      "volume": 432,
+      "year": 433
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Zhang2015",
+    "fields": {
+      "author": "Zhang, Yong and Otani, Akihito and Maginn, Edward J.",
+      "doi": "10.1021/acs.jctc.5b00351",
+      "journal": "J. Chem. Theory Comput.",
+      "number": "8",
+      "pages": "3537--3546",
+      "title": "Reliable Viscosity Calculation from Equilibrium Molecular Dynamics Simulations: A Time Decomposition Method",
+      "volume": "11",
+      "year": "2015"
+    },
+    "lines": {
+      "author": 437,
+      "doi": 438,
+      "journal": 439,
+      "number": 440,
+      "pages": 441,
+      "title": 442,
+      "volume": 443,
+      "year": 444
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Chu2016",
+    "fields": {
+      "author": "Chu, Steven and Cui, Yi and Liu, Nian",
+      "doi": "10.1038/nmat4834",
+      "journal": "Nat. Mater.",
+      "number": "1",
+      "pages": "16--22",
+      "title": "The path towards sustainable energy",
+      "volume": "16",
+      "year": "2016"
+    },
+    "lines": {
+      "author": 448,
+      "doi": 449,
+      "journal": 450,
+      "number": 451,
+      "pages": 452,
+      "title": 453,
+      "volume": 454,
+      "year": 455
+    }
+  },
+  {
+    "etype": "inproceedings",
+    "key": "Gowers2016",
+    "fields": {
+      "address": "Austin, Texas",
+      "author": "Gowers, Richard and Linke, Max and Barnoud, Jonathan and Reddy, Tyler and Melo, Manuel and Seyler, Sean and Doma\u0144ski, Jan and Dotson, David and Buchoux, S\u00e9bastien and Kenney, Ian and Beckstein, Oliver",
+      "booktitle": "Proceedings of the 15th Python in Science Conference",
+      "note": "DOI: \\doi{10.25080/majora-629e541a-00e}",
+      "pages": "98--105",
+      "title": "MDAnalysis: A Python Package for the Rapid Analysis of Molecular Dynamics Simulations",
+      "year": "2016"
+    },
+    "lines": {
+      "address": 459,
+      "author": 460,
+      "booktitle": 461,
+      "note": 462,
+      "pages": 463,
+      "title": 464,
+      "year": 465
+    }
+  },
+  {
+    "etype": "book",
+    "key": "Allen2017",
+    "fields": {
+      "author": "Allen, Michael P. and Tildesley, Dominic J.",
+      "doi": "10.1093/oso/9780198803195.001.0001",
+      "isbn": "9780198803195",
+      "publisher": "Oxford University Press",
+      "title": "Computer Simulation of Liquids (second edition)",
+      "year": "2017"
+    },
+    "lines": {
+      "author": 469,
+      "doi": 470,
+      "isbn": 471,
+      "publisher": 472,
+      "title": 473,
+      "year": 474
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Ercole2017",
+    "fields": {
+      "author": "Ercole, Loris and Marcolongo, Aris and Baroni, Stefano",
+      "doi": "10.1038/s41598-017-15843-2",
+      "journal": "Sci. Rep.",
+      "number": "1",
+      "pages": "1--11",
+      "title": "Accurate thermal conductivities from optimally short molecular dynamics simulations",
+      "volume": "7",
+      "year": "2017"
+    },
+    "lines": {
+      "author": 478,
+      "doi": 479,
+      "journal": 480,
+      "number": 481,
+      "pages": 482,
+      "title": 483,
+      "volume": 484,
+      "year": 485
+    }
+  },
+  {
+    "etype": "article",
+    "key": "ForemanMackey2017",
+    "fields": {
+      "author": "Foreman-Mackey, Daniel and Agol, Eric and Ambikasaran, Sivaram and Angus, Ruth",
+      "doi": "10.3847/1538-3881/aa9332",
+      "journal": "Astron. J.",
+      "number": "6",
+      "pages": "220",
+      "title": "Fast and Scalable Gaussian Process Modeling with Applications to Astronomical Time Series",
+      "volume": "154",
+      "year": "2017"
+    },
+    "lines": {
+      "author": 489,
+      "doi": 490,
+      "journal": 491,
+      "number": 492,
+      "pages": 493,
+      "title": 494,
+      "volume": 495,
+      "year": 496
+    }
+  },
+  {
+    "etype": "book",
+    "key": "Shumway2017",
+    "fields": {
+      "author": "Shumway, R.H. and Stoffer, D.S.",
+      "isbn": "9783319524528",
+      "publisher": "Springer International Publishing",
+      "remarks": "Chi-squared distribution of spectrum in section 4.3 on page 188",
+      "title": "Time Series Analysis and Its Applications: With R Examples",
+      "year": "2017"
+    },
+    "lines": {
+      "author": 500,
+      "isbn": 501,
+      "publisher": 502,
+      "remarks": 503,
+      "title": 504,
+      "year": 505
+    }
+  },
+  {
+    "etype": "incollection",
+    "key": "Baroni2018",
+    "fields": {
+      "address": "Cham",
+      "author": "Baroni, Stefano and Bertossa, Riccardo and Ercole, Loris and Grasselli, Federico and Marcolongo, Aris",
+      "booktitle": "Handbook of Materials Modeling: Applications: Current and Emerging Materials",
+      "doi": "10.1007/978-3-319-50257-1_12-1",
+      "editor": "Andreoni, Wanda and Yip, Sidney",
+      "isbn": "978-3-319-50257-1",
+      "pages": "1--36",
+      "publisher": "Springer International Publishing",
+      "title": "Heat Transport in Insulators from Ab Initio Green--Kubo Theory",
+      "year": "2018"
+    },
+    "lines": {
+      "address": 509,
+      "author": 510,
+      "booktitle": 511,
+      "doi": 512,
+      "editor": 513,
+      "isbn": 514,
+      "pages": 515,
+      "publisher": 516,
+      "title": 517,
+      "year": 518
+    }
+  },
+  {
+    "etype": "article",
+    "key": "deBuyl2018",
+    "fields": {
+      "author": "de Buyl, Pierre",
+      "doi": "10.21105/joss.00877",
+      "journal": "J. Open Source Softw.",
+      "number": "28",
+      "pages": "877",
+      "title": "tidynamics: A tiny package to compute the dynamics of stochastic and molecular simulations",
+      "volume": "3",
+      "year": "2018"
+    },
+    "lines": {
+      "author": 522,
+      "doi": 523,
+      "journal": 524,
+      "number": 525,
+      "pages": 526,
+      "title": 527,
+      "volume": 528,
+      "year": 529
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Miller2018",
+    "fields": {
+      "author": "Miller, Jeffrey W. and Dunson, David B.",
+      "doi": "10.1080/01621459.2018.1469995",
+      "journal": "J. Am. Stat. Assoc.",
+      "number": "527",
+      "pages": "1113--1125",
+      "title": "Robust Bayesian Inference via Coarsening",
+      "volume": "114",
+      "year": "2018"
+    },
+    "lines": {
+      "author": 533,
+      "doi": 534,
+      "journal": 535,
+      "number": 536,
+      "pages": 537,
+      "title": 538,
+      "volume": 539,
+      "year": 540
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Bertossa2019",
+    "fields": {
+      "author": "Bertossa, Riccardo and Grasselli, Federico and Ercole, Loris and Baroni, Stefano",
+      "doi": "10.1103/physrevlett.122.255901",
+      "journal": "Phys. Rev. Lett.",
+      "pages": "255901",
+      "title": "Theory and Numerical Simulation of Heat Transport in Multicomponent Systems",
+      "volume": "122",
+      "year": "2019"
+    },
+    "lines": {
+      "author": 544,
+      "doi": 545,
+      "journal": 546,
+      "pages": 547,
+      "title": 548,
+      "volume": 549,
+      "year": 550
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Boone2019",
+    "fields": {
+      "author": "Boone, Paul and Babaei, Hasan and Wilmer, Christopher E.",
+      "doi": "10.1021/acs.jctc.9b00252",
+      "journal": "J. Chem. Theory Comput.",
+      "number": "10",
+      "pages": "5579--5587",
+      "title": "Heat Flux for Many-Body Interactions: Corrections to LAMMPS",
+      "volume": "15",
+      "year": "2019"
+    },
+    "lines": {
+      "author": 554,
+      "doi": 555,
+      "journal": 556,
+      "number": 557,
+      "pages": 558,
+      "title": 559,
+      "volume": 560,
+      "year": 561
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Humbert2019",
+    "fields": {
+      "author": "Humbert, Michael T. and Zhang, Yong and Maginn, Edward J.",
+      "doi": "10.1021/acs.jcim.9b00066",
+      "journal": "J. Chem. Inf. Model.",
+      "number": "4",
+      "pages": "1301--1305",
+      "title": "PyLAT: Python LAMMPS Analysis Tools",
+      "volume": "59",
+      "year": "2019"
+    },
+    "lines": {
+      "author": 565,
+      "doi": 566,
+      "journal": 567,
+      "number": 568,
+      "pages": 569,
+      "title": 570,
+      "volume": 571,
+      "year": 572
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Jamali2019",
+    "fields": {
+      "author": "Jamali, Seyed Hossein and Wolff, Ludger and Becker, Tim M. and de Groen, Mari\u00ebtte and Ramdin, Mahinder and Hartkamp, Remco and Bardow, Andr\u00e9 and Vlugt, Thijs J. H. and Moultos, Othonas A.",
+      "doi": "10.1021/acs.jcim.8b00939",
+      "journal": "J. Chem. Inf. Model.",
+      "number": "4",
+      "pages": "1290--1294",
+      "title": "OCTP: A Tool for On-the-Fly Calculation of Transport Properties of Fluids with the Order-nAlgorithm in LAMMPS",
+      "volume": "59",
+      "year": "2019"
+    },
+    "lines": {
+      "author": 576,
+      "doi": 577,
+      "journal": 578,
+      "number": 579,
+      "pages": 580,
+      "title": 581,
+      "volume": 582,
+      "year": 583
+    }
+  },
+  {
+    "etype": "inproceedings",
+    "key": "Shao2019",
+    "fields": {
+      "address": "Dali, Yunnan Province, China",
+      "author": "Shao, Weiming and Ge, Zhiqiang and Song, Zhihuan and Zhou, Le",
+      "booktitle": "2019 IEEE 8th Data Driven Control and Learning Systems Conference (DDCLS)",
+      "note": "DOI: \\doi{10.1109/ddcls.2019.8909077}",
+      "pages": "545--550",
+      "title": "Data-Driven Predictive Model Based on Locally Weighted Bayesian Gaussian Regression",
+      "year": "2019"
+    },
+    "lines": {
+      "address": 587,
+      "author": 588,
+      "booktitle": 589,
+      "note": 590,
+      "pages": 591,
+      "title": 592,
+      "year": 593
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Smidstrup2019",
+    "fields": {
+      "author": "Smidstrup, S\u00f8ren and Markussen, Troels and Vancraeyveld, Pieter and Wellendorff, Jess and Schneider, Julian and Gunst, Tue and Verstichel, Brecht and Stradi, Daniele and Khomyakov, Petr A and Vej-Hansen, Ulrik G and Lee, Maeng-Eun and Chill, Samuel T and Rasmussen, Filip and Penazzi, Gabriele and Corsetti, Fabiano and Ojanper\\\"{a}, Ari and Jensen, Kristian and Palsgaard, Mattias L N and Martinez, Umberto and Blom, Anders and Brandbyge, Mads and Stokbro, Kurt",
+      "doi": "10.1088/1361-648x/ab4007",
+      "journal": "J. Phys.: Condens. Matter",
+      "number": "1",
+      "pages": "015901",
+      "title": "QuantumATK: an integrated platform of electronic and atomic-scale modelling tools",
+      "volume": "32",
+      "year": "2019"
+    },
+    "lines": {
+      "author": 597,
+      "doi": 598,
+      "journal": 599,
+      "number": 600,
+      "pages": 601,
+      "title": 602,
+      "volume": 603,
+      "year": 604
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Brehm2020",
+    "fields": {
+      "author": "Brehm, M. and Thomas, M. and Gehrke, S. and Kirchner, B.",
+      "doi": "10.1063/5.0005078",
+      "journal": "J. Chem. Phys.",
+      "number": "16",
+      "pages": "164116410502",
+      "title": "TRAVIS\u2014A free analyzer for trajectories from molecular simulation",
+      "volume": "152",
+      "year": "2020"
+    },
+    "lines": {
+      "author": 608,
+      "doi": 609,
+      "journal": 610,
+      "number": 611,
+      "pages": 612,
+      "title": 613,
+      "volume": 614,
+      "year": 615
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Fong2020",
+    "fields": {
+      "author": "Fong, Kara D. and Bergstrom, Helen K. and McCloskey, Bryan D. and Mandadapu, Kranthi K.",
+      "doi": "10.1002/aic.17091",
+      "journal": "AIChE J.",
+      "number": "12",
+      "pages": "e17091",
+      "title": "Transport phenomena in electrolyte solutions: Nonequilibrium thermodynamics and statistical mechanics",
+      "volume": "66",
+      "year": "2020"
+    },
+    "lines": {
+      "author": 619,
+      "doi": 620,
+      "journal": 621,
+      "number": 622,
+      "pages": 623,
+      "title": 624,
+      "volume": 625,
+      "year": 626
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Harris2020",
+    "fields": {
+      "author": "Charles R. Harris and K. Jarrod Millman and St{\\'{e}}fan J. van der Walt and Ralf Gommers and Pauli Virtanen and David Cournapeau and Eric Wieser and Julian Taylor and Sebastian Berg and Nathaniel J. Smith and Robert Kern and Matti Picus and Stephan Hoyer and Marten H. van Kerkwijk and Matthew Brett and Allan Haldane and Jaime Fern{\\'{a}}ndez del R{\\'{i}}o and Mark Wiebe and Pearu Peterson and Pierre G{\\'{e}}rard-Marchant and Kevin Sheppard and Tyler Reddy and Warren Weckesser and Hameer Abbasi and Christoph Gohlke and Travis E. Oliphant",
+      "doi": "10.1038/s41586-020-2649-2",
+      "journal": "Nature",
+      "number": "7825",
+      "pages": "357--362",
+      "title": "Array programming with {NumPy}",
+      "volume": "585",
+      "year": "2020"
+    },
+    "lines": {
+      "author": 630,
+      "doi": 631,
+      "journal": 632,
+      "number": 633,
+      "pages": 634,
+      "title": 635,
+      "volume": 636,
+      "year": 637
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Maginn2020",
+    "fields": {
+      "author": "Edward J. Maginn and Richard A. Messerly and Daniel J. Carlson and Daniel R. Roe and J. Richard Elliot",
+      "doi": "10.33011/livecoms.1.1.6324",
+      "journal": "Living J. Comput. Mol. Sci.",
+      "number": "1",
+      "pages": "6324",
+      "title": "Best Practices for Computing Transport Properties 1. Self-Diffusivity and Viscosity from Equilibrium Molecular Dynamics [Article v1.0]",
+      "volume": "2",
+      "year": "2020"
+    },
+    "lines": {
+      "author": 641,
+      "doi": 642,
+      "journal": 643,
+      "number": 644,
+      "pages": 645,
+      "title": 646,
+      "volume": 647,
+      "year": 648
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Pll2020",
+    "fields": {
+      "author": "P\u00e1ll, Szil\u00e1rd and Zhmurov, Artem and Bauer, Paul and Abraham, Mark and Lundborg, Magnus and Gray, Alan and Hess, Berk and Lindahl, Erik",
+      "doi": "10.1063/5.0018516",
+      "journal": "J. Chem. Phys.",
+      "number": "13",
+      "pages": "134110",
+      "title": "Heterogeneous parallelization and acceleration of molecular dynamics simulations in GROMACS",
+      "volume": "153",
+      "year": "2020"
+    },
+    "lines": {
+      "author": 652,
+      "doi": 653,
+      "journal": 654,
+      "number": 655,
+      "pages": 656,
+      "title": 657,
+      "volume": 658,
+      "year": 659
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Virtanen2020",
+    "fields": {
+      "author": "Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and Bright, Jonathan and {van der Walt}, St{\\'e}fan J. and Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and Kern, Robert and Larson, Eric and Carey, C J and Polat, {\\.I}lhan and Feng, Yu and Moore, Eric W. and {VanderPlas}, Jake and Laxalde, Denis and Perktold, Josef and Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and Harris, Charles R. and Archibald, Anne M. and Ribeiro, Ant{\\^o}nio H. and Pedregosa, Fabian and {van Mulbregt}, Paul and {SciPy 1.0 Contributors}",
+      "doi": "10.1038/s41592-019-0686-2",
+      "journal": "Nat. Methods",
+      "pages": "261--272",
+      "title": "{{SciPy} 1.0: Fundamental Algorithms for Scientific Computing in Python}",
+      "volume": "17",
+      "year": "2020"
+    },
+    "lines": {
+      "author": 663,
+      "doi": 664,
+      "journal": 665,
+      "pages": 666,
+      "title": 667,
+      "volume": 668,
+      "year": 669
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Wang2020",
+    "fields": {
+      "author": "Wang, Haimeng and DeFever, Ryan S. and Zhang, Yong and Wu, Fei and Roy, Santanu and Bryantsev, Vyacheslav S. and Margulis, Claudio J. and Maginn, Edward J.",
+      "doi": "10.1063/5.0023225",
+      "journal": "J. Chem. Phys.",
+      "number": "21",
+      "pages": "214502",
+      "title": "Comparison of fixed charge and polarizable models for predicting the structural, thermodynamic, and transport properties of molten alkali chlorides",
+      "volume": "153",
+      "year": "2020"
+    },
+    "lines": {
+      "author": 673,
+      "doi": 674,
+      "journal": 675,
+      "number": 676,
+      "pages": 677,
+      "title": 678,
+      "volume": 679,
+      "year": 680
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Crdoba2021",
+    "fields": {
+      "author": "C\u00f3rdoba, Andr\u00e9s and Schieber, Jay D.",
+      "doi": "10.1007/s00397-021-01312-1",
+      "journal": "Rheol. Acta",
+      "number": "1",
+      "pages": "49--57",
+      "title": "MUnCH: a calculator for propagating statistical and other sources of error in passive microrheology",
+      "volume": "61",
+      "year": "2021"
+    },
+    "lines": {
+      "author": 684,
+      "doi": 685,
+      "journal": 686,
+      "number": 687,
+      "pages": 688,
+      "title": 689,
+      "volume": 690,
+      "year": 691
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Huang2021",
+    "fields": {
+      "author": "Huang, Dong and Lu, Shaoyu and Feng, Yan",
+      "doi": "10.1103/physreve.103.013211",
+      "journal": "Phys. Rev.",
+      "number": "1",
+      "pages": "013211",
+      "title": "Determination of viscosity in shear-induced melting two-dimensional dusty plasmas using Green--Kubo relation",
+      "volume": "103",
+      "year": "2021"
+    },
+    "lines": {
+      "author": 695,
+      "doi": 696,
+      "journal": 697,
+      "number": 698,
+      "pages": 699,
+      "title": 700,
+      "volume": 701,
+      "year": 702
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Manjunatha2021",
+    "fields": {
+      "author": "Manjunatha, Likhith and Takamatsu, Hiroshi and Cannon, James J.",
+      "doi": "10.1038/s41598-021-84446-9",
+      "journal": "Sci. Rep.",
+      "number": "1",
+      "pages": "5597",
+      "title": "Atomic-level breakdown of Green--Kubo relations provides new insight into the mechanisms of thermal conduction",
+      "volume": "11",
+      "year": "2021"
+    },
+    "lines": {
+      "author": 706,
+      "doi": 707,
+      "journal": 708,
+      "number": 709,
+      "pages": 710,
+      "title": 711,
+      "volume": 712,
+      "year": 713
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Carlson2022",
+    "fields": {
+      "author": "Carlson, Daniel J. and Giles, Neil F. and Wilding, W. Vincent and Knotts, Thomas A.",
+      "doi": "10.1016/j.fluid.2022.113522",
+      "journal": "Fluid Ph. Equilibria",
+      "pages": "113522",
+      "title": "Liquid viscosity oriented parameterization of the Mie potential for reliable predictions of normal alkanes and alkylbenzenes",
+      "volume": "561",
+      "year": "2022"
+    },
+    "lines": {
+      "author": 717,
+      "doi": 718,
+      "journal": 719,
+      "pages": 720,
+      "title": 721,
+      "volume": 722,
+      "year": 723
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Ercole2022",
+    "fields": {
+      "author": "Ercole, Loris and Bertossa, Riccardo and Bisacchi, Sebastiano and Baroni, Stefano",
+      "doi": "10.1016/j.cpc.2022.108470",
+      "journal": "Comput. Phys. Commun.",
+      "pages": "108470",
+      "title": "SporTran: A code to estimate transport coefficients from the cepstral analysis of (multivariate) current time series",
+      "volume": "280",
+      "year": "2022"
+    },
+    "lines": {
+      "author": 727,
+      "doi": 728,
+      "journal": 729,
+      "pages": 730,
+      "title": 731,
+      "volume": 732,
+      "year": 733
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Hafner2022",
+    "fields": {
+      "author": "Hafner, Ren\u00e9 and Guevara-Carrion, Gabriela and Vrabec, Jadran and Klein, Peter",
+      "doi": "10.1021/acs.jpcb.2c06035",
+      "journal": "J. Phys. Chem. B",
+      "number": "48",
+      "pages": "10172--10184",
+      "title": "Sampling the Bulk Viscosity of Water with Molecular Dynamics Simulation in the Canonical Ensemble",
+      "volume": "126",
+      "year": "2022"
+    },
+    "lines": {
+      "author": 737,
+      "doi": 738,
+      "journal": 739,
+      "number": 740,
+      "pages": 741,
+      "title": 742,
+      "volume": 743,
+      "year": 744
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Thompson2022",
+    "fields": {
+      "author": "Thompson, Aidan P. and Aktulga, H. Metin and Berger, Richard and Bolintineanu, Dan S. and Brown, W. Michael and Crozier, Paul S. and in \u2019t Veld, Pieter J. and Kohlmeyer, Axel and Moore, Stan G. and Nguyen, Trung Dac and Shan, Ray and Stevens, Mark J. and Tranchida, Julien and Trott, Christian and Plimpton, Steven J.",
+      "doi": "10.1016/j.cpc.2021.108171",
+      "journal": "Comput. Phys. Commun.",
+      "pages": "108171",
+      "title": "LAMMPS - a flexible simulation tool for particle-based materials modeling at the atomic, meso, and continuum scales",
+      "volume": "271",
+      "year": "2022"
+    },
+    "lines": {
+      "author": 748,
+      "doi": 749,
+      "journal": 750,
+      "pages": 751,
+      "title": 752,
+      "volume": 753,
+      "year": 754
+    }
+  },
+  {
+    "etype": "misc",
+    "key": "GullbrekkenZenodo2023",
+    "fields": {
+      "author": "Gullbrekke, {\\O}ystein and R{\\o}e, Ingeborg Treu and Selbach, Sverre Magnus and Schnell, Sondre Kvalv{\\aa}g",
+      "bibsane": "misc.dataset",
+      "note": "DOI: \\doi{10.5281/zenodo.7691585} Accessed on Monday, April 14, 2025, Version v1",
+      "publisher": "Zenodo",
+      "title": "Charge Transport in Water-NaCl Electrolytes with Molecular Dynamics Simulations",
+      "year": "2023"
+    },
+    "lines": {
+      "author": 758,
+      "bibsane": 759,
+      "note": 760,
+      "publisher": 761,
+      "title": 762,
+      "year": 763
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Gullbrekken2023",
+    "fields": {
+      "author": "Gullbrekken, Oystein and Roe, Ingeborg Treu and Selbach, Sverre Magnus and Schnell, Sondre Kvalvag",
+      "doi": "10.1021/acs.jpcb.2c08047",
+      "journal": "J. Phys. Chem. B",
+      "number": "12",
+      "pages": "2729--2738",
+      "title": "Charge Transport in Water\u2013NaCl Electrolytes with Molecular Dynamics Simulations",
+      "volume": "127",
+      "year": "2023"
+    },
+    "lines": {
+      "author": 767,
+      "doi": 768,
+      "journal": 769,
+      "number": 770,
+      "pages": 771,
+      "title": 772,
+      "volume": 773,
+      "year": 774
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Knoop2023",
+    "fields": {
+      "author": "Knoop, Florian and Scheffler, Matthias and Carbogno, Christian",
+      "doi": "10.1103/physrevb.107.224304",
+      "journal": "Phys. Rev. B",
+      "pages": "224304",
+      "title": "Ab initio Green--Kubo simulations of heat transport in solids: Method and implementation",
+      "volume": "107",
+      "year": "2023"
+    },
+    "lines": {
+      "author": 778,
+      "doi": 779,
+      "journal": 780,
+      "pages": 781,
+      "title": 782,
+      "volume": 783,
+      "year": 784
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Toraman2023",
+    "fields": {
+      "author": "G\\\"{o}zdenur Toraman and Toon Verstraelen and Dieter Fauconnier",
+      "doi": "10.3390/lubricants11040183",
+      "journal": "Lubricants",
+      "number": "4",
+      "pages": "183",
+      "title": "Impact of Ad Hoc Post-Processing Parameters on the Lubricant Viscosity Calculated with Equilibrium Molecular Dynamics Simulations",
+      "volume": "11",
+      "year": "2023"
+    },
+    "lines": {
+      "author": 788,
+      "doi": 789,
+      "journal": 790,
+      "number": 791,
+      "pages": 792,
+      "title": 793,
+      "volume": 794,
+      "year": 795
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Drigo2024",
+    "fields": {
+      "author": "Drigo, Enrico and Baroni, Stefano and Pegolo, Paolo",
+      "doi": "10.1021/acs.jctc.4c00124",
+      "journal": "J. Chem. Theory Comput.",
+      "number": "14",
+      "pages": "6152--6159",
+      "title": "Seebeck Coefficient of Ionic Conductors from Bayesian Regression Analysis",
+      "volume": "20",
+      "year": "2024"
+    },
+    "lines": {
+      "author": 799,
+      "doi": 800,
+      "journal": 801,
+      "number": 802,
+      "pages": 803,
+      "title": 804,
+      "volume": 805,
+      "year": 806
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Gissinger2024",
+    "fields": {
+      "author": "Gissinger, Jacob R. and Nikiforov, Ilia and Afshar, Yaser and Waters, Brendon and Choi, Moon-ki and Karls, Daniel S. and Stukowski, Alexander and Im, Wonpil and Heinz, Hendrik and Kohlmeyer, Axel and Tadmor, Ellad B.",
+      "doi": "10.1021/acs.jpcb.3c08419",
+      "journal": "J. Phys. Chem. B",
+      "number": "13",
+      "pages": "3282--3297",
+      "title": "Type Label Framework for Bonded Force Fields in LAMMPS",
+      "volume": "128",
+      "year": "2024"
+    },
+    "lines": {
+      "author": 810,
+      "doi": 811,
+      "journal": 812,
+      "number": 813,
+      "pages": 814,
+      "title": 815,
+      "volume": 816,
+      "year": 817
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Liu2024",
+    "fields": {
+      "author": "Liu, Xin and Guo, Xuhong and Liao, Qi",
+      "doi": "10.1016/j.polymer.2023.126519",
+      "journal": "Polymer",
+      "pages": "126519",
+      "title": "Accurate estimation of transport coefficients using time correlation functions without fitting any analytic forms in equilibrium simulations",
+      "volume": "290",
+      "year": "2024"
+    },
+    "lines": {
+      "author": 821,
+      "doi": 822,
+      "journal": 823,
+      "pages": 824,
+      "title": 825,
+      "volume": 826,
+      "year": 827
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Moustafa2024",
+    "fields": {
+      "author": "Moustafa, Sabry G. and Schultz, Andrew J. and Douglas, Jack F.",
+      "doi": "10.1063/5.0188081",
+      "journal": "J. Chem. Phys.",
+      "number": "2",
+      "pages": "024114",
+      "title": "Efficient single-run implementation of generalized Einstein relation to compute transport coefficients: A binary-based time sampling",
+      "volume": "160",
+      "year": "2024"
+    },
+    "lines": {
+      "author": 831,
+      "doi": 832,
+      "journal": 833,
+      "number": 834,
+      "pages": 835,
+      "title": 836,
+      "volume": 837,
+      "year": 838
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Baerends2025",
+    "fields": {
+      "author": "Baerends, Evert Jan and Aguirre, Nestor F. and Austin, Nick D. and Autschbach, Jochen and Bickelhaupt, F. Matthias and Bulo, Rosa and Cappelli, Chiara and van Duin, Adri C. T. and Egidi, Franco and Fonseca Guerra, C\u00e9lia and F\\\"{o}rster, Arno and Franchini, Mirko and Goumans, Theodorus P. M. and Heine, Thomas and Hellstr\\\"{o}m, Matti and Jacob, Christoph R. and Jensen, Lasse and Krykunov, Mykhaylo and van Lenthe, Erik and Michalak, Artur and Mitoraj, Mariusz M. and Neugebauer, Johannes and Nicu, Valentin Paul and Philipsen, Pier and Ramanantoanina, Harry and R\\\"{u}ger, Robert and Schreckenbach, Georg and Stener, Mauro and Swart, Marcel and Thijssen, Jos M. and Trnka, Tom\u00e1\u0161 and Visscher, Lucas and Yakovlev, Alexei and van Gisbergen, Stan",
+      "doi": "10.1063/5.0258496",
+      "journal": "J. Chem. Phys.",
+      "number": "16",
+      "pages": "162501",
+      "title": "The Amsterdam Modeling Suite",
+      "volume": "162",
+      "year": "2025"
+    },
+    "lines": {
+      "author": 842,
+      "doi": 843,
+      "journal": 844,
+      "number": 845,
+      "pages": 846,
+      "title": 847,
+      "volume": 848,
+      "year": 849
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Pegolo2025",
+    "fields": {
+      "author": "Pegolo, Paolo and Drigo, Enrico and Grasselli, Federico and Baroni, Stefano",
+      "doi": "10.1063/5.0249677",
+      "journal": "J. Chem. Phys.",
+      "number": "6",
+      "pages": "064111",
+      "title": "Transport coefficients from equilibrium molecular dynamics",
+      "volume": "162",
+      "year": "2025"
+    },
+    "lines": {
+      "author": 853,
+      "doi": 854,
+      "journal": 855,
+      "number": 856,
+      "pages": 857,
+      "title": 858,
+      "volume": 859,
+      "year": 860
+    }
+  },
+  {
+    "etype": "article",
+    "key": "Toraman2025viscosity",
+    "fields": {
+      "author": "G\\\"{o}zdenur Toraman and Toon Verstraelen and Dieter Fauconnier",
+      "doi": "10.5281/todo",
+      "journal": "",
+      "number": "",
+      "pages": "in preparation",
+      "title": "Assessing the required simulation time to derive viscosity from high-pressure equilibrium molecular dynamics simulations: A case study of 2,2,4-trimethylhexane",
+      "volume": "",
+      "year": "2025"
+    },
+    "lines": {
+      "author": 864,
+      "doi": 865,
+      "journal": 866,
+      "number": 867,
+      "pages": 868,
+      "title": 869,
+      "volume": 870,
+      "year": 871
+    }
+  },
+  {
+    "etype": "misc",
+    "key": "ACID",
+    "fields": {
+      "author": "Gozdenur Toraman and Dieter Fauconnier and Toon Verstraelen",
+      "bibsane": "misc.dataset",
+      "note": "DOI: \\doi{10.5281/zenodo.15722903}, Version 1.0.0, Wednesday, June 25, 2025",
+      "publisher": "Zenodo",
+      "title": "The AutoCorrelation Integral Drill (ACID) Test Set",
+      "year": "2025"
+    },
+    "lines": {
+      "author": 875,
+      "bibsane": 876,
+      "note": 877,
+      "publisher": 878,
+      "title": 879,
+      "year": 880
+    }
+  },
+  {
+    "etype": "misc",
+    "key": "md-electrolyte",
+    "fields": {
+      "author": "Gozdenur Toraman and Toon Verstraelen",
+      "bibsane": "misc.dataset",
+      "note": "DOI: \\doi{10.5281/zenodo.15699684}, Version 1.0.0, Wednesday, June 25, 2025",
+      "publisher": "Zenodo",
+      "title": "Sodium Chloride Electrolyte Equilibrium Molecular Dynamics Simulations",
+      "year": "2025"
+    },
+    "lines": {
+      "author": 884,
+      "bibsane": 885,
+      "note": 886,
+      "publisher": 887,
+      "title": 888,
+      "year": 889
+    }
+  },
+  {
+    "etype": "misc",
+    "key": "worked-examples",
+    "fields": {
+      "author": "Gozdenur Toraman and Toon Verstraelen",
+      "bibsane": "misc.dataset",
+      "note": "DOI: \\doi{10.5281/zenodo.15543903}, Version 1.0.0, Wednesday, June 25, 2025",
+      "publisher": "Zenodo",
+      "title": "Example Trajectory Data and Jupyter Notebooks Showing How to Compute Various Properties with STACIE",
+      "year": "2025"
+    },
+    "lines": {
+      "author": 893,
+      "bibsane": 894,
+      "note": 895,
+      "publisher": 896,
+      "title": 897,
+      "year": 898
+    }
   }
 ]

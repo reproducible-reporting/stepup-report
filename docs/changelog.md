@@ -277,9 +277,6 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       also when both values are the same or the names differ only in case, e.g. `doi` and `DOI`,
       because only the user can tell which value is right.
       In 4.2, the last value silently replaced the first, while BibTeX uses the first.
-    - A field named `__key__` or `__etype__`, in any case,
-      because these names look like the internal keys of the entry type and key.
-      Other names starting with two underscores, e.g. `__markedentry` of JabRef, are accepted.
     - A `crossref` field, also an empty one,
       because the other steps assume that every entry is complete on its own.
       Copy the fields an entry inherits into it, and remove its `crossref` field.
@@ -425,6 +422,14 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 
 - The `--help` of the commands describes the options as fully as
   the docstrings of the API functions, including defaults taken from variables.
+
+- **Breaking:** `parse_bib()` in `stepup.report.bibparser` returns a list of `BibtexEntry` objects,
+  and `format_bib()` takes such a list.
+  A `BibtexEntry` has the attributes `etype`, `key`, `fields`,
+  and `lines` with the line numbers of the fields.
+  In 4.2, an entry was a dictionary with the entry type and key under `__ETYPE__` and `__KEY__`,
+  which could collide with a field of the same name.
+  `sr-sanitize-bibtex` prints `key` instead of `__KEY__` when it merges entries by key.
 
 ### Removed
 

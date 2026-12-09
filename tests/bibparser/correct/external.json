@@ -1,435 +1,868 @@
 [
   {
-    "author": "\u00ad\u00c8\u00f6",
-    "title": "Test Title",
-    "year": "2013",
-    "journal": "\u00b2\u00e2\u00ca\u00d4\u00c6\u00da",
-    "__ETYPE__": "article",
-    "__KEY__": "\u00c8\u00f62013"
+    "etype": "article",
+    "key": "\u00c8\u00f62013",
+    "fields": {
+      "author": "\u00ad\u00c8\u00f6",
+      "title": "Test Title",
+      "year": "2013",
+      "journal": "\u00b2\u00e2\u00ca\u00d4\u00c6\u00da"
+    },
+    "lines": {
+      "author": 2,
+      "title": 3,
+      "year": 4,
+      "journal": 5
+    }
   },
   {
-    "author": "Knuth, Donald E.",
-    "title": "The {T}e{X}book",
-    "year": "1984",
-    "publisher": "AW",
-    "address": "Reading, Massachusetts",
-    "edition": "1st",
-    "__ETYPE__": "book",
-    "__KEY__": "Knuth:texbook:1984"
+    "etype": "book",
+    "key": "Knuth:texbook:1984",
+    "fields": {
+      "author": "Knuth, Donald E.",
+      "title": "The {T}e{X}book",
+      "year": "1984",
+      "publisher": "AW",
+      "address": "Reading, Massachusetts",
+      "edition": "1st"
+    },
+    "lines": {
+      "author": 9,
+      "title": 10,
+      "year": 11,
+      "publisher": 12,
+      "address": 13,
+      "edition": 14
+    }
   },
   {
-    "title": "Proceedings of the {TUG} Conference",
-    "year": "1994",
-    "organization": "TUG",
-    "note": "Conference proceedings volume",
-    "__ETYPE__": "proceedings",
-    "__KEY__": "tug:conf:1994"
+    "etype": "proceedings",
+    "key": "tug:conf:1994",
+    "fields": {
+      "title": "Proceedings of the {TUG} Conference",
+      "year": "1994",
+      "organization": "TUG",
+      "note": "Conference proceedings volume"
+    },
+    "lines": {
+      "title": 18,
+      "year": 19,
+      "organization": 20,
+      "note": 21
+    }
   },
   {
-    "author": "Leslie Lamport",
-    "title": "{LaTeX}: A Document Preparation System",
-    "booktitle": "Proceedings of the TUG Conference",
-    "pages": "1--10",
-    "note": "Conference talk",
-    "__ETYPE__": "inproceedings",
-    "__KEY__": "Lamport1994"
+    "etype": "inproceedings",
+    "key": "Lamport1994",
+    "fields": {
+      "author": "Leslie Lamport",
+      "title": "{LaTeX}: A Document Preparation System",
+      "booktitle": "Proceedings of the TUG Conference",
+      "pages": "1--10",
+      "note": "Conference talk"
+    },
+    "lines": {
+      "author": 25,
+      "title": 26,
+      "booktitle": 27,
+      "pages": 28,
+      "note": 29
+    }
   },
   {
-    "author": "Bradner, Scott",
-    "title": "{RFC}~2119: Key words for use in {RFCs} to Indicate Requirement Levels",
-    "howpublished": "\\url{https://www.rfc-editor.org/rfc/rfc2119}",
-    "year": "1997",
-    "month": "mar",
-    "organization": "RFCEDITOR",
-    "note": "Accessed: 2025-12-20",
-    "__ETYPE__": "misc",
-    "__KEY__": "RFC2119"
+    "etype": "misc",
+    "key": "RFC2119",
+    "fields": {
+      "author": "Bradner, Scott",
+      "title": "{RFC}~2119: Key words for use in {RFCs} to Indicate Requirement Levels",
+      "howpublished": "\\url{https://www.rfc-editor.org/rfc/rfc2119}",
+      "year": "1997",
+      "month": "mar",
+      "organization": "RFCEDITOR",
+      "note": "Accessed: 2025-12-20"
+    },
+    "lines": {
+      "author": 33,
+      "title": 34,
+      "howpublished": 35,
+      "year": 36,
+      "month": 37,
+      "organization": 38,
+      "note": 39
+    }
   },
   {
-    "author": "Turing, Alan M.",
-    "title": "Systems of Logic Based on Ordinals",
-    "school": "Princeton University",
-    "type": "PhD thesis",
-    "year": "1938",
-    "__ETYPE__": "phdthesis",
-    "__KEY__": "Turing1938"
+    "etype": "phdthesis",
+    "key": "Turing1938",
+    "fields": {
+      "author": "Turing, Alan M.",
+      "title": "Systems of Logic Based on Ordinals",
+      "school": "Princeton University",
+      "type": "PhD thesis",
+      "year": "1938"
+    },
+    "lines": {
+      "author": 43,
+      "title": 44,
+      "school": 45,
+      "type": 46,
+      "year": 47
+    }
   },
   {
-    "author": "Doe, Jane and Roe, Richard",
-    "title": "A Technical Report with Corner Cases",
-    "institution": "EXINST",
-    "year": "2020",
-    "number": "TR-2020-07",
-    "address": "Somewhere",
-    "month": "jul",
-    "note": "Contains braces in title: {{BibTeX}}",
-    "__ETYPE__": "techreport",
-    "__KEY__": "DoeTR2020"
+    "etype": "techreport",
+    "key": "DoeTR2020",
+    "fields": {
+      "author": "Doe, Jane and Roe, Richard",
+      "title": "A Technical Report with Corner Cases",
+      "institution": "EXINST",
+      "year": "2020",
+      "number": "TR-2020-07",
+      "address": "Somewhere",
+      "month": "jul",
+      "note": "Contains braces in title: {{BibTeX}}"
+    },
+    "lines": {
+      "author": 51,
+      "title": 52,
+      "institution": 53,
+      "year": 54,
+      "number": 55,
+      "address": 56,
+      "month": 57,
+      "note": 58
+    }
   },
   {
-    "author": "John Smith",
-    "title": "A Chapter Title",
-    "booktitle": "HB",
-    "publisher": "Fictional Press",
-    "year": "2011",
-    "editor": "Editor, Alice and Editor, Bob",
-    "chapter": "3",
-    "pages": "45--67",
-    "__ETYPE__": "incollection",
-    "__KEY__": "SmithChapter2011"
+    "etype": "incollection",
+    "key": "SmithChapter2011",
+    "fields": {
+      "author": "John Smith",
+      "title": "A Chapter Title",
+      "booktitle": "HB",
+      "publisher": "Fictional Press",
+      "year": "2011",
+      "editor": "Editor, Alice and Editor, Bob",
+      "chapter": "3",
+      "pages": "45--67"
+    },
+    "lines": {
+      "author": 62,
+      "title": 63,
+      "booktitle": 64,
+      "publisher": 65,
+      "year": 66,
+      "editor": 67,
+      "chapter": 68,
+      "pages": 69
+    }
   },
   {
-    "author": "Last, First and {von} Part, Family",
-    "title": "Quoted strings, commas, and {Braced} Parts",
-    "journal": "Journal of Parsing",
-    "year": "2019",
-    "volume": "12",
-    "number": "4",
-    "pages": "99--123",
-    "month": "nov",
-    "__ETYPE__": "article",
-    "__KEY__": "OddDelimiters2019"
+    "etype": "article",
+    "key": "OddDelimiters2019",
+    "fields": {
+      "author": "Last, First and {von} Part, Family",
+      "title": "Quoted strings, commas, and {Braced} Parts",
+      "journal": "Journal of Parsing",
+      "year": "2019",
+      "volume": "12",
+      "number": "4",
+      "pages": "99--123",
+      "month": "nov"
+    },
+    "lines": {
+      "author": 73,
+      "title": 74,
+      "journal": 75,
+      "year": 76,
+      "volume": 77,
+      "number": 78,
+      "pages": 79,
+      "month": 80
+    }
   },
   {
-    "author": "Jean Cesar",
-    "title": "An amazing title",
-    "year": "2013",
-    "volume": "12",
-    "pages": "12--23",
-    "journal": "my_abbr",
-    "abstract": "This is an abstract. This line should be long enough to test\n     multilines...",
-    "comments": "A comment",
-    "keywords": "keyword1, keyword2",
-    "__ETYPE__": "article",
-    "__KEY__": "Cesar2013"
+    "etype": "article",
+    "key": "Cesar2013",
+    "fields": {
+      "author": "Jean Cesar",
+      "title": "An amazing title",
+      "year": "2013",
+      "volume": "12",
+      "pages": "12--23",
+      "journal": "my_abbr",
+      "abstract": "This is an abstract. This line should be long enough to test\n     multilines...",
+      "comments": "A comment",
+      "keywords": "keyword1, keyword2"
+    },
+    "lines": {
+      "author": 86,
+      "title": 87,
+      "year": 88,
+      "volume": 89,
+      "pages": 90,
+      "journal": 91,
+      "abstract": 92,
+      "comments": 94,
+      "keywords": 95
+    }
   },
   {
-    "author": "Besser, Karl-Ludwig and Schaefer, Rafael F. and Poor, H. Vincent",
-    "booktitle": "2024 IEEE International Conference on Communications (ICC)",
-    "keywords": "conference",
-    "month": "6",
-    "publisher": "IEEE",
-    "title": "Reliability and Latency of Wireless Communication Systems with a Secret-Key Budget",
-    "venue": "Denver, CO, USA",
-    "year": "2024",
-    "__ETYPE__": "inproceedings",
-    "__KEY__": "Besser2024reliability:a"
+    "etype": "inproceedings",
+    "key": "Besser2024reliability:a",
+    "fields": {
+      "author": "Besser, Karl-Ludwig and Schaefer, Rafael F. and Poor, H. Vincent",
+      "booktitle": "2024 IEEE International Conference on Communications (ICC)",
+      "keywords": "conference",
+      "month": "6",
+      "publisher": "IEEE",
+      "title": "Reliability and Latency of Wireless Communication Systems with a Secret-Key Budget",
+      "venue": "Denver, CO, USA",
+      "year": "2024"
+    },
+    "lines": {
+      "author": 99,
+      "booktitle": 100,
+      "keywords": 101,
+      "month": 102,
+      "publisher": 103,
+      "title": 104,
+      "venue": 105,
+      "year": 106
+    }
   },
   {
-    "archiveprefix": "arXiv",
-    "author": "Besser, Karl-Ludwig and Schaefer, Rafael F. and Poor, H. Vincent",
-    "doi": "10.1109/TCOMM.2023.3329211",
-    "eprint": "2304.02538",
-    "journal": "IEEE Transactions on Communications",
-    "keywords": "journal",
-    "month": "2",
-    "number": "2",
-    "pages": "1033--1044",
-    "primaryclass": "cs.IT",
-    "title": "Reliability and Latency Analysis for Wireless Communication Systems with a Secret-Key Budget",
-    "volume": "72",
-    "year": "2024",
-    "__ETYPE__": "article",
-    "__KEY__": "Besser2024reliability:b"
+    "etype": "article",
+    "key": "Besser2024reliability:b",
+    "fields": {
+      "archiveprefix": "arXiv",
+      "author": "Besser, Karl-Ludwig and Schaefer, Rafael F. and Poor, H. Vincent",
+      "doi": "10.1109/TCOMM.2023.3329211",
+      "eprint": "2304.02538",
+      "journal": "IEEE Transactions on Communications",
+      "keywords": "journal",
+      "month": "2",
+      "number": "2",
+      "pages": "1033--1044",
+      "primaryclass": "cs.IT",
+      "title": "Reliability and Latency Analysis for Wireless Communication Systems with a Secret-Key Budget",
+      "volume": "72",
+      "year": "2024"
+    },
+    "lines": {
+      "archiveprefix": 110,
+      "author": 111,
+      "doi": 112,
+      "eprint": 113,
+      "journal": 114,
+      "keywords": 115,
+      "month": 116,
+      "number": 117,
+      "pages": 118,
+      "primaryclass": 119,
+      "title": 120,
+      "volume": 121,
+      "year": 122
+    }
   },
   {
-    "archiveprefix": "arXiv",
-    "author": "Peng, Bile and Besser, Karl-Ludwig and Raghunath, Ramprasad and Jorswieck, Eduard A.",
-    "doi": "10.1109/TWC.2023.3269770",
-    "eprint": "2212.12329",
-    "journal": "IEEE Transactions on Wireless Communications",
-    "keywords": "journal",
-    "month": "12",
-    "number": "12",
-    "pages": "9313--9326",
-    "primaryclass": "eess.SP",
-    "publisher": "IEEE",
-    "title": "Approaching Globally Optimal Energy Efficiency in Interference Networks via Machine Learning",
-    "volume": "22",
-    "year": "2023",
-    "__ETYPE__": "article",
-    "__KEY__": "Peng2023approaching"
+    "etype": "article",
+    "key": "Peng2023approaching",
+    "fields": {
+      "archiveprefix": "arXiv",
+      "author": "Peng, Bile and Besser, Karl-Ludwig and Raghunath, Ramprasad and Jorswieck, Eduard A.",
+      "doi": "10.1109/TWC.2023.3269770",
+      "eprint": "2212.12329",
+      "journal": "IEEE Transactions on Wireless Communications",
+      "keywords": "journal",
+      "month": "12",
+      "number": "12",
+      "pages": "9313--9326",
+      "primaryclass": "eess.SP",
+      "publisher": "IEEE",
+      "title": "Approaching Globally Optimal Energy Efficiency in Interference Networks via Machine Learning",
+      "volume": "22",
+      "year": "2023"
+    },
+    "lines": {
+      "archiveprefix": 126,
+      "author": 127,
+      "doi": 128,
+      "eprint": 129,
+      "journal": 130,
+      "keywords": 131,
+      "month": 132,
+      "number": 133,
+      "pages": 134,
+      "primaryclass": 135,
+      "publisher": 136,
+      "title": 137,
+      "volume": 138,
+      "year": 139
+    }
   },
   {
-    "author": "Peng, Bile and Besser, Karl-Ludwig and Raghunath, Ramprasad and Jorswieck, Eduard A.",
-    "booktitle": "GLOBECOM 2023 -- 2023 IEEE Global Communications Conference",
-    "doi": "10.1109/GLOBECOM54140.2023.10437080",
-    "keywords": "conference",
-    "month": "12",
-    "pages": "6315--6321",
-    "publisher": "IEEE",
-    "title": "Non-Convex Optimization of Energy Efficient Power Control in Interference Networks via Machine Learning",
-    "venue": "Kuala Lumpur, Malaysia",
-    "year": "2023",
-    "__ETYPE__": "inproceedings",
-    "__KEY__": "Peng2023non"
+    "etype": "inproceedings",
+    "key": "Peng2023non",
+    "fields": {
+      "author": "Peng, Bile and Besser, Karl-Ludwig and Raghunath, Ramprasad and Jorswieck, Eduard A.",
+      "booktitle": "GLOBECOM 2023 -- 2023 IEEE Global Communications Conference",
+      "doi": "10.1109/GLOBECOM54140.2023.10437080",
+      "keywords": "conference",
+      "month": "12",
+      "pages": "6315--6321",
+      "publisher": "IEEE",
+      "title": "Non-Convex Optimization of Energy Efficient Power Control in Interference Networks via Machine Learning",
+      "venue": "Kuala Lumpur, Malaysia",
+      "year": "2023"
+    },
+    "lines": {
+      "author": 143,
+      "booktitle": 144,
+      "doi": 145,
+      "keywords": 146,
+      "month": 147,
+      "pages": 148,
+      "publisher": 149,
+      "title": 150,
+      "venue": 151,
+      "year": 152
+    }
   },
   {
-    "author": "Raghunath, Ramprasad and Peng, Bile and Besser, Karl-Ludwig and Jorswieck, Eduard A.",
-    "booktitle": "ICC 2022 -- IEEE International Conference on Communications",
-    "doi": "10.1109/ICC45855.2022.9838408",
-    "keywords": "conference",
-    "month": "5",
-    "pages": "5499--5504",
-    "publisher": "IEEE",
-    "title": "Reinforcement Learning-Based Global Programming for Energy Efficiency in Multi-Cell Interference Networks",
-    "venue": "Seoul, South Korea",
-    "year": "2022",
-    "__ETYPE__": "inproceedings",
-    "__KEY__": "Raghunath2022reinforcement"
+    "etype": "inproceedings",
+    "key": "Raghunath2022reinforcement",
+    "fields": {
+      "author": "Raghunath, Ramprasad and Peng, Bile and Besser, Karl-Ludwig and Jorswieck, Eduard A.",
+      "booktitle": "ICC 2022 -- IEEE International Conference on Communications",
+      "doi": "10.1109/ICC45855.2022.9838408",
+      "keywords": "conference",
+      "month": "5",
+      "pages": "5499--5504",
+      "publisher": "IEEE",
+      "title": "Reinforcement Learning-Based Global Programming for Energy Efficiency in Multi-Cell Interference Networks",
+      "venue": "Seoul, South Korea",
+      "year": "2022"
+    },
+    "lines": {
+      "author": 156,
+      "booktitle": 157,
+      "doi": 158,
+      "keywords": 159,
+      "month": 160,
+      "pages": 161,
+      "publisher": 162,
+      "title": 163,
+      "venue": 164,
+      "year": 165
+    }
   },
   {
-    "author": "Ramprasad Raghunath and Bile Peng and Karl-Ludwig Besser and Eduard Jorswieck",
-    "booktitle": "ICC 2022 -- IEEE Intern. Conf. Commun.",
-    "doi": "10.1109/ICC45855.2022.9838408",
-    "keywords": "conference",
-    "month": "5",
-    "pages": "5499--5504",
-    "publisher": "IEEE",
-    "title": "Reinforcement Learning-Based Global Programming for Energy Efficiency in Multi-Cell Interference Networks",
-    "venue": "Seoul, South Korea",
-    "year": "2022",
-    "__ETYPE__": "inproceedings",
-    "__KEY__": "Raghunath2022reinforcementduplicate"
+    "etype": "inproceedings",
+    "key": "Raghunath2022reinforcementduplicate",
+    "fields": {
+      "author": "Ramprasad Raghunath and Bile Peng and Karl-Ludwig Besser and Eduard Jorswieck",
+      "booktitle": "ICC 2022 -- IEEE Intern. Conf. Commun.",
+      "doi": "10.1109/ICC45855.2022.9838408",
+      "keywords": "conference",
+      "month": "5",
+      "pages": "5499--5504",
+      "publisher": "IEEE",
+      "title": "Reinforcement Learning-Based Global Programming for Energy Efficiency in Multi-Cell Interference Networks",
+      "venue": "Seoul, South Korea",
+      "year": "2022"
+    },
+    "lines": {
+      "author": 169,
+      "booktitle": 170,
+      "doi": 171,
+      "keywords": 172,
+      "month": 173,
+      "pages": 174,
+      "publisher": 175,
+      "title": 176,
+      "venue": 177,
+      "year": 178
+    }
   },
   {
-    "author": "First Author and Second Author",
-    "title": "Copula-Based Bounds for Multi-User Communications -- Part I: Average Performance",
-    "journal": "IEEE Communications Letters",
-    "year": "2021",
-    "month": "1",
-    "volume": "25",
-    "number": "1",
-    "pages": "3--7",
-    "publisher": "IEEE",
-    "__ETYPE__": "article",
-    "__KEY__": "Part1"
+    "etype": "article",
+    "key": "Part1",
+    "fields": {
+      "author": "First Author and Second Author",
+      "title": "Copula-Based Bounds for Multi-User Communications -- Part I: Average Performance",
+      "journal": "IEEE Communications Letters",
+      "year": "2021",
+      "month": "1",
+      "volume": "25",
+      "number": "1",
+      "pages": "3--7",
+      "publisher": "IEEE"
+    },
+    "lines": {
+      "author": 182,
+      "title": 183,
+      "journal": 184,
+      "year": 185,
+      "month": 186,
+      "volume": 187,
+      "number": 188,
+      "pages": 189,
+      "publisher": 190
+    }
   },
   {
-    "author": "First Author and Second Author",
-    "title": "Copula-Based Bounds for Multi-User Communications -- Part II: Outage Performance",
-    "journal": "IEEE Communications Letters",
-    "year": "2021",
-    "month": "1",
-    "volume": "25",
-    "number": "1",
-    "pages": "8--12",
-    "publisher": "IEEE",
-    "__ETYPE__": "article",
-    "__KEY__": "Part2"
+    "etype": "article",
+    "key": "Part2",
+    "fields": {
+      "author": "First Author and Second Author",
+      "title": "Copula-Based Bounds for Multi-User Communications -- Part II: Outage Performance",
+      "journal": "IEEE Communications Letters",
+      "year": "2021",
+      "month": "1",
+      "volume": "25",
+      "number": "1",
+      "pages": "8--12",
+      "publisher": "IEEE"
+    },
+    "lines": {
+      "author": 194,
+      "title": 195,
+      "journal": 196,
+      "year": 197,
+      "month": 198,
+      "volume": 199,
+      "number": 200,
+      "pages": 201,
+      "publisher": 202
+    }
   },
   {
-    "author": "First Author and Second Author",
-    "title": "Copula-Based Bounds for Multi-User Communications -- Part II: Outage Performance",
-    "journal": "IEEE Communications Letters",
-    "year": "2021",
-    "pages": "8--12",
-    "__ETYPE__": "article",
-    "__KEY__": "Part2dupl"
+    "etype": "article",
+    "key": "Part2dupl",
+    "fields": {
+      "author": "First Author and Second Author",
+      "title": "Copula-Based Bounds for Multi-User Communications -- Part II: Outage Performance",
+      "journal": "IEEE Communications Letters",
+      "year": "2021",
+      "pages": "8--12"
+    },
+    "lines": {
+      "author": 206,
+      "title": 207,
+      "journal": 208,
+      "year": 209,
+      "pages": 210
+    }
   },
   {
-    "author": "First Author and Second Author",
-    "title": "Amazing Title",
-    "year": "2020",
-    "journal": "Important Journal",
-    "__ETYPE__": "article",
-    "__KEY__": "Author2020"
+    "etype": "article",
+    "key": "Author2020",
+    "fields": {
+      "author": "First Author and Second Author",
+      "title": "Amazing Title",
+      "year": "2020",
+      "journal": "Important Journal"
+    },
+    "lines": {
+      "author": 214,
+      "title": 215,
+      "year": 216,
+      "journal": 217
+    }
   },
   {
-    "author": "First Author and Second Author",
-    "title": "Amazing Paper",
-    "year": "2020",
-    "journal": "A Different Journal",
-    "__ETYPE__": "article",
-    "__KEY__": "Author2020"
+    "etype": "article",
+    "key": "Author2020",
+    "fields": {
+      "author": "First Author and Second Author",
+      "title": "Amazing Paper",
+      "year": "2020",
+      "journal": "A Different Journal"
+    },
+    "lines": {
+      "author": 221,
+      "title": 222,
+      "year": 223,
+      "journal": 224
+    }
   },
   {
-    "author": "First Author and Second Author",
-    "title": "Amazing Paper",
-    "year": "2020",
-    "journal": "Transactions on Different Work",
-    "__ETYPE__": "article",
-    "__KEY__": "Author2020"
+    "etype": "article",
+    "key": "Author2020",
+    "fields": {
+      "author": "First Author and Second Author",
+      "title": "Amazing Paper",
+      "year": "2020",
+      "journal": "Transactions on Different Work"
+    },
+    "lines": {
+      "author": 228,
+      "title": 229,
+      "year": 230,
+      "journal": 231
+    }
   },
   {
-    "author": "First, Author and Second, Author",
-    "title": "This is a different paper",
-    "year": "2000",
-    "journal": "Journal Name",
-    "__ETYPE__": "article",
-    "__KEY__": "KEY"
+    "etype": "article",
+    "key": "KEY",
+    "fields": {
+      "author": "First, Author and Second, Author",
+      "title": "This is a different paper",
+      "year": "2000",
+      "journal": "Journal Name"
+    },
+    "lines": {
+      "author": 235,
+      "title": 236,
+      "year": 237,
+      "journal": 238
+    }
   },
   {
-    "author": "First, Author and Second, Author",
-    "title": "Another Paper from the Same Year with a different Title",
-    "year": "2000",
-    "journal": "Third journal",
-    "__ETYPE__": "article",
-    "__KEY__": "KEY"
+    "etype": "article",
+    "key": "KEY",
+    "fields": {
+      "author": "First, Author and Second, Author",
+      "title": "Another Paper from the Same Year with a different Title",
+      "year": "2000",
+      "journal": "Third journal"
+    },
+    "lines": {
+      "author": 242,
+      "title": 243,
+      "year": 244,
+      "journal": 245
+    }
   },
   {
-    "author": "First Author and Second Author",
-    "title": "Interesting paper about a very important topic",
-    "year": "2020",
-    "journal": "Important Journal",
-    "abstract": "This field is not really useful...",
-    "annote": "We have some comments\n\t  and ideas about this paper. 99% is not necessary...\n  ",
-    "__ETYPE__": "article",
-    "__KEY__": "RemoveFields"
+    "etype": "article",
+    "key": "RemoveFields",
+    "fields": {
+      "author": "First Author and Second Author",
+      "title": "Interesting paper about a very important topic",
+      "year": "2020",
+      "journal": "Important Journal",
+      "abstract": "This field is not really useful...",
+      "annote": "We have some comments\n\t  and ideas about this paper. 99% is not necessary...\n  "
+    },
+    "lines": {
+      "author": 249,
+      "title": 250,
+      "year": 251,
+      "journal": 252,
+      "abstract": 253,
+      "annote": 254
+    }
   },
   {
-    "journal": "A Different Journal",
-    "author": "First Author and Second Author",
-    "title": "Amazing Paper",
-    "year": "2020",
-    "month": "2",
-    "pages": "1--2",
-    "__ETYPE__": "article",
-    "__KEY__": "Author2020duplicate"
+    "etype": "article",
+    "key": "Author2020duplicate",
+    "fields": {
+      "journal": "A Different Journal",
+      "author": "First Author and Second Author",
+      "title": "Amazing Paper",
+      "year": "2020",
+      "month": "2",
+      "pages": "1--2"
+    },
+    "lines": {
+      "journal": 260,
+      "author": 261,
+      "title": 262,
+      "year": 263,
+      "month": 264,
+      "pages": 265
+    }
   },
   {
-    "abstract": "This is a long and not useful abstract text. We do not really need it.",
-    "author": "First Name and Author Second",
-    "doi": "10.123/456789",
-    "file": "path/to/the/local/file.pdf",
-    "issn": "1234-5678",
-    "journal": "Journal Title",
-    "keywords": "Very,Interesting,Topic",
-    "number": "9",
-    "title": "Title of this work",
-    "volume": "10",
-    "year": "2010",
-    "month": "aug",
-    "pages": "22--29",
-    "__ETYPE__": "article",
-    "__KEY__": "Key123"
+    "etype": "article",
+    "key": "Key123",
+    "fields": {
+      "abstract": "This is a long and not useful abstract text. We do not really need it.",
+      "author": "First Name and Author Second",
+      "doi": "10.123/456789",
+      "file": "path/to/the/local/file.pdf",
+      "issn": "1234-5678",
+      "journal": "Journal Title",
+      "keywords": "Very,Interesting,Topic",
+      "number": "9",
+      "title": "Title of this work",
+      "volume": "10",
+      "year": "2010",
+      "month": "aug",
+      "pages": "22--29"
+    },
+    "lines": {
+      "abstract": 269,
+      "author": 270,
+      "doi": 271,
+      "file": 272,
+      "issn": 273,
+      "journal": 274,
+      "keywords": 275,
+      "number": 276,
+      "title": 277,
+      "volume": 278,
+      "year": 279,
+      "month": 280,
+      "pages": 281
+    }
   },
   {
-    "author": "Duck, Donald and Mouse, Mickey and Second, Author",
-    "journal": "Title of the Journal",
-    "number": "1",
-    "pages": "1-10",
-    "pmid": "123456789",
-    "title": "ECG-based Title with Acronyms like ECG and Names like {{Gaussian}}. It also has words like mmWave and R-peak that should be ShIeLdEd.",
-    "year": "2018",
-    "__ETYPE__": "article",
-    "__KEY__": "Journal2018"
+    "etype": "article",
+    "key": "Journal2018",
+    "fields": {
+      "author": "Duck, Donald and Mouse, Mickey and Second, Author",
+      "journal": "Title of the Journal",
+      "number": "1",
+      "pages": "1-10",
+      "pmid": "123456789",
+      "title": "ECG-based Title with Acronyms like ECG and Names like {{Gaussian}}. It also has words like mmWave and R-peak that should be ShIeLdEd.",
+      "year": "2018"
+    },
+    "lines": {
+      "author": 285,
+      "journal": 286,
+      "number": 287,
+      "pages": 288,
+      "pmid": 289,
+      "title": 290,
+      "year": 291
+    }
   },
   {
-    "author": "{Multiple Word Name}, First and Second, Author",
-    "booktitle": "2010 Conference",
-    "isbn": "978-1-123-456-9",
-    "month": "nov",
-    "pages": "1590-1599",
-    "publisher": "Publisher",
-    "title": "{Title in Curly Brackets}",
-    "year": "2010",
-    "__ETYPE__": "inproceedings",
-    "__KEY__": "Conference2010"
+    "etype": "inproceedings",
+    "key": "Conference2010",
+    "fields": {
+      "author": "{Multiple Word Name}, First and Second, Author",
+      "booktitle": "2010 Conference",
+      "isbn": "978-1-123-456-9",
+      "month": "nov",
+      "pages": "1590-1599",
+      "publisher": "Publisher",
+      "title": "{Title in Curly Brackets}",
+      "year": "2010"
+    },
+    "lines": {
+      "author": 295,
+      "booktitle": 296,
+      "isbn": 297,
+      "month": 298,
+      "pages": 299,
+      "publisher": 300,
+      "title": 301,
+      "year": 302
+    }
   },
   {
-    "author": "Author with Last Names, First Name and Second, Author",
-    "booktitle": "2015 Conference",
-    "pages": "124",
-    "title": "Title not in Curly Brackets",
-    "year": "2015",
-    "__ETYPE__": "inproceedings",
-    "__KEY__": "Conference2015"
+    "etype": "inproceedings",
+    "key": "Conference2015",
+    "fields": {
+      "author": "Author with Last Names, First Name and Second, Author",
+      "booktitle": "2015 Conference",
+      "pages": "124",
+      "title": "Title not in Curly Brackets",
+      "year": "2015"
+    },
+    "lines": {
+      "author": 306,
+      "booktitle": 307,
+      "pages": 308,
+      "title": 309,
+      "year": 310
+    }
   },
   {
-    "year": "2020",
-    "publisher": "Institute of Electrical and Electronics Engineers ({IEEE})",
-    "author": "Jorswieck, Eduard A. and Besser, Karl-Ludwig",
-    "title": "Copula-Based Bounds for Multi-User Communications -- {Part I: Average Performance}",
-    "journal": "{IEEE} Communications Letters",
-    "pubstate": "Early Access",
-    "doi": "10.1109/LCOMM.2020.3023056",
-    "eprint": "2009.09852",
-    "__ETYPE__": "article",
-    "__KEY__": "Besser2020CLpart1"
+    "etype": "article",
+    "key": "Besser2020CLpart1",
+    "fields": {
+      "year": "2020",
+      "publisher": "Institute of Electrical and Electronics Engineers ({IEEE})",
+      "author": "Jorswieck, Eduard A. and Besser, Karl-Ludwig",
+      "title": "Copula-Based Bounds for Multi-User Communications -- {Part I: Average Performance}",
+      "journal": "{IEEE} Communications Letters",
+      "pubstate": "Early Access",
+      "doi": "10.1109/LCOMM.2020.3023056",
+      "eprint": "2009.09852"
+    },
+    "lines": {
+      "year": 314,
+      "publisher": 315,
+      "author": 316,
+      "title": 317,
+      "journal": 318,
+      "pubstate": 319,
+      "doi": 320,
+      "eprint": 321
+    }
   },
   {
-    "institution": "White Paper Organization",
-    "title": "Future Technologies White Paper",
-    "year": "2005",
-    "__ETYPE__": "techreport",
-    "__KEY__": "Report2005"
+    "etype": "techreport",
+    "key": "Report2005",
+    "fields": {
+      "institution": "White Paper Organization",
+      "title": "Future Technologies White Paper",
+      "year": "2005"
+    },
+    "lines": {
+      "institution": 325,
+      "title": 326,
+      "year": 327
+    }
   },
   {
-    "author": "Jean C\u00e9sar",
-    "title": "An amazing title",
-    "year": "2013",
-    "volume": "12",
-    "pages": "12--23",
-    "journal": "Nice Journal",
-    "abstract": "This is an abstract. This line should be long enough to test\n     multilines...",
-    "comments": "A comment",
-    "keywords": "keyword1, keyword2",
-    "__ETYPE__": "article",
-    "__KEY__": "Cesar2013"
+    "etype": "article",
+    "key": "Cesar2013",
+    "fields": {
+      "author": "Jean C\u00e9sar",
+      "title": "An amazing title",
+      "year": "2013",
+      "volume": "12",
+      "pages": "12--23",
+      "journal": "Nice Journal",
+      "abstract": "This is an abstract. This line should be long enough to test\n     multilines...",
+      "comments": "A comment",
+      "keywords": "keyword1, keyword2"
+    },
+    "lines": {
+      "author": 331,
+      "title": 332,
+      "year": 333,
+      "volume": 334,
+      "pages": 335,
+      "journal": 336,
+      "abstract": 337,
+      "comments": 339,
+      "keywords": 340
+    }
   },
   {
-    "author": "Bj{\\\"o}rn Author",
-    "title": "The author name is already protected",
-    "journal": "With 6$\\times$6 math expressions",
-    "pages": "12 \\& 13",
-    "year": "2013",
-    "__ETYPE__": "article",
-    "__KEY__": "Author1970"
+    "etype": "article",
+    "key": "Author1970",
+    "fields": {
+      "author": "Bj{\\\"o}rn Author",
+      "title": "The author name is already protected",
+      "journal": "With 6$\\times$6 math expressions",
+      "pages": "12 \\& 13",
+      "year": "2013"
+    },
+    "lines": {
+      "author": 344,
+      "title": 345,
+      "journal": 346,
+      "pages": 347,
+      "year": 348
+    }
   },
   {
-    "doi": "10.1007/978-94-015-9540-7",
-    "url": "https://doi.org/10.1007/978-94-015-9540-7",
-    "year": "2000",
-    "publisher": "Springer Netherlands",
-    "author": "Erich Peter Klement and Radko Mesiar and Endre Pap",
-    "title": "Triangular Norms",
-    "__ETYPE__": "book",
-    "__KEY__": "klement2000"
+    "etype": "book",
+    "key": "klement2000",
+    "fields": {
+      "doi": "10.1007/978-94-015-9540-7",
+      "url": "https://doi.org/10.1007/978-94-015-9540-7",
+      "year": "2000",
+      "publisher": "Springer Netherlands",
+      "author": "Erich Peter Klement and Radko Mesiar and Endre Pap",
+      "title": "Triangular Norms"
+    },
+    "lines": {
+      "doi": 353,
+      "url": 354,
+      "year": 355,
+      "publisher": 356,
+      "author": 357,
+      "title": 358
+    }
   },
   {
-    "author": "Klir, George and Bo Yuan",
-    "title": "Fuzzy sets and fuzzy logic : theory and applications",
-    "publisher": "Prentice Hall PTR",
-    "year": "1995",
-    "address": "Upper Saddle River, N.J",
-    "isbn": "9780131011717",
-    "__ETYPE__": "book",
-    "__KEY__": "klir1995fuzzy"
+    "etype": "book",
+    "key": "klir1995fuzzy",
+    "fields": {
+      "author": "Klir, George and Bo Yuan",
+      "title": "Fuzzy sets and fuzzy logic : theory and applications",
+      "publisher": "Prentice Hall PTR",
+      "year": "1995",
+      "address": "Upper Saddle River, N.J",
+      "isbn": "9780131011717"
+    },
+    "lines": {
+      "author": 365,
+      "title": 366,
+      "publisher": 367,
+      "year": 368,
+      "address": 369,
+      "isbn": 370
+    }
   },
   {
-    "author": "Liebscher, Martin",
-    "year": "2007",
-    "month": "01",
-    "pages": "",
-    "journal": "Publikationen des Instituts f\u00fcr Statik und Dynamik der Tragwerke",
-    "school": "Technische Universit\\\"{a}t Dresden",
-    "title": "Dimensionierung und Bewertung von Tragwerken bei Unsch\u00e4rfe - L\u00f6sung des inversen Problems mit Methoden der explorativen Datenanalyse",
-    "__ETYPE__": "phdthesis",
-    "__KEY__": "liebscher2007"
+    "etype": "phdthesis",
+    "key": "liebscher2007",
+    "fields": {
+      "author": "Liebscher, Martin",
+      "year": "2007",
+      "month": "01",
+      "pages": "",
+      "journal": "Publikationen des Instituts f\u00fcr Statik und Dynamik der Tragwerke",
+      "school": "Technische Universit\\\"{a}t Dresden",
+      "title": "Dimensionierung und Bewertung von Tragwerken bei Unsch\u00e4rfe - L\u00f6sung des inversen Problems mit Methoden der explorativen Datenanalyse"
+    },
+    "lines": {
+      "author": 373,
+      "year": 374,
+      "month": 375,
+      "pages": 376,
+      "journal": 377,
+      "school": 378,
+      "title": 379
+    }
   },
   {
-    "author": "Bandemer, Hans",
-    "title": "Ratschl\\\"age zum mathematischen {U}mgang mit\n                   {U}ngewi\\ss{}heit: {R}easonable {C}omputing",
-    "publisher": "Teubner Verlag",
-    "address": "Leipzig",
-    "year": "1997",
-    "__ETYPE__": "book",
-    "__KEY__": "bandemer1997ratschlage"
+    "etype": "book",
+    "key": "bandemer1997ratschlage",
+    "fields": {
+      "author": "Bandemer, Hans",
+      "title": "Ratschl\\\"age zum mathematischen {U}mgang mit\n                   {U}ngewi\\ss{}heit: {R}easonable {C}omputing",
+      "publisher": "Teubner Verlag",
+      "address": "Leipzig",
+      "year": "1997"
+    },
+    "lines": {
+      "author": 382,
+      "title": 383,
+      "publisher": 385,
+      "address": 386,
+      "year": 387
+    }
   },
   {
-    "author": "Mercier Franco, Lu\u00eds Fernando and Firoozabadi, Abbas",
-    "title": "Computation of Shear Viscosity by a Consistent Method in Equilibrium Molecular Dynamics Simulations: Applications to 1-Decene Oligomers",
-    "journal": "The Journal of Physical Chemistry B",
-    "volume": "127",
-    "number": "46",
-    "pages": "10043-10051",
-    "year": "2023",
-    "doi": "10.1021/acs.jpcb.3c04994",
-    "note": "PMID: 37943742",
-    "url": "\n\n        https://doi.org/10.1021/acs.jpcb.3c04994\n\n\n\n",
-    "eprint": "\n\n        https://doi.org/10.1021/acs.jpcb.3c04994\n\n\n\n",
-    "__ETYPE__": "article",
-    "__KEY__": "doi:10.1021/acs.jpcb.3c04994"
+    "etype": "article",
+    "key": "doi:10.1021/acs.jpcb.3c04994",
+    "fields": {
+      "author": "Mercier Franco, Lu\u00eds Fernando and Firoozabadi, Abbas",
+      "title": "Computation of Shear Viscosity by a Consistent Method in Equilibrium Molecular Dynamics Simulations: Applications to 1-Decene Oligomers",
+      "journal": "The Journal of Physical Chemistry B",
+      "volume": "127",
+      "number": "46",
+      "pages": "10043-10051",
+      "year": "2023",
+      "doi": "10.1021/acs.jpcb.3c04994",
+      "note": "PMID: 37943742",
+      "url": "\n\n        https://doi.org/10.1021/acs.jpcb.3c04994\n\n\n\n",
+      "eprint": "\n\n        https://doi.org/10.1021/acs.jpcb.3c04994\n\n\n\n"
+    },
+    "lines": {
+      "author": 394,
+      "title": 395,
+      "journal": 396,
+      "volume": 397,
+      "number": 398,
+      "pages": 399,
+      "year": 400,
+      "doi": 401,
+      "note": 402,
+      "url": 404,
+      "eprint": 411
+    }
   }
 ]

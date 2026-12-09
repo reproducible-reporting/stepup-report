@@ -1,8 +1,14 @@
 [
   {
-    "title": "A {\"}quoted{\"} word and a {\\\"o}",
-    "note": "Braces {inside {nested}} a quoted value",
-    "__ETYPE__": "misc",
-    "__KEY__": "key1"
+    "etype": "misc",
+    "key": "key1",
+    "fields": {
+      "title": "A {\"}quoted{\"} word and a {\\\"o}",
+      "note": "Braces {inside {nested}} a quoted value"
+    },
+    "lines": {
+      "title": 2,
+      "note": 3
+    }
   }
 ]

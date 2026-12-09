@@ -1,14 +1,20 @@
 [
   {
-    "__ETYPE__": "misc",
-    "__KEY__": "key1"
+    "etype": "misc",
+    "key": "key1",
+    "fields": {},
+    "lines": {}
   },
   {
-    "__ETYPE__": "misc",
-    "__KEY__": "key2"
+    "etype": "misc",
+    "key": "key2",
+    "fields": {},
+    "lines": {}
   },
   {
-    "__ETYPE__": "misc",
-    "__KEY__": "key3"
+    "etype": "misc",
+    "key": "key3",
+    "fields": {},
+    "lines": {}
   }
 ]

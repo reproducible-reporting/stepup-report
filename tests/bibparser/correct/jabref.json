@@ -1,10 +1,18 @@
 [
   {
-    "author": "Doe, John",
-    "title": "A Title",
-    "journal": "J. Chem. Phys.",
-    "year": "2020",
-    "__ETYPE__": "article",
-    "__KEY__": "Doe2020"
+    "etype": "article",
+    "key": "Doe2020",
+    "fields": {
+      "author": "Doe, John",
+      "title": "A Title",
+      "journal": "J. Chem. Phys.",
+      "year": "2020"
+    },
+    "lines": {
+      "author": 4,
+      "title": 6,
+      "journal": 7,
+      "year": 8
+    }
   }
 ]
