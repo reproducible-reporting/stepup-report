@@ -218,6 +218,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, a macro was silently written in braces, e.g. `journal = {jcp}`,
   which BibTeX prints literally.
 
+- **Breaking:** `sanitize_bibtex()` rejects a field that appears twice in one entry,
+  also when both values are the same or the names differ only in case, e.g. `doi` and `DOI`,
+  because a repeated field is usually a mistake, and only the user can tell which value is right.
+  In 4.2, the last value silently replaced the first,
+  while BibTeX uses the first and ignores the others.
+
 - **Breaking:** `sanitize_bibtex()` rejects unknown keys in its configuration file,
   as `check_hrefs()` does.
   It also rejects two entry types, or two fields of one entry type, in `citation_policies`

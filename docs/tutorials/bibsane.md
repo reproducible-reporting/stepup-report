@@ -43,6 +43,9 @@ because BibTeX would otherwise print "jan" literally.
 Other macros, e.g. `journal = jcp`, are not supported and are reported as an error,
 because `sr-sanitize-bibtex` cannot expand them.
 Write their values in braces instead, e.g. `journal = {J. Chem. Phys.}`.
+A field that appears twice in one entry is also reported as an error,
+even when both values are the same or the names differ only in case, e.g. `doi` and `DOI`,
+because such a repetition is usually a mistake, and only you can tell which value is right.
 
 The `sanitize_bibtex()` function also accepts a `path_config` argument
 to specify a YAML configuration file for `sr-sanitize-bibtex`,

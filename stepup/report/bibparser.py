@@ -11,6 +11,8 @@ Known limitations (by design) to keep things simple:
   which BibTeX styles define.
   Other macros, e.g. `journal = jcp`, are rejected.
 - No support for comments with @comment.
+- A field that appears twice in one entry is rejected,
+  also when the names differ only in case.
 - No special handling of LaTeX commands or special characters.
 - Overwrites fields __KEY__ and __ETYPE__ if present in the BibTeX entry.
 """
@@ -41,9 +43,18 @@ class BibTransformer(Transformer):
     def entry(self, items):
         items = [item for item in items if not isinstance(item, Token)]
         etype, key, fields = items
-        if fields is None:
-            fields = {}
-        entry = {name: _expand_macro(key, name, value) for name, value in fields.items()}
+        entry = {}
+        lines = {}
+        for name_token, value in fields:
+            name = name_token.lower()
+            if name in entry:
+                raise BibtexParseError(
+                    f"Entry {key} has the field {name} twice, "
+                    f"on lines {lines[name]} and {name_token.line}. "
+                    "Remove one of them, because it is not clear which value is right."
+                )
+            entry[name] = _expand_macro(key, name, value)
+            lines[name] = name_token.line
         entry["__ETYPE__"] = str(etype)
         entry["__KEY__"] = str(key)
         return entry
@@ -55,19 +66,18 @@ class BibTransformer(Transformer):
         return str(items[0])
 
     def field_list(self, items):
-        out = None
+        # The grammar is left-recursive: items holds the preceding fields as a list and one field.
+        fields = []
         for item in items:
-            if isinstance(item, dict):
-                out = item
-            elif isinstance(item, tuple) and len(item) == 2:
-                if out is None:
-                    out = {}
-                k, v = item
-                out[str(k)] = v
-        return out
+            if isinstance(item, list):
+                fields.extend(item)
+            elif isinstance(item, tuple):
+                fields.append(item)
+        return fields
 
     def field(self, items):
-        return str(items[0]).lower(), items[-1]
+        # The name is kept as a token, to report its line number.
+        return items[0], items[-1]
 
     def value(self, items):
         result = items[0]

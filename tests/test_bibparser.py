@@ -50,6 +50,8 @@ def test_correct(name: str) -> None:
         "macro",
         "missing_comma",
         "preamble",
+        "repeated_field",
+        "repeated_field_case",
         "string",
         "unclosed1",
         "unclosed2",
@@ -102,3 +104,23 @@ def test_macro_error(field: str, value: str) -> None:
     assert "key1" in message
     assert f"{field} = {value}" in message
     assert "line 3" in message
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ("doi = {10.1000/first}", "doi = {10.1000/second}"),
+        ("doi = {10.1000/same}", "doi = {10.1000/same}"),
+        ("doi = {10.1000/same}", "DOI = {10.1000/same}"),
+        ("month = jan", "month = {feb}"),
+    ],
+)
+def test_repeated_field_error(first: str, second: str) -> None:
+    """Test that a repeated field is rejected, even with the same value or name in another case."""
+    text = f"@article{{key1,\n  {first},\n  title = {{Title}},\n  {second},\n}}\n"
+    with pytest.raises(BibtexParseError) as exc_info:
+        parse_bib(text)
+    message = str(exc_info.value)
+    assert "key1" in message
+    assert f"field {first.split(maxsplit=1)[0].lower()} twice" in message
+    assert "lines 2 and 4" in message
