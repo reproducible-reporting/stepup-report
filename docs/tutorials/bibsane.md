@@ -33,6 +33,7 @@ it will identify which entries were actually cited in the LaTeX document.
 It will then report the unused entries, which it keeps, and the missing citations,
 clean up the `.bib` file by fixing common formatting issues,
 and check for missing or malformed fields.
+When the document contains `\nocite{*}`, every entry counts as cited.
 
 Every field value in the cleaned-up file is written in braces,
 except for the month abbreviations `jan` to `dec`,

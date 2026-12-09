@@ -407,6 +407,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and it preserves the whitespace in the value.
   In 4.2, it removed all braces before adding new ones,
   e.g. `\emph{in vitro}` became `\emphin vitro` and `{B}` lost its protection.
+- `sanitize_bibtex()` with `path_aux` accepts `\nocite{*}`, which cites all entries,
+  so that no entry is reported as unused.
+  In 4.2, it reported `*` as a missing reference and failed.
 
 [Unreleased]: https://github.com/reproducible-reporting/stepup-report
 [4.3.0]: https://github.com/reproducible-reporting/stepup-report/releases/tag/v4.3.0

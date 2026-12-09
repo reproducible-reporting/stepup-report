@@ -349,16 +349,21 @@ def parse_aux_line(prefix: str, line: str, words: list[str]):
 
 
 def check_citations(entries: list[dict], citations: Collection[str]) -> bool:
-    """Report unused citations and complain about missing ones."""
+    """Report unused citations and complain about missing ones.
+
+    The citation `*`, written by `\\nocite{*}`, cites all entries.
+    """
     # Check for undefined references
     defined = {entry["__KEY__"] for entry in entries}
     valid = True
     for citation in citations:
-        if citation not in defined:
+        if citation != "*" and citation not in defined:
             print("    💀 Missing reference:", citation)
             valid = False
 
     # Report unused entries
+    if "*" in citations:
+        return valid
     for entry in entries:
         if entry["__KEY__"] not in citations:
             print("    🧹 Unused key:", entry["__KEY__"])

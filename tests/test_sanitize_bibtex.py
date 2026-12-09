@@ -20,6 +20,7 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "abbreviate-journals",
         "aux-empty",
         "aux-missing",
+        "aux-nocite-star",
         "aux-unused",
         "brace-title-words",
         "drop-entries",
