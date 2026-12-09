@@ -62,6 +62,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     path_stem = (workdir / stem).normpath()
     path_aux = Path(f"{path_stem}.aux")
     path_bbl = Path(f"{path_stem}.bbl")
+    path_fls = Path(f"{path_stem}.fls")
 
     # Remove existing outputs from a previous run,
     # which could potentially conflict with the new tex source files.
@@ -111,35 +112,38 @@ def main(argv: Sequence[str] | None = None) -> None:
         if cp.returncode != 0:
             _report_failure(cp, args.latex, Path(f"{path_stem}.log"), parse_latex_log)
 
-        aux_digest_hist.append(compute_file_digest(path_aux))
+        aux_digest_hist.append(_digest_aux_files(path_fls, workdir, path_aux))
 
         bibtex = amend_program(args.bibtex, workdir)
         cp = run_subprocess(shlex.join([bibtex, stem]), workdir=workdir, check=False)
         if cp.returncode != 0:
             _report_failure(cp, args.bibtex, Path(f"{path_stem}.blg"), parse_bibtex_log)
 
-    # Keep running LaTeX until the .aux file converges.
+    # Keep running LaTeX until the aux files converge.
     for _ in range(args.maxrep):
         cp = run_subprocess(
             latex_prefix + shlex.join([*latex_words, stem]), workdir=workdir, check=False
         )
         if cp.returncode != 0:
             _report_failure(cp, args.latex, Path(f"{path_stem}.log"), parse_latex_log)
-        aux_digest_hist.append(compute_file_digest(path_aux))
+        aux_digest_hist.append(_digest_aux_files(path_fls, workdir, path_aux))
         if len(aux_digest_hist) > 1 and aux_digest_hist[-1] == aux_digest_hist[-2]:
             break
     else:
+        last, previous = aux_digest_hist[-1], aux_digest_hist[-2]
+        changed = sorted(
+            path for path in last.keys() | previous.keys() if last.get(path) != previous.get(path)
+        )
         raise ReportedError(
-            f"The aux file {path_aux} still changes after {args.maxrep} LaTeX runs. "
+            f"The aux files still change after {args.maxrep} LaTeX runs: "
+            f"{', '.join(changed)}. "
             "Increase the `maxrep` argument of compile_latex(), the --maxrep option "
             "or the STEPUP_REPORT_LATEX_MAXREP environment variable."
         )
 
     # Look for input files and output files from the fls file.
-    # Relative paths in the fls file are relative to `workdir`.
     # The files already known from scanning the sources are skipped.
     amended = get_amended_info()
-    path_fls = Path(f"{path_stem}.fls")
     skip = {
         *amended.inp,
         *amended.out,
@@ -149,19 +153,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     }
     if args.info is not None:
         skip.add(args.info.normpath())
-    fls_inp = set()
-    fls_vol = set()
-    with open(path_fls, encoding="utf-8") as fh:
-        for line in fh:
-            if line.startswith("INPUT "):
-                path = (workdir / line[6:].strip()).normpath()
-                if path not in skip:
-                    fls_inp.add(path)
-            elif line.startswith("OUTPUT "):
-                path = (workdir / line[7:].strip()).normpath()
-                if path not in skip:
-                    fls_vol.add(path)
-    fls_inp.difference_update(fls_vol)
+    fls_inp, fls_out = _read_fls(path_fls, workdir)
+    fls_vol = fls_out - skip
+    fls_inp = fls_inp - skip - fls_vol
     # Both inputs and outputs must be filtered
     # because, strangely, LaTeX sometimes outputs files in the weirdest places,
     # e.g. in the TEXMF tree.
@@ -169,6 +163,60 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     if args.info is not None:
         write_step_info(args.info, exclude=[path_fls])
+
+
+def _read_fls(path_fls: Path, workdir: Path) -> tuple[set[Path], set[Path]]:
+    """Read the files that a LaTeX run recorded with the `-recorder` option.
+
+    Parameters
+    ----------
+    path_fls
+        The fls file written by LaTeX.
+    workdir
+        The directory in which LaTeX ran.
+        Relative paths in the fls file are relative to this directory.
+
+    Returns
+    -------
+    inp
+        The normalized paths of the files that LaTeX read.
+    out
+        The normalized paths of the files that LaTeX wrote.
+    """
+    inp = set()
+    out = set()
+    with open(path_fls, encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith("INPUT "):
+                inp.add((workdir / line[6:].strip()).normpath())
+            elif line.startswith("OUTPUT "):
+                out.add((workdir / line[7:].strip()).normpath())
+    return inp, out
+
+
+def _digest_aux_files(path_fls: Path, workdir: Path, path_aux: Path) -> dict[Path, bytes]:
+    """Compute the digests of the aux files written by a LaTeX run.
+
+    Besides the main aux file, LaTeX writes one aux file for every file included with `\\include`,
+    which holds the labels and table of contents entries of that file.
+
+    Parameters
+    ----------
+    path_fls
+        The fls file written by LaTeX.
+    workdir
+        The directory in which LaTeX ran.
+    path_aux
+        The main aux file, which is included also when the fls file does not list it.
+
+    Returns
+    -------
+    digests
+        The digest of every aux file that exists, with its path as key.
+    """
+    _, out = _read_fls(path_fls, workdir)
+    paths = {path_aux, *(path for path in out if path.endswith(".aux"))}
+    return {path: compute_file_digest(path) for path in sorted(paths) if path.is_file()}
 
 
 def _report_failure(
@@ -233,9 +281,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--maxrep",
         type=int,
-        help="The maximum number of LaTeX runs until the aux file stops changing, "
+        help="The maximum number of LaTeX runs until the aux files stop changing, "
         "not counting the run before BibTeX. "
-        "The step fails when the aux file still changes after these runs. "
+        "The step fails when the aux files still change after these runs. "
         "At least 2, because the aux files of two consecutive runs are compared. "
         "The default is ${STEPUP_REPORT_LATEX_MAXREP}, or 5 when the variable is not set.",
     )

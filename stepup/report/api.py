@@ -376,9 +376,10 @@ def compile_latex(
         When `False`, BibTeX never runs,
         which is useful when recompiling sources with fixed bbl files.
     maxrep
-        The maximum number of LaTeX runs until the aux file stops changing,
+        The maximum number of LaTeX runs until the aux files stop changing,
+        including those of the files included with `\\include`,
         not counting the run before BibTeX.
-        The step fails when the aux file still changes after these runs.
+        The step fails when the aux files still change after these runs.
         It must be at least `2`, because convergence is detected
         by comparing the aux files of two consecutive runs.
         The default is `${STEPUP_REPORT_LATEX_MAXREP}`, or `5` when the variable is not set.

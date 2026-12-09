@@ -406,6 +406,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - `compile_latex()` detects the files included with `\include` and the files they refer to.
   In 4.2, they were not inputs of the step, although the documentation said so,
   and LaTeX silently left out a chapter that was not built yet.
+- `compile_latex()` runs LaTeX again until the aux files of the files included with `\include`
+  no longer change, and the error after `maxrep` runs names the aux files that still change.
+  In 4.2, only the main aux file was compared,
+  so a cross-reference to a label in an included file could remain wrong without an error.
 - `flatten_latex()` substitutes the files included with `\include`,
   between two `\clearpage` commands as LaTeX does, and makes them inputs of the step.
   It fails on `\includeonly` and on a nested `\include`, which a flattened file cannot reproduce.
@@ -421,7 +425,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - `flatten_latex()` ends an included file with a newline when it has none.
   In 4.2, the next line of the parent was appended to its last line.
 - `compile_latex()` rejects a `maxrep` below 2 when the plan is made,
-  because it detects that the aux file stopped changing by comparing two consecutive LaTeX runs.
+  because it detects that the aux files stopped changing by comparing two consecutive LaTeX runs.
   In 4.2, a step with `maxrep=1` failed, claiming that the aux file still changed,
   unless BibTeX ran for a document without citations.
 - `compile_latex()` runs BibTeX for a LaTeX source whose name contains a space.

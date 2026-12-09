@@ -1,0 +1,97 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:chapter.tex
+             product   file:paper.tex
+             product   step:sr-compile-latex paper.tex
+
+file:chapter.tex
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-latex paper.tex
+
+file:paper.tex
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-latex paper.tex
+
+step:sr-compile-latex paper.tex
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = BIBINPUTS [dynamic]
+                     = BSTINPUTS [dynamic]
+                     = ENCFONTS [dynamic]
+                     = FONTCONFIG_FILE [dynamic]
+                     = FONTCONFIG_PATH [dynamic]
+                     = FONTCONFIG_SYSROOT [dynamic]
+                     = FORCE_SOURCE_DATE [dynamic]
+                     = LUAINPUTS [dynamic]
+                     = OPENTYPEFONTS [dynamic]
+                     = OSFONTDIR [dynamic]
+                     = SOURCE_DATE_EPOCH [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_LATEX [dynamic]
+                     = STEPUP_REPORT_LATEX_ARGS [dynamic]
+                     = STEPUP_REPORT_LATEX_MAXREP [dynamic]
+                     = T1FONTS [dynamic]
+                     = TEXFONTMAPS [dynamic]
+                     = TEXINPUTS [dynamic]
+                     = TEXMF [dynamic]
+                     = TEXMFCNF [dynamic]
+                     = TEXMFHOME [dynamic]
+                     = TFMFONTS [dynamic]
+                     = TTFONTS [dynamic]
+                     = VFFONTS [dynamic]
+                     = XDG_CONFIG_HOME [dynamic]
+                     = XDG_DATA_HOME [dynamic]
+                     = shell_escape [dynamic]
+             creator   step:./plan.py
+              source   file:chapter.tex [dynamic]
+              source   file:paper.tex
+             product   file:chapter.aux
+             product   file:paper.aux
+             product   file:paper.fls
+             product   file:paper.log
+             product   file:paper.pdf
+                sink   file:chapter.aux [dynamic]
+                sink   file:paper.aux
+                sink   file:paper.fls
+                sink   file:paper.log [dynamic]
+                sink   file:paper.pdf
+
+file:paper.aux
+               state = BUILT
+             creator   step:sr-compile-latex paper.tex
+              source   step:sr-compile-latex paper.tex
+
+file:paper.fls
+               state = BUILT
+             creator   step:sr-compile-latex paper.tex
+              source   step:sr-compile-latex paper.tex
+
+file:paper.pdf
+               state = BUILT
+             creator   step:sr-compile-latex paper.tex
+              source   step:sr-compile-latex paper.tex
+
+file:chapter.aux
+               state = VOLATILE
+             creator   step:sr-compile-latex paper.tex
+              source   step:sr-compile-latex paper.tex
+
+file:paper.log
+               state = VOLATILE
+             creator   step:sr-compile-latex paper.tex
+              source   step:sr-compile-latex paper.tex

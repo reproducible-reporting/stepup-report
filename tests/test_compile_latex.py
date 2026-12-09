@@ -9,7 +9,7 @@ import pytest
 from conftest import raises_reported_error, record_amended_env
 
 from stepup.core.path import Path
-from stepup.report.compile_latex import main
+from stepup.report.compile_latex import _digest_aux_files, _read_fls, main
 from stepup.report.tool_env import LATEX_ENV_VARS
 
 
@@ -278,7 +278,7 @@ def test_main_maxrep(
         monkeypatch.setenv("STEPUP_REPORT_LATEX_MAXREP", env)
     path_tex = path_tmp / "doc.tex"
     path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
-    message = f"^The aux file {path_tmp}/doc.aux still changes after {nrun} LaTeX runs. "
+    message = f"^The aux files still change after {nrun} LaTeX runs: {path_tmp}/doc.aux. "
     with raises_reported_error(capsys, "sr-compile-latex", message):
         main([path_tex, *option])
     assert len(commands) == nrun
@@ -297,3 +297,96 @@ def test_main_invalid_env_maxrep(monkeypatch, capsys, path_tmp: Path, value: str
         capsys, "sr-compile-latex", "^Invalid value of STEPUP_REPORT_LATEX_MAXREP: "
     ):
         main([path_tex])
+
+
+def test_read_fls(path_tmp: Path):
+    """Paths in the fls file are relative to the working directory of LaTeX."""
+    path_fls = path_tmp / "sub/doc.fls"
+    path_fls.parent.mkdir()
+    path_fls.write_text(
+        "PWD /somewhere\n"
+        "INPUT doc.tex\n"
+        "INPUT ../common/macros.tex\n"
+        "INPUT /usr/share/texmf/tex/latex/base/article.cls\n"
+        "OUTPUT doc.log\n"
+        "OUTPUT ./ch1.aux\n",
+        encoding="utf-8",
+    )
+    inp, out = _read_fls(path_fls, path_tmp / "sub")
+    assert inp == {
+        path_tmp / "sub/doc.tex",
+        path_tmp / "common/macros.tex",
+        Path("/usr/share/texmf/tex/latex/base/article.cls"),
+    }
+    assert out == {path_tmp / "sub/doc.log", path_tmp / "sub/ch1.aux"}
+
+
+def test_digest_aux_files(path_tmp: Path):
+    """The aux files of `\\include` are digested, also those in a subdirectory."""
+    path_fls = path_tmp / "doc.fls"
+    path_fls.write_text(
+        "INPUT doc.tex\n"
+        "INPUT ch1.aux\n"
+        "OUTPUT doc.log\n"
+        "OUTPUT doc.aux\n"
+        "OUTPUT ch1.aux\n"
+        "OUTPUT parts/ch2.aux\n"
+        "OUTPUT missing.aux\n",
+        encoding="utf-8",
+    )
+    (path_tmp / "doc.log").write_text("log\n", encoding="utf-8")
+    (path_tmp / "doc.aux").write_text("\\@input{ch1.aux}\n", encoding="utf-8")
+    (path_tmp / "ch1.aux").write_text("one\n", encoding="utf-8")
+    (path_tmp / "parts").mkdir()
+    (path_tmp / "parts/ch2.aux").write_text("two\n", encoding="utf-8")
+    digests = _digest_aux_files(path_fls, path_tmp, path_tmp / "doc.aux")
+    assert list(digests) == [path_tmp / "ch1.aux", path_tmp / "doc.aux", path_tmp / "parts/ch2.aux"]
+    digests_before = digests
+    (path_tmp / "parts/ch2.aux").write_text("changed\n", encoding="utf-8")
+    digests = _digest_aux_files(path_fls, path_tmp, path_tmp / "doc.aux")
+    assert digests != digests_before
+    assert digests[path_tmp / "doc.aux"] == digests_before[path_tmp / "doc.aux"]
+
+
+def test_digest_aux_files_main_not_recorded(path_tmp: Path):
+    """The main aux file is digested even when the fls file does not list it."""
+    path_fls = path_tmp / "doc.fls"
+    path_fls.write_text("", encoding="utf-8")
+    (path_tmp / "doc.aux").write_text("\\relax\n", encoding="utf-8")
+    assert list(_digest_aux_files(path_fls, path_tmp, path_tmp / "doc.aux")) == [
+        path_tmp / "doc.aux"
+    ]
+
+
+@pytest.mark.parametrize(("nconverge", "maxrep"), [(3, 5), (5, 5), (6, 5)])
+def test_main_include_aux(monkeypatch, capsys, path_tmp: Path, nconverge: int, maxrep: int):
+    """LaTeX runs until the aux file of an included file stops changing."""
+    commands = []
+
+    def fake_run_subprocess(command: str, workdir: str, check: bool):
+        commands.append(command)
+        workdir = Path(workdir)
+        (workdir / "doc.fls").write_text(
+            "OUTPUT doc.log\nOUTPUT doc.aux\nOUTPUT ch1.aux\n", encoding="utf-8"
+        )
+        (workdir / "doc.log").write_text("", encoding="utf-8")
+        # The main aux file never changes, as with a label that moves to another page.
+        (workdir / "doc.aux").write_text("\\@input{ch1.aux}\n", encoding="utf-8")
+        version = min(len(commands), nconverge - 1)
+        (workdir / "ch1.aux").write_text(f"{version}\n", encoding="utf-8")
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
+    monkeypatch.delenv("STEPUP_REPORT_LATEX_ARGS", raising=False)
+    path_tex = path_tmp / "doc.tex"
+    path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
+    argv = [path_tex, f"--maxrep={maxrep}"]
+    if nconverge <= maxrep:
+        main(argv)
+        assert len(commands) == nconverge
+    else:
+        message = f"^The aux files still change after {maxrep} LaTeX runs: {path_tmp}/ch1.aux. "
+        with raises_reported_error(capsys, "sr-compile-latex", message):
+            main(argv)
+        assert len(commands) == maxrep
