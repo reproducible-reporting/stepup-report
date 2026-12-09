@@ -277,7 +277,7 @@ def _read_include_aux(path_aux: Path, workdir: Path) -> set[Path]:
     that follow the rules of `\include`, e.g. `\includefrom` and `\subfileinclude`.
     The name in this line is the one that LaTeX uses,
     which may differ from the path of the source.
-    For example, the `import` package drops the directory of an `\include{file}`
+    For example, the `import` package drops the directory of an `\include{file.tex}`
     in a file read with `\subimport` when `file.tex` exists elsewhere in the search path,
     e.g. `x.tex` in the TeX distribution
     (observed with version 6.2 of the `import` package in TeX Live 2026).

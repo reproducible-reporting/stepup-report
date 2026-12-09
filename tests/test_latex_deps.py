@@ -12,7 +12,7 @@ SCAN_LATEX_DEPS_EXAMPLE = r"""
 %REPREP vol volatile.txt
 \input{foo.tex}
 %\includegraphics{not.pdf}
-\includegraphics{figure}
+\includegraphics{figure.pdf}
 \includegraphics{\thepage.png} %REPREP ignore
 \includegraphics
 {plot.pdf}
@@ -27,15 +27,15 @@ SCAN_LATEX_DEPS_EXAMPLE = r"""
     % comment 2 }
     also
     % comment 3 {
-    works % comment 4
+    works.tex % comment 4
     % comment 5 }
 }
 %REPREP inp implicit.txt
 %\input{bar.tex}
-\bibliography {references}
-%\bibliography{old}
+\bibliography {references.bib}
+%\bibliography{old.bib}
 \bibliography {
-    extra}
+    extra.bib}
 \import  {sub  % poor formatting
 }    {inc.tex
 }
@@ -70,9 +70,9 @@ def test_scan_latex_deps(monkeypatch, path_tmp):
 @pytest.mark.parametrize(
     "source",
     [
-        r"\bibliography{a,b}",
-        r"\bibliography{ a , b }",
-        "\\bibliography{a,\n  b,}",
+        r"\bibliography{a.bib,b.bib}",
+        r"\bibliography{ a.bib , b.bib }",
+        "\\bibliography{a.bib,\n  b.bib,}",
     ],
 )
 def test_scan_latex_deps_bibliography_list(monkeypatch, path_tmp, source):
@@ -84,23 +84,14 @@ def test_scan_latex_deps_bibliography_list(monkeypatch, path_tmp, source):
     assert deps.bib == ("a.bib", "b.bib")
 
 
-@pytest.mark.parametrize(
-    ("name", "expected"),
-    [
-        ("refs", "refs.bib"),
-        ("refs.v2", "refs.v2.bib"),
-        ("refs.bib", "refs.bib"),
-        ("refs.BIB", "refs.BIB.bib"),
-        ("sub.d/refs", "sub.d/refs.bib"),
-    ],
-)
-def test_scan_latex_deps_bibliography_extension(monkeypatch, path_tmp, name, expected):
-    """As in BibTeX, `.bib` is appended unless the name already ends with it."""
+@pytest.mark.parametrize("name", ["refs.bib", "refs", "refs.v2", "refs.BIB", "sub.d/refs"])
+def test_scan_latex_deps_bibliography_extension(monkeypatch, path_tmp, name):
+    r"""The files of `\bibliography` are taken as written, without appending `.bib`."""
     monkeypatch.chdir(path_tmp)
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write(f"\\bibliography{{{name}}}\n")
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert deps.bib == (expected,)
+    assert deps.bib == (name,)
 
 
 def test_scan_latex_deps_amend_suffix_any_case(monkeypatch, path_tmp):
@@ -123,8 +114,8 @@ def test_scan_latex_deps_written_files(monkeypatch, path_tmp):
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write(
             "%REPREP vol gen.tex\n%REPREP out gen.bib\n%REPREP out fig.pdf\n"
-            "\\input{gen}\n\\includegraphics{fig.pdf}\n\\includegraphics{photo.png}\n"
-            "\\bibliography{gen,refs}\n"
+            "\\input{gen.tex}\n\\includegraphics{fig.pdf}\n\\includegraphics{photo.png}\n"
+            "\\bibliography{gen.bib,refs.bib}\n"
         )
     amended = []
     monkeypatch.setattr("stepup.report.latex_deps.amend", lambda **kwargs: amended.append(kwargs))
@@ -146,10 +137,10 @@ def _live_code(lines: list[str], environments: frozenset[str] | None = None) -> 
     ("line", "result"),
     [
         ("no comment", "no comment"),
-        (r"\input{last}", r"\input{last}"),
+        (r"\input{last.tex}", r"\input{last.tex}"),
         ("text % comment", "text "),
         ("% whole line", ""),
-        (r"50\% of \input{esc}", r"50\% of \input{esc}"),
+        (r"50\% of \input{esc.tex}", r"50\% of \input{esc.tex}"),
         (r"50\% of % comment", r"50\% of "),
         (r"line break\\% comment", r"line break\\"),
         (r"escaped\\\% percent", r"escaped\\\% percent"),
@@ -163,13 +154,13 @@ def test_lexer_comment(line: str, result: str):
 @pytest.mark.parametrize(
     ("line", "result"),
     [
-        (r"a \verb|\input{x}| b", r"a | b"),
-        (r"a \verb*|\input{x}| b", r"a | b"),
+        (r"a \verb|\input{x.tex}| b", r"a | b"),
+        (r"a \verb*|\input{x.tex}| b", r"a | b"),
         (r"a \verb**x* b", r"a | b"),
-        (r"\verb|%| \input{x}", r"| \input{x}"),
-        (r"\verb%x% \input{x} % comment", r"| \input{x} "),
-        (r"\verb|\input{x}", r"\verb|\input{x}"),
-        (r"\verb |x| \input{y}", r"\verb |x| \input{y}"),
+        (r"\verb|%| \input{x.tex}", r"| \input{x.tex}"),
+        (r"\verb%x% \input{x.tex} % comment", r"| \input{x.tex} "),
+        (r"\verb|\input{x.tex}", r"\verb|\input{x.tex}"),
+        (r"\verb |x| \input{y.tex}", r"\verb |x| \input{y.tex}"),
         (r"\verbatiminput{x}", r"\verbatiminput{x}"),
         (r"\\verb|x|", r"\\verb|x|"),
     ],
@@ -183,8 +174,12 @@ def test_lexer_verb(line: str, result: str):
     ("lines", "result"),
     [
         (
-            [r"a \begin{verbatim} \input{x}", r"\input{y} % z", r"50% \end{verbatim} \input{w}"],
-            [r"a \begin{verbatim}", "", r"\end{verbatim} \input{w}"],
+            [
+                r"a \begin{verbatim} \input{x.tex}",
+                r"\input{y.tex} % z",
+                r"50% \end{verbatim} \input{w.tex}",
+            ],
+            [r"a \begin{verbatim}", "", r"\end{verbatim} \input{w.tex}"],
         ),
         (
             [r"\begin {lstlisting}[language=TeX]", r"\end {lstlisting}", r"\end{lstlisting} b"],
@@ -194,10 +189,13 @@ def test_lexer_verb(line: str, result: str):
             [r"\begin{verbatim}\begin{verbatim}\end{verbatim} a\end{verbatim}"],
             [r"\begin{verbatim}|\end{verbatim} a\end{verbatim}"],
         ),
-        ([r"\begin{alltt}\input{x}\end{alltt}"], [r"\begin{alltt}\input{x}\end{alltt}"]),
-        ([r"\begin{comment}\input{x}\end{comment}"], [r"\begin{comment}\input{x}\end{comment}"]),
-        ([r"% \begin{verbatim}", r"\input{x}"], ["", r"\input{x}"]),
-        ([r"\verb|\begin{verbatim}| \input{x}"], [r"| \input{x}"]),
+        ([r"\begin{alltt}\input{x.tex}\end{alltt}"], [r"\begin{alltt}\input{x.tex}\end{alltt}"]),
+        (
+            [r"\begin{comment}\input{x.tex}\end{comment}"],
+            [r"\begin{comment}\input{x.tex}\end{comment}"],
+        ),
+        ([r"% \begin{verbatim}", r"\input{x.tex}"], ["", r"\input{x.tex}"]),
+        ([r"\verb|\begin{verbatim}| \input{x.tex}"], [r"| \input{x.tex}"]),
         ([r"a \end{document} b", "c"], [r"a \end{document}", ""]),
         (
             [r"\begin{verbatim}", r"\end{document}", r"\end{verbatim}"],
@@ -212,10 +210,10 @@ def test_lexer_environments(lines: list[str], result: list[str]):
 
 def test_lexer_custom_environment():
     """Only the given environments are skipped."""
-    lines = ["\\begin{hide}\\input{x}", "\\end{hide}\\begin{verbatim}\\input{y}"]
+    lines = ["\\begin{hide}\\input{x.tex}", "\\end{hide}\\begin{verbatim}\\input{y.tex}"]
     assert _live_code(lines, frozenset({"hide"})) == [
         "\\begin{hide}",
-        "\\end{hide}\\begin{verbatim}\\input{y}",
+        "\\end{hide}\\begin{verbatim}\\input{y.tex}",
     ]
 
 
@@ -223,7 +221,7 @@ def test_scan_latex_deps_escaped_percent(monkeypatch, path_tmp):
     """An escaped percent sign does not start a comment."""
     monkeypatch.chdir(path_tmp)
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
-        fh.write("50\\% of the cases \\input{esc}\n")
+        fh.write("50\\% of the cases \\input{esc.tex}\n")
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
     assert deps.inp == ("esc.tex",)
 
@@ -241,21 +239,46 @@ def test_scan_latex_deps_include(monkeypatch, path_tmp):
     r"""Files included with `\include` are scanned recursively, like `\input`."""
     monkeypatch.chdir(path_tmp)
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
-        fh.write("\\includeonly{ch1}\n\\include{ch1}\n\\include { ch2.tex }\n")
+        fh.write("\\includeonly{ch1}\n\\include{ch1.tex}\n\\include { ch2.tex }\n")
     with open("ch1.tex", "w", encoding="utf-8", newline="\n") as fh:
-        fh.write("\\includegraphics{fig}\n\\bibliography{refs}\n")
+        fh.write("\\includegraphics{fig.pdf}\n\\bibliography{refs.bib}\n")
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
     assert deps.inp == ("ch1.tex", "ch2.tex", "fig.pdf")
     assert deps.bib == ("refs.bib",)
 
 
-def test_scan_latex_deps_include_dot(monkeypatch, path_tmp):
-    r"""`\include` appends `.tex` even when the name contains a dot, unlike `\input`."""
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (r"\input{intro}", "intro"),
+        (r"\input{data.v2}", "data.v2"),
+        (r"\include{ch1}", "ch1"),
+        (r"\include{ch.v2}", "ch.v2"),
+        (r"\subimport{sub/}{part}", "sub/part"),
+        (r"\includefrom{sub/}{part.v2}", "sub/part.v2"),
+        (r"\subfile{sub/part}", "sub/part"),
+        (r"\includegraphics{photo}", "photo"),
+        (r"\includegraphics{fig.v2}", "fig.v2"),
+        (r"\includepdf{doc}", "doc"),
+        (r"\includepdf{doc.v2}", "doc.v2"),
+    ],
+)
+def test_scan_latex_deps_as_written(monkeypatch, path_tmp, source: str, expected: str):
+    """File names are taken as written, without adding an extension."""
     monkeypatch.chdir(path_tmp)
-    with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
-        fh.write("\\include{ch.v2}\n\\input{data.v2}\n")
+    _write_files({"main.tex": f"{source}\n"})
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert deps.inp == ("ch.v2.tex", "data.v2")
+    assert deps.inp == (expected,)
+
+
+def test_scan_latex_deps_subfile_class_as_written(monkeypatch, path_tmp):
+    """The main file in the class option of a subfile is taken as written."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {"sub.tex": "\\documentclass[main]{subfiles}\n\\begin{document}\n\\end{document}\n"}
+    )
+    deps = scan_latex_deps("sub.tex", "./", do_amend=False)
+    assert deps.inp == ("main",)
 
 
 def _write_files(files: dict[str, str]):
@@ -268,35 +291,35 @@ def _write_files(files: dict[str, str]):
 SUBFILE_PROJECT = {
     "main.tex": (
         "\\documentclass{article}\n"
-        "\\input{pre}\n"
+        "\\input{pre.tex}\n"
         "\\usepackage{subfiles}\n"
         "%REPREP inp main-preamble.txt\n"
         "\\begin{document}\n"
-        "\\subfile{chap/ch1}\n"
-        "\\subfileinclude { chap/ch2.v2 }\n"
+        "\\subfile{chap/ch1.tex}\n"
+        "\\subfileinclude { chap/ch2.v2.tex }\n"
         "%REPREP out main-body.txt\n"
-        "\\includegraphics{main-fig}\n"
+        "\\includegraphics{main-fig.pdf}\n"
         "\\end{document}\n"
     ),
     "pre.tex": "\\usepackage{graphicx}\n",
     "chap/ch1.tex": (
         "% The preamble of a subfile is skipped in the main document.\n"
         "\\documentclass[../main.tex]{subfiles}\n"
-        "\\input{ch1-preamble}\n"
+        "\\input{ch1-preamble.tex}\n"
         "%REPREP out ch1-preamble.txt\n"
         "\\begin{document}\n"
-        "\\input{sec}\n"
-        "\\includegraphics{fig}\n"
-        "\\subfile{sub/deep}\n"
+        "\\input{sec.tex}\n"
+        "\\includegraphics{fig.pdf}\n"
+        "\\subfile{sub/deep.tex}\n"
         "%REPREP inp ch1-body.txt\n"
         "\\end{document}\n"
-        "\\input{ch1-after}\n"
+        "\\input{ch1-after.tex}\n"
     ),
     "chap/ch2.v2.tex": (
-        "\\documentclass[../main]{subfiles}\n\\begin{document}\nText\n\\end{document}\n"
+        "\\documentclass[../main.tex]{subfiles}\n\\begin{document}\nText\n\\end{document}\n"
     ),
-    "chap/sec.tex": "\\includegraphics{sec-fig}\n",
-    "chap/sub/deep.tex": "\\includegraphics{deep-fig}\n",
+    "chap/sec.tex": "\\includegraphics{sec-fig.pdf}\n",
+    "chap/sub/deep.tex": "\\includegraphics{deep-fig.pdf}\n",
 }
 
 
@@ -345,7 +368,9 @@ def test_scan_latex_deps_subfile_standalone(monkeypatch, path_tmp):
 def test_scan_latex_deps_subfile_without_documentclass(monkeypatch, path_tmp):
     r"""A subfile without `\documentclass` is scanned completely, as LaTeX reads it."""
     monkeypatch.chdir(path_tmp)
-    _write_files({"main.tex": "\\subfile{part}\n", "part.tex": "\\input{a}\n\\input{b}\n"})
+    _write_files(
+        {"main.tex": "\\subfile{part.tex}\n", "part.tex": "\\input{a.tex}\n\\input{b.tex}\n"}
+    )
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
     assert deps.inp == ("a.tex", "b.tex", "part.tex")
 
@@ -353,16 +378,16 @@ def test_scan_latex_deps_subfile_without_documentclass(monkeypatch, path_tmp):
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
-        (r"\import{sub/}{a}", ["sub/a.tex", "sub/fig.pdf"]),
-        (r"\import*{sub/}{a}", ["sub/a.tex", "sub/fig.pdf"]),
+        (r"\import{sub/}{a.tex}", ["sub/a.tex", "sub/fig.pdf"]),
+        (r"\import*{sub/}{a.tex}", ["sub/a.tex", "sub/fig.pdf"]),
         (r"\subimport{sub}{a.tex}", ["sub/a.tex", "sub/fig.pdf"]),
-        (r"\subimport * { sub/ } { a }", ["sub/a.tex", "sub/fig.pdf"]),
-        (r"\inputfrom{sub/}{a}", ["sub/a.tex", "sub/fig.pdf"]),
-        (r"\subinputfrom{sub/}{a}", ["sub/a.tex", "sub/fig.pdf"]),
-        (r"\includefrom{sub/}{a}", ["sub/a.tex", "sub/fig.pdf"]),
-        (r"\subincludefrom{sub/}{a.v2}", ["sub/a.v2.tex", "sub/fig2.pdf"]),
+        (r"\subimport * { sub/ } { a.tex }", ["sub/a.tex", "sub/fig.pdf"]),
+        (r"\inputfrom{sub/}{a.tex}", ["sub/a.tex", "sub/fig.pdf"]),
+        (r"\subinputfrom{sub/}{a.tex}", ["sub/a.tex", "sub/fig.pdf"]),
+        (r"\includefrom{sub/}{a.tex}", ["sub/a.tex", "sub/fig.pdf"]),
+        (r"\subincludefrom{sub/}{a.v2.tex}", ["sub/a.v2.tex", "sub/fig2.pdf"]),
         (r"\subinputfrom{sub/}{a.v2}", ["sub/a.v2"]),
-        (r"\import{sub/}{deeper/b}", ["sub/deeper/b.tex", "sub/fig.pdf"]),
+        (r"\import{sub/}{deeper/b.tex}", ["sub/deeper/b.tex", "sub/fig.pdf"]),
     ],
 )
 def test_scan_latex_deps_import_commands(monkeypatch, path_tmp, source: str, expected: list[str]):
@@ -371,10 +396,10 @@ def test_scan_latex_deps_import_commands(monkeypatch, path_tmp, source: str, exp
     _write_files(
         {
             "main.tex": f"{source}\n",
-            "sub/a.tex": "\\includegraphics{fig}\n",
-            "sub/a.v2.tex": "\\includegraphics{fig2}\n",
+            "sub/a.tex": "\\includegraphics{fig.pdf}\n",
+            "sub/a.v2.tex": "\\includegraphics{fig2.pdf}\n",
             # Paths in a file imported from a subdirectory remain relative to the import directory.
-            "sub/deeper/b.tex": "\\includegraphics{fig}\n",
+            "sub/deeper/b.tex": "\\includegraphics{fig.pdf}\n",
         }
     )
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
@@ -386,15 +411,15 @@ def test_scan_latex_deps_nested_import(monkeypatch, path_tmp):
     monkeypatch.chdir(path_tmp)
     _write_files(
         {
-            "main.tex": "\\import{a/}{outer}\n",
+            "main.tex": "\\import{a/}{outer.tex}\n",
             "a/outer.tex": (
-                "\\import{b/}{x}\n\\subimport{c/}{y}\n\\input{z}\n\\subfile{d/s}\n"
-                "\\includegraphics{outer-fig}\n"
+                "\\import{b/}{x.tex}\n\\subimport{c/}{y.tex}\n\\input{z.tex}\n\\subfile{d/s.tex}\n"
+                "\\includegraphics{outer-fig.pdf}\n"
             ),
-            "a/b/x.tex": "\\includegraphics{x-fig}\n",
-            "a/c/y.tex": "\\input{w}\n\\subimport{e/}{v}\n",
-            "a/c/e/v.tex": "\\includegraphics{v-fig}\n",
-            "a/d/s.tex": "\\includegraphics{s-fig}\n",
+            "a/b/x.tex": "\\includegraphics{x-fig.pdf}\n",
+            "a/c/y.tex": "\\input{w.tex}\n\\subimport{e/}{v.tex}\n",
+            "a/c/e/v.tex": "\\includegraphics{v-fig.pdf}\n",
+            "a/d/s.tex": "\\includegraphics{s-fig.pdf}\n",
         }
     )
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
@@ -415,16 +440,16 @@ def test_scan_latex_deps_nested_import(monkeypatch, path_tmp):
 
 BIBLIOGRAPHY_ROOT_CASES = [
     # Without the `subfiles` package, BibTeX reads the files relative to the main file.
-    ("\\import{chap/}{ch}\n", "refs.bib"),
-    ("\\subimport{chap/}{ch}\n", "refs.bib"),
-    ("\\input{chap/ch}\n", "refs.bib"),
-    ("%\\usepackage{subfiles}\n\\subimport{chap/}{ch}\n", "refs.bib"),
+    ("\\import{chap/}{ch.tex}\n", "refs.bib"),
+    ("\\subimport{chap/}{ch.tex}\n", "refs.bib"),
+    ("\\input{chap/ch.tex}\n", "refs.bib"),
+    ("%\\usepackage{subfiles}\n\\subimport{chap/}{ch.tex}\n", "refs.bib"),
     # The `subfiles` package makes them relative to the root directory of the source.
-    ("\\usepackage{subfiles}\n\\subimport{chap/}{ch}\n", "chap/refs.bib"),
-    ("\\usepackage[x]{ import , subfiles }\n\\import{chap/}{ch}\n", "chap/refs.bib"),
-    ("\\input{pre}\n\\subimport{chap/}{ch}\n", "chap/refs.bib"),
-    ("\\subfile{chap/ch}\n", "chap/refs.bib"),
-    ("\\usepackage{subfiles}\n\\input{chap/ch}\n", "refs.bib"),
+    ("\\usepackage{subfiles}\n\\subimport{chap/}{ch.tex}\n", "chap/refs.bib"),
+    ("\\usepackage[x]{ import , subfiles }\n\\import{chap/}{ch.tex}\n", "chap/refs.bib"),
+    ("\\input{pre.tex}\n\\subimport{chap/}{ch.tex}\n", "chap/refs.bib"),
+    ("\\subfile{chap/ch.tex}\n", "chap/refs.bib"),
+    ("\\usepackage{subfiles}\n\\input{chap/ch.tex}\n", "refs.bib"),
 ]
 
 
@@ -436,7 +461,7 @@ def test_scan_latex_deps_bibliography_root(monkeypatch, path_tmp, main: str, exp
         {
             "main.tex": main,
             "pre.tex": "\\RequirePackage{subfiles}\n",
-            "chap/ch.tex": "\\bibliography{refs}\n",
+            "chap/ch.tex": "\\bibliography{refs.bib}\n",
         }
     )
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
@@ -450,13 +475,13 @@ def test_scan_latex_deps_bibliography_subfile_standalone(monkeypatch, path_tmp):
         {
             "main.tex": (
                 "\\documentclass{article}\n\\usepackage{subfiles}\n"
-                "\\begin{document}\n\\subfile{chap/ch}\n\\end{document}\n"
+                "\\begin{document}\n\\subfile{chap/ch.tex}\n\\end{document}\n"
             ),
             "chap/ch.tex": (
-                "\\documentclass[../main]{subfiles}\n\\begin{document}\n"
-                "\\bibliography{refs}\n\\subimport{sec/}{s}\n\\end{document}\n"
+                "\\documentclass[../main.tex]{subfiles}\n\\begin{document}\n"
+                "\\bibliography{refs.bib}\n\\subimport{sec/}{s.tex}\n\\end{document}\n"
             ),
-            "chap/sec/s.tex": "\\bibliography{other}\n",
+            "chap/sec/s.tex": "\\bibliography{other.bib}\n",
         }
     )
     deps = scan_latex_deps("chap/ch.tex", do_amend=False)
@@ -468,9 +493,9 @@ def test_find_latex_roots(monkeypatch, path_tmp):
     monkeypatch.chdir(path_tmp)
     _write_files(
         {
-            "main.tex": "\\import{a/}{outer}\n\\input{a/c/y}\n",
-            "a/outer.tex": "\\subimport{c/}{y}\n\\input{z}\n\\subimport{e/}{missing}\n",
-            "a/c/y.tex": "\\input{w}\n",
+            "main.tex": "\\import{a/}{outer.tex}\n\\input{a/c/y.tex}\n",
+            "a/outer.tex": "\\subimport{c/}{y.tex}\n\\input{z.tex}\n\\subimport{e/}{missing.tex}\n",
+            "a/c/y.tex": "\\input{w.tex}\n",
         }
     )
     assert find_latex_roots(Path("./main.tex")) == {
@@ -505,19 +530,19 @@ def test_scan_latex_deps_not_an_inclusion(monkeypatch, path_tmp, source: str):
 
 
 def test_scan_latex_deps_quoted(monkeypatch, path_tmp):
-    r"""Quotes in file names are removed, as LaTeX does, also before `\include` appends `.tex`."""
+    """Quotes in file names are removed, as LaTeX does."""
     monkeypatch.chdir(path_tmp)
     _write_files(
         {
             "main.tex": (
-                '\\input{"my chapters/ch"}\n'
+                '\\input{"my chapters/ch.tex"}\n'
                 '\\include{"ch two.tex"}\n'
-                '\\subimport{"sub dir/"}{"a b"}\n'
+                '\\subimport{"sub dir/"}{"a b.tex"}\n'
                 '\\includegraphics{"my photo".png}\n'
-                '\\bibliography{"my refs"}\n'
+                '\\bibliography{"my refs.bib"}\n'
             ),
             "my chapters/ch.tex": '\\includegraphics{"fig one.png"}\n',
-            "sub dir/a b.tex": "\\input{inner}\n",
+            "sub dir/a b.tex": "\\input{inner.tex}\n",
         }
     )
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
@@ -565,11 +590,11 @@ def test_scan_latex_deps_subfix(monkeypatch, path_tmp):
     monkeypatch.chdir(path_tmp)
     _write_files(
         {
-            "main.tex": "\\begin{document}\n\\subfile{chap/ch1}\n\\end{document}\n",
+            "main.tex": "\\begin{document}\n\\subfile{chap/ch1.tex}\n\\end{document}\n",
             "chap/ch1.tex": (
-                "\\documentclass[../main]{subfiles}\n"
+                "\\documentclass[../main.tex]{subfiles}\n"
                 "\\begin{document}\n"
-                "\\includegraphics{\\subfix{fig}}\n"
+                "\\includegraphics{\\subfix{fig.pdf}}\n"
                 "\\includegraphics[width=1cm]{\\subfix {fig.png}}\n"
                 "\\verbatiminput{\\subfix{code.py}}\n"
                 "\\end{document}\n"
@@ -583,7 +608,7 @@ def test_scan_latex_deps_subfix(monkeypatch, path_tmp):
 @pytest.mark.parametrize(
     ("line", "expected"),
     [
-        (r"\includegraphics*[width=3cm]{fig}", "fig.pdf"),
+        (r"\includegraphics*[width=3cm]{fig.pdf}", "fig.pdf"),
         (r"\includegraphics[0,0][10,10]{fig.png}", "fig.png"),
         (r"\includegraphics<2->[width=3cm]{fig.png}", "fig.png"),
         (r"\includegraphics<2>{fig.png}", "fig.png"),
@@ -640,9 +665,9 @@ def test_scan_latex_deps_verbatim_environment(monkeypatch, path_tmp, name: str):
     _write_files(
         {
             "main.tex": (
-                f"\\begin{{{name}}}{{arg}}\n\\input{{inside}}\n\\bibliography{{inside}}\n"
-                f"50% \\end {{{name}}} \\end{{{name}}} \\includegraphics{{after}}\n"
-                "\\input{after}\n"
+                f"\\begin{{{name}}}{{arg}}\n\\input{{inside.tex}}\n\\bibliography{{inside.bib}}\n"
+                f"50% \\end {{{name}}} \\end{{{name}}} \\includegraphics{{after.pdf}}\n"
+                "\\input{after.tex}\n"
             ),
         }
     )
@@ -654,11 +679,11 @@ def test_scan_latex_deps_verbatim_environment(monkeypatch, path_tmp, name: str):
 @pytest.mark.parametrize(
     ("line", "expected"),
     [
-        (r"\verb|\input{x}| \input{a}", ["a.tex"]),
-        (r"\verb*|\input{x}| \input{a}", ["a.tex"]),
-        (r"\verb|%| \input{a}", ["a.tex"]),
-        (r"\verb!\includegraphics{x}! and \verb+\bibliography{x}+", []),
-        (r"\verb|\input{a}", ["a.tex"]),
+        (r"\verb|\input{x.tex}| \input{a.tex}", ["a.tex"]),
+        (r"\verb*|\input{x.tex}| \input{a.tex}", ["a.tex"]),
+        (r"\verb|%| \input{a.tex}", ["a.tex"]),
+        (r"\verb!\includegraphics{x.pdf}! and \verb+\bibliography{x.bib}+", []),
+        (r"\verb|\input{a.tex}", ["a.tex"]),
     ],
 )
 def test_scan_latex_deps_verb(monkeypatch, path_tmp, line: str, expected: list[str]):
@@ -683,7 +708,7 @@ def test_scan_latex_deps_verb(monkeypatch, path_tmp, line: str, expected: list[s
         ("\\usepackage{comment}\n\\excludecomment{hide}\n", ["comment", "hide"]),
         ("\\usepackage{verbatim}\n\\excludecomment{hide}\n", ["comment"]),
         ("\\excludecomment{hide}\n", []),
-        ("\\input{pre}\n", ["comment"]),
+        ("\\input{pre.tex}\n", ["comment"]),
         ("\\newenvironment{comment}{\\color{red}}{}\n", []),
     ],
 )
@@ -694,9 +719,9 @@ def test_scan_latex_deps_comment(monkeypatch, path_tmp, preamble: str, skipped: 
         {
             "main.tex": (
                 f"\\documentclass{{article}}\n{preamble}\\begin{{document}}\n"
-                "\\begin{comment}\n\\input{comment}\n\\end{comment}\n"
-                "\\begin{hide}\n\\input{hide}\n\\end{hide}\n"
-                "\\input{after}\n\\end{document}\n"
+                "\\begin{comment}\n\\input{comment.tex}\n\\end{comment}\n"
+                "\\begin{hide}\n\\input{hide.tex}\n\\end{hide}\n"
+                "\\input{after.tex}\n\\end{document}\n"
             ),
             "pre.tex": "\\usepackage{comment}\n",
         }
@@ -715,13 +740,13 @@ def test_scan_latex_deps_comment_subfile_standalone(monkeypatch, path_tmp):
         {
             "main.tex": (
                 "\\documentclass{article}\n\\usepackage{subfiles,comment}\n"
-                "\\excludecomment{hide}\n\\begin{document}\n\\subfile{chap/ch}\n\\end{document}\n"
+                "\\excludecomment{hide}\n\\begin{document}\n\\subfile{chap/ch.tex}\n\\end{document}\n"
             ),
             "chap/ch.tex": (
-                "\\documentclass[../main]{subfiles}\n\\begin{document}\n"
-                "\\begin{comment}\n\\input{old}\n\\end{comment}\n"
-                "\\begin{hide}\n\\includegraphics{hidden}\n\\end{hide}\n"
-                "\\input{new}\n\\end{document}\n"
+                "\\documentclass[../main.tex]{subfiles}\n\\begin{document}\n"
+                "\\begin{comment}\n\\input{old.tex}\n\\end{comment}\n"
+                "\\begin{hide}\n\\includegraphics{hidden.pdf}\n\\end{hide}\n"
+                "\\input{new.tex}\n\\end{document}\n"
             ),
         }
     )
@@ -739,10 +764,10 @@ def test_scan_latex_deps_markers_in_skipped_code(monkeypatch, path_tmp):
             "main.tex": (
                 "\\usepackage{comment}\n"
                 "\\begin{comment} %REPREP ignore\n"
-                "\\input{live}\n"
+                "\\input{live.tex}\n"
                 "\\begin{verbatim}\n"
                 "%REPREP inp in-block.txt\n%REPREP out in-block.txt\n%REPREP vol in-block.txt\n"
-                "\\input{ignored} %REPREP ignore\n"
+                "\\input{ignored.tex} %REPREP ignore\n"
                 "\\end{verbatim}\n"
                 "%REPREP inp before-end.txt\n"
                 "\\end{document}\n"
@@ -762,11 +787,14 @@ def test_scan_latex_deps_after_end_document(monkeypatch, path_tmp):
     _write_files(
         {
             "main.tex": (
-                "\\documentclass{article}\n\\begin{document}\n\\input{a}\n"
-                "\\input{body}\n\\includegraphics{b}\n\\bibliography{refs}\n"
-                "\\end{document}\n\\includegraphics{oldfig}\n"
+                "\\documentclass{article}\n\\begin{document}\n\\input{a.tex}\n"
+                "\\input{body.tex}\n\\includegraphics{b.pdf}\n\\bibliography{refs.bib}\n"
+                "\\end{document}\n\\includegraphics{oldfig.pdf}\n"
             ),
-            "body.tex": "\\includegraphics{c} \\end{document} \\includegraphics{d}\n\\input{e}\n",
+            "body.tex": (
+                "\\includegraphics{c.pdf} \\end{document} \\includegraphics{d.pdf}\n"
+                "\\input{e.tex}\n"
+            ),
         }
     )
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
@@ -783,22 +811,22 @@ def test_scan_latex_deps_end_document_subfile(monkeypatch, path_tmp):
     _write_files(
         {
             "main.tex": (
-                "\\begin{document}\n\\subfile{sub}\n\\input{after-sub}\n"
-                "\\subfile{ends}\n\\input{after-ends}\n"
-                "\\subfile{noclass}\n\\input{after-noclass}\n\\end{document}\n"
+                "\\begin{document}\n\\subfile{sub.tex}\n\\input{after-sub.tex}\n"
+                "\\subfile{ends.tex}\n\\input{after-ends.tex}\n"
+                "\\subfile{noclass.tex}\n\\input{after-noclass.tex}\n\\end{document}\n"
             ),
             # Reads the rest of the line with `\end{document}`, and then the main file.
             "sub.tex": (
-                "\\documentclass[main]{subfiles}\n\\begin{document}\n\\input{in-sub}\n"
-                "\\end{document} \\input{rest-sub}\n\\input{after-sub-end}\n"
+                "\\documentclass[main.tex]{subfiles}\n\\begin{document}\n\\input{in-sub.tex}\n"
+                "\\end{document} \\input{rest-sub.tex}\n\\input{after-sub-end.tex}\n"
             ),
             # Reads after-end, but the `\end{document}` of ends.tex then ends the document,
             # so after-ends is scanned, but not read by LaTeX.
             "ends.tex": (
-                "\\documentclass[main]{subfiles}\n\\begin{document}\n\\input{end}\n"
-                "\\input{after-end}\n\\end{document}\n"
+                "\\documentclass[main.tex]{subfiles}\n\\begin{document}\n\\input{end.tex}\n"
+                "\\input{after-end.tex}\n\\end{document}\n"
             ),
-            "end.tex": "\\end{document} \\input{rest-end}\n\\input{after-rest-end}\n",
+            "end.tex": "\\end{document} \\input{rest-end.tex}\n\\input{after-rest-end.tex}\n",
             # A subfile without `\documentclass` ends the document.
             "noclass.tex": "\\end{document}\n",
         }
@@ -826,8 +854,10 @@ def test_scan_latex_deps_endinput(monkeypatch, path_tmp):
     monkeypatch.chdir(path_tmp)
     _write_files(
         {
-            "main.tex": "Before\n\\input{sub}\nAfter.\n",
-            "sub.tex": "Sub text.\n\\endinput\nOld: \\input{old} \\includegraphics{oldfig}\n",
+            "main.tex": "Before\n\\input{sub.tex}\nAfter.\n",
+            "sub.tex": (
+                "Sub text.\n\\endinput\nOld: \\input{old.tex} \\includegraphics{oldfig.pdf}\n"
+            ),
         }
     )
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
@@ -839,8 +869,13 @@ def test_scan_latex_deps_endinput_rest_of_line(monkeypatch, path_tmp):
     monkeypatch.chdir(path_tmp)
     _write_files(
         {
-            "main.tex": "\\input{sub}\n\\endinput \\includegraphics{a}\n\\includegraphics{b}\n",
-            "sub.tex": "\\includegraphics{c}\\endinput\\includegraphics{d}\n\\includegraphics{e}\n",
+            "main.tex": (
+                "\\input{sub.tex}\n\\endinput \\includegraphics{a.pdf}\n\\includegraphics{b.pdf}\n"
+            ),
+            "sub.tex": (
+                "\\includegraphics{c.pdf}\\endinput\\includegraphics{d.pdf}\n"
+                "\\includegraphics{e.pdf}\n"
+            ),
         }
     )
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
@@ -857,12 +892,12 @@ def test_scan_latex_deps_endinput_subfile_preamble(monkeypatch, path_tmp):
         {
             "main.tex": (
                 "\\documentclass{article}\n\\usepackage{subfiles}\n"
-                "\\begin{document}\n\\subfile{sub/s}\n\\end{document}\n"
+                "\\begin{document}\n\\subfile{sub/s.tex}\n\\end{document}\n"
             ),
             "sub/s.tex": (
                 "\\documentclass[../main.tex]{subfiles}\n"
                 "\\providecommand\\x{}\\ifx\\x\\undefined\\endinput\\fi\n"
-                "\\begin{document}\nHello \\includegraphics{fig}\nWorld\n\\end{document}\n"
+                "\\begin{document}\nHello \\includegraphics{fig.pdf}\nWorld\n\\end{document}\n"
             ),
         }
     )
@@ -875,10 +910,10 @@ def test_scan_latex_deps_endinput_subfile_body(monkeypatch, path_tmp):
     monkeypatch.chdir(path_tmp)
     _write_files(
         {
-            "main.tex": "\\usepackage{subfiles}\n\\subfile{sub}\n\\input{after}\n",
+            "main.tex": "\\usepackage{subfiles}\n\\subfile{sub.tex}\n\\input{after.tex}\n",
             "sub.tex": (
-                "\\documentclass[main]{subfiles}\n\\begin{document}\n"
-                "\\includegraphics{a}\n\\endinput\n\\includegraphics{old}\n\\end{document}\n"
+                "\\documentclass[main.tex]{subfiles}\n\\begin{document}\n"
+                "\\includegraphics{a.pdf}\n\\endinput\n\\includegraphics{old.pdf}\n\\end{document}\n"
             ),
         }
     )
@@ -891,7 +926,7 @@ def test_scan_latex_deps_endinput_subfile_body(monkeypatch, path_tmp):
     [
         # The example document after `\endinput` is not read, so it does not end the document.
         (
-            "\\endinput\n\\begin{document}\n\\includegraphics{old}\n\\end{document}\n",
+            "\\endinput\n\\begin{document}\n\\includegraphics{old.pdf}\n\\end{document}\n",
             ["after.tex", "sub.tex"],
         ),
         # LaTeX reads the rest of the line with `\endinput`, which ends the document.
@@ -901,7 +936,7 @@ def test_scan_latex_deps_endinput_subfile_body(monkeypatch, path_tmp):
 def test_scan_latex_deps_endinput_end_document(monkeypatch, path_tmp, sub: str, result: list):
     r"""Only an `\end{document}` up to the line with `\endinput` ends the document."""
     monkeypatch.chdir(path_tmp)
-    _write_files({"main.tex": "\\input{sub}\n\\input{after}\n", "sub.tex": sub})
+    _write_files({"main.tex": "\\input{sub.tex}\n\\input{after.tex}\n", "sub.tex": sub})
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
     assert deps.inp == tuple(result)
 
@@ -918,17 +953,17 @@ def test_lexer_endinput_per_line():
 @pytest.mark.parametrize(
     "sub",
     [
-        "% \\endinput\n\\input{kept}\n",
-        "\\verb|\\endinput| \\input{kept}\n",
-        "\\\\endinput\n\\input{kept}\n",
-        "\\endinputx\n\\input{kept}\n",
-        "\\begin{verbatim}\n\\endinput\n\\end{verbatim}\n\\input{kept}\n",
+        "% \\endinput\n\\input{kept.tex}\n",
+        "\\verb|\\endinput| \\input{kept.tex}\n",
+        "\\\\endinput\n\\input{kept.tex}\n",
+        "\\endinputx\n\\input{kept.tex}\n",
+        "\\begin{verbatim}\n\\endinput\n\\end{verbatim}\n\\input{kept.tex}\n",
     ],
 )
 def test_scan_latex_deps_endinput_skipped(monkeypatch, path_tmp, sub: str):
     r"""An `\endinput` that LaTeX does not execute does not stop the scan."""
     monkeypatch.chdir(path_tmp)
-    _write_files({"main.tex": "\\input{sub}\n", "sub.tex": sub})
+    _write_files({"main.tex": "\\input{sub.tex}\n", "sub.tex": sub})
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
     assert deps.inp == ("kept.tex", "sub.tex")
 
@@ -936,7 +971,7 @@ def test_scan_latex_deps_endinput_skipped(monkeypatch, path_tmp, sub: str):
 def test_scan_latex_deps_iffalse(monkeypatch, path_tmp):
     r"""Conditionals are not evaluated, so the code in `\iffalse` is still scanned."""
     monkeypatch.chdir(path_tmp)
-    _write_files({"main.tex": "\\iffalse\n\\input{old}\n\\fi\n"})
+    _write_files({"main.tex": "\\iffalse\n\\input{old.tex}\n\\fi\n"})
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
     assert deps.inp == ("old.tex",)
 
@@ -949,9 +984,9 @@ def test_scan_latex_deps_cycle(monkeypatch, path_tmp):
     monkeypatch.chdir(path_tmp)
     _write_files(
         {
-            "main.tex": "\\input{a}\n",
-            "a.tex": "\\ifdefined\\aloaded\\else\\def\\aloaded{}A\\input{b}\\fi\n",
-            "b.tex": "B\\input{a}\\includegraphics{fig}\n",
+            "main.tex": "\\input{a.tex}\n",
+            "a.tex": "\\ifdefined\\aloaded\\else\\def\\aloaded{}A\\input{b.tex}\\fi\n",
+            "b.tex": "B\\input{a.tex}\\includegraphics{fig.pdf}\n",
         }
     )
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
@@ -960,7 +995,7 @@ def test_scan_latex_deps_cycle(monkeypatch, path_tmp):
 
 def test_scan_latex_deps_not_utf8(monkeypatch, path_tmp):
     monkeypatch.chdir(path_tmp)
-    Path("main.tex").write_text("\\input{sub}\n", encoding="utf-8")
+    Path("main.tex").write_text("\\input{sub.tex}\n", encoding="utf-8")
     Path("sub.tex").write_bytes(b"First line.\nCaf\xe9\n")
     message = r"'sub\.tex' is not valid UTF-8: .* on line 2, column 4"
     with pytest.raises(ReportedError, match=message):
@@ -972,12 +1007,12 @@ def test_scan_latex_deps_bom(monkeypatch, path_tmp):
     monkeypatch.chdir(path_tmp)
     Path("main.tex").write_bytes(
         b"\xef\xbb\xbf\\documentclass{article}\n\\usepackage{subfiles}\n\\begin{document}\n"
-        b"\\input{inc}\n\\subfile{sub}\n\\end{document}\n"
+        b"\\input{inc.tex}\n\\subfile{sub.tex}\n\\end{document}\n"
     )
-    Path("inc.tex").write_bytes(b"\xef\xbb\xbf\\includegraphics{inc-fig}\n")
+    Path("inc.tex").write_bytes(b"\xef\xbb\xbf\\includegraphics{inc-fig.pdf}\n")
     Path("sub.tex").write_bytes(
-        b"\xef\xbb\xbf\\documentclass[main]{subfiles}\n\\input{sub-preamble}\n"
-        b"\\begin{document}\n\\includegraphics{sub-fig}\n\\end{document}\n"
+        b"\xef\xbb\xbf\\documentclass[main.tex]{subfiles}\n\\input{sub-preamble.tex}\n"
+        b"\\begin{document}\n\\includegraphics{sub-fig.pdf}\n\\end{document}\n"
     )
     deps = scan_latex_deps("main.tex", "./", do_amend=False)
     assert deps.inp == ("inc-fig.pdf", "inc.tex", "sub-fig.pdf", "sub.tex")

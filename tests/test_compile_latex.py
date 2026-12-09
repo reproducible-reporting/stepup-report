@@ -133,7 +133,7 @@ def test_main_bibtex_stem_with_space(monkeypatch, path_tmp: Path):
     monkeypatch.chdir(path_tmp)
     (path_tmp / "refs.bib").write_text("", encoding="utf-8")
     path_tex = path_tmp / "my doc.tex"
-    path_tex.write_text("\\documentclass{article}\n\\bibliography{refs}\n", encoding="utf-8")
+    path_tex.write_text("\\documentclass{article}\n\\bibliography{refs.bib}\n", encoding="utf-8")
     main([Path("my doc.tex")])
     assert ["bibtex", "my doc"] in commands
 
@@ -156,7 +156,9 @@ def test_main_bibtex_returncode(monkeypatch, capsys, path_tmp: Path, returncode:
     monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
     monkeypatch.chdir(path_tmp)
     Path("refs.bib").write_text("", encoding="utf-8")
-    Path("doc.tex").write_text("\\documentclass{article}\n\\bibliography{refs}\n", encoding="utf-8")
+    Path("doc.tex").write_text(
+        "\\documentclass{article}\n\\bibliography{refs.bib}\n", encoding="utf-8"
+    )
     if returncode == 2:
         with raises_reported_error(capsys, "sr-compile-latex", "bibtexu failed with exit status 2"):
             main([Path("doc.tex")])
@@ -169,8 +171,8 @@ def test_main_bibtex_returncode(monkeypatch, capsys, path_tmp: Path, returncode:
     [
         ("\\input{doc.bbl}\n", [], ["old", "old"]),
         ("\\input{doc.bbl}\n", ["--no-make-bbl"], ["old", "old"]),
-        ("\\bibliography{refs}\n", ["--no-make-bbl"], ["old", "old"]),
-        ("\\bibliography{refs}\n", [], [None, None, "new"]),
+        ("\\bibliography{refs.bib}\n", ["--no-make-bbl"], ["old", "old"]),
+        ("\\bibliography{refs.bib}\n", [], [None, None, "new"]),
     ],
 )
 def test_main_old_bbl(
@@ -237,7 +239,7 @@ def test_main_local_executables(
             Path(program).parent.makedirs_p()
             Path(program).touch()
     Path("sub/doc.tex").write_text(
-        "\\documentclass{article}\n\\bibliography{refs}\n", encoding="utf-8"
+        "\\documentclass{article}\n\\bibliography{refs.bib}\n", encoding="utf-8"
     )
     main([Path("sub/doc.tex"), f"--latex={latex}"])
     assert all(workdir == "sub" for _, workdir in calls)
@@ -268,8 +270,8 @@ def test_main_failure_without_log(monkeypatch, capsys, path_tmp: Path):
     ("source", "option", "expected"),
     [
         ("", [], LATEX_ENV_VARS),
-        ("\\bibliography{refs}\n", ["--no-make-bbl"], LATEX_ENV_VARS),
-        ("\\bibliography{refs}\n", [], LATEX_ENV_VARS + BIBTEX_ENV_VARS),
+        ("\\bibliography{refs.bib}\n", ["--no-make-bbl"], LATEX_ENV_VARS),
+        ("\\bibliography{refs.bib}\n", [], LATEX_ENV_VARS + BIBTEX_ENV_VARS),
     ],
 )
 def test_main_env_deps(

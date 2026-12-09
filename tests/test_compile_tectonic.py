@@ -74,15 +74,16 @@ def test_parse_makefile_rules(text: str, inp_paths: list[str], out_paths: list[s
 def test_find_missing_inputs(path_tmp: Path, line: str, inp_path: str):
     files = {
         "paper.tex": (
-            '\\input{sub/x}\n\\import{chapter/}{intro}\n\\subimport{"my dir/sec/"}{body}\n'
+            "\\input{sub/x.tex}\n\\import{chapter/}{intro.tex}\n"
+            '\\subimport{"my dir/sec/"}{body.tex}\n'
         ),
-        "sub/x.tex": "X.\n\\input{gen}\n\\input{sub/inner}\n",
+        "sub/x.tex": "X.\n\\input{gen.tex}\n\\input{sub/inner.tex}\n",
         "chapter/intro.tex": (
-            "\\subimport{section/}{body}\n\\input{part}\n\\subimport{section/}{missing}\n"
+            "\\subimport{section/}{body.tex}\n\\input{part.tex}\n\\subimport{section/}{missing.tex}\n"
         ),
-        "chapter/part.tex": "\\input{gen}\n",
-        "chapter/section/body.tex": "Body.\n\n\\input{generated}\n",
-        "my dir/sec/body.tex": "\\input{gen}\n",
+        "chapter/part.tex": "\\input{gen.tex}\n",
+        "chapter/section/body.tex": "Body.\n\n\\input{generated.tex}\n",
+        "my dir/sec/body.tex": "\\input{gen.tex}\n",
     }
     workdir = path_tmp / "work"
     for name, text in files.items():
@@ -165,8 +166,8 @@ def test_main_not_utf8(monkeypatch, capsys, path_tmp: Path):
     monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
     for name in "TECTONIC", "TECTONIC_ARGS", "TECTONIC_KEEP_DEPS":
         monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
-    (path_tmp / "doc.tex").write_bytes(b"\\input{sub}\n")
-    (path_tmp / "sub.tex").write_bytes(b"Caf\xe9\n\\input{gen}\n")
+    (path_tmp / "doc.tex").write_bytes(b"\\input{sub.tex}\n")
+    (path_tmp / "sub.tex").write_bytes(b"Caf\xe9\n\\input{gen.tex}\n")
     message = r"'.*/sub\.tex' is not valid UTF-8: the byte 0xe9 on line 1, column 4"
     with raises_reported_error(capsys, "sr-compile-tectonic", message):
         main([path_tmp / "doc.tex"])

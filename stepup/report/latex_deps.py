@@ -4,6 +4,7 @@ r"""Identification of dependencies from LaTeX sources."""
 
 import io
 import re
+from collections.abc import Iterator
 
 import attrs
 
@@ -219,19 +220,19 @@ class LatexLexer:
         return len(line), None
 
 
-def cleanup_path(path: str, ext: str | None = None) -> Path | None:
+def cleanup_path(path: str) -> Path | None:
     r"""Clean up a path of a dependency extracted from a LaTeX source.
 
     As in LaTeX, quotes are removed, e.g. `"my chapters/ch"` becomes `my chapters/ch`.
     The `\subfix` command of the `subfiles` package is replaced by the path it fixes,
     because the path is already interpreted relative to the directory of the subfile.
+    No extension is added, see
+    [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources].
 
     Parameters
     ----------
     path
         The path derived from the LaTeX source.
-    ext
-        The extension to be added when the file name has none.
 
     Returns
     -------
@@ -247,10 +248,7 @@ def cleanup_path(path: str, ext: str | None = None) -> Path | None:
         return None
     path = re.sub(r'[{}"]', "", path)
     path = re.sub(r"\s+", " ", path)
-    path = Path(path.strip())
-    if "." not in path.basename() and ext is not None:
-        path = path.with_suffix(ext)
-    return path.normpath()
+    return Path(path.strip()).normpath()
 
 
 def find_packages(code: str) -> set[str]:
@@ -271,10 +269,11 @@ def find_packages(code: str) -> set[str]:
     }
 
 
-def iter_latex_references(tex_no_comments):
+def iter_latex_references(tex_no_comments: str) -> Iterator[str]:
     r"""Loop over the references to files that are not LaTeX sources, e.g. figures.
 
-    The LaTeX sources read by inclusion commands are found with `RE_INCLUSION`.
+    The LaTeX sources read by inclusion commands are found with `RE_INCLUSION`,
+    and the files of `\bibliography` with `iter_latex_bibliographies()`.
 
     Parameters
     ----------
@@ -284,26 +283,31 @@ def iter_latex_references(tex_no_comments):
     Yields
     ------
     filename
-        The filename of the file referenced, may include directory.
-    ext
-        The extension one may add if not given, or `None` when the name is taken as written.
-        (Approximate guess,
-        because the correct extension for figures depends on details of the LaTeX compiler.)
-        For the files of `\bibliography`, it is `.bib`,
-        which BibTeX appends to every name that does not end with `.bib`.
+        The file name as written in the source, which may include a directory.
     """
-    for fn_inc in re.findall(RE_VERBATIMINPUT, tex_no_comments):
-        yield fn_inc, None
-    for fn_inc in re.findall(RE_INCLUDEGRAPHICS, tex_no_comments):
-        yield fn_inc, ".pdf"
-    for fn_inc in re.findall(RE_LISTING, tex_no_comments):
-        yield fn_inc, None
-    for fn_incs in re.findall(RE_BIBLIOGRAPHY, tex_no_comments):
+    yield from RE_VERBATIMINPUT.findall(tex_no_comments)
+    yield from RE_INCLUDEGRAPHICS.findall(tex_no_comments)
+    yield from RE_LISTING.findall(tex_no_comments)
+    yield from RE_INCLUDPDF.findall(tex_no_comments)
+
+
+def iter_latex_bibliographies(tex_no_comments: str) -> Iterator[str]:
+    r"""Loop over the files of `\bibliography`, each of its comma-separated names separately.
+
+    Parameters
+    ----------
+    tex_no_comments
+        The live code of a LaTeX source.
+
+    Yields
+    ------
+    filename
+        The file name as written in the source, which may include a directory.
+    """
+    for fn_incs in RE_BIBLIOGRAPHY.findall(tex_no_comments):
         for fn_inc in fn_incs.split(","):
             if fn_inc.strip():
-                yield fn_inc, ".bib"
-    for fn_inc in re.findall(RE_INCLUDPDF, tex_no_comments):
-        yield fn_inc, ".pdf"
+                yield fn_inc
 
 
 @attrs.frozen
@@ -372,11 +376,6 @@ def parse_latex_inclusion(match: re.Match, tex_root: Path) -> LatexInclusion | N
             return None
         root = (tex_root / subdir).normpath()
     include = command.endswith(("include", "includefrom"))
-    # Unlike \input, \include appends `.tex` even when the name contains a dot.
-    if include and not name.endswith(".tex"):
-        name = Path(f"{name}.tex")
-    elif "." not in name.basename():
-        name = name.with_suffix(".tex")
     path = (root / name).normpath()
     return LatexInclusion(path, root, include, command.startswith("subfile"))
 
@@ -853,19 +852,14 @@ class _LatexScan:
         self.packages.update(packages)
         self.excluded_comments.update(RE_EXCLUDECOMMENT.findall(tex_no_comments))
         self.included_comments.update(RE_INCLUDECOMMENT.findall(tex_no_comments))
-        for fn_inc, ext in iter_latex_references(tex_no_comments):
-            path_clean = cleanup_path(fn_inc, None if ext == ".bib" else ext)
-            if path_clean is None:
-                continue
-            if ext == ".bib":
-                # BibTeX appends `.bib` even when the name contains a dot,
-                # and it does not fall back to the name without `.bib`,
-                # so the file name does not depend on which files exist.
-                if not path_clean.endswith(".bib"):
-                    path_clean = Path(f"{path_clean}.bib")
-                self.bib.append((tex_root, path_clean))
-            else:
+        for fn_inc in iter_latex_references(tex_no_comments):
+            path_clean = cleanup_path(fn_inc)
+            if path_clean is not None:
                 self.inp.add((tex_root / path_clean).normpath())
+        for fn_inc in iter_latex_bibliographies(tex_no_comments):
+            path_clean = cleanup_path(fn_inc)
+            if path_clean is not None:
+                self.bib.append((tex_root, path_clean))
 
         # A subfile compiled on its own loads the preamble of the main file.
         # Only the preamble is scanned, because the main file includes the subfile.
@@ -873,7 +867,7 @@ class _LatexScan:
         # the directory of the main file, but only the latter is consistent with the main document.
         if part == "all":
             match = RE_SUBFILES_CLASS.search(select_latex_part(tex_no_comments, "preamble"))
-            path_clean = None if match is None else cleanup_path(match.group(1), ".tex")
+            path_clean = None if match is None else cleanup_path(match.group(1))
             if path_clean is not None:
                 self.subfiles = True
                 path_main = (tex_root / path_clean).normpath()

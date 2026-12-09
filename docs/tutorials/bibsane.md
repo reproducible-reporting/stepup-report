@@ -41,7 +41,7 @@ and can be changed in the configuration file for other templates with such citat
 
 The citations are checked against the entries of the one `.bib` file that is cleaned,
 so `path_cites` only works for a document whose `\bibliography{...}` lists one database of your own.
-A document with several databases of its own, e.g. `\bibliography{references,software}`,
+A document with several databases of its own, e.g. `\bibliography{references.bib,software.bib}`,
 reports the citations of the other databases as missing.
 Either merge the databases into one file,
 or leave out `path_cites`, which still cleans each file but does not check the citations.

@@ -12,8 +12,8 @@ from stepup.report.flatten_latex import flatten_latex, main, rewrite_line
 
 MAIN_TEX = r"""
 \begin{document}
-\input{table}
-\includegraphics{smile}\cite{knuth:1984}
+\input{table.tex}
+\includegraphics{smile.pdf}\cite{knuth:1984}
 \import{sub}{foo.tex}
 \end{document}
 """
@@ -22,7 +22,7 @@ TABLE_TEX = "This is a table.\n"
 
 FOO_TEX = r"""This is a foo.
 \includegraphics[width=5cm]{smile.pdf}
-\bibliography{references}
+\bibliography{references.bib}
 \input{other.tex}
 """
 
@@ -31,10 +31,10 @@ OTHER_TEX = "Another line.\n"
 EXPECTED = r"""
 \begin{document}
 This is a table.
-\includegraphics{../smile}\cite{knuth:1984}
+\includegraphics{../smile.pdf}\cite{knuth:1984}
 This is a foo.
 \includegraphics[width=5cm]{../sub/smile.pdf}
-\bibliography{../references}
+\bibliography{../references.bib}
 Another line.
 \end{document}
 """
@@ -85,7 +85,7 @@ def test_latex_flat_empty(path_tmp):
 def test_latex_flat_no_final_newline(path_tmp):
     r"""An `\input` on the last line without a final newline is flattened."""
     (path_tmp / "table.tex").write_text(TABLE_TEX, encoding="utf-8")
-    (path_tmp / "main.tex").write_text("First line.\n\\input{table}", encoding="utf-8")
+    (path_tmp / "main.tex").write_text("First line.\n\\input{table.tex}", encoding="utf-8")
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
         error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
     assert error is None
@@ -97,7 +97,7 @@ def test_latex_flat_no_final_newline(path_tmp):
 def test_latex_flat_included_no_final_newline(path_tmp: Path, sub: str):
     """The line after an included file without a final newline stays on its own line."""
     (path_tmp / "sub.tex").write_text(sub, encoding="utf-8")
-    (path_tmp / "main.tex").write_text("\\input{sub}\n\\section{Important}\n", encoding="utf-8")
+    (path_tmp / "main.tex").write_text("\\input{sub.tex}\n\\section{Important}\n", encoding="utf-8")
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
         error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
     assert error is None
@@ -107,14 +107,16 @@ def test_latex_flat_included_no_final_newline(path_tmp: Path, sub: str):
 def test_latex_flat_escaped_percent(path_tmp):
     r"""An escaped percent sign does not hide an `\input` after it."""
     (path_tmp / "table.tex").write_text(TABLE_TEX, encoding="utf-8")
-    (path_tmp / "main.tex").write_text("50\\% of \\input{table}\n", encoding="utf-8")
+    (path_tmp / "main.tex").write_text("50\\% of \\input{table.tex}\n", encoding="utf-8")
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
         error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
-    assert error == rf"Could not parse '50\%of\input{{table}}' on line 1 of '{path_tmp}/main.tex'."
+    assert (
+        error == rf"Could not parse '50\%of\input{{table.tex}}' on line 1 of '{path_tmp}/main.tex'."
+    )
 
 
 INCLUDE_MAIN_TEX = r"""\begin{document}
-\include{ch1}
+\include{ch1.tex}
 \include {sub/ch2.tex}
 \end{document}
 """
@@ -125,7 +127,7 @@ Chapter one.
 \clearpage
 \clearpage
 Chapter two.
-\includegraphics{../smile}
+\includegraphics{../smile.pdf}
 This is a table.
 \clearpage
 \end{document}
@@ -140,7 +142,7 @@ def test_latex_flat_include(path_tmp: Path):
     (path_tmp / "ch1.tex").write_text("Chapter one.\n", encoding="utf-8")
     # Paths in a file included with `\include` are relative to the main file, not to `sub`.
     (path_tmp / "sub/ch2.tex").write_text(
-        "Chapter two.\n\\includegraphics{smile}\n\\input{table}\n", encoding="utf-8"
+        "Chapter two.\n\\includegraphics{smile.pdf}\n\\input{table.tex}\n", encoding="utf-8"
     )
     (path_tmp / "table.tex").write_text(TABLE_TEX, encoding="utf-8")
     with open(path_tmp / "flat/main.tex", "w", encoding="utf-8", newline="\n") as fh:
@@ -150,19 +152,19 @@ def test_latex_flat_include(path_tmp: Path):
     assert (path_tmp / "flat/main.tex").read_text(encoding="utf-8") == INCLUDE_EXPECTED
 
 
-@pytest.mark.parametrize("nested", [r"\include{ch2}", r"\input{part}"])
+@pytest.mark.parametrize("nested", [r"\include{ch2.tex}", r"\input{part.tex}"])
 def test_latex_flat_include_nested(path_tmp: Path, nested: str):
     r"""An `\include` in a file included with `\include` is an error, as in LaTeX."""
-    (path_tmp / "main.tex").write_text("\\include{ch1}\n", encoding="utf-8")
+    (path_tmp / "main.tex").write_text("\\include{ch1.tex}\n", encoding="utf-8")
     (path_tmp / "ch1.tex").write_text(f"Chapter one.\n{nested}\n", encoding="utf-8")
-    (path_tmp / "part.tex").write_text("\\include{ch2}\n", encoding="utf-8")
+    (path_tmp / "part.tex").write_text("\\include{ch2.tex}\n", encoding="utf-8")
     (path_tmp / "ch2.tex").write_text("Chapter two.\n", encoding="utf-8")
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
         error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
     path_nested = path_tmp / ("ch1.tex" if nested.startswith(r"\include") else "part.tex")
     line = 2 if nested.startswith(r"\include") else 1
     assert error == (
-        rf"Could not flatten '\include{{ch2}}' on line {line} of '{path_nested}', "
+        rf"Could not flatten '\include{{ch2.tex}}' on line {line} of '{path_nested}', "
         r"because \include cannot be nested."
     )
 
@@ -184,7 +186,7 @@ def test_latex_flat_include_nested(path_tmp: Path, nested: str):
 )
 def test_latex_flat_endinput(path_tmp: Path, sub: str, expected: str):
     r"""An included file ends at the line with `\endinput`, of which LaTeX still reads the rest."""
-    (path_tmp / "main.tex").write_text("Before.\n\\input{sub}\nAfter.\n", encoding="utf-8")
+    (path_tmp / "main.tex").write_text("Before.\n\\input{sub.tex}\nAfter.\n", encoding="utf-8")
     (path_tmp / "sub.tex").write_text(sub, encoding="utf-8")
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
         error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
@@ -205,7 +207,7 @@ def test_latex_flat_endinput_main(path_tmp: Path):
 
 def test_latex_flat_endinput_main_stale(path_tmp: Path):
     r"""The lines after `\endinput` in the main file are copied unchanged, as LaTeX ignores them."""
-    main = "\\input{sub}\n\\endinput\n\\input{old}\n"
+    main = "\\input{sub.tex}\n\\endinput\n\\input{old.tex}\n"
     (path_tmp / "main.tex").write_text(main, encoding="utf-8")
     (path_tmp / "sub.tex").write_text("Sub text.\n", encoding="utf-8")
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
@@ -213,16 +215,16 @@ def test_latex_flat_endinput_main_stale(path_tmp: Path):
     assert error is None
     assert inp_paths == [path_tmp / "sub.tex"]
     result = (path_tmp / "flat.tex").read_text(encoding="utf-8")
-    assert result == "Sub text.\n\\endinput\n\\input{old}\n"
+    assert result == "Sub text.\n\\endinput\n\\input{old.tex}\n"
 
 
 def test_latex_flat_endinput_subfile(path_tmp: Path):
     r"""A subfile with `\endinput` in its body needs no `\end{document}`."""
     (path_tmp / "main.tex").write_text(
-        "\\usepackage{subfiles}\n\\subfile{sub}\nAfter.\n", encoding="utf-8"
+        "\\usepackage{subfiles}\n\\subfile{sub.tex}\nAfter.\n", encoding="utf-8"
     )
     (path_tmp / "sub.tex").write_text(
-        "\\documentclass[main]{subfiles}\n\\begin{document}\nSub text.\n\\endinput\n",
+        "\\documentclass[main.tex]{subfiles}\n\\begin{document}\nSub text.\n\\endinput\n",
         encoding="utf-8",
     )
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
@@ -237,14 +239,14 @@ def test_latex_flat_endinput_subfile_preamble(path_tmp: Path):
     r"""An `\endinput` in the preamble of a subfile is ignored, because LaTeX skips the preamble."""
     (path_tmp / "main.tex").write_text(
         "\\documentclass{article}\n\\usepackage{subfiles}\n"
-        "\\begin{document}\n\\subfile{sub/s}\n\\end{document}\n",
+        "\\begin{document}\n\\subfile{sub/s.tex}\n\\end{document}\n",
         encoding="utf-8",
     )
     (path_tmp / "sub").mkdir()
     (path_tmp / "sub/s.tex").write_text(
         "\\documentclass[../main.tex]{subfiles}\n"
         "\\providecommand\\x{}\\ifx\\x\\undefined\\endinput\\fi\n"
-        "\\begin{document}\nHello \\includegraphics{fig}\nWorld\n\\end{document}\n",
+        "\\begin{document}\nHello \\includegraphics{fig.pdf}\nWorld\n\\end{document}\n",
         encoding="utf-8",
     )
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
@@ -252,14 +254,14 @@ def test_latex_flat_endinput_subfile_preamble(path_tmp: Path):
     assert error is None
     assert (path_tmp / "flat.tex").read_text(encoding="utf-8") == (
         "\\documentclass{article}\n\\usepackage{subfiles}\n\\begin{document}\n"
-        "\\begingroup\nHello \\includegraphics{sub/fig}\nWorld\n\\endgroup\n\\end{document}\n"
+        "\\begingroup\nHello \\includegraphics{sub/fig.pdf}\nWorld\n\\endgroup\n\\end{document}\n"
     )
 
 
 def test_latex_flat_includeonly(path_tmp: Path):
     r"""An `\includeonly` is an error, because the flattened file contains every chapter."""
     (path_tmp / "main.tex").write_text(
-        "\\includeonly{ch1}\n\\begin{document}\n\\include{ch1}\n", encoding="utf-8"
+        "\\includeonly{ch1}\n\\begin{document}\n\\include{ch1.tex}\n", encoding="utf-8"
     )
     (path_tmp / "ch1.tex").write_text("Chapter one.\n", encoding="utf-8")
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
@@ -273,10 +275,10 @@ def test_latex_flat_includeonly(path_tmp: Path):
 @pytest.mark.parametrize(
     ("line", "expected"),
     [
-        (r"\bibliography{refs}", r"\bibliography{../refs}"),
+        (r"\bibliography{refs.bib}", r"\bibliography{../refs.bib}"),
         (r"\bibliography{refs.v2}", r"\bibliography{../refs.v2}"),
-        (r"\bibliography {a, b}", r"\bibliography {../a,../b}"),
-        (r"\bibliography{a,/abs/b}", r"\bibliography{../a,/abs/b}"),
+        (r"\bibliography {a.bib, b.bib}", r"\bibliography {../a.bib,../b.bib}"),
+        (r"\bibliography{a.bib,/abs/b.bib}", r"\bibliography{../a.bib,/abs/b.bib}"),
         (r"\bibliographystyle{plain}", r"\bibliographystyle{plain}"),
         (r"\thebibliography{refs}", r"\thebibliography{refs}"),
     ],
@@ -289,9 +291,12 @@ def test_rewrite_line_bibliography(line: str, expected: str):
 @pytest.mark.parametrize(
     ("line", "expected"),
     [
-        (r"\includegraphics*[width=3cm]{fig}", r"\includegraphics*[width=3cm]{../fig}"),
+        (r"\includegraphics*[width=3cm]{fig.pdf}", r"\includegraphics*[width=3cm]{../fig.pdf}"),
         (r"\includegraphics[0,0][10,10]{fig.png}", r"\includegraphics[0,0][10,10]{../fig.png}"),
-        (r"\includegraphics<2->[width=3cm]{fig}", r"\includegraphics<2->[width=3cm]{../fig}"),
+        (
+            r"\includegraphics<2->[width=3cm]{fig.pdf}",
+            r"\includegraphics<2->[width=3cm]{../fig.pdf}",
+        ),
         (r"\includepdf[pages=-]{doc.pdf}", r"\includepdf[pages=-]{../doc.pdf}"),
         (r"\lstinputlisting[language=C]{a.c}", r"\lstinputlisting[language=C]{../a.c}"),
         (r"\inputminted[linenos]{python}{a.py}", r"\inputminted[linenos]{python}{../a.py}"),
@@ -323,11 +328,14 @@ def test_rewrite_line_absolute(path):
 @pytest.mark.parametrize(
     ("line", "message"),
     [
-        (r"\input{missing}", "Could not locate the input file '{root}/missing.tex' on line 2"),
-        (r"\input{table} extra", r"Could not parse '\input{{table}}extra' on line 2"),
+        (r"\input{missing.tex}", "Could not locate the input file '{root}/missing.tex' on line 2"),
+        (r"\input{table.tex} extra", r"Could not parse '\input{{table.tex}}extra' on line 2"),
         (r"\import{sub}", r"Could not parse '\import{{sub}}' on line 2"),
-        (r"\include{missing}", "Could not locate the input file '{root}/missing.tex' on line 2"),
-        (r"\include{table} extra", r"Could not parse '\include{{table}}extra' on line 2"),
+        (
+            r"\include{missing.tex}",
+            "Could not locate the input file '{root}/missing.tex' on line 2",
+        ),
+        (r"\include{table.tex} extra", r"Could not parse '\include{{table.tex}}extra' on line 2"),
     ],
 )
 def test_latex_flat_error(path_tmp: Path, line: str, message: str):
@@ -344,11 +352,11 @@ def test_latex_flat_quoted(path_tmp: Path):
     (path_tmp / "my chapters" / "ch.tex").write_text("Chapter.\n", encoding="utf-8")
     (path_tmp / "ch two.tex").write_text("Second.\n", encoding="utf-8")
     (path_tmp / "sub dir").makedirs_p()
-    (path_tmp / "sub dir" / "a b.tex").write_text("\\includegraphics{x y}\n", encoding="utf-8")
+    (path_tmp / "sub dir" / "a b.tex").write_text("\\includegraphics{x y.pdf}\n", encoding="utf-8")
     (path_tmp / "main.tex").write_text(
-        '\\input {"my chapters/ch"} % comment\n'
+        '\\input {"my chapters/ch.tex"} % comment\n'
         '\t\\include{ "ch two.tex" }\n'
-        "\\subimport {sub dir/} {a b}\n",
+        "\\subimport {sub dir/} {a b.tex}\n",
         encoding="utf-8",
     )
     (path_tmp / "flat").makedirs_p()
@@ -360,7 +368,9 @@ def test_latex_flat_quoted(path_tmp: Path):
         path_tmp / "ch two.tex",
         path_tmp / "sub dir/a b.tex",
     ]
-    expected = "Chapter.\n\\clearpage\nSecond.\n\\clearpage\n\\includegraphics{../sub dir/x y}\n"
+    expected = (
+        "Chapter.\n\\clearpage\nSecond.\n\\clearpage\n\\includegraphics{../sub dir/x y.pdf}\n"
+    )
     assert (path_tmp / "flat" / "main.tex").read_text(encoding="utf-8") == expected
 
 
@@ -386,7 +396,7 @@ def test_latex_flat_macro(path_tmp: Path, line: str):
 
 
 def test_main_error(path_tmp: Path, capsys: pytest.CaptureFixture):
-    (path_tmp / "main.tex").write_text("First line.\n\\input{table} extra\n", encoding="utf-8")
+    (path_tmp / "main.tex").write_text("First line.\n\\input{table.tex} extra\n", encoding="utf-8")
     with raises_reported_error(capsys, "sr-flatten-latex", "Could not parse .* on line 2 of"):
         main([path_tmp / "main.tex", path_tmp / "flat.tex"])
     assert not (path_tmp / "flat.tex").exists()
@@ -396,33 +406,33 @@ SUBFILE_MAIN_TEX = r"""\documentclass{article}
 \usepackage{graphicx}
 \usepackage{subfiles}
 \begin{document}
-\subfile{chap/ch1}
-\subfileinclude { chap/ch2.v2 }
+\subfile{chap/ch1.tex}
+\subfileinclude { chap/ch2.v2.tex }
 \end{document}
 """
 
 SUBFILE_CH1_TEX = r"""% Comments before the class are allowed.
 
 \documentclass[../main.tex]{subfiles}
-\input{ignored-preamble}
+\input{ignored-preamble.tex}
 \begin{document}
 Chapter one.
-\input{sec}
-\includegraphics{fig}
+\input{sec.tex}
+\includegraphics{fig.pdf}
 \lstinputlisting{\subfix{code.py}}
-\includegraphics{\subfix{fig2}}
-\subfile{sub/deep}
+\includegraphics{\subfix{fig2.pdf}}
+\subfile{sub/deep.tex}
 \end{document}
-\input{ignored-after}
+\input{ignored-after.tex}
 """
 
-SUBFILE_DEEP_TEX = r"""\documentclass[../../main]{subfiles}
+SUBFILE_DEEP_TEX = r"""\documentclass[../../main.tex]{subfiles}
 \begin{document}
-Deep \includegraphics{deep}
+Deep \includegraphics{deep.pdf}
 \end{document}
 """
 
-SUBFILE_CH2_TEX = r"""\documentclass[../main]{subfiles}
+SUBFILE_CH2_TEX = r"""\documentclass[../main.tex]{subfiles}
 \begin {document} % Spaces and comments are allowed.
 Chapter two.
 \end{document}
@@ -435,11 +445,11 @@ SUBFILE_EXPECTED = r"""\documentclass{article}
 \begingroup
 Chapter one.
 Section.
-\includegraphics{../chap/fig}
+\includegraphics{../chap/fig.pdf}
 \lstinputlisting{../chap/code.py}
-\includegraphics{../chap/fig2}
+\includegraphics{../chap/fig2.pdf}
 \begingroup
-Deep \includegraphics{../chap/sub/deep}
+Deep \includegraphics{../chap/sub/deep.pdf}
 \endgroup
 \endgroup
 \begingroup
@@ -486,36 +496,36 @@ def test_latex_flat_subfile(path_tmp: Path):
     ("subfile", "message"),
     [
         (
-            "Text\n\\documentclass[main]{subfiles}\n",
+            "Text\n\\documentclass[main.tex]{subfiles}\n",
             r"Could not flatten 'Text' on line 1 of '{sub}', "
             r"because a subfile must start with \documentclass.",
         ),
         ("% Only a comment\n", r"Could not flatten '{sub}', because it has no \documentclass."),
         (
-            "\\documentclass[main]{subfiles}\nText\n",
+            "\\documentclass[main.tex]{subfiles}\nText\n",
             r"Could not flatten '{sub}', because it has no \begin{{document}}.",
         ),
         (
-            "\\documentclass[main]{subfiles}\n\\begin{document}\nText\n",
+            "\\documentclass[main.tex]{subfiles}\n\\begin{document}\nText\n",
             r"Could not flatten '{sub}', because it has no \end{{document}}.",
         ),
         (
-            "\\documentclass[main]{subfiles}\\begin{document}\n",
-            r"Could not parse '\documentclass[main]{{subfiles}}\begin{{document}}' "
+            "\\documentclass[main.tex]{subfiles}\\begin{document}\n",
+            r"Could not parse '\documentclass[main.tex]{{subfiles}}\begin{{document}}' "
             "on line 1 of '{sub}'.",
         ),
         (
-            "\\documentclass[main]{subfiles}\n\\begin{document}Text\n",
+            "\\documentclass[main.tex]{subfiles}\n\\begin{document}Text\n",
             r"Could not parse '\begin{{document}}Text' on line 2 of '{sub}'.",
         ),
         (
-            "\\documentclass[main]{subfiles}\n\\begin{document}\n\\end{document} Text\n",
+            "\\documentclass[main.tex]{subfiles}\n\\begin{document}\n\\end{document} Text\n",
             r"Could not parse '\end{{document}}Text' on line 3 of '{sub}'.",
         ),
         (
-            "\\documentclass[main]{subfiles}\n\\begin{document}\n\\subfileinclude{ch}\n"
+            "\\documentclass[main.tex]{subfiles}\n\\begin{document}\n\\subfileinclude{ch.tex}\n"
             "\\end{document}\n",
-            r"Could not flatten '\subfileinclude{{ch}}' on line 3 of '{sub}', "
+            r"Could not flatten '\subfileinclude{{ch.tex}}' on line 3 of '{sub}', "
             r"because \include cannot be nested.",
         ),
     ],
@@ -525,9 +535,9 @@ def test_latex_flat_subfile_error(path_tmp: Path, subfile: str, message: str):
     _write_files(
         path_tmp,
         {
-            "main.tex": "\\subfileinclude{sub}\n",
+            "main.tex": "\\subfileinclude{sub.tex}\n",
             "sub.tex": subfile,
-            "ch.tex": "\\documentclass[main]{subfiles}\n\\begin{document}\n\\end{document}\n",
+            "ch.tex": "\\documentclass[main.tex]{subfiles}\n\\begin{document}\n\\end{document}\n",
         },
     )
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
@@ -539,8 +549,8 @@ def test_latex_flat_subfile_error(path_tmp: Path, subfile: str, message: str):
     ("line", "message"),
     [
         (
-            r"\documentclass[../main]{subfiles}",
-            r"Could not flatten '\documentclass[../main]{{subfiles}}' on line 1 of '{main}', "
+            r"\documentclass[../main.tex]{subfiles}",
+            r"Could not flatten '\documentclass[../main.tex]{{subfiles}}' on line 1 of '{main}', "
             "because a subfile cannot be flattened on its own. Flatten its main file instead.",
         ),
         (
@@ -549,10 +559,13 @@ def test_latex_flat_subfile_error(path_tmp: Path, subfile: str, message: str):
             "because the option v1 of the subfiles package is not supported.",
         ),
         (
-            r"\subfile{missing}",
+            r"\subfile{missing.tex}",
             "Could not locate the input file '{root}/missing.tex' on line 1 of '{main}'.",
         ),
-        (r"\subfile{sub} extra", r"Could not parse '\subfile{{sub}}extra' on line 1 of '{main}'."),
+        (
+            r"\subfile{sub.tex} extra",
+            r"Could not parse '\subfile{{sub.tex}}extra' on line 1 of '{main}'.",
+        ),
     ],
 )
 def test_latex_flat_subfile_main_error(path_tmp: Path, line: str, message: str):
@@ -564,8 +577,8 @@ def test_latex_flat_subfile_main_error(path_tmp: Path, line: str, message: str):
 
 def test_rewrite_line_subfix():
     r"""A `\subfix` path is relative to the subfile, also inside a command that is rewritten."""
-    line = r"\includegraphics{\subfix{a.pdf}} \input{\subfix{b}} \includegraphics{c}"
-    expected = r"\includegraphics{../sub/a.pdf} \input{../sub/b} \includegraphics{../sub/c}"
+    line = r"\includegraphics{\subfix{a.pdf}} \input{\subfix{b.tex}} \includegraphics{c.pdf}"
+    expected = r"\includegraphics{../sub/a.pdf} \input{../sub/b.tex} \includegraphics{../sub/c.pdf}"
     assert rewrite_line(line, Path("sub"), "flat") == expected
 
 
@@ -583,30 +596,30 @@ def test_rewrite_line_braces_macros(line: str, expected: str):
 
 
 IMPORT_MAIN_TEX = r"""\begin{document}
-\import{a/}{outer}
-\subincludefrom*{a/}{ch.v2}
+\import{a/}{outer.tex}
+\subincludefrom*{a/}{ch.v2.tex}
 \end{document}
 """
 
-IMPORT_OUTER_TEX = r"""Outer \includegraphics{outer-fig}
-\import{b/}{x}
+IMPORT_OUTER_TEX = r"""Outer \includegraphics{outer-fig.pdf}
+\import{b/}{x.tex}
 \subimport*{c/}{y.tex}
-\inputfrom{b/}{x}
-\subinputfrom{c/}{y}
-\input{z}
+\inputfrom{b/}{x.tex}
+\subinputfrom{c/}{y.tex}
+\input{z.tex}
 """
 
 IMPORT_EXPECTED = r"""\begin{document}
-Outer \includegraphics{../a/outer-fig}
-X \includegraphics{../a/b/x-fig}
-Y \includegraphics{../a/c/y-fig}
+Outer \includegraphics{../a/outer-fig.pdf}
+X \includegraphics{../a/b/x-fig.pdf}
+Y \includegraphics{../a/c/y-fig.pdf}
 Z
-X \includegraphics{../a/b/x-fig}
-Y \includegraphics{../a/c/y-fig}
+X \includegraphics{../a/b/x-fig.pdf}
+Y \includegraphics{../a/c/y-fig.pdf}
 Z
 Z in a
 \clearpage
-Chapter \includegraphics{../a/ch-fig}
+Chapter \includegraphics{../a/ch-fig.pdf}
 \clearpage
 \end{document}
 """
@@ -619,11 +632,11 @@ def test_latex_flat_import(path_tmp: Path):
         {
             "main.tex": IMPORT_MAIN_TEX,
             "a/outer.tex": IMPORT_OUTER_TEX,
-            "a/b/x.tex": "X \\includegraphics{x-fig}\n",
-            "a/c/y.tex": "Y \\includegraphics{y-fig}\n\\input{z}\n",
+            "a/b/x.tex": "X \\includegraphics{x-fig.pdf}\n",
+            "a/c/y.tex": "Y \\includegraphics{y-fig.pdf}\n\\input{z.tex}\n",
             "a/c/z.tex": "Z\n",
             "a/z.tex": "Z in a\n",
-            "a/ch.v2.tex": "Chapter \\includegraphics{ch-fig}\n",
+            "a/ch.v2.tex": "Chapter \\includegraphics{ch-fig.pdf}\n",
         },
     )
     (path_tmp / "flat").makedirs_p()
@@ -648,13 +661,13 @@ def test_latex_flat_import(path_tmp: Path):
     ("main", "expected"),
     [
         # Without the `subfiles` package, BibTeX reads the files relative to the main file.
-        ("\\import{chap/}{ch}\n", "../refs"),
-        ("\\subimport{chap/}{ch}\n", "../refs"),
-        ("\\input{chap/ch}\n", "../refs"),
+        ("\\import{chap/}{ch.tex}\n", "../refs.bib"),
+        ("\\subimport{chap/}{ch.tex}\n", "../refs.bib"),
+        ("\\input{chap/ch.tex}\n", "../refs.bib"),
         # The `subfiles` package makes them relative to the root directory of the source.
-        ("\\usepackage{subfiles}\n\\subimport{chap/}{ch}\n", "../chap/refs"),
-        ("\\input{pre}\n\\subimport{chap/}{ch}\n", "../chap/refs"),
-        ("\\usepackage{subfiles}\n\\input{chap/ch}\n", "../refs"),
+        ("\\usepackage{subfiles}\n\\subimport{chap/}{ch.tex}\n", "../chap/refs.bib"),
+        ("\\input{pre.tex}\n\\subimport{chap/}{ch.tex}\n", "../chap/refs.bib"),
+        ("\\usepackage{subfiles}\n\\input{chap/ch.tex}\n", "../refs.bib"),
     ],
 )
 def test_latex_flat_bibliography_root(path_tmp: Path, main: str, expected: str):
@@ -664,7 +677,7 @@ def test_latex_flat_bibliography_root(path_tmp: Path, main: str, expected: str):
         {
             "main.tex": main,
             "pre.tex": "\\RequirePackage{subfiles}\n",
-            "chap/ch.tex": "\\bibliography{refs, /abs/refs}\n",
+            "chap/ch.tex": "\\bibliography{refs.bib, /abs/refs.bib}\n",
         },
     )
     (path_tmp / "flat").makedirs_p()
@@ -672,7 +685,7 @@ def test_latex_flat_bibliography_root(path_tmp: Path, main: str, expected: str):
         error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp / "flat")
     assert error is None
     flat = (path_tmp / "flat/main.tex").read_text(encoding="utf-8")
-    assert f"\\bibliography{{{expected},/abs/refs}}\n" in flat
+    assert f"\\bibliography{{{expected},/abs/refs.bib}}\n" in flat
 
 
 def test_latex_flat_bibliography_subfile(path_tmp: Path):
@@ -682,11 +695,11 @@ def test_latex_flat_bibliography_subfile(path_tmp: Path):
         {
             "main.tex": (
                 "\\documentclass{article}\n\\usepackage{subfiles}\n"
-                "\\begin{document}\n\\subfile{chap/ch}\n\\end{document}\n"
+                "\\begin{document}\n\\subfile{chap/ch.tex}\n\\end{document}\n"
             ),
             "chap/ch.tex": (
-                "\\documentclass[../main]{subfiles}\n\\begin{document}\n"
-                "\\bibliography{refs}\n\\end{document}\n"
+                "\\documentclass[../main.tex]{subfiles}\n\\begin{document}\n"
+                "\\bibliography{refs.bib}\n\\end{document}\n"
             ),
         },
     )
@@ -695,7 +708,7 @@ def test_latex_flat_bibliography_subfile(path_tmp: Path):
         error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp / "flat")
     assert error is None
     flat = (path_tmp / "flat/main.tex").read_text(encoding="utf-8")
-    assert "\\bibliography{../chap/refs}\n" in flat
+    assert "\\bibliography{../chap/refs.bib}\n" in flat
 
 
 @pytest.mark.parametrize("command", [r"\includefrom", r"\subincludefrom"])
@@ -704,7 +717,7 @@ def test_latex_flat_includefrom_nested(path_tmp: Path, command: str):
     _write_files(
         path_tmp,
         {
-            "main.tex": "\\include{ch1}\n",
+            "main.tex": "\\include{ch1.tex}\n",
             "ch1.tex": f"{command}{{sub/}}{{ch2}}\n",
             "sub/ch2.tex": "Chapter two.\n",
         },
@@ -721,12 +734,18 @@ def test_latex_flat_includefrom_nested(path_tmp: Path, command: str):
     ("line", "message"),
     [
         (
-            r"\subimport{sub/}{missing}",
+            r"\subimport{sub/}{missing.tex}",
             "Could not locate the input file '{root}/sub/missing.tex' on line 1",
         ),
-        (r"\subimport{sub/}{a} extra", r"Could not parse '\subimport{{sub/}}{{a}}extra' on line 1"),
+        (
+            r"\subimport{sub/}{a.tex} extra",
+            r"Could not parse '\subimport{{sub/}}{{a.tex}}extra' on line 1",
+        ),
         (r"\inputfrom{sub/}", r"Could not parse '\inputfrom{{sub/}}' on line 1"),
-        (r"Text \subimport*{sub/}{a}", r"Could not parse 'Text\subimport*{{sub/}}{{a}}' on line 1"),
+        (
+            r"Text \subimport*{sub/}{a.tex}",
+            r"Could not parse 'Text\subimport*{{sub/}}{{a.tex}}' on line 1",
+        ),
     ],
 )
 def test_latex_flat_import_error(path_tmp: Path, line: str, message: str):
@@ -740,39 +759,39 @@ SKIPPED_MAIN_TEX = r"""\documentclass{article}
 \usepackage{comment}
 \begin{document}
 \begin{verbatim}
-\input{example} \includegraphics{fig}
-50% \end{verbatim} \includegraphics{fig}
+\input{example.tex} \includegraphics{fig.pdf}
+50% \end{verbatim} \includegraphics{fig.pdf}
 \begin{comment}
-text \input{old}
+text \input{old.tex}
 \end{comment}
-See \verb|\includegraphics{fig}| and \includegraphics{fig}. % \includegraphics{fig}
-\input{sub}
+See \verb|\includegraphics{fig.pdf}| and \includegraphics{fig.pdf}. % \includegraphics{fig.pdf}
+\input{sub.tex}
 \end{document}
-\input{missing} \includegraphics{fig}
+\input{missing.tex} \includegraphics{fig.pdf}
 """
 
 SKIPPED_SUB_TEX = r"""\begin{lstlisting}
 \endinput
 \end{lstlisting}
-Sub \includegraphics{fig}
+Sub \includegraphics{fig.pdf}
 """
 
 SKIPPED_EXPECTED = r"""\documentclass{article}
 \usepackage{comment}
 \begin{document}
 \begin{verbatim}
-\input{example} \includegraphics{fig}
-50% \end{verbatim} \includegraphics{../fig}
+\input{example.tex} \includegraphics{fig.pdf}
+50% \end{verbatim} \includegraphics{../fig.pdf}
 \begin{comment}
-text \input{old}
+text \input{old.tex}
 \end{comment}
-See \verb|\includegraphics{fig}| and \includegraphics{../fig}. % \includegraphics{fig}
+See \verb|\includegraphics{fig.pdf}| and \includegraphics{../fig.pdf}. % \includegraphics{fig.pdf}
 \begin{lstlisting}
 \endinput
 \end{lstlisting}
-Sub \includegraphics{../fig}
+Sub \includegraphics{../fig.pdf}
 \end{document}
-\input{missing} \includegraphics{fig}
+\input{missing.tex} \includegraphics{fig.pdf}
 """
 
 
@@ -792,7 +811,7 @@ def test_latex_flat_comment_without_package(path_tmp: Path):
     _write_files(
         path_tmp,
         {
-            "main.tex": "\\begin{comment}\n\\input{sub}\n\\end{comment}\n",
+            "main.tex": "\\begin{comment}\n\\input{sub.tex}\n\\end{comment}\n",
             "sub.tex": "Sub\n",
         },
     )
@@ -809,10 +828,11 @@ def test_latex_flat_end_document_included(path_tmp: Path):
     _write_files(
         path_tmp,
         {
-            "main.tex": "\\begin{document}\n\\input{sub}\n\\input{missing}\n",
-            "sub.tex": "\\input{end}\n\\input{missing}\n",
+            "main.tex": "\\begin{document}\n\\input{sub.tex}\n\\input{missing.tex}\n",
+            "sub.tex": "\\input{end.tex}\n\\input{missing.tex}\n",
             "end.tex": (
-                "\\includegraphics{a} \\end{document} \\includegraphics{b}\n\\input{missing}\n"
+                "\\includegraphics{a.pdf} \\end{document} \\includegraphics{b.pdf}\n"
+                "\\input{missing.tex}\n"
             ),
         },
     )
@@ -823,8 +843,9 @@ def test_latex_flat_end_document_included(path_tmp: Path):
     assert inp_paths == [path_tmp / "sub.tex", path_tmp / "end.tex"]
     assert (path_tmp / "flat/main.tex").read_text(encoding="utf-8") == (
         "\\begin{document}\n"
-        "\\includegraphics{../a} \\end{document} \\includegraphics{b}\n\\input{missing}\n"
-        "\\input{missing}\n\\input{missing}\n"
+        "\\includegraphics{../a.pdf} \\end{document} \\includegraphics{b.pdf}\n"
+        "\\input{missing.tex}\n"
+        "\\input{missing.tex}\n\\input{missing.tex}\n"
     )
 
 
@@ -833,9 +854,9 @@ def test_latex_flat_end_document_included_by_subfile(path_tmp: Path):
     _write_files(
         path_tmp,
         {
-            "main.tex": "\\begin{document}\n\\subfile{sub}\n\\end{document}\n",
+            "main.tex": "\\begin{document}\n\\subfile{sub.tex}\n\\end{document}\n",
             "sub.tex": (
-                "\\documentclass[main]{subfiles}\n\\begin{document}\n\\input{end}\n"
+                "\\documentclass[main.tex]{subfiles}\n\\begin{document}\n\\input{end.tex}\n"
                 "\\end{document}\n"
             ),
             "end.tex": "End \\end{document} Rest\n",
@@ -852,20 +873,20 @@ def test_latex_flat_end_document_included_by_subfile(path_tmp: Path):
 
 @pytest.mark.parametrize(
     "line",
-    [r"\verb|x| \input{sub}", r"\input{sub} \verb|x|"],
+    [r"\verb|x| \input{sub.tex}", r"\input{sub.tex} \verb|x|"],
 )
 def test_latex_flat_inclusion_with_verb(path_tmp: Path, line: str):
     r"""An inclusion command with `\verb` on the same line cannot be flattened."""
     _write_files(path_tmp, {"main.tex": f"{line}\n", "sub.tex": "Sub\n"})
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
         error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
-    assert error == rf"Could not parse '\input{{sub}}' on line 1 of '{path_tmp}/main.tex'."
+    assert error == rf"Could not parse '\input{{sub.tex}}' on line 1 of '{path_tmp}/main.tex'."
     assert inp_paths == []
 
 
 def test_latex_flat_iffalse(path_tmp: Path):
     r"""Conditionals are not evaluated, so an `\input` in `\iffalse` is still substituted."""
-    _write_files(path_tmp, {"main.tex": "\\iffalse\n\\input{sub}\n\\fi\n", "sub.tex": "Sub\n"})
+    _write_files(path_tmp, {"main.tex": "\\iffalse\n\\input{sub.tex}\n\\fi\n", "sub.tex": "Sub\n"})
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
         error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
     assert error is None
@@ -877,15 +898,15 @@ def test_latex_flat_cycle(path_tmp: Path):
     _write_files(
         path_tmp,
         {
-            "main.tex": "\\input{a}\n",
-            "a.tex": "\\ifdefined\\aloaded\\else\\def\\aloaded{}A\n\\input{b}\n\\fi\n",
-            "b.tex": "B\n\\input{a}\n",
+            "main.tex": "\\input{a.tex}\n",
+            "a.tex": "\\ifdefined\\aloaded\\else\\def\\aloaded{}A\n\\input{b.tex}\n\\fi\n",
+            "b.tex": "B\n\\input{a.tex}\n",
         },
     )
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
         error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
     assert error == (
-        f"Could not flatten '\\input{{a}}' on line 2 of '{path_tmp}/b.tex', "
+        f"Could not flatten '\\input{{a.tex}}' on line 2 of '{path_tmp}/b.tex', "
         f"because the included files form a cycle: '{path_tmp}/a.tex', '{path_tmp}/b.tex', "
         f"'{path_tmp}/a.tex'."
     )
@@ -893,7 +914,7 @@ def test_latex_flat_cycle(path_tmp: Path):
 
 
 def test_main_not_utf8(path_tmp: Path, capsys: pytest.CaptureFixture):
-    (path_tmp / "main.tex").write_text("First line.\n\\input{table}\n", encoding="utf-8")
+    (path_tmp / "main.tex").write_text("First line.\n\\input{table.tex}\n", encoding="utf-8")
     (path_tmp / "table.tex").write_bytes(b"\\usepackage[latin1]{inputenc}\nCaf\xe9\n")
     message = r"'.*/table\.tex' is not valid UTF-8: the byte 0xe9 on line 2, column 4"
     with raises_reported_error(capsys, "sr-flatten-latex", message):
@@ -905,11 +926,11 @@ def test_latex_flat_bom(path_tmp: Path):
     """A byte order mark is not copied, also not from a subfile, which still starts with a class."""
     (path_tmp / "main.tex").write_bytes(
         b"\xef\xbb\xbf\\documentclass{article}\n\\usepackage{subfiles}\n\\begin{document}\n"
-        b"\\input{inc}\n\\subfile{sub}\n\\end{document}\n"
+        b"\\input{inc.tex}\n\\subfile{sub.tex}\n\\end{document}\n"
     )
     (path_tmp / "inc.tex").write_bytes(b"\xef\xbb\xbfIncluded.\n")
     (path_tmp / "sub.tex").write_bytes(
-        b"\xef\xbb\xbf\\documentclass[main]{subfiles}\n\\begin{document}\nSub.\n\\end{document}\n"
+        b"\xef\xbb\xbf\\documentclass[main.tex]{subfiles}\n\\begin{document}\nSub.\n\\end{document}\n"
     )
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
         error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp)

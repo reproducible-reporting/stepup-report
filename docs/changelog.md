@@ -358,6 +358,26 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, such a file was processed as MuPDF repaired it,
   which silently dropped content from a truncated file.
 
+- **Breaking:** `compile_latex()` and `flatten_latex()` take every file name in a LaTeX source
+  exactly as written, and never add an extension.
+  In 4.2, an extension was added to a name without one,
+  e.g. `.tex` for `\input{intro}`, `.bib` for `\bibliography{refs}`
+  and `.pdf` for `\includegraphics{photo}`.
+  For figures, this was a guess:
+  LaTeX reads the first of several extensions for which a file exists,
+  which depends on the engine, on `\DeclareGraphicsExtensions` and on the files present,
+  so the step could wait for `photo.pdf` while LaTeX read `photo.png`.
+  A name without an extension now makes the step wait for that name, e.g. `photo`,
+  which the build reports as an unavailable input, see
+  [Files Included in LaTeX Sources](reference/stepup.report.api.md#stepup.report.api--files-included-in-latex-sources).
+  Write the extension in the LaTeX source, which LaTeX accepts as well, e.g.:
+
+    - `\input{intro.tex}`, `\include{ch1.tex}`, `\subimport{dir/}{part.tex}`,
+      `\subfile{dir/part.tex}` and the other commands that include a LaTeX source,
+    - `\documentclass[../main.tex]{subfiles}`,
+    - `\bibliography{refs.bib}`,
+    - `\includegraphics{photo.pdf}` and `\includepdf{doc.pdf}`.
+
 - **Breaking:** `scan_latex_deps()` in `stepup.report.latex_deps` returns a frozen `LatexDeps`
   with the fields `inp`, `bib`, `out` and `vol`, each a sorted tuple of paths,
   instead of a tuple of four sorted lists.
@@ -648,13 +668,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, a volatile file read by LaTeX failed the step with a traceback,
   and a declared file in `\input` was also amended as an input.
 
-- `compile_latex()` accepts several files in `\bibliography`, e.g. `\bibliography{a,b}`,
-  and appends `.bib` to each file that does not end with `.bib`, as BibTeX does,
-  e.g. `\bibliography{refs.v2}` reads `refs.v2.bib`.
-  In 4.2, the step waited for nonexistent inputs such as `a,b.bib` or `refs.v2`.
+- `compile_latex()` accepts several files in `\bibliography`,
+  e.g. `\bibliography{a.bib,b.bib}`.
+  In 4.2, the step waited for a nonexistent input such as `a.bib,b.bib`.
 
 - `compile_latex()` and `flatten_latex()` remove quotes from file names, as LaTeX does,
-  e.g. `\input{"my chapters/ch"}` reads `my chapters/ch.tex`.
+  e.g. `\input{"my chapters/ch.tex"}` reads `my chapters/ch.tex`.
   `compile_latex()` skips file names that contain a macro or a macro parameter,
   e.g. `\input{\chapdir/intro}` or `\includegraphics{#1}` in a macro definition,
   which cannot be resolved without running TeX,

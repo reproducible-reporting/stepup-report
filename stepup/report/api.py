@@ -45,32 +45,44 @@ which is the directory of the main file, unless the table says otherwise.
 
 | Command | File read | Root directory of that file |
 | --- | --- | --- |
-| `\input{file}` | `file` | unchanged |
-| `\include{file}` | `file.tex` | unchanged |
-| `\import{dir}{file}`, `\subimport{dir}{file}` | `dir/file` | `dir` |
-| `\inputfrom{dir}{file}`, `\subinputfrom{dir}{file}` | `dir/file` | `dir` |
-| `\includefrom{dir}{file}`, `\subincludefrom{dir}{file}` | `dir/file.tex` | `dir` |
-| `\subfile{dir/file}` | `dir/file` | `dir` |
-| `\subfileinclude{dir/file}` | `dir/file.tex` | `dir` |
+| `\input{file.tex}` | `file.tex` | unchanged |
+| `\include{file.tex}` | `file.tex` | unchanged |
+| `\import{dir}{file.tex}`, `\subimport{dir}{file.tex}` | `dir/file.tex` | `dir` |
+| `\inputfrom{dir}{file.tex}`, `\subinputfrom{dir}{file.tex}` | `dir/file.tex` | `dir` |
+| `\includefrom{dir}{file.tex}`, `\subincludefrom{dir}{file.tex}` | `dir/file.tex` | `dir` |
+| `\subfile{dir/file.tex}` | `dir/file.tex` | `dir` |
+| `\subfileinclude{dir/file.tex}` | `dir/file.tex` | `dir` |
 
-The extension `.tex` is added to a file without an extension.
-For a name that contains a dot, LaTeX first tries `file.tex` and only then `file`,
-so the file it reads depends on which files exist.
-StepUp Report does not look for these files, because one of them may still have to be built,
-and it always expects `file`.
-For example, `\input{sub.v2}` reads `sub.v2.tex` when it exists,
-while StepUp Report waits for `sub.v2`, which no step may make.
-Write the extension, e.g. `\input{sub.v2.tex}`, to avoid this.
+StepUp Report takes every file name in a LaTeX source exactly as written,
+in these commands and in the other commands from which
+[`compile_latex()`][stepup.report.api.compile_latex] detects files.
+It never adds an extension, so file names without an extension are not supported.
+Write the extension, e.g. `\input{intro.tex}`, `\bibliography{refs.bib}`
+or `\includegraphics{photo.png}`, which LaTeX accepts as well.
+Without an extension, LaTeX chooses between several files, depending on which of them exist,
+and StepUp Report cannot know this when one of them still has to be built by another step.
+A name without an extension is still taken as written,
+e.g. `photo` for `\includegraphics{photo}`,
+so the step waits for a file that no step makes.
+When StepUp reports such a file as an unavailable input,
+the extension is usually missing in the LaTeX source.
+
+With the extension, LaTeX reads the name as written,
+with a few exceptions for names that do not end with `.tex`.
+For such a name, the commands in the table first try the name followed by `.tex`,
+e.g. `sub.v2.tex` for `\input{sub.v2}` and `data.txt.tex` for `\input{data.txt}`.
+`\include`, `\includefrom`, `\subincludefrom` and `\subfileinclude` read nothing else,
+so their file name must end with `.tex`.
 In the same way, `\verbatiminput{file}` of the `verbatim` package,
 `\lstinputlisting{file}` of the `listings` package
 and `\VerbatimInput{file}` of the `fancyvrb` package first try `file.tex`,
-also when the name has an extension,
-e.g. `data.tex` for `\verbatiminput{data}` and `code.txt.tex` for `\verbatiminput{code.txt}`,
-while StepUp Report always expects `file`.
+e.g. `code.txt.tex` for `\verbatiminput{code.txt}`,
+and `\includepdf{doc.pdf}` of the `pdfpages` package first tries `doc.pdf.pdf`.
+StepUp Report always expects the name as written,
+so LaTeX and StepUp Report agree unless the longer name exists too.
 This was observed with pdfTeX in TeX Live 2026.
-LaTeX and StepUp Report agree, unless `file.tex` exists too.
-The commands in the table that read `file.tex` add it even when the name contains a dot,
-and they follow the rules of `\include`:
+
+`\include`, `\includefrom`, `\subincludefrom` and `\subfileinclude` follow the rules of `\include`:
 the file starts and ends on a new page, and it may not contain another `\include`.
 The commands of the `import` package also accept a star, e.g. `\import*`,
 which has no effect.
@@ -85,7 +97,7 @@ before it looks in the directory of the main file
 (observed with version 6.2 of the `import` package in TeX Live 2026).
 When the file only exists relative to the main file,
 StepUp Report does not find it, and a path relative to the root directory is needed instead,
-e.g. `\subimport{../other/}{file}`.
+e.g. `\subimport{../other/}{file.tex}`.
 More generally, StepUp Report only looks for a file relative to the root directory,
 while LaTeX also searches the directories of the enclosing imports and of the main file.
 
@@ -99,7 +111,8 @@ but the paths inside it are then resolved relative to another directory than exp
 Use `\subimport` instead of `\import` in files read with the `import` package to avoid this.
 
 BibTeX appends `.bib` to every file of `\bibliography` that does not end with `.bib`,
-also when the name contains a dot, e.g. `\bibliography{refs.v2}` reads `refs.v2.bib`.
+also when the name contains a dot, e.g. `\bibliography{refs.v2}` reads `refs.v2.bib`,
+so the file names of `\bibliography` must end with `.bib`.
 The files of `\bibliography` do not follow the root directory by default,
 because BibTeX looks for them relative to the main file,
 i.e. the directory in which `compile_latex()` runs LaTeX and BibTeX.
@@ -606,9 +619,10 @@ def compile_latex(
     and `sr-compile-latex` never runs biber, so the bibliography stays empty,
     unless a `.bbl` file made with biber is provided as an input.
     Due to the complexity of LaTeX, the dependency scanning is not perfect.
-    A file name without an extension in `\includegraphics` is assumed to end with `.pdf`,
-    and `\graphicspath` is not followed,
-    so the step may wait for a file that no step makes.
+    File names are taken as written, without adding an extension, see
+    [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources].
+    Neither `\graphicspath` nor `\DeclareGraphicsExtensions` is taken into account,
+    so `\includegraphics{photo}` makes the step wait for `photo`, which no step makes.
     Write the extension and the path relative to the root directory,
     e.g. `\includegraphics{figures/photo.png}`, to avoid this.
     File names that contain a macro, e.g. `\includegraphics{\figdir/photo.png}`,
@@ -1527,7 +1541,7 @@ def flatten_latex(
     are described in
     [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources].
 
-    An `\include{file}` is replaced by the flattened file between two `\clearpage` commands,
+    An `\include{file.tex}` is replaced by the flattened file between two `\clearpage` commands,
     and so are `\includefrom`, `\subincludefrom` and `\subfileinclude`,
     which gives the same document as LaTeX when all files are included.
     The step fails on `\includeonly`, which a flattened file cannot reproduce,

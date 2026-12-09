@@ -1,6 +1,6 @@
  STARTUP │ Watching 2 directories
  STARTUP │ Checking 12 file(s) for changes
- UPDATED │ paper.tex (digest ca17e45b ➜ e9d3c8ed, size 253 ➜ 235)
+ UPDATED │ paper.tex (digest 26fb8c21 ➜ a56f5134, size 265 ➜ 247)
    PHASE │ build
    START │ sr-compile-latex paper.tex
  SUCCESS │ sr-compile-latex paper.tex

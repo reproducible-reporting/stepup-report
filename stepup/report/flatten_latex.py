@@ -7,7 +7,8 @@ packages are flattened recursively.
 The included files, and the directories with respect to which paths in them are interpreted,
 are described in
 [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources].
-The command `\include{file}` is replaced by the flattened file between two `\clearpage` commands,
+The command `\include{file.tex}` is replaced by the flattened file
+between two `\clearpage` commands,
 which gives the same document as LaTeX when all files are included.
 The same holds for `\includefrom`, `\subincludefrom` and `\subfileinclude`.
 Because a flattened file has no separate `.aux` file for each included file,
