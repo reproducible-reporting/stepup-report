@@ -293,6 +293,11 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   The normalization also removes whitespace, the prefix `https://www.doi.org/`
   and percent escapes, such as in `doi: 10.1/x` or `https://doi.org/10.1002%2Fabc`.
   In 4.2, duplicates were compared before the normalization, and such DOIs were rejected as invalid.
+- `sanitize_bibtex()` with `fix_page_double_hyphen` only treats hyphens, dashes and minus signs
+  as page range separators, so `pages = {S1=S3}` and `pages = {pp.~12--15}` are kept as they are.
+  The em dash and the minus sign, e.g. in `123—456`, now become `--`.
+  In 4.2, `=` and `~` were also treated as hyphens,
+  while the em dash and the minus sign were left unchanged.
 - The tutorial on sanitizing BibTeX files uses the key `duplicate_key` instead of `duplicate_id`,
   and no longer shows the nonexistent key `preambles_allowed`.
   In 4.2, the example configuration had no effect for these keys.

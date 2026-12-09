@@ -80,7 +80,12 @@ class BibsaneConfig:
     """Set to `True` to normalize the whitespace in the field values."""
 
     fix_page_double_hyphen: bool = attrs.field(default=False)
-    """Set to `True` to fix the page ranges for which no double hyphen is used."""
+    """When `True`, page ranges are written with a double hyphen, e.g. `123--456`.
+
+    A run of hyphens, dashes or minus signs between two page numbers becomes `--`,
+    and the whitespace around it is removed.
+    A page field with more than two page numbers is reported as an invalid page range.
+    """
 
     abbreviate_journals: bool = attrs.field(default=False)
     """Set to `True` to abbreviate journal names using ISO4."""
@@ -465,7 +470,11 @@ def normalize_whitespace(entries: list[dict]):
             entry[key] = re.sub(r"\s+", " ", value)
 
 
-HYPFUN_REGEX = "[-֊־᠆‐‑‒––―⸺⸻﹘﹣－=᐀゠⸗⹀〜〰~⸚]"  # noqa: RUF001
+# All dash punctuation (Unicode category Pd, as of Unicode 17.0) and the minus sign.
+HYPFUN_REGEX = (
+    "[\\-\u058a\u05be\u1400\u1806\u2010-\u2015\u2212\u2e17\u2e1a\u2e3a\u2e3b\u2e40"
+    "\u2e5d\u301c\u3030\u30a0\ufe31\ufe32\ufe58\ufe63\uff0d\U00010d6e\U00010ead]"
+)
 
 
 def fix_page_double_hyphen(entries: list[dict]) -> bool:
