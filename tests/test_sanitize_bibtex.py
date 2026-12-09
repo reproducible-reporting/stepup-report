@@ -15,6 +15,7 @@ from stepup.report.sanitize_bibtex import (
     BibsaneConfig,
     brace_words,
     case_consistent_keys,
+    fix_pages,
     normalize_doi,
     parse_aux,
     sort_entries,
@@ -62,11 +63,13 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "normalize-names-merge",
         "normalize-whitespace",
         "pages-dashes",
+        "pages-decreasing",
         "pages-empty",
+        "pages-labels",
         "pages-no-dashes",
-        "pages-range-broken",
         "pages-range1",
         "pages-range2",
+        "pages-range3",
         "pages-strip",
         "policy-may",
         "policy-must-fail",
@@ -208,6 +211,53 @@ def test_normalize_doi_empty(doi: str):
     entries = [{"__ETYPE__": "article", "__KEY__": "x", "doi": doi}]
     assert normalize_doi(entries)
     assert entries[0]["doi"] == doi
+
+
+@pytest.mark.parametrize(
+    ("pages", "expected"),
+    [
+        # Ranges
+        ("  1  - 77  ", "1--77"),
+        ("4657\u20134663", "4657--4663"),
+        ("123\u2014456", "123--456"),
+        ("11 \u2212 13", "11--13"),
+        ("12--15", "12--15"),
+        ("12-12", "12--12"),
+        ("012345-012350", "012345--012350"),
+        ("9-0010", "9--0010"),
+        ("S1-S12", "S1--S12"),
+        ("S1\u2013S12", "S1--S12"),
+        ("12\u00a0\u2013\u00a015", "12--15"),
+        # The first number is larger.
+        ("034101-1", "034101-1"),
+        ("034101 - 1", "034101-1"),
+        ("034101\u20141", "034101-1"),
+        ("034101\u20131", "034101--1"),
+        ("15--12", "15--12"),
+        ("1234-56", "1234-56"),
+        ("0010-9", "0010-9"),
+        # Other values only lose their surrounding whitespace and en dashes.
+        ("e2020-01", "e2020-01"),
+        ("S-12", "S-12"),
+        ("S1-A3", "S1-A3"),
+        ("xi-xv", "xi-xv"),
+        ("  123-  ", "123-"),
+        ("1-2-3", "1-2-3"),
+        ("034101-1--034101-8", "034101-1--034101-8"),
+        ("12, 15\u201317", "12, 15--17"),
+        ("pp. 12-15", "pp. 12-15"),
+        ("S1=S3", "S1=S3"),
+        ("pp.~12--15", "pp.~12--15"),
+        ("\uff11\uff12-\uff11\uff15", "\uff11\uff12-\uff11\uff15"),
+        ("    23409  ", "23409"),
+        ("", ""),
+        ("1" * 5000 + "-2", "1" * 5000 + "-2"),
+    ],
+)
+def test_fix_pages(pages: str, expected: str):
+    assert fix_pages(pages) == expected
+    # Idempotent
+    assert fix_pages(expected) == expected
 
 
 def test_sort_entries():

@@ -194,14 +194,27 @@ class BibsaneConfig:
     """
 
     normalize_whitespace: bool = attrs.field(default=False)
-    """When `True`, every run of whitespace in a field value is replaced by a single space."""
+    """When `True`, every run of whitespace in a field value is replaced by a single space.
+
+    Unicode spaces, such as the non-breaking space, count as whitespace too.
+    A tie (`~`) is not whitespace and is kept.
+    """
 
     fix_page_double_hyphen: bool = attrs.field(default=False)
     """When `True`, page ranges are written with a double hyphen, e.g. `123--456`.
 
-    A run of hyphens, dashes or minus signs between two page numbers becomes `--`,
-    and the whitespace around it is removed.
-    A page field with more than two page numbers is reported as an error.
+    Every en dash in the `pages` field becomes `--`,
+    and the whitespace around the value is removed.
+    A value is a range when it consists of two page numbers
+    separated by a run of hyphens, dashes or minus signs,
+    and the second number is not smaller than the first.
+    A page number has ASCII digits, optionally after letters, which must be the same for both,
+    e.g. `S1-S12` becomes `S1--S12`.
+    When the first number is larger, e.g. in `034101-1`,
+    the value may be an article number with a page or a shortened range.
+    The whitespace around its separator is removed,
+    and the separator becomes `-`, unless it consists of ASCII hyphens only.
+    Other values, e.g. `S-12` or `1-2-3`, are kept.
     """
 
     abbreviate_journals: bool = attrs.field(default=False)
@@ -409,8 +422,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if config.fix_page_double_hyphen:
         print("🔨 Fix double hyphen in page ranges")
-        if not fix_page_double_hyphen(entries):
-            retcode = RETURN_CODE_BROKEN
+        fix_page_double_hyphen(entries)
 
     if config.abbreviate_journals:
         print("🔨 Abbreviate journal names")
@@ -783,7 +795,10 @@ def normalize_doi(entries: list[dict]) -> bool:
 
 
 def normalize_whitespace(entries: list[dict]):
-    """Replace every run of whitespace in the field values by a single space."""
+    """Replace every run of whitespace in the field values by a single space.
+
+    See `BibsaneConfig.normalize_whitespace` for the rules.
+    """
     for entry in entries:
         for key, value in list(entry.items()):
             entry[key] = re.sub(r"\s+", " ", value)
@@ -796,27 +811,54 @@ HYPFUN_REGEX = (
 )
 
 
-def fix_page_double_hyphen(entries: list[dict]) -> bool:
-    """Write page ranges with a double hyphen and return `True` when all of them are valid.
+PAGE_PAIR = re.compile(rf"([A-Za-z]*)([0-9]+)\s*({HYPFUN_REGEX}+)\s*([A-Za-z]*)([0-9]+)")
+
+
+def fix_page_double_hyphen(entries: list[dict]):
+    """Write page ranges with a double hyphen.
 
     See `BibsaneConfig.fix_page_double_hyphen` for the rules.
     """
-    valid = True
     for entry in entries:
         pages = entry.get("pages")
         if pages is not None:
-            parts = [part.strip() for part in re.split(HYPFUN_REGEX, pages)]
-            parts = [part for part in parts if part != ""]
-            if len(parts) == 0:
-                entry["pages"] = ""
-            elif len(parts) == 1:
-                entry["pages"] = parts[0]
-            elif len(parts) == 2:
-                entry["pages"] = "--".join(parts)
-            else:
-                print("    🤕 invalid page range:", pages)
-                valid = False
-    return valid
+            entry["pages"] = fix_pages(pages)
+
+
+def fix_pages(pages: str) -> str:
+    """Return the value of a `pages` field with a double hyphen in a page range.
+
+    See `BibsaneConfig.fix_page_double_hyphen` for the rules.
+
+    Parameters
+    ----------
+    pages
+        The value of the `pages` field.
+
+    Returns
+    -------
+    fixed
+        The value with the en dashes, the range separator and the whitespace fixed.
+    """
+    # LaTeX reads `--` as an en dash.
+    pages = pages.replace("\u2013", "--").strip()
+    match = PAGE_PAIR.fullmatch(pages)
+    if match is None:
+        return pages
+    prefix1, number1, separator, prefix2, number2 = match.groups()
+    if prefix1 != prefix2:
+        return pages
+    if _digit_key(number1) <= _digit_key(number2):
+        separator = "--"
+    elif separator.strip("-") != "":
+        separator = "-"
+    return f"{prefix1}{number1}{separator}{prefix2}{number2}"
+
+
+def _digit_key(digits: str) -> tuple[int, str]:
+    """Return a key that sorts strings of ASCII digits by their numeric value, of any length."""
+    digits = digits.lstrip("0")
+    return len(digits), digits
 
 
 def create_abbreviator() -> Abbreviate:

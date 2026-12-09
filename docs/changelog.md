@@ -419,6 +419,14 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   The em dash and the minus sign, e.g. in `123—456`, now become `--`.
   In 4.2, `=` and `~` were also treated as hyphens,
   while the em dash and the minus sign were left unchanged.
+- `sanitize_bibtex()` with `fix_page_double_hyphen` only writes a range with `--`
+  when the `pages` field holds two page numbers with the same letter prefix,
+  and the first is not larger than the second, e.g. `S1-S12` or `12-12`.
+  Hyphens inside other values, such as `034101-1`, `S-12` and `123-`, are kept,
+  every en dash becomes `--`,
+  and a value with more than two page numbers, such as `034101-1--034101-8`,
+  is no longer reported as an error.
+  In 4.2, every hyphen in the field became `--` and a trailing hyphen was dropped.
 - `sanitize_bibtex()` compares the entry types and field names in its configuration
   and the value of the `bibsane` field in an entry without regard to case,
   e.g. `drop_entry_types: [Misc]` drops `@misc` entries.
