@@ -545,6 +545,7 @@ def compile_latex(
     workdir
         The working directory of the step.
         Relative paths in the other path arguments are relative to `workdir`.
+        LaTeX and BibTeX always run in the directory of `path_tex`, whatever `workdir` is.
     make_bbl
         When `True`, the step makes the bbl file with BibTeX if the document uses bib files,
         and fails when the document has a bibliography for which BibTeX does not run,
@@ -589,6 +590,8 @@ def compile_latex(
         Abbreviations of these options, e.g. `-int` or `-j`, are rejected as well.
         Files that LaTeX writes with `-shell-escape` and reads afterwards
         must be declared in the LaTeX source, see the notes below.
+        LaTeX runs in the directory of `path_tex`,
+        so relative paths in these arguments are relative to that directory, not to `workdir`.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -1042,6 +1045,7 @@ def compile_typst(
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a sequence of strings, e.g. a list, each item is one argument.
+        Typst runs in `workdir`, so relative paths in these arguments are relative to `workdir`.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
