@@ -8,7 +8,7 @@ import shlex
 import pytest
 
 from stepup.core.path import Path
-from stepup.report.convert_inkscape import main
+from stepup.report.convert_inkscape import main, search_svg_deps
 
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>\n'
 
@@ -35,3 +35,28 @@ def test_main_output_name(monkeypatch, path_tmp: Path, name_out: str):
     assert argv[-1] == "--export-type=png"
     assert sorted(os.listdir(path_tmp)) == sorted(["fig.svg", name_out])
     assert (path_tmp / name_out).read_text(encoding="utf-8") == "fake"
+
+
+def write_svg_with_images(path: Path, *hrefs: str):
+    """Write an SVG file that embeds the given images."""
+    images = "".join(f'<image href="{href}"/>' for href in hrefs)
+    path.write_text(f'<svg xmlns="http://www.w3.org/2000/svg">{images}</svg>\n', encoding="utf-8")
+
+
+@pytest.mark.timeout(5)
+def test_search_svg_deps_cycle(path_tmp: Path):
+    """SVG files that refer to each other, or to themselves, are scanned once."""
+    write_svg_with_images(path_tmp / "a.svg", "b.svg", "a.svg")
+    write_svg_with_images(path_tmp / "b.svg", "a.svg", "c.png")
+    assert search_svg_deps(path_tmp / "a.svg") == [path_tmp / "b.svg", path_tmp / "c.png"]
+
+
+def test_search_svg_deps_duplicates(path_tmp: Path):
+    """An image that is referenced more than once is listed once."""
+    write_svg_with_images(path_tmp / "a.svg", "c.png", "b.svg", "c.png")
+    write_svg_with_images(path_tmp / "b.svg", "c.png", "d.png")
+    assert search_svg_deps(path_tmp / "a.svg") == [
+        path_tmp / "c.png",
+        path_tmp / "b.svg",
+        path_tmp / "d.png",
+    ]

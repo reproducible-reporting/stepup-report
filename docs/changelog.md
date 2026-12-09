@@ -282,6 +282,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   are inputs of its step, as the files given with `--css` already were.
   In 4.2, a missing file of the variable went unnoticed,
   and a file of the variable built by another step could be linked before it existed.
+- `convert_inkscape()` no longer hangs on SVG files that refer to each other,
+  and lists an image that is referenced more than once only once.
+  In 4.2, the scan for the dependencies never finished on a reference cycle.
 - `sr-convert-markdown` converts an empty Markdown file, instead of failing with an `IndexError`.
 - `convert_weasyprint()` reads its input as HTML instead of XML,
   so it accepts HTML5, e.g. the output of Typst or a `<br>` in Markdown.

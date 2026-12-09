@@ -126,22 +126,37 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return args
 
 
-def search_svg_deps(src: str) -> list[str]:
-    """Search implicit dependencies in SVG files, specifically (recursively) included images."""
+def search_svg_deps(src: str) -> list[Path]:
+    """Search implicit dependencies in SVG files, specifically (recursively) included images.
+
+    Parameters
+    ----------
+    src
+        The SVG file to scan.
+
+    Returns
+    -------
+    paths
+        The local files, without duplicates, in the order of their first occurrence.
+        A relative reference is resolved against the directory of the SVG file that contains it.
+    """
     implicit = []
-    todo = [src]
+    seen = {Path(src)}
+    todo = [Path(src)]
     idep = 0
     while idep < len(todo):
-        path_svg = Path(todo[idep])
+        path_svg = todo[idep]
         for href in iter_svg_image_hrefs(path_svg):
             if href.startswith("file://"):
                 href = href[7:]
             if "://" not in href:
-                if not href.startswith("/"):
-                    href = path_svg.parent / href
-                implicit.append(href)
-                if lower_extension(href) == ".svg":
-                    todo.append(href)
+                path = Path(href) if href.startswith("/") else path_svg.parent / href
+                if path in seen:
+                    continue
+                seen.add(path)
+                implicit.append(path)
+                if lower_extension(path) == ".svg":
+                    todo.append(path)
         idep += 1
     return implicit
 
