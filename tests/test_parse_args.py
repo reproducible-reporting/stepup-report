@@ -432,6 +432,11 @@ def test_compile_latex_bibtex():
             ["doc.tex", "--no-make-bbl", "--bibtex=bibtexu"],
             "`--bibtex` does not apply with `--no-make-bbl`.",
         ),
+        (
+            "sanitize_bibtex",
+            ["refs.bib", "clean.bib", "--fix"],
+            "`dest` and `--fix` are mutually exclusive.",
+        ),
     ],
 )
 def test_option_without_effect(

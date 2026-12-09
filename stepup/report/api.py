@@ -1852,27 +1852,37 @@ def sanitize_bibtex(
     /,
     dest: StrPath | None = None,
     *,
+    fix: bool = False,
     path_cites: StrPath | None = None,
     path_config: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    r"""Sanitize a BibTeX file.
+    r"""Check and clean up a BibTeX file.
 
-    When the cleaned-up file is written to `dest`, the original is left unchanged.
-    When the cleanup is approved, the cleaned-up file can be copied back to the original by hand.
+    By default, the step only checks `path_bib` and writes nothing.
+    It fails when `path_bib` needs a cleanup or has problems that must be fixed by hand.
+    The cleanup is applied in place with `fix=True`, or written to a copy with `dest`.
 
     Parameters
     ----------
     path_bib
         The BibTeX file to sanitize.
     dest
-        Output destination: `None`, a directory with a trailing slash, or a file.
-        When `None`, `path_bib` is overwritten when it needs a cleanup,
-        and the step then fails, so that the changes can be reviewed before the next build.
-        When `dest` is a directory, the output has the name of `path_bib`.
+        Destination of a cleaned copy: `None`, a directory with a trailing slash, or a file.
+        `path_bib` itself is left unchanged.
+        This suits a BibTeX file that another tool regenerates,
+        e.g. the automatic export of a reference manager, which would undo a fix in place.
+        Unlike in the other functions, `None` does not derive an output name from `path_bib`,
+        because LaTeX would never read such a copy.
+        Instead, no copy is written.
+        When `dest` is a directory, the copy has the name of `path_bib`.
         A file must have the extension `.bib`.
+    fix
+        When `True`, `path_bib` is rewritten in place when it needs a cleanup,
+        and the step then fails, so that the changes can be reviewed before the next build.
+        It cannot be combined with `dest`.
     path_cites
         A file with the citations of the document, used to report unused entries
         and missing citations, of which the latter are an error.
@@ -1917,6 +1927,8 @@ def sanitize_bibtex(
         when the output is `path_bib` itself,
         when `path_cites` does not have the extension `.aux`,
         or when `path_config` does not have the extension `.yaml` or `.yml`.
+    StepUpError
+        When `dest` and `fix` are both given.
 
     Notes
     -----
@@ -1932,6 +1944,8 @@ def sanitize_bibtex(
         su_path_config = subs_env(path_config)
     check_extension(su_path_bib, ".bib", "path_bib")
     path_out = None if su_dest is None else make_path_out(su_path_bib, su_dest, ".bib")
+    if fix and path_out is not None:
+        raise StepUpError("`dest` and `fix` are mutually exclusive.")
     if su_path_cites is not None:
         check_extension(su_path_cites, CITATION_EXTENSIONS, "path_cites")
     if su_path_config is not None:
@@ -1942,6 +1956,8 @@ def sanitize_bibtex(
     if path_out is not None:
         parts.append(shq(path_out))
         paths_out.append(path_out)
+    if fix:
+        parts.append("--fix")
     paths_inp = [su_path_bib]
     if su_path_cites is not None:
         parts.append(f"--cites={shq(su_path_cites)}")

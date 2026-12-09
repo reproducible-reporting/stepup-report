@@ -24,7 +24,7 @@ from stepup.report.api import compile_latex, sanitize_bibtex
 
 static("paper.tex", "references.bib")
 compile_latex("paper.tex")
-sanitize_bibtex("references.bib", path_cites="paper.aux")
+sanitize_bibtex("references.bib", fix=True, path_cites="paper.aux")
 ```
 
 The [`sanitize_bibtex()`][stepup.report.api.sanitize_bibtex] function will read the `.bib` file,
@@ -33,6 +33,23 @@ it will identify which entries were actually cited in the LaTeX document.
 It will then report the unused entries, which it keeps, and the missing citations,
 clean up the `.bib` file by fixing common formatting issues,
 and check for missing or malformed fields.
+
+Like a linter, `sanitize_bibtex()` writes nothing by default.
+The step then fails when the `.bib` file needs a cleanup or has problems that must be fixed by hand,
+which suits a check in CI.
+With `fix=True`, as in the example above, the `.bib` file is rewritten in place
+when it needs a cleanup.
+The step still fails after rewriting it, so that you can review the changes,
+e.g. with `git diff`, before the next build.
+The same is done by hand with `sr-sanitize-bibtex references.bib --fix`.
+Problems that must be fixed by hand are only reported, and the file is then left unchanged.
+
+When another tool regenerates the `.bib` file,
+e.g. the automatic export of a reference manager,
+a fix in place would be undone by the next export.
+Pass a second argument `dest` instead, e.g. `sanitize_bibtex("library.bib", "references.bib")`,
+to write a cleaned copy, which the LaTeX document then uses.
+The original is left unchanged, and `dest` cannot be combined with `fix`.
 When the document contains `\nocite{*}`, every entry counts as cited.
 The control citations that REVTeX and achemso write to the `.aux` file are ignored,
 because they refer to entries in a database that these templates generate.

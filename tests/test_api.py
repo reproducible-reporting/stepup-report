@@ -951,6 +951,7 @@ def test_path_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[st
         pytest.param(
             rasterize_pdf, ("doc.pdf", "out.png"), {"quality": 0}, id="rasterize_pdf_qual"
         ),
+        pytest.param(sanitize_bibtex, ("refs.bib", "out/"), {"fix": True}, id="bibtex_dest_fix"),
     ],
 )
 def test_stepup_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[str, Any]):
@@ -968,14 +969,25 @@ def test_compile_latex_suffix_any_case(run_calls: list[RunCall]):
     assert parse_command(call).tex == "Paper.TEX"
 
 
-def test_sanitize_bibtex_in_place(run_calls: list[RunCall]):
+def test_sanitize_bibtex_check(run_calls: list[RunCall]):
     sanitize_bibtex("refs.bib", path_config="bibsane.yaml")
     (call,) = run_calls
     assert call.command == "sr-sanitize-bibtex refs.bib --config=bibsane.yaml"
     assert call.kwargs["out"] == []
     args = parse_command(call)
     assert args.path_out is None
+    assert not args.fix
     assert args.config == "bibsane.yaml"
+
+
+def test_sanitize_bibtex_fix(run_calls: list[RunCall]):
+    sanitize_bibtex("refs.bib", fix=True, path_config="bibsane.yaml")
+    (call,) = run_calls
+    assert call.command == "sr-sanitize-bibtex refs.bib --fix --config=bibsane.yaml"
+    assert call.kwargs["out"] == []
+    args = parse_command(call)
+    assert args.path_out is None
+    assert args.fix
 
 
 def test_sanitize_bibtex_dest(run_calls: list[RunCall]):

@@ -26,7 +26,7 @@
     Found 1 unique citations
 🔨 Checking unused and missing citations
 🔨 Sort by year, first author and title
-😀 No changes to references.bib
+😀 No cleanup needed: references.bib
 ────────────────────────────────────────────────────────────────────────────────
 DIRECTOR │ Ran 3 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)

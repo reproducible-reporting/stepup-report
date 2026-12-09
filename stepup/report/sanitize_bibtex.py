@@ -23,7 +23,7 @@ from pyiso4.ltwa import Abbreviate, Pattern
 from pyiso4.prefix_tree import PrefixTree
 
 from stepup.core.api import amend
-from stepup.core.exceptions import PathError, ReportedError
+from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import check_input_file, console_script
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import (
@@ -419,10 +419,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     returncode
         One of the following:
 
-        - `0` when the BibTeX file is cleaned up in place and needed no changes,
+        - `0` when the BibTeX file needs no cleanup,
           or when the cleaned copy given by `dest` is written or already up to date.
-        - `1` when the BibTeX file is cleaned up in place and was changed.
-          This deliberately fails the step, so that the changes can be reviewed.
+        - `1` when the BibTeX file needs a cleanup.
+          With `--fix`, the cleanup is applied,
+          and the step still fails, so that the changes can be reviewed.
         - `2` when problems remain that must be fixed by hand.
           Nothing is written in this case.
     """
@@ -534,11 +535,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("🔨 Sort by year, first author and title")
         sort_entries(entries)
 
-    fn_out = args.bib if args.path_out is None else args.path_out
-    retcode = write_output(entries, fn_out, retcode)
-    if args.path_out is not None and retcode == RETURN_CODE_CHANGED:
-        retcode = RETURN_CODE_SUCCESS
-    return retcode
+    if args.fix:
+        return write_output(entries, args.bib, retcode)
+    if args.path_out is not None:
+        retcode = write_output(entries, args.path_out, retcode)
+        return RETURN_CODE_SUCCESS if retcode == RETURN_CODE_CHANGED else retcode
+    return check_output(entries, args.bib, retcode)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -549,7 +551,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args
         The parsed arguments.
         The extra attribute `path_out` is the output file derived from `dest`,
-        or `None` when the BibTeX file is cleaned up in place.
+        or `None` when no cleaned copy is written.
     """
     parser = argparse.ArgumentParser(
         prog="sr-sanitize-bibtex",
@@ -560,11 +562,22 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "dest",
         nargs="?",
         type=to_slash,
-        help="Output destination: omitted, a directory with a trailing slash, or a file. "
-        "When omitted, the BibTeX file is overwritten when it needs a cleanup, "
-        "and the script then fails, so that the changes can be reviewed before the next build. "
-        "When it is a directory, the output has the name of the BibTeX file. "
-        "A file must have the extension .bib.",
+        help="Destination of a cleaned copy: "
+        "omitted, a directory with a trailing slash, or a file. "
+        "The BibTeX file itself is left unchanged. "
+        "When omitted, no copy is written, and the BibTeX file is only checked, "
+        "unless --fix is given. "
+        "When it is a directory, the copy has the name of the BibTeX file. "
+        "A file must have the extension .bib. "
+        "It cannot be combined with --fix.",
+    )
+    parser.add_argument(
+        "--fix",
+        default=False,
+        action="store_true",
+        help="Rewrite the BibTeX file in place when it needs a cleanup. "
+        "The script then fails, so that the changes can be reviewed before the next build. "
+        "It cannot be combined with dest.",
     )
     parser.add_argument(
         "--cites",
@@ -597,11 +610,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             if args.dest is None
             else make_path_out(args.bib, args.dest, ".bib", reject_existing_dir=True)
         )
+        if args.fix and args.dest is not None:
+            raise StepUpError("`dest` and `--fix` are mutually exclusive.")
         if args.cites is not None:
             check_extension(args.cites, CITATION_EXTENSIONS, "--cites")
         if args.config is not None:
             check_extension(args.config, (".yaml", ".yml"), "--config")
-    except PathError as exc:
+    except StepUpError as exc:
         parser.error(str(exc))
     return args
 
@@ -1542,6 +1557,36 @@ def _sort_text(text: str) -> str:
     text = unicodedata.normalize("NFKD", text.replace("{", "").replace("}", ""))
     text = "".join(char for char in text if not unicodedata.combining(char))
     return " ".join(text.replace("~", " ").split()).casefold()
+
+
+def check_output(entries: list[BibtexEntry], fn_bib: str, retcode: int) -> int:
+    """Report whether the BibTeX file needs a cleanup, without writing anything.
+
+    Parameters
+    ----------
+    entries
+        The cleaned BibTeX entries.
+    fn_bib
+        The BibTeX file that was checked.
+    retcode
+        The provisional return code from the checks,
+        either `RETURN_CODE_CHANGED` or `RETURN_CODE_BROKEN`.
+
+    Returns
+    -------
+    retcode
+        The final return code, which is `RETURN_CODE_SUCCESS`
+        when the BibTeX file already has the cleaned contents.
+    """
+    if retcode == RETURN_CODE_BROKEN:
+        print(f"💥 Broken bibliography: {fn_bib}")
+    elif Path(fn_bib).read_bytes() == format_bibtex(entries).encode("utf-8"):
+        print("😀 No cleanup needed:", fn_bib)
+        retcode = RETURN_CODE_SUCCESS
+    else:
+        print("🔧 A cleanup is needed:", fn_bib)
+        print("    Run with --fix to rewrite it, or with dest to write a cleaned copy.")
+    return retcode
 
 
 def write_output(entries: list[BibtexEntry], fn_out: str, retcode: int) -> int:

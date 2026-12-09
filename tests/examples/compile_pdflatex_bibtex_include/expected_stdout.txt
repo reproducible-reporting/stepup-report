@@ -15,7 +15,7 @@
     Found 1 unique citations
 🔨 Checking unused and missing citations
     🧹 Unused key: dijkstra:1968 (line 12)
-😀 No changes to references.bib
+😀 No cleanup needed: references.bib
 ────────────────────────────────────────────────────────────────────────────────
 DIRECTOR │ Ran 3 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
@@ -35,7 +35,7 @@ DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and 
     Found 2 citations
     Found 2 unique citations
 🔨 Checking unused and missing citations
-😀 No changes to references.bib
+😀 No cleanup needed: references.bib
 ────────────────────────────────────────────────────────────────────────────────
 DIRECTOR │ Ran 2 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)

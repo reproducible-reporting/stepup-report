@@ -178,9 +178,14 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       the output is a PDF by default, and a PNG when `dest` ends with `.png`.
     - `diff_latex(path_old, path_new, dest)`: `dest` may also be a directory.
     - `flatten_latex(path_tex, dest=None)`: the default output is `{stem}-flat.tex`.
-    - `sanitize_bibtex(path_bib, dest=None, *, path_cites, path_config)`:
+    - `sanitize_bibtex(path_bib, dest=None, *, fix, path_cites, path_config)`:
       `dest` replaces `path_out`, `path_config` replaces `path_cfg`,
-      and `overwrite` is removed, because `dest=None` already overwrites the BibTeX file.
+      and `overwrite` is removed.
+      Like a linter, it only checks the BibTeX file by default and writes nothing,
+      so that it suits a check in CI.
+      `fix=True` rewrites the BibTeX file in place, which was the default in 4.2,
+      and `dest` writes a cleaned copy.
+      `dest` and `fix` are mutually exclusive.
       `path_cites` replaces `path_aux`,
       a name that does not depend on the format of the file with the citations.
       Its extension selects the format, and only `.aux` is supported.
@@ -198,8 +203,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and it is a directory when it ends with a slash.
   This changes the following command lines:
 
-    - `sr-sanitize-bibtex bib [dest]` replaces the option `--out`,
-      and cleans up the BibTeX file in place when `dest` is omitted.
+    - `sr-sanitize-bibtex bib [dest | --fix]` replaces the option `--out`.
+      It only checks the BibTeX file unless `dest` or `--fix` is given.
     - `sr-compile-tectonic tex [dest]` replaces `--outdir`,
       and `sr-compile-typst typ [dest]` replaces `--out`.
     - `sr-convert-inkscape`, `sr-convert-markdown`, `sr-convert-weasyprint`,

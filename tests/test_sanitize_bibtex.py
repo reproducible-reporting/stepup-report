@@ -410,6 +410,66 @@ def test_main_invalid_config(
     assert not (path_tmp / "out.bib").exists()
 
 
+def test_main_check(path_tmp: Path, capsys: pytest.CaptureFixture):
+    """Without `--fix` and `dest`, the BibTeX file is only checked."""
+    path_bib = path_tmp / "input.bib"
+    Path("tests/bibsane/minimal/input.bib").copy(path_bib)
+    original = path_bib.read_bytes()
+    args = [path_bib, "--config", "tests/bibsane/minimal/bibsane.yaml"]
+    assert sanitize_bibtex_main(args) == 1
+    assert path_bib.read_bytes() == original
+    assert f"🔧 A cleanup is needed: {path_bib}" in capsys.readouterr().out
+
+
+def test_main_fix(path_tmp: Path, capsys: pytest.CaptureFixture):
+    path_bib = path_tmp / "input.bib"
+    Path("tests/bibsane/minimal/input.bib").copy(path_bib)
+    args = [path_bib, "--config", "tests/bibsane/minimal/bibsane.yaml"]
+    assert sanitize_bibtex_main([*args, "--fix"]) == 1
+    expected = Path("tests/bibsane/minimal/expected.bib").read_text(encoding="utf-8")
+    assert path_bib.read_text(encoding="utf-8") == expected
+    capsys.readouterr()
+
+    # Once fixed, both a check and a second fix succeed.
+    assert sanitize_bibtex_main(args) == 0
+    assert f"😀 No cleanup needed: {path_bib}" in capsys.readouterr().out
+    assert sanitize_bibtex_main([*args, "--fix"]) == 0
+    assert path_bib.read_text(encoding="utf-8") == expected
+
+
+def test_main_check_line_endings(path_tmp: Path):
+    """A file that differs from the cleaned one only in its line endings needs a cleanup."""
+    path_bib = path_tmp / "input.bib"
+    path_bib.write_bytes(
+        Path("tests/bibsane/minimal/expected.bib").read_bytes().replace(b"\n", b"\r\n")
+    )
+    args = [path_bib, "--config", "tests/bibsane/minimal/bibsane.yaml"]
+    with contextlib.redirect_stdout(io.StringIO()):
+        assert sanitize_bibtex_main(args) == 1
+        assert sanitize_bibtex_main([*args, "--fix"]) == 1
+        assert sanitize_bibtex_main(args) == 0
+
+
+@pytest.mark.parametrize("fix", [False, True])
+def test_main_broken(path_tmp: Path, capsys: pytest.CaptureFixture, fix: bool):
+    """Problems that must be fixed by hand leave the BibTeX file unchanged."""
+    path_bib = path_tmp / "input.bib"
+    path_bib.write_text(
+        "@article{a,\n  author = {Doe, J.},\n  title = {T},\n"
+        "  journal = {J Chem Theory Comput},\n  year = {2020},\n}\n",
+        encoding="utf-8",
+    )
+    original = path_bib.read_bytes()
+    path_config = path_tmp / "bibsane.yaml"
+    path_config.write_text("abbreviate_journals: true\n", encoding="utf-8")
+    args = [path_bib, "--config", path_config]
+    if fix:
+        args.append("--fix")
+    assert sanitize_bibtex_main(args) == 2
+    assert path_bib.read_bytes() == original
+    assert "💥 Broken bibliography" in capsys.readouterr().out
+
+
 def test_main_parse_error(path_tmp: Path, capsys: pytest.CaptureFixture):
     Path("tests/bibtex_parser/wrong/missing_comma.bib").copy(path_tmp / "input.bib")
     with raises_reported_error(capsys, "sr-sanitize-bibtex", "Unexpected"):
