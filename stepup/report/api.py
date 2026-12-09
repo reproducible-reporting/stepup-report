@@ -694,7 +694,7 @@ def compile_tectonic(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    """Compile a LaTeX source to PDF with Tectonic.
+    r"""Compile a LaTeX source to PDF with Tectonic.
 
     !!! warning
 
@@ -718,6 +718,20 @@ def compile_tectonic(
         StepUp Report 4.3 does not rerun the step when a file with the same name is added
         to a directory that comes earlier in the search path,
         although Tectonic would then read that file instead.
+
+        An included file that another step builds is currently not supported,
+        unless it is declared with `inp`.
+        For a missing file, `\include`, `\includefrom`, `\subincludefrom`, `\subfileinclude`
+        and `\verbatiminput` only write a warning to the log.
+        As of Tectonic 0.17, the compilation then succeeds,
+        and the dependency file does not list the missing file.
+        The step does not wait for that file, the PDF silently lacks its contents,
+        and the step does not rerun after the file is built.
+
+        A LaTeX source that checks whether a file exists,
+        e.g. with `\IfFileExists` or `\InputIfFileExists`,
+        is impossible to support, because Tectonic does not report such checks.
+        When the outcome of a check changes, the step does not rerun.
 
     The step depends on the environment variables in
     [`TECTONIC_ENV_VARS`][stepup.report.tool_env.TECTONIC_ENV_VARS].
