@@ -68,12 +68,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     # In 99% of the cases, this is not a problem,
     # but sometimes LaTeX chokes on remnants in old outputs.
     exts_to_remove = ["log", "aux", "blg", "fls", "out", "toc", "nlo", "synctex"]
-    if args.run_bibtex:
-        exts_to_remove.append("bbl")
     for ext in exts_to_remove:
         Path(f"{path_stem}.{ext}").remove_p()
 
     inp, bib, out, vol = scan_latex_deps(args.tex, do_amend=False)
+
+    # Without bib files, a bbl file is a source of the document, e.g. a hand-written one.
+    if len(bib) > 0 and args.run_bibtex:
+        path_bbl.remove_p()
 
     if len(bib) == 0:
         amend(inp=inp, out=out, vol=vol)

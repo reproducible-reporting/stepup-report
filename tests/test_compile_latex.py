@@ -109,6 +109,42 @@ def test_main_bibtex_stem_with_space(monkeypatch, path_tmp: Path):
 
 
 @pytest.mark.parametrize(
+    ("source", "option", "expected"),
+    [
+        ("\\input{doc.bbl}\n", [], ["old", "old"]),
+        ("\\input{doc.bbl}\n", ["--no-run-bibtex"], ["old", "old"]),
+        ("\\bibliography{refs}\n", ["--no-run-bibtex"], ["old", "old"]),
+        ("\\bibliography{refs}\n", [], [None, None, "new"]),
+    ],
+)
+def test_main_old_bbl(
+    monkeypatch, path_tmp: Path, source: str, option: list[str], expected: list[str | None]
+):
+    """An existing bbl file is removed only when BibTeX runs to write a new one."""
+    seen = []
+
+    def fake_run_subprocess(command: str, workdir: str, check: bool):
+        path_bbl = Path(workdir) / "doc.bbl"
+        seen.append(path_bbl.read_text(encoding="utf-8") if path_bbl.is_file() else None)
+        for ext in "aux", "fls", "log":
+            (Path(workdir) / f"doc.{ext}").write_text("", encoding="utf-8")
+        if shlex.split(command)[0] == "bibtex":
+            path_bbl.write_text("new", encoding="utf-8")
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
+    monkeypatch.setenv("STEPUP_REPORT_BIBTEX", "bibtex")
+    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
+    monkeypatch.chdir(path_tmp)
+    Path("refs.bib").write_text("", encoding="utf-8")
+    Path("doc.bbl").write_text("old", encoding="utf-8")
+    Path("doc.tex").write_text("\\documentclass{article}\n" + source, encoding="utf-8")
+    main([Path("doc.tex"), *option])
+    assert seen == expected
+
+
+@pytest.mark.parametrize(
     ("latex", "bibtex", "expected_latex", "expected_bibtex"),
     [
         ("pdflatex", "bibtex", "pdflatex", "bibtex"),

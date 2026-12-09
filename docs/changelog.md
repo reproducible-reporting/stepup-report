@@ -426,6 +426,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   unless BibTeX ran for a document without citations.
 - `compile_latex()` runs BibTeX for a LaTeX source whose name contains a space.
   In 4.2, BibTeX received the name as two arguments.
+- `compile_latex()` removes an old `.bbl` file only when it runs BibTeX.
+  In 4.2, it also removed the `.bbl` file of a document without `\bibliography`,
+  e.g. a hand-written one, after which the step failed on the missing input.
 - A relative path to the program in `latex` or `bibtex` of `compile_latex()`,
   or in `STEPUP_REPORT_LATEX` or `STEPUP_REPORT_BIBTEX`, that contains a `/`,
   e.g. `bin/mylatex`, is relative to the working directory of the step.
