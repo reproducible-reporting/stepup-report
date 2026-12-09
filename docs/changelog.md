@@ -139,6 +139,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       The class `BibsaneConfig` and the field `bibsane` in a BibTeX entry keep their names.
     - The environment variables start with `STEPUP_REPORT_` instead of `REPREP_`,
       e.g. `STEPUP_REPORT_LATEX` and `STEPUP_REPORT_NUP_NROW`.
+      The single variable `STEPUP_REPORT_INKSCAPE_ARGS` replaces
+      `REPREP_INKSCAPE_PDF_ARGS` and `REPREP_INKSCAPE_PNG_ARGS`,
+      and applies to every output format of `convert_inkscape()`.
     - The `%REPREP inp`, `out`, `vol` and `ignore` markers in LaTeX sources keep their names.
 
 - **Breaking:** The argument `path_info` of `compile_latex()`, `compile_tectonic()`

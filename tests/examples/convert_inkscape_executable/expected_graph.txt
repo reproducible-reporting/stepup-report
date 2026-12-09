@@ -37,7 +37,7 @@ step:sr-convert-inkscape square.svg square.pdf --inkscape=bin/inkscape-wrapper -
                      = INKSCAPE_PROFILE_DIR [dynamic]
                      = SOURCE_DATE_EPOCH [dynamic]
                      = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_INKSCAPE_PDF_ARGS [dynamic]
+                     = STEPUP_REPORT_INKSCAPE_ARGS [dynamic]
                      = XDG_CONFIG_HOME [dynamic]
                      = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py

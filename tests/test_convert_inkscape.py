@@ -30,7 +30,7 @@ def test_main_output_name(monkeypatch, path_tmp: Path, name_out: str):
 
     monkeypatch.setattr("stepup.report.convert_inkscape.run_subprocess", fake_run_subprocess)
     monkeypatch.delenv("STEPUP_REPORT_INKSCAPE", raising=False)
-    monkeypatch.delenv("STEPUP_REPORT_INKSCAPE_PNG_ARGS", raising=False)
+    monkeypatch.delenv("STEPUP_REPORT_INKSCAPE_ARGS", raising=False)
     (path_tmp / "fig.svg").write_text(SVG, encoding="utf-8")
     main([path_tmp / "fig.svg", path_tmp / name_out])
     (argv,) = commands
@@ -50,7 +50,7 @@ def test_main_unwritten_output(
     path_inkscape = path_tmp / "fake-inkscape"
     path_inkscape.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     path_inkscape.chmod(0o755)
-    monkeypatch.delenv("STEPUP_REPORT_INKSCAPE_PDF_ARGS", raising=False)
+    monkeypatch.delenv("STEPUP_REPORT_INKSCAPE_ARGS", raising=False)
     (path_tmp / "fig.svg").write_text(SVG, encoding="utf-8")
     (path_tmp / name_out).write_text("old", encoding="utf-8")
     with raises_reported_error(
@@ -70,7 +70,7 @@ def test_main_env_deps(monkeypatch, path_tmp: Path):
         lambda command: (path_tmp / "fig.pdf").write_text("fake", encoding="utf-8"),
     )
     monkeypatch.delenv("STEPUP_REPORT_INKSCAPE", raising=False)
-    monkeypatch.delenv("STEPUP_REPORT_INKSCAPE_PDF_ARGS", raising=False)
+    monkeypatch.delenv("STEPUP_REPORT_INKSCAPE_ARGS", raising=False)
     (path_tmp / "fig.svg").write_text(SVG, encoding="utf-8")
     main([path_tmp / "fig.svg"])
     assert sorted(amended_env) == sorted(INKSCAPE_ENV_VARS)

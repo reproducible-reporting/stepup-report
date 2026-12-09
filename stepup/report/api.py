@@ -1091,8 +1091,7 @@ def convert_inkscape(
         so a word with spaces or backslashes needs quotes inside the string.
         In a sequence of strings, e.g. a list, each item is one argument.
         When `None`, `sr-convert-inkscape` uses
-        `${STEPUP_REPORT_INKSCAPE_PDF_ARGS}` or `${STEPUP_REPORT_INKSCAPE_PNG_ARGS}`,
-        depending on the extension of the output, split like a shell command,
+        `${STEPUP_REPORT_INKSCAPE_ARGS}`, split like a shell command,
         or no additional arguments when the variable is not set.
         Files that Inkscape reads because of these arguments, e.g. with `--actions-file`,
         are not detected, so they must be declared with `inp`.

@@ -185,8 +185,8 @@ def test_main_env_keep_deps_invalid(
         ("compile_latex", "doc.tex", None, "STEPUP_REPORT_LATEX_ARGS"),
         ("compile_tectonic", "doc.tex", None, "STEPUP_REPORT_TECTONIC_ARGS"),
         ("compile_typst", "doc.typ", None, "STEPUP_REPORT_TYPST_ARGS"),
-        ("convert_inkscape", "fig.svg", "fig.pdf", "STEPUP_REPORT_INKSCAPE_PDF_ARGS"),
-        ("convert_inkscape", "fig.svg", "fig.png", "STEPUP_REPORT_INKSCAPE_PNG_ARGS"),
+        ("convert_inkscape", "fig.svg", "fig.pdf", "STEPUP_REPORT_INKSCAPE_ARGS"),
+        ("convert_inkscape", "fig.svg", "fig.png", "STEPUP_REPORT_INKSCAPE_ARGS"),
     ],
 )
 def test_main_env_args_unbalanced_quote(

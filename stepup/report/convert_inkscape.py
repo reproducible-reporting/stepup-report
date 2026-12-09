@@ -41,8 +41,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.inkscape is None:
         args.inkscape = getenv("STEPUP_REPORT_INKSCAPE", "inkscape")
     if args.inkscape_args is None:
-        name = f"STEPUP_REPORT_INKSCAPE_{extension[1:].upper()}_ARGS"
-        args.inkscape_args = getenv_split_args(name)
+        args.inkscape_args = getenv_split_args("STEPUP_REPORT_INKSCAPE_ARGS")
     inp_paths = filter_dependencies(search_svg_deps(args.svg))
     amend(inp=inp_paths, env=INKSCAPE_ENV_VARS)
     # SELF_CALL=x works around an Inkscape bug that was observed up to Inkscape 1.4.4,
@@ -109,8 +108,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Additional arguments for Inkscape, split like a shell command, "
         "e.g. --inkscape-args=-T to convert text to paths. "
         "A value that starts with a dash must be given as --inkscape-args=ARGS. "
-        "The default is ${STEPUP_REPORT_INKSCAPE_PDF_ARGS} or ${STEPUP_REPORT_INKSCAPE_PNG_ARGS}, "
-        "depending on the output extension, "
+        "The default is ${STEPUP_REPORT_INKSCAPE_ARGS}, "
         "or no additional arguments when the variable is not set.",
     )
     parser.add_argument(

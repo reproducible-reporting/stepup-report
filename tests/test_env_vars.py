@@ -9,10 +9,6 @@ from stepup.core.pytest import EnvVarTests, run_stepup_config
 class TestEnvVars(EnvVarTests):
     package = "stepup.report"
     title = "StepUp Report"
-    # `convert_inkscape` builds these names from the extension of the output file.
-    dynamic_names = frozenset(
-        {"STEPUP_REPORT_INKSCAPE_PDF_ARGS", "STEPUP_REPORT_INKSCAPE_PNG_ARGS"}
-    )
 
 
 def test_stepup_config(path_tmp: Path):
