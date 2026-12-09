@@ -34,7 +34,7 @@ This is a table.
 \includegraphics{../smile}\cite{knuth:1984}
 This is a foo.
 \includegraphics[width=5cm]{../sub/smile.pdf}
-\bibliography{../sub/references}
+\bibliography{../references}
 Another line.
 \end{document}
 """
@@ -529,6 +529,60 @@ def test_latex_flat_import(path_tmp: Path):
         path_tmp / "a/ch.v2.tex",
     ]
     assert (path_tmp / "flat/main.tex").read_text(encoding="utf-8") == IMPORT_EXPECTED
+
+
+@pytest.mark.parametrize(
+    ("main", "expected"),
+    [
+        # Without the `subfiles` package, BibTeX reads the files relative to the main file.
+        ("\\import{chap/}{ch}\n", "../refs"),
+        ("\\subimport{chap/}{ch}\n", "../refs"),
+        ("\\input{chap/ch}\n", "../refs"),
+        # The `subfiles` package makes them relative to the root directory of the source.
+        ("\\usepackage{subfiles}\n\\subimport{chap/}{ch}\n", "../chap/refs"),
+        ("\\input{pre}\n\\subimport{chap/}{ch}\n", "../chap/refs"),
+        ("\\usepackage{subfiles}\n\\input{chap/ch}\n", "../refs"),
+    ],
+)
+def test_latex_flat_bibliography_root(path_tmp: Path, main: str, expected: str):
+    r"""The files of `\bibliography` follow the import directory only with `subfiles`."""
+    _write_files(
+        path_tmp,
+        {
+            "main.tex": main,
+            "pre.tex": "\\RequirePackage{subfiles}\n",
+            "chap/ch.tex": "\\bibliography{refs, /abs/refs}\n",
+        },
+    )
+    (path_tmp / "flat").makedirs_p()
+    with open(path_tmp / "flat/main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp / "flat")
+    assert error is None
+    flat = (path_tmp / "flat/main.tex").read_text(encoding="utf-8")
+    assert f"\\bibliography{{{expected},/abs/refs}}\n" in flat
+
+
+def test_latex_flat_bibliography_subfile(path_tmp: Path):
+    r"""The files of `\bibliography` in a subfile are relative to the directory of the subfile."""
+    _write_files(
+        path_tmp,
+        {
+            "main.tex": (
+                "\\documentclass{article}\n\\usepackage{subfiles}\n"
+                "\\begin{document}\n\\subfile{chap/ch}\n\\end{document}\n"
+            ),
+            "chap/ch.tex": (
+                "\\documentclass[../main]{subfiles}\n\\begin{document}\n"
+                "\\bibliography{refs}\n\\end{document}\n"
+            ),
+        },
+    )
+    (path_tmp / "flat").makedirs_p()
+    with open(path_tmp / "flat/main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp / "flat")
+    assert error is None
+    flat = (path_tmp / "flat/main.tex").read_text(encoding="utf-8")
+    assert "\\bibliography{../chap/refs}\n" in flat
 
 
 @pytest.mark.parametrize("command", [r"\includefrom", r"\subincludefrom"])

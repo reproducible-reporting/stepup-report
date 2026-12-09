@@ -309,6 +309,56 @@ def test_scan_latex_deps_nested_import(monkeypatch, path_tmp):
     ]
 
 
+BIBLIOGRAPHY_ROOT_CASES = [
+    # Without the `subfiles` package, BibTeX reads the files relative to the main file.
+    ("\\import{chap/}{ch}\n", "refs.bib"),
+    ("\\subimport{chap/}{ch}\n", "refs.bib"),
+    ("\\input{chap/ch}\n", "refs.bib"),
+    ("%\\usepackage{subfiles}\n\\subimport{chap/}{ch}\n", "refs.bib"),
+    # The `subfiles` package makes them relative to the root directory of the source.
+    ("\\usepackage{subfiles}\n\\subimport{chap/}{ch}\n", "chap/refs.bib"),
+    ("\\usepackage[x]{ import , subfiles }\n\\import{chap/}{ch}\n", "chap/refs.bib"),
+    ("\\input{pre}\n\\subimport{chap/}{ch}\n", "chap/refs.bib"),
+    ("\\subfile{chap/ch}\n", "chap/refs.bib"),
+    ("\\usepackage{subfiles}\n\\input{chap/ch}\n", "refs.bib"),
+]
+
+
+@pytest.mark.parametrize(("main", "expected"), BIBLIOGRAPHY_ROOT_CASES)
+def test_scan_latex_deps_bibliography_root(monkeypatch, path_tmp, main: str, expected: str):
+    """The files of `\\bibliography` follow the import directory only with `subfiles`."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": main,
+            "pre.tex": "\\RequirePackage{subfiles}\n",
+            "chap/ch.tex": "\\bibliography{refs}\n",
+        }
+    )
+    _, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert bib == [expected]
+
+
+def test_scan_latex_deps_bibliography_subfile_standalone(monkeypatch, path_tmp):
+    """In a subfile compiled on its own, the files of `\\bibliography` follow its own directory."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": (
+                "\\documentclass{article}\n\\usepackage{subfiles}\n"
+                "\\begin{document}\n\\subfile{chap/ch}\n\\end{document}\n"
+            ),
+            "chap/ch.tex": (
+                "\\documentclass[../main]{subfiles}\n\\begin{document}\n"
+                "\\bibliography{refs}\n\\subimport{sec/}{s}\n\\end{document}\n"
+            ),
+            "chap/sec/s.tex": "\\bibliography{other}\n",
+        }
+    )
+    _, bib, _, _ = scan_latex_deps("chap/ch.tex", do_amend=False)
+    assert bib == ["chap/refs.bib", "chap/sec/other.bib"]
+
+
 def test_find_latex_roots(monkeypatch, path_tmp):
     """Each source, including a missing one, is given the root directory of the first inclusion."""
     monkeypatch.chdir(path_tmp)

@@ -57,7 +57,12 @@ from stepup.core.extapi import (
 from stepup.core.path import Path, check_extension, to_slash
 
 from .arguments import make_path_out_flat
-from .latex_deps import LatexMacroError, find_latex_inclusion, strip_latex_comment
+from .latex_deps import (
+    LatexMacroError,
+    find_latex_bib_root,
+    find_latex_inclusion,
+    strip_latex_comment,
+)
 
 __all__ = ("main",)
 
@@ -127,28 +132,56 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return args
 
 
-def flatten_latex(
-    path_tex: str,
-    fh_out: TextIO,
-    out_root: str,
-    tex_root: str | None = None,
-    *,
-    in_include: bool = False,
-    subfile: bool = False,
-) -> tuple[str | None, list[str]]:
+def flatten_latex(path_tex: str, fh_out: TextIO, out_root: str) -> tuple[str | None, list[str]]:
     r"""Write a flattened LaTeX file.
 
     Parameters
     ----------
     path_tex
-        The LaTeX source to be flattened,
-        may be the main file or an included file in one of the recursions.
+        The main LaTeX source to be flattened.
+    fh_out
+        The file object to write the flattened file to.
+    out_root
+        The directory of the output file, needed to fix relative paths.
+
+    Returns
+    -------
+    error
+        A message that explains why the file could not be flattened, or `None` when it could.
+    inp_paths
+        A list of additional inputs used, up to the one that could not be flattened.
+    """
+    path_tex = Path(path_tex)
+    return _flatten_latex_source(
+        path_tex, fh_out, out_root, path_tex.parent.normpath(), find_latex_bib_root(path_tex)
+    )
+
+
+def _flatten_latex_source(
+    path_tex: Path,
+    fh_out: TextIO,
+    out_root: str,
+    tex_root: Path,
+    bib_root: Path | None,
+    *,
+    in_include: bool = False,
+    subfile: bool = False,
+) -> tuple[str | None, list[str]]:
+    r"""Write a flattened LaTeX source, which may be the main file or an included file.
+
+    Parameters
+    ----------
+    path_tex
+        The LaTeX source to be flattened.
     fh_out
         The file object to write the flattened file to.
     out_root
         The directory of the output file, needed to fix relative paths.
     tex_root
         The directory with respect to which paths in the LaTeX source must be interpreted.
+    bib_root
+        The directory with respect to which the files of `\bibliography` must be interpreted,
+        or `None` when they follow `tex_root`, see `find_latex_bib_root()`.
     in_include
         When `True`, `path_tex` is read by a command with the rules of `\include`,
         directly or through `\input`, so another such command in it is an error.
@@ -164,8 +197,6 @@ def flatten_latex(
         A list of additional inputs used, up to the one that could not be flattened.
     """
     inp_paths = []
-    path_tex = Path(path_tex)
-    tex_root = path_tex.parent.normpath() if tex_root is None else Path(tex_root)
     error = None
     # The part of a subfile being read: "class" before `\documentclass`,
     # "preamble" up to `\begin{document}`, "body" up to `\end{document}`, and "end" after it.
@@ -244,11 +275,12 @@ def flatten_latex(
                     fh_out.write("\\begingroup\n")
                 if inclusion.include:
                     fh_out.write("\\clearpage\n")
-                error, sub_inp_paths = flatten_latex(
+                error, sub_inp_paths = _flatten_latex_source(
                     inclusion.path,
                     fh_out,
                     out_root,
                     inclusion.root,
+                    bib_root,
                     in_include=in_include or inclusion.include,
                     subfile=inclusion.subfile,
                 )
@@ -262,7 +294,8 @@ def flatten_latex(
             else:
                 # TeX ends every line of a file, also the last one,
                 # so the next text written must start on a new line.
-                fh_out.write(rewrite_line(line.removesuffix("\n"), tex_root, out_root) + "\n")
+                fixed_line = rewrite_line(line.removesuffix("\n"), tex_root, out_root, bib_root)
+                fh_out.write(fixed_line + "\n")
     if error is None and part != "end" and subfile:
         missing = {
             "class": r"\documentclass",
@@ -328,7 +361,7 @@ RE_REWRITE = re.compile(
 )
 
 
-def rewrite_line(line: str, tex_root: Path, out_root: str) -> str:
+def rewrite_line(line: str, tex_root: Path, out_root: str, bib_root: Path | None = None) -> str:
     r"""Rewrite the path in a source line.
 
     Parameters
@@ -342,6 +375,9 @@ def rewrite_line(line: str, tex_root: Path, out_root: str) -> str:
     out_root
         The new directory,
         with respect to which paths in the rewritten LaTeX source must be interpreted.
+    bib_root
+        The directory with respect to which the files of `\bibliography` should be interpreted,
+        or `None` when they follow `tex_root`.
 
     Returns
     -------
@@ -349,14 +385,15 @@ def rewrite_line(line: str, tex_root: Path, out_root: str) -> str:
         A line in which the paths are fixed.
     """
 
-    def fix(path: str) -> Path:
-        return (tex_root / path).relpath(out_root).normpath()
+    def fix(path: str, root: Path = tex_root) -> Path:
+        return (root / path).relpath(out_root).normpath()
 
     def repl(m):
         if m.group("command") == "bibliography":
             # Several files may be listed, each of which is relative to the same location.
+            root = tex_root if bib_root is None else bib_root
             items = [
-                item if item == "" or Path(item).isabs() else str(fix(item))
+                item if item == "" or Path(item).isabs() else str(fix(item, root))
                 for item in (item.strip() for item in m.group("path").split(","))
             ]
             return f"{m.group('comopt')}{{{','.join(items)}}}"

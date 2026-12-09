@@ -425,9 +425,14 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   also with a star, e.g. `\import*`.
   `flatten_latex()` places the file of `\includefrom` and `\subincludefrom`
   between two `\clearpage` commands, as with `\include`.
+  The files of `\bibliography` in an imported file remain relative to the main file,
+  as BibTeX reads them,
+  unless the `subfiles` package is loaded, which makes them relative to the imported file.
   In 4.2, only `\import` without a star was supported:
   the other commands were not scanned for dependencies,
   and they were copied unchanged into a flattened file, where their paths could be invalid.
+  The files of `\bibliography` in a file read with `\import` were looked up
+  in the import directory, so the step could wait for a file that does not exist.
 - `flatten_latex()` ends an included file with a newline when it has none.
   In 4.2, the next line of the parent was appended to its last line.
 - `compile_latex()` rejects a `maxrep` below 2 when the plan is made,

@@ -13,6 +13,7 @@ from stepup.core.path import Path, lower_extension
 
 __all__ = (
     "LatexMacroError",
+    "find_latex_bib_root",
     "find_latex_inclusion",
     "find_latex_roots",
     "scan_latex_deps",
@@ -42,6 +43,9 @@ RE_INCLUDEGRAPHICS = re.compile(rf"\\includegraphics(?:\s*\[[^]]*])?\s*{ARGUMENT
 RE_BIBLIOGRAPHY = re.compile(rf"\\bibliography\s*{ARGUMENT}", RE_OPTIONS)
 RE_INCLUDPDF = re.compile(rf"\\includepdf(?:\s*\[[^]]*])?\s*{ARGUMENT}", RE_OPTIONS)
 RE_SUBFIX = re.compile(r"\\subfix\s*\{([^{}]*)}")
+RE_PACKAGES = re.compile(
+    r"\\(?:usepackage|RequirePackage)(?![a-zA-Z@])\s*(?:\[[^]]*]\s*)?\{([^}]*)}", RE_OPTIONS
+)
 RE_SUBFILES_CLASS = re.compile(r"\\documentclass\s*\[([^]]*)]\s*\{\s*subfiles\s*}", RE_OPTIONS)
 RE_DOCUMENTCLASS = re.compile(r"\\documentclass(?![a-zA-Z@])")
 RE_BEGIN_DOCUMENT = re.compile(r"\\begin\s*\{document}")
@@ -113,6 +117,25 @@ def cleanup_path(path: str, ext: str | None = None) -> Path | None:
     if "." not in path.basename() and ext is not None:
         path = path.with_suffix(ext)
     return path.normpath()
+
+
+def loads_subfiles(tex_no_comments: str) -> bool:
+    r"""Test whether a LaTeX source loads the `subfiles` package.
+
+    Parameters
+    ----------
+    tex_no_comments
+        The contents of a TeX source file from which comments were stripped.
+
+    Returns
+    -------
+    subfiles
+        `True` when `\usepackage` or `\RequirePackage` lists the package `subfiles`.
+    """
+    return any(
+        "subfiles" in (package.strip() for package in packages.split(","))
+        for packages in RE_PACKAGES.findall(tex_no_comments)
+    )
 
 
 def iter_latex_references(tex_no_comments):
@@ -340,8 +363,9 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
         The path to the LaTeX source to scan.
     tex_root
         The directory with respect to which the latex file references should be interpreted.
+        When `None`, the directory of `path_tex` is used.
     do_amend
-        When True, all opened TeX files are amended as input to the current step.
+        When `True`, all opened TeX files are amended as input to the current step.
 
     Returns
     -------
@@ -354,17 +378,20 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
     vol
         Files declared with a `%REPREP vol` comment in the LaTeX source.
     """
-    deps = {"inp": set(), "bib": set(), "out": set(), "vol": set()}
-    tex_root = None if tex_root is None else Path(tex_root)
-    _scan_latex_source(Path(path_tex), tex_root, "all", deps, {})
+    path_tex = Path(path_tex)
+    tex_root = path_tex.parent.normpath() if tex_root is None else Path(tex_root)
+    scan = _LatexScan()
+    scan.scan_source(path_tex, tex_root, "all")
+    bib_root = scan.bib_root(tex_root)
+    bib = {((root if bib_root is None else bib_root) / path).normpath() for root, path in scan.bib}
 
     # Filter dependencies to exclude global files
-    inp = filter_dependencies(deps["inp"])
-    bib = filter_dependencies(deps["bib"])
+    inp = filter_dependencies(scan.deps["inp"])
+    bib = filter_dependencies(bib)
     if do_amend:
         amend(inp=[path for path in inp if lower_extension(path) == ".tex"])
 
-    return sorted(inp), sorted(bib), sorted(deps["out"]), sorted(deps["vol"])
+    return sorted(inp), sorted(bib), sorted(scan.deps["out"]), sorted(scan.deps["vol"])
 
 
 def find_latex_roots(path_tex: Path) -> dict[Path, Path]:
@@ -386,74 +413,137 @@ def find_latex_roots(path_tex: Path) -> dict[Path, Path]:
         When a source is read in several ways, the root directory of the first is given.
         All paths are normalized and start like `path_tex`.
     """
-    roots = {}
-    deps = {"inp": set(), "bib": set(), "out": set(), "vol": set()}
-    _scan_latex_source(Path(path_tex).normpath(), None, "all", deps, roots)
-    return roots
+    scan = _LatexScan()
+    scan.scan_source(Path(path_tex).normpath(), None, "all")
+    return scan.roots
 
 
-def _scan_latex_source(
-    path_tex: Path, tex_root: Path | None, part: str, deps: dict[str, set], roots: dict[Path, Path]
-):
-    r"""Add the dependencies of a LaTeX source, and of the sources it includes, to `deps`.
+def find_latex_bib_root(path_tex: Path) -> Path | None:
+    r"""Find the directory with respect to which the files of `\bibliography` are interpreted.
+
+    The rule is explained in the section
+    [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources]
+    of the API documentation.
 
     Parameters
     ----------
     path_tex
-        The path to the LaTeX source to scan. Nothing is added when it does not exist.
-    tex_root
-        The directory with respect to which the latex file references should be interpreted.
-        When `None`, the directory of `path_tex` is used.
-    part
-        The part of the source that LaTeX reads, see `select_latex_part()`.
-    deps
-        A dictionary with the sets `inp`, `bib`, `out` and `vol`, see `scan_latex_deps()`,
-        to which the dependencies are added.
-    roots
-        A dictionary to which the root directory of each source is added, see `find_latex_roots()`.
+        The path to the main LaTeX source.
+
+    Returns
+    -------
+    bib_root
+        The directory of `path_tex`,
+        or `None` when the document loads the `subfiles` package,
+        which makes the files of `\bibliography` relative to the root directory
+        of the source that contains the command.
     """
-    tex_root = path_tex.parent.normpath() if tex_root is None else tex_root
-    roots.setdefault(path_tex, tex_root)
-    if not path_tex.is_file():
-        return
-    with open(path_tex, encoding="utf-8") as fh:
-        stripped = []
-        for line in fh:
-            if "%REPREP ignore" in line:
+    path_tex = Path(path_tex)
+    tex_root = path_tex.parent.normpath()
+    scan = _LatexScan()
+    scan.scan_source(path_tex, tex_root, "all")
+    return scan.bib_root(tex_root)
+
+
+@attrs.define
+class _LatexScan:
+    """The dependencies collected while LaTeX sources are scanned recursively."""
+
+    deps: dict[str, set[Path]] = attrs.field(
+        factory=lambda: {"inp": set(), "out": set(), "vol": set()}
+    )
+    """The sets `inp`, `out` and `vol`, see `scan_latex_deps()`."""
+
+    roots: dict[Path, Path] = attrs.field(factory=dict)
+    """The root directory of each source, see `find_latex_roots()`."""
+
+    bib: list[tuple[Path, Path]] = attrs.field(factory=list)
+    r"""The files of `\bibliography`, each with the root directory of its source.
+
+    They are resolved after the scan, see `bib_root()`.
+    """
+
+    subfiles: bool = attrs.field(default=False)
+    """When `True`, a scanned source loads or uses the `subfiles` package."""
+
+    def bib_root(self, base: Path) -> Path | None:
+        r"""Return the directory with respect to which the files of `\bibliography` are interpreted.
+
+        Parameters
+        ----------
+        base
+            The root directory of the main file.
+
+        Returns
+        -------
+        bib_root
+            `base`, or `None` when the files are relative to the root directory of their source,
+            because the `subfiles` package is loaded.
+        """
+        return None if self.subfiles else base
+
+    def scan_source(self, path_tex: Path, tex_root: Path | None, part: str):
+        """Add the dependencies of a LaTeX source, and of the sources it includes.
+
+        Parameters
+        ----------
+        path_tex
+            The path to the LaTeX source to scan. Nothing is added when it does not exist.
+        tex_root
+            The directory with respect to which the latex file references should be interpreted.
+            When `None`, the directory of `path_tex` is used.
+        part
+            The part of the source that LaTeX reads, see `select_latex_part()`.
+        """
+        tex_root = path_tex.parent.normpath() if tex_root is None else tex_root
+        self.roots.setdefault(path_tex, tex_root)
+        if not path_tex.is_file():
+            return
+        with open(path_tex, encoding="utf-8") as fh:
+            stripped = []
+            for line in fh:
+                if "%REPREP ignore" in line:
+                    continue
+                if RE_REPREP.match(line):
+                    # Kept in place, so that the selection of the part also applies to the markers.
+                    stripped.append(line.rstrip())
+                else:
+                    line = strip_latex_comment(line).rstrip()
+                    if len(line) > 0:
+                        stripped.append(line)
+        selection = select_latex_part("\n".join(stripped), part)
+
+        for kind, path in RE_REPREP.findall(selection):
+            self.deps[kind].add((tex_root / path.strip()).normpath())
+        tex_no_comments = RE_REPREP.sub("", selection)
+        if loads_subfiles(tex_no_comments):
+            self.subfiles = True
+
+        # Process the file references
+        for inclusion in iter_latex_inclusions(tex_no_comments, tex_root):
+            self.deps["inp"].add(inclusion.path)
+            if inclusion.subfile:
+                self.subfiles = True
+            part_inc = "body" if inclusion.subfile else "all"
+            self.scan_source(inclusion.path, inclusion.root, part_inc)
+        for fn_inc, ext in iter_latex_references(tex_no_comments):
+            path_clean = cleanup_path(fn_inc, ext)
+            if path_clean is None:
                 continue
-            if RE_REPREP.match(line):
-                # Kept in place, so that the selection of the part also applies to the markers.
-                stripped.append(line.rstrip())
+            if ext == ".bib":
+                self.bib.append((tex_root, path_clean))
             else:
-                line = strip_latex_comment(line).rstrip()
-                if len(line) > 0:
-                    stripped.append(line)
-    selection = select_latex_part("\n".join(stripped), part)
+                self.deps["inp"].add((tex_root / path_clean).normpath())
 
-    for kind, path in RE_REPREP.findall(selection):
-        deps[kind].add((tex_root / path.strip()).normpath())
-    tex_no_comments = RE_REPREP.sub("", selection)
-
-    # Process the file references
-    for inclusion in iter_latex_inclusions(tex_no_comments, tex_root):
-        deps["inp"].add(inclusion.path)
-        part_inc = "body" if inclusion.subfile else "all"
-        _scan_latex_source(inclusion.path, inclusion.root, part_inc, deps, roots)
-    for fn_inc, ext in iter_latex_references(tex_no_comments):
-        path_clean = cleanup_path(fn_inc, ext)
-        if path_clean is None:
-            continue
-        path_inc = (tex_root / path_clean).normpath()
-        deps["bib" if ext == ".bib" else "inp"].add(path_inc)
-
-    # A subfile compiled on its own loads the preamble of the main file.
-    # Only the preamble is scanned, because the main file includes the subfile.
-    # LaTeX looks for the files in that preamble in the working directory before
-    # the directory of the main file, but only the latter is consistent with the main document.
-    if part == "all":
-        match = RE_SUBFILES_CLASS.search(select_latex_part(tex_no_comments, "preamble"))
-        path_clean = None if match is None else cleanup_path(match.group(1), ".tex")
-        if path_clean is not None:
-            path_main = (tex_root / path_clean).normpath()
-            deps["inp"].add(path_main)
-            _scan_latex_source(path_main, path_main.parent.normpath(), "preamble", deps, roots)
+        # A subfile compiled on its own loads the preamble of the main file.
+        # Only the preamble is scanned, because the main file includes the subfile.
+        # LaTeX looks for the files in that preamble in the working directory before
+        # the directory of the main file, but only the latter is consistent with the main document.
+        if part == "all":
+            match = RE_SUBFILES_CLASS.search(select_latex_part(tex_no_comments, "preamble"))
+            path_clean = None if match is None else cleanup_path(match.group(1), ".tex")
+            if path_clean is not None:
+                self.subfiles = True
+                path_main = (tex_root / path_clean).normpath()
+                self.deps["inp"].add(path_main)
+                self.scan_source(path_main, path_main.parent.normpath(), "preamble")

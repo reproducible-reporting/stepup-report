@@ -74,6 +74,19 @@ LaTeX may still find the file by searching,
 but the paths inside it are then resolved relative to another directory than expected.
 Use `\subimport` instead of `\import` in files read with the `import` package to avoid this.
 
+The files of `\bibliography` do not follow the root directory by default,
+because BibTeX looks for them relative to the main file,
+i.e. the directory in which `compile_latex()` runs LaTeX and BibTeX.
+The `subfiles` package changes this for the whole document:
+when it is loaded, the files of `\bibliography` are relative to the root directory
+of the source that contains the command, e.g. the directory of `\subimport` or `\subfile`.
+StepUp Report considers the package loaded when a scanned source has
+`\usepackage{subfiles}` or `\RequirePackage{subfiles}`, also in a preamble read with `\input`,
+when it uses `\subfile` or `\subfileinclude`, or when the main file has the class `subfiles`.
+It does not detect the package when another package or class loads it,
+and it does not take into account that the package only affects
+a `\bibliography` that comes after `\usepackage{subfiles}`.
+
 As in LaTeX, quotes in a file name are removed, e.g. `\input{"my chapters/intro"}`.
 A file name that contains a macro, e.g. `\input{\chapdir/intro}`,
 or a macro parameter, e.g. `\input{chapters/#1}` in a macro definition,
