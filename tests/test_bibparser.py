@@ -9,7 +9,7 @@ import pytest
 
 from stepup.core.exceptions import ReportedError
 from stepup.core.pytest import overwrite_expected_requested
-from stepup.report.bibparser import BibtexEntry, BibtexParseError, format_bib, parse_bib
+from stepup.report.bibparser import BibtexEntry, BibtexParseError, format_bibtex, parse_bibtex
 
 
 @pytest.mark.parametrize(
@@ -28,7 +28,7 @@ from stepup.report.bibparser import BibtexEntry, BibtexParseError, format_bib, p
 def test_correct(name: str) -> None:
     """Test bibparser on an example."""
     with open(f"tests/bibparser/correct/{name}.bib", encoding="utf-8") as fp:
-        entries = parse_bib(fp.read())
+        entries = parse_bibtex(fp.read())
 
     # Compare against expected output, including the line numbers.
     data = [attrs.asdict(entry) for entry in entries]
@@ -44,8 +44,8 @@ def test_correct(name: str) -> None:
         assert data == expected
 
     # Consistency check: re-format and parse again
-    formatted = format_bib(entries)
-    entries2 = parse_bib(formatted)
+    formatted = format_bibtex(entries)
+    entries2 = parse_bibtex(formatted)
     assert entries == entries2
 
 
@@ -78,7 +78,7 @@ def test_wrong(name: str, message: str) -> None:
     with open(f"tests/bibparser/wrong/{name}.bib", encoding="utf-8") as fp:
         text = fp.read()
     with pytest.raises(BibtexParseError) as exc_info:
-        parse_bib(text)
+        parse_bibtex(text)
     assert isinstance(exc_info.value, ReportedError)
     assert message in str(exc_info.value)
 
@@ -87,7 +87,7 @@ def test_unexpected_eof() -> None:
     """Test the message for a file that ends inside an entry."""
     text = "@misc{key1}\n\n@article{key2,\n  title = {Title"
     with pytest.raises(BibtexParseError, match="ends inside the entry that starts on line 3"):
-        parse_bib(text)
+        parse_bibtex(text)
 
 
 @pytest.mark.parametrize(
@@ -105,10 +105,10 @@ def test_unexpected_eof() -> None:
 )
 def test_month(value: str, formatted: str) -> None:
     """Test that the month macros are written without braces, and other months with braces."""
-    entries = parse_bib(f"@article{{key1,\n  title = {{Title}},\n  month = {value},\n}}\n")
-    text = format_bib(entries)
+    entries = parse_bibtex(f"@article{{key1,\n  title = {{Title}},\n  month = {value},\n}}\n")
+    text = format_bibtex(entries)
     assert f"\n {formatted}" in text
-    assert parse_bib(text) == entries
+    assert parse_bibtex(text) == entries
 
 
 @pytest.mark.parametrize(
@@ -123,7 +123,7 @@ def test_macro_error(field: str, value: str) -> None:
     """Test that a macro other than a month abbreviation is rejected with a clear message."""
     text = f"@article{{key1,\n  title = {{Title}},\n  {field} = {value},\n}}\n"
     with pytest.raises(BibtexParseError) as exc_info:
-        parse_bib(text)
+        parse_bibtex(text)
     message = str(exc_info.value)
     assert "key1" in message
     assert f"{field} = {value}" in message
@@ -143,7 +143,7 @@ def test_repeated_field_error(first: str, second: str) -> None:
     """Test that a repeated field is rejected, even with the same value or name in another case."""
     text = f"@article{{key1,\n  {first},\n  title = {{Title}},\n  {second},\n}}\n"
     with pytest.raises(BibtexParseError) as exc_info:
-        parse_bib(text)
+        parse_bibtex(text)
     message = str(exc_info.value)
     assert "key1" in message
     assert f"field {first.split(maxsplit=1)[0].lower()} twice" in message
@@ -157,7 +157,7 @@ def test_dunder_field(name: str) -> None:
     JabRef 2 and 3 wrote a field `__markedentry` for marked entries.
     """
     text = f"@article{{key1,\n  {name} = {{[user:1]}},\n}}\n"
-    assert parse_bib(text) == [BibtexEntry("article", "key1", {name.lower(): "[user:1]"})]
+    assert parse_bibtex(text) == [BibtexEntry("article", "key1", {name.lower(): "[user:1]"})]
 
 
 @pytest.mark.parametrize(
@@ -171,4 +171,4 @@ def test_dunder_field(name: str) -> None:
 )
 def test_text_outside_entries(text: str) -> None:
     """Test cases of ignored text that the pre-commit hooks would remove from a fixture."""
-    assert parse_bib(text) == [BibtexEntry("misc", "key1")]
+    assert parse_bibtex(text) == [BibtexEntry("misc", "key1")]

@@ -37,7 +37,7 @@ from stepup.core.path import (
 
 from .arguments import CITATION_EXTENSIONS
 from .bibnames import BibtexNameError, normalize_name, split_name, split_names
-from .bibparser import BibtexEntry, format_bib, parse_bib
+from .bibparser import BibtexEntry, format_bibtex, parse_bibtex
 from .config_file import load_config_file
 from .latex_aux import parse_aux_argument
 from .output_files import prepare_output, report_write_error
@@ -434,7 +434,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     config = BibsaneConfig.from_file(args.config)
 
     print("📂 Load", args.bib)
-    entries = parse_bib(read_text_utf8(args.bib))
+    entries = parse_bibtex(read_text_utf8(args.bib))
     print(f"    Found {len(entries)} BibTeX entries")
 
     if config.duplicate_key == DuplicatePolicy.FAIL:
@@ -1567,7 +1567,7 @@ def write_output(entries: list[BibtexEntry], fn_out: str, retcode: int) -> int:
         with tempfile.TemporaryDirectory("sr-sanitize-bibtex") as dn_tmp:
             fn_tmp = Path(dn_tmp) / "tmp.bib"
             with open(fn_tmp, "w", encoding="utf-8", newline="\n") as f:
-                f.write(format_bib(entries))
+                f.write(format_bibtex(entries))
 
             # Check if the file has changed.
             if Path(fn_out).is_file():

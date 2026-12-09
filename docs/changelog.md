@@ -423,8 +423,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - The `--help` of the commands describes the options as fully as
   the docstrings of the API functions, including defaults taken from variables.
 
-- **Breaking:** `parse_bib()` in `stepup.report.bibparser` returns a list of `BibtexEntry` objects,
-  and `format_bib()` takes such a list.
+- **Breaking:** `parse_bibtex()` and `format_bibtex()` in `stepup.report.bibparser`
+  replace `parse_bib()` and `format_bib()`,
+  after the class names such as `BibtexEntry` and `BibtexName`.
+  `parse_bibtex()` returns a list of `BibtexEntry` objects, and `format_bibtex()` takes such a list.
   A `BibtexEntry` has the attributes `etype`, `key`, `fields`,
   `line` with the line number of the entry, and `lines` with those of the fields.
   In 4.2, an entry was a dictionary with the entry type and key under `__ETYPE__` and `__KEY__`,

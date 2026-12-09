@@ -12,7 +12,7 @@ from conftest import raises_reported_error
 from stepup.core.path import Path
 from stepup.core.pytest import overwrite_expected_requested
 from stepup.report.arguments import CITATION_EXTENSIONS
-from stepup.report.bibparser import BibtexEntry, BibtexParseError, parse_bib
+from stepup.report.bibparser import BibtexEntry, BibtexParseError, parse_bibtex
 from stepup.report.sanitize_bibtex import (
     CITATION_READERS,
     BibsaneConfig,
@@ -205,7 +205,7 @@ def test_brace_words(title: str, expected: str):
 def _bibtex_round_trip(title: str) -> str | None:
     """Return the title as BibTeX reads it back in braces, or `None` when it cannot be read."""
     try:
-        entries = parse_bib(f"@article{{x, title = {{{title}}}}}")
+        entries = parse_bibtex(f"@article{{x, title = {{{title}}}}}")
     except BibtexParseError:
         return None
     return entries[0].fields["title"] if len(entries) == 1 else None
@@ -339,7 +339,7 @@ def test_case_consistent_keys(keys: list[str], message: str, capsys: pytest.Capt
 
 
 def test_check_duplicate_keys(capsys: pytest.CaptureFixture):
-    entries = parse_bib("@misc{a}\n@misc{b}\n\n@misc{a,\n  title = {A}}\n")
+    entries = parse_bibtex("@misc{a}\n@misc{b}\n\n@misc{a,\n  title = {A}}\n")
     assert not check_duplicate_keys(entries)
     assert capsys.readouterr().out == "    ‼️ Duplicate BibTeX entries: a (line 1) and a (line 4)\n"
 

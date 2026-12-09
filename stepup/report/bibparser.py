@@ -38,7 +38,7 @@ from lark.exceptions import LarkError, UnexpectedInput, UnexpectedToken
 
 from stepup.core.exceptions import ReportedError
 
-__all__ = ("BibtexEntry", "BibtexParseError", "format_bib", "parse_bib")
+__all__ = ("BibtexEntry", "BibtexParseError", "format_bibtex", "parse_bibtex")
 
 
 class BibtexParseError(ReportedError, RuntimeError):
@@ -86,7 +86,7 @@ UNSUPPORTED_ENTRY_TYPES = {
 }
 
 
-class BibTransformer(Transformer):
+class BibtexTransformer(Transformer):
     def start(self, items):
         return [x for x in items if isinstance(x, BibtexEntry)]
 
@@ -213,11 +213,11 @@ PARSER = Lark(
     parser="lalr",
     lexer="contextual",
     lexer_callbacks={"COMMENT": _check_comment},
-    transformer=BibTransformer(),
+    transformer=BibtexTransformer(),
 )
 
 
-def parse_bib(text: str) -> list[BibtexEntry]:
+def parse_bibtex(text: str) -> list[BibtexEntry]:
     """Parse BibTeX entries.
 
     Parameters
@@ -271,7 +271,7 @@ def _describe_unexpected(e: UnexpectedInput, text: str) -> str:
     )
 
 
-def format_bib(entries: list[BibtexEntry], indent: str = " ") -> str:
+def format_bibtex(entries: list[BibtexEntry], indent: str = " ") -> str:
     """Format BibTeX entries as text.
 
     Every value is written in braces,
