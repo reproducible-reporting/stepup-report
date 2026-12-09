@@ -31,9 +31,6 @@ StepUp Report officially replaces the scientific writing features of
 the PDF tools, the LaTeX, Tectonic and Typst steps,
 the BibTeX cleanup, the conversions with Inkscape, Markdown and WeasyPrint,
 the hyperlink check and Unplot.
-The other features of StepUp RepRep are replaced by
-[StepUp Data](https://reproducible-reporting.github.io/stepup-data/)
-and [StepUp Notebook](https://reproducible-reporting.github.io/stepup-notebook/).
 The [changelog](https://reproducible-reporting.github.io/stepup-report/changelog/#v4.3.0)
 lists all changes relative to StepUp RepRep 4.2.
 

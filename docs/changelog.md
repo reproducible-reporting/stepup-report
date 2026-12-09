@@ -25,9 +25,6 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 
 StepUp Report officially replaces the scientific writing features of
 [StepUp RepRep 4.2](https://reproducible-reporting.github.io/stepup-reprep/).
-Its other features are replaced by
-[StepUp Data](https://reproducible-reporting.github.io/stepup-data/)
-and [StepUp Notebook](https://reproducible-reporting.github.io/stepup-notebook/).
 This release requires StepUp Core 4.3.
 All changes below are relative to the corresponding features of StepUp RepRep 4.2.
 The most important ones are:
@@ -38,6 +35,7 @@ The most important ones are:
 - The commands take the same arguments as their API functions.
 - Invalid arguments are rejected when the plan is made,
   and the commands report failures without a traceback.
+- Most tools received many small bug fixes and improvements.
 
 The following features moved from StepUp RepRep 4.2 to StepUp Report:
 

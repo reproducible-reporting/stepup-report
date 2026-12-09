@@ -544,8 +544,6 @@ def compile_latex(
         such as those of the LaTeX distribution.
         Volatile files and the `.fls` file itself are not listed.
         The file is an output of the step, but it does not list itself.
-        Pass it to `make_inventory()` of StepUp Data to archive these files,
-        e.g. to send the sources of the document to a journal.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -755,8 +753,6 @@ def compile_tectonic(
         and the local files read by Tectonic, as reported in its dependency file,
         but not the dependency file itself when it is kept.
         The file is an output of the step, but it does not list itself.
-        Pass it to `make_inventory()` of StepUp Data to archive these files,
-        e.g. to send the sources of the document to a journal.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -929,8 +925,6 @@ def compile_typst(
         and the local files read by Typst, as reported in its dependency file,
         but not the dependency file itself when it is kept.
         The file is an output of the step, but it does not list itself.
-        Pass it to `make_inventory()` of StepUp Data to archive these files,
-        e.g. to send the sources of the document to a journal.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -1071,7 +1065,6 @@ def convert_inkscape(
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
         It lists the SVG file, the files in `inp`, the output and the files included in the figure.
         The file is an output of the step, but it does not list itself.
-        Pass it to `make_inventory()` of StepUp Data to archive these files.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -1180,7 +1173,6 @@ def convert_markdown(
         It lists the Markdown file, the files in `inp`, the HTML file
         and the local CSS files that the HTML file links to.
         The file is an output of the step, but it does not list itself.
-        Pass it to `make_inventory()` of StepUp Data to archive these files.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -1299,7 +1291,6 @@ def convert_weasyprint(
         It lists the HTML file, the files in `inp`, the PDF,
         and the files that WeasyPrint loaded, which are detected as described for `inp`.
         The file is an output of the step, but it does not list itself.
-        Pass it to `make_inventory()` of StepUp Data to archive these files.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -1524,7 +1515,6 @@ def flatten_latex(
         It lists the main LaTeX source, the files in `inp`, the included files
         and the flattened output.
         The file is an output of the step, but it does not list itself.
-        Pass it to `make_inventory()` of StepUp Data to archive these files.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources
@@ -1720,7 +1710,6 @@ def raster_pdf(
         It lists the input PDF and the outputs,
         including the PNG files whose names are only known when the step runs.
         The file is an output of the step, but it does not list itself.
-        Pass it to `make_inventory()` of StepUp Data to archive these files.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources

@@ -34,7 +34,4 @@ StepUp Report is part of
     the BibTeX cleanup, the conversions with Inkscape, Markdown and WeasyPrint,
     the hyperlink check and Unplot,
     see the [API reference](reference/stepup.report.api.md).
-    The other features of StepUp RepRep are replaced by
-    [StepUp Data](https://reproducible-reporting.github.io/stepup-data/)
-    and [StepUp Notebook](https://reproducible-reporting.github.io/stepup-notebook/).
     The [changelog](changelog.md) lists all changes relative to StepUp RepRep 4.2.

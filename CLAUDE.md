@@ -20,7 +20,6 @@ StepUp Report is a [StepUp Core](https://github.com/reproducible-reporting/stepu
 extension for scientific writing.
 It wraps external tools (LaTeX, Tectonic, Typst, Inkscape, WeasyPrint, etc.)
 and PDF and BibTeX processing as StepUp build steps with proper dependency tracking.
-It must not depend on StepUp Data, the extension for data management.
 
 ## Architecture
 
