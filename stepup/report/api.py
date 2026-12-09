@@ -1872,6 +1872,31 @@ def sanitize_bibtex(
     It fails when `path_bib` needs a cleanup or has problems that must be fixed by hand.
     The cleanup is applied in place with `fix=True`, or written to a copy with `dest`.
 
+    The check passes only when `path_bib` is identical, byte for byte,
+    to the file that the cleanup would write.
+    That file has the following layout:
+
+    ```bibtex
+    @article{Smith2020,
+     author = {Smith, John},
+     month = jan,
+     title = {A Title}
+    }
+
+    @book{doe2021,
+     publisher = {Pub},
+     year = {2021}
+    }
+    ```
+
+    The entry type and the field names are written in lowercase, and the key as in `path_bib`.
+    The fields are sorted by name, one per line, and indented by one space.
+    Every value is written in braces, except for the month macros `jan` to `dec`.
+    The closing brace of an entry is on a line of its own,
+    and the entries are separated by one empty line.
+    The file ends with a single newline after the last closing brace,
+    or is empty when it has no entries.
+
     Parameters
     ----------
     path_bib

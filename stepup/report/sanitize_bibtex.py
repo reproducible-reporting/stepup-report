@@ -268,6 +268,12 @@ class BibsaneConfig:
     unless the field format `titlecase` is redefined to do so,
     e.g. with `\DeclareFieldFormat{titlecase}{\MakeSentenceCase*{#1}}`.
     Such a field format must then exclude `journaltitle`.
+
+    The abbreviations of pyiso4 may change with its version,
+    also without a release of StepUp Report.
+    After such an upgrade, a check with `sanitize_bibtex()` without `fix` or `dest` may fail
+    until the BibTeX file is rewritten, e.g. with `sr-sanitize-bibtex --fix`.
+    A custom abbreviation keeps the abbreviation of a journal fixed.
     """
 
     custom_abbreviations: dict[str, str] = attrs.field(factory=dict, converter=_plain_abbreviations)

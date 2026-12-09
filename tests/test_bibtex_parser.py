@@ -111,6 +111,31 @@ def test_month(value: str, formatted: str) -> None:
     assert parse_bibtex(text) == entries
 
 
+def test_format_layout() -> None:
+    """Test the layout documented in the docstring of `stepup.report.api.sanitize_bibtex`."""
+    entries = parse_bibtex(
+        "@ARTICLE{Smith2020, Title = {A Title}, MONTH = {jan}, author = {Smith, John}}"
+        '@Book{doe2021,\n\n    year = "2021",\n    publisher = {Pub}\n}\n\n\n'
+    )
+    assert format_bibtex(entries) == (
+        "@article{Smith2020,\n"
+        " author = {Smith, John},\n"
+        " month = jan,\n"
+        " title = {A Title}\n"
+        "}\n"
+        "\n"
+        "@book{doe2021,\n"
+        " publisher = {Pub},\n"
+        " year = {2021}\n"
+        "}\n"
+    )
+
+
+def test_format_empty() -> None:
+    """Test that no entries are formatted as an empty file."""
+    assert format_bibtex([]) == ""
+
+
 @pytest.mark.parametrize(
     ("field", "value"),
     [

@@ -97,6 +97,13 @@ when a new LaTeX template writes another control citation.
 - The files listed in a step info file, written with `path_info` or `--info`,
   as far as the docstrings describe them.
   The format of the step info file itself is defined by StepUp Core.
+- The layout of the BibTeX file written by
+  [`sanitize_bibtex()`][stepup.report.api.sanitize_bibtex], as described in its docstring.
+  A check without `fix` or `dest` compares `path_bib` byte for byte with this file,
+  so it keeps passing after a micro release.
+  One exception remains: with `abbreviate_journals`,
+  a new version of pyiso4 may abbreviate a journal differently,
+  as explained in [`BibsaneConfig`][stepup.report.sanitize_bibtex.BibsaneConfig].
 
 ## Not Covered
 
@@ -109,11 +116,10 @@ The following may change in any release:
   These serve the implementation.
 - The entry point `stepup.env_vars`,
   which is an interface between the packages of StepUp, not one for users.
-- The exact formatting of the BibTeX file written by
-  [`sanitize_bibtex()`][stepup.report.api.sanitize_bibtex],
-  the LaTeX source written by [`flatten_latex()`][stepup.report.api.flatten_latex],
+- The exact formatting of the LaTeX source written by
+  [`flatten_latex()`][stepup.report.api.flatten_latex]
   and the HTML written by [`convert_markdown()`][stepup.report.api.convert_markdown].
-  Their meaning for BibTeX, LaTeX or a browser is covered, their layout is not.
+  Their meaning for LaTeX or a browser is covered, their layout is not.
 - Results that depend on the version of a library or program that StepUp Report uses,
   e.g. the journal abbreviations of pyiso4, the page format names of PyMuPDF,
   the HTML rendered by markdown-it-py (including the `id` attributes of headings),
