@@ -1639,7 +1639,8 @@ def nup_pdf(
         optionally followed by `-L` for landscape or `-P` for portrait.
         The names are those of
         [`paper_size()`](https://pymupdf.readthedocs.io/en/latest/functions.html#paper_size)
-        in PyMuPDF.
+        in PyMuPDF (checked with PyMuPDF 2.1),
+        so the set of valid names may change with a PyMuPDF release.
         An unknown name is only reported when the step runs.
         The default is `${STEPUP_REPORT_NUP_PAGE_FORMAT}`, or `A4-L` when the variable is not set.
     optional
