@@ -24,9 +24,7 @@ file:paper.tex
 step:sr-compile-latex paper.tex --latex-args=-shell-escape --info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
-           using_env = BIBINPUTS [dynamic]
-                     = BSTINPUTS [dynamic]
-                     = ENCFONTS [dynamic]
+           using_env = ENCFONTS [dynamic]
                      = FONTCONFIG_FILE [dynamic]
                      = FONTCONFIG_PATH [dynamic]
                      = FONTCONFIG_SYSROOT [dynamic]

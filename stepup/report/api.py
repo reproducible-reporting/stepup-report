@@ -481,7 +481,9 @@ def compile_latex(
     r"""Compile a LaTeX source to PDF.
 
     The step depends on the environment variables in
-    [`LATEX_ENV_VARS`][stepup.report.tool_env.LATEX_ENV_VARS].
+    [`LATEX_ENV_VARS`][stepup.report.tool_env.LATEX_ENV_VARS],
+    and also on those in [`BIBTEX_ENV_VARS`][stepup.report.tool_env.BIBTEX_ENV_VARS]
+    when it runs BibTeX.
 
     Parameters
     ----------

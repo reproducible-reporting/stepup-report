@@ -37,7 +37,7 @@ from .latex_aux import parse_aux_argument
 from .latex_deps import scan_latex_deps
 from .latex_log import ErrorInfo, parse_latex_log
 from .text_files import read_text_generated
-from .tool_env import LATEX_ENV_VARS
+from .tool_env import BIBTEX_ENV_VARS, LATEX_ENV_VARS
 
 __all__ = ("main",)
 
@@ -105,6 +105,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     ]
     aux_digest_hist = []
     if len(deps.bib) > 0 and args.make_bbl:
+        amend(env=BIBTEX_ENV_VARS)
         if args.bibtex is None:
             args.bibtex = getenv("STEPUP_REPORT_BIBTEX", "bibtex")
 

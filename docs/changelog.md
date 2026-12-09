@@ -77,7 +77,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and `convert_weasyprint()` depend on the environment variables of their program
   that can change its output, e.g. those that select fonts or set dates,
   so the step is executed again when one of them changes.
-  They are listed in the module `stepup.report.tool_env`.
+  They are listed per program in the module `stepup.report.tool_env`.
+  `compile_latex()` only depends on the variables of BibTeX when it runs BibTeX.
 - The new variable `STEPUP_REPORT_LATEX_MAXREP` sets the maximum number of LaTeX runs
   of `compile_latex()`, which remains `5` when it is not set.
   An explicit `maxrep` overrides the variable.

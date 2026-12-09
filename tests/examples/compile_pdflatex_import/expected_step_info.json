@@ -8,8 +8,6 @@
     "paper.tex"
   ],
   "env": [
-    "BIBINPUTS",
-    "BSTINPUTS",
     "ENCFONTS",
     "FONTCONFIG_FILE",
     "FONTCONFIG_PATH",
