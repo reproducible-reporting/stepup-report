@@ -90,7 +90,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
         aux_digest_hist.append(compute_file_digest(path_aux))
 
-        cp = run_subprocess(f"{shlex.quote(args.bibtex)} {stem}", workdir=workdir, check=False)
+        cp = run_subprocess(shlex.join([args.bibtex, stem]), workdir=workdir, check=False)
         if cp.returncode != 0:
             _report_failure(cp, args.bibtex, Path(f"{path_stem}.blg"), parse_bibtex_log)
 

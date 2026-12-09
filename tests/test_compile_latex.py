@@ -41,6 +41,28 @@ def test_main_latex_args(monkeypatch, path_tmp: Path, option: list[str], extra: 
     assert commands == [expected, expected]
 
 
+def test_main_bibtex_stem_with_space(monkeypatch, path_tmp: Path):
+    """The stem of a source with a space in its name is one argument of BibTeX."""
+    commands = []
+
+    def fake_run_subprocess(command: str, workdir: str, check: bool):
+        commands.append(shlex.split(command))
+        for ext in "aux", "fls", "log", "bbl":
+            (Path(workdir) / f"my doc.{ext}").write_text("", encoding="utf-8")
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
+    monkeypatch.setenv("STEPUP_REPORT_BIBTEX", "bibtex")
+    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
+    monkeypatch.chdir(path_tmp)
+    (path_tmp / "refs.bib").write_text("", encoding="utf-8")
+    path_tex = path_tmp / "my doc.tex"
+    path_tex.write_text("\\documentclass{article}\n\\bibliography{refs}\n", encoding="utf-8")
+    main([Path("my doc.tex")])
+    assert ["bibtex", "my doc"] in commands
+
+
 def test_main_failure_without_log(monkeypatch, capsys, path_tmp: Path):
     """The output of LaTeX is shown when it fails before it writes its log file."""
 
