@@ -131,7 +131,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   because the macro cannot be expanded.
 - `sanitize_bibtex()` has a setting `ignored_citations`, which lists the citation keys
   that templates write to the aux file for the control entries of their generated database.
-  These keys are not checked with `path_cites`.
+  These keys are not checked with `paths_cites`.
   The default contains the keys of REVTeX 4.1 and 4.2 and of achemso,
   and a value in the configuration file replaces it.
 - `compile_latex()` detects the files of `\lstinputlisting`, `\inputminted`,
@@ -187,7 +187,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       the output is a PDF by default, and a PNG when `dest` ends with `.png`.
     - `diff_latex(path_old, path_new, dest)`: `dest` may also be a directory.
     - `flatten_latex(path_tex, dest=None)`: the default output is `{stem}-flat.tex`.
-    - `sanitize_bibtex(path_bib, dest=None, *, fix, path_cites, path_config)`:
+    - `sanitize_bibtex(path_bib, dest=None, *, fix, paths_cites, path_config)`:
       `dest` replaces `path_out`, `path_config` replaces `path_cfg`,
       and `overwrite` is removed.
       Like a linter, it only checks the BibTeX file by default and writes nothing,
@@ -195,9 +195,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       `fix=True` rewrites the BibTeX file in place, which was the default in 4.2,
       and `dest` writes a cleaned copy.
       `dest` and `fix` are mutually exclusive.
-      `path_cites` replaces `path_aux`,
-      a name that does not depend on the format of the file with the citations.
-      Its extension selects the format, and only `.aux` is supported.
+      `paths_cites` replaces `path_aux`,
+      a name that does not depend on the format of the files with the citations.
+      It takes one or more files, e.g. the aux files of a paper and its supplementary information
+      that share one BibTeX file.
+      An entry is then unused when no file cites it.
+      The extension of each file selects its format, and only `.aux` is supported.
     - `compile_latex(path_tex)`: `make_bbl` replaces `run_bibtex`,
       a name that does not depend on the program that writes the `.bbl` file,
       and `max_runs` replaces `maxrep`.
@@ -224,8 +227,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       A value that starts with a dash must be written as `--typst-args=-X`.
     - The option `--sys-input` of `sr-compile-typst` replaces `--sysinp`.
     - The option `--max-runs` of `sr-compile-latex` replaces `--maxrep`.
-    - The options `--sys-input` of `sr-compile-typst` and `--css` of `sr-convert-markdown`
-      take several values separated by spaces,
+    - The options `--sys-input` of `sr-compile-typst`, `--css` of `sr-convert-markdown`
+      and `--cites` of `sr-sanitize-bibtex` take several values separated by spaces,
       and a repeated option adds its values to those of the earlier ones.
     - `sr-compile-latex` runs BibTeX by default, as `compile_latex()` does,
       and the option `--no-make-bbl` replaces `--run-bibtex`.
@@ -605,9 +608,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       e.g. `\emph{in vitro}` became `\emphin vitro` and `{B}` lost its protection,
       `\#MeToo` became `{\#MeToo}`, which BibTeX styles still print as `{\#metoo}`,
       and `AIChE J.` became `{AIChE} J.`.
-    - With `path_cites`, it accepts `\nocite{*}`, which cites all entries,
+    - With `paths_cites`, it accepts `\nocite{*}`, which cites all entries,
       so that no entry is reported as unused.
-    - With `path_cites`, it checks the citations after the steps
+    - With `paths_cites`, it checks the citations after the steps
       that may remove entries or their keys, i.e. `drop_entry_types` and merging duplicates,
       so that a cited key that is lost by these steps is reported as a missing reference.
       Like other remaining problems, a missing reference no longer stops the cleanup early,
@@ -636,7 +639,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       It fails on `\includeonly` and on a nested `\include`,
       which a flattened file cannot reproduce.
       In 4.2, `\include` was copied unchanged, so the flattened file was silently incomplete.
-    - `sanitize_bibtex()` with `path_cites` also reads the aux files that the main aux file loads,
+    - `sanitize_bibtex()` with `paths_cites` also reads the aux files that the main aux file loads,
       and makes them inputs of the step.
       For this, `compile_latex()` declares all aux files written by LaTeX as regular outputs.
       In 4.2, the citations in these files were ignored,

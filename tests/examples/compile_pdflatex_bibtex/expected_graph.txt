@@ -18,12 +18,12 @@ step:./plan.py
              product   file:paper.tex
              product   file:references.bib
              product   step:sr-compile-latex paper.tex --info=current_step_info.json
-             product   step:sr-sanitize-bibtex references.bib --cites=paper.aux --config=bibsane.yaml
+             product   step:sr-sanitize-bibtex references.bib --cites paper.aux --config=bibsane.yaml
 
 file:bibsane.yaml
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-sanitize-bibtex references.bib --cites=paper.aux --config=bibsane.yaml
+                sink   step:sr-sanitize-bibtex references.bib --cites paper.aux --config=bibsane.yaml
 
 file:paper.tex
                state = CONFIRMED
@@ -34,7 +34,7 @@ file:references.bib
                state = CONFIRMED
              creator   step:./plan.py
                 sink   step:sr-compile-latex paper.tex --info=current_step_info.json
-                sink   step:sr-sanitize-bibtex references.bib --cites=paper.aux --config=bibsane.yaml
+                sink   step:sr-sanitize-bibtex references.bib --cites paper.aux --config=bibsane.yaml
 
 step:sr-compile-latex paper.tex --info=current_step_info.json
                state = SUCCEEDED
@@ -92,7 +92,7 @@ file:paper.aux
                state = BUILT
              creator   step:sr-compile-latex paper.tex --info=current_step_info.json
               source   step:sr-compile-latex paper.tex --info=current_step_info.json
-                sink   step:sr-sanitize-bibtex references.bib --cites=paper.aux --config=bibsane.yaml
+                sink   step:sr-sanitize-bibtex references.bib --cites paper.aux --config=bibsane.yaml
 
 file:paper.fls
                state = BUILT
@@ -104,7 +104,7 @@ file:paper.pdf
              creator   step:sr-compile-latex paper.tex --info=current_step_info.json
               source   step:sr-compile-latex paper.tex --info=current_step_info.json
 
-step:sr-sanitize-bibtex references.bib --cites=paper.aux --config=bibsane.yaml
+step:sr-sanitize-bibtex references.bib --cites paper.aux --config=bibsane.yaml
                state = SUCCEEDED
                 need = DEFAULT
              creator   step:./plan.py

@@ -274,6 +274,7 @@ def test_compile_typst_sys_input_key():
     [
         ("compile_typst", "doc.typ", "--sys-input", ["a=1", "b=2", "c=3"], "sys_inputs", []),
         ("convert_markdown", "doc.md", "--css", ["a.css", "b.css", "c.css"], "css", []),
+        ("sanitize_bibtex", "refs.bib", "--cites", ["a.aux", "b.aux", "c.aux"], "cites", []),
     ],
 )
 def test_args_repeated_option(

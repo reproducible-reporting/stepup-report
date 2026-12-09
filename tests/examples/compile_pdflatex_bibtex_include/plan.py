@@ -5,4 +5,4 @@ from stepup.report.api import compile_latex, sanitize_bibtex
 
 static("paper.tex", "chapter.tex", "references.bib")
 compile_latex("paper.tex")
-sanitize_bibtex("references.bib", path_cites="paper.aux")
+sanitize_bibtex("references.bib", paths_cites="paper.aux")

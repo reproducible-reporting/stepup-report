@@ -949,7 +949,13 @@ def test_suffix_any_case(run_calls: list[RunCall], func, args: tuple):
         ),
         pytest.param(sanitize_bibtex, ("refs.txt",), {}, id="sanitize_bibtex"),
         pytest.param(
-            sanitize_bibtex, ("refs.bib",), {"path_cites": "paper.log"}, id="bibtex_cites"
+            sanitize_bibtex, ("refs.bib",), {"paths_cites": "paper.log"}, id="bibtex_cites"
+        ),
+        pytest.param(
+            sanitize_bibtex,
+            ("refs.bib",),
+            {"paths_cites": ["paper.aux", "si.log"]},
+            id="bibtex_cites_list",
         ),
         pytest.param(sanitize_bibtex, ("refs.bib", "refs.bib"), {}, id="sanitize_bibtex_same"),
         pytest.param(unplot, ("fig.png",), {}, id="unplot"),
@@ -1048,7 +1054,37 @@ def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
 def test_sanitize_bibtex_dest_checked_first(run_calls: list[RunCall]):
     """`dest` is checked right after the BibTeX file, as in the other functions."""
     with pytest.raises(PathError, match="`dest` must have"):
-        sanitize_bibtex("refs.bib", "out.txt", path_cites="p.log", path_config="c.toml")
+        sanitize_bibtex("refs.bib", "out.txt", paths_cites="p.log", path_config="c.toml")
+
+
+@pytest.mark.parametrize(
+    ("paths_cites", "expected"),
+    [
+        ("paper.aux", ["paper.aux"]),
+        (pathlib.Path("paper.aux"), ["paper.aux"]),
+        (["si.aux", pathlib.Path("my paper.aux")], ["my paper.aux", "si.aux"]),
+        ({"si.aux", "paper.aux"}, ["paper.aux", "si.aux"]),
+        (frozenset(["si.aux", "paper.aux"]), ["paper.aux", "si.aux"]),
+        (["si.aux", "paper.aux", "si.aux"], ["paper.aux", "si.aux"]),
+    ],
+)
+def test_sanitize_bibtex_cites(
+    run_calls: list[RunCall], paths_cites: StrPath | list[StrPath], expected: list[str]
+):
+    """The citation files are sorted and deduplicated, because their order has no effect."""
+    sanitize_bibtex("refs.bib", paths_cites=paths_cites)
+    (call,) = run_calls
+    assert call.command == f"sr-sanitize-bibtex refs.bib --cites {shlex.join(expected)}"
+    assert call.kwargs["inp"] == ["refs.bib", *expected]
+    args = parse_command(call)
+    assert args.cites == expected
+
+
+def test_sanitize_bibtex_no_cites(run_calls: list[RunCall]):
+    sanitize_bibtex("refs.bib", paths_cites=[])
+    (call,) = run_calls
+    assert call.command == "sr-sanitize-bibtex refs.bib"
+    assert parse_command(call).cites == []
 
 
 @pytest.mark.parametrize(

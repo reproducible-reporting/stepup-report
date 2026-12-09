@@ -42,6 +42,7 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "aux-nocite-star",
         "aux-revtex41",
         "aux-revtex42",
+        "aux-two-documents",
         "aux-unused",
         "brace-title-words",
         "check-names",
@@ -97,9 +98,9 @@ def test_example(path_tmp: Path, name: str):
         path_config = Path("bibsane.yaml")
         if path_config.exists():
             args += ["--config", str(path_config)]
-        path_aux = Path("document.aux")
-        if path_aux.exists():
-            args += ["--cites", str(path_aux)]
+        paths_aux = sorted(path.name for path in Path(".").glob("document*.aux"))
+        if len(paths_aux) > 0:
+            args += ["--cites", *paths_aux]
 
         Path("current.bib").remove_p()
         with (

@@ -2,8 +2,8 @@
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py
-   START │ sr-sanitize-bibtex references.bib cleaned.bib --cites=paper.aux --config=bibsane.yaml
- SUCCESS │ sr-sanitize-bibtex references.bib cleaned.bib --cites=paper.aux --config=bibsane.yaml
+   START │ sr-sanitize-bibtex references.bib cleaned.bib --cites paper.aux --config=bibsane.yaml
+ SUCCESS │ sr-sanitize-bibtex references.bib cleaned.bib --cites paper.aux --config=bibsane.yaml
 ─────────────────────────────── Standard output ────────────────────────────────
 📂 Load references.bib
     Found 1 BibTeX entries
