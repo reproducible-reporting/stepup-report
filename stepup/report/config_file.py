@@ -71,8 +71,17 @@ def load_config_file(
     except cattrs.BaseValidationError as exc:
         # Report what is wrong with each value instead of the nested exception group,
         # of which most frames sit in the structuring code that cattrs generates.
-        lines = cattrs.transform_error(exc, repr(str(path_config)))
+        lines = cattrs.transform_error(exc, repr(str(path_config)), _format_exception)
         problems = "".join(f"\n  {line}" for line in lines)
         raise ConfigFileError(
             f"The configuration file {str(path_config)!r} cannot be used:{problems}"
         ) from exc
+
+
+def _format_exception(exc: BaseException, type_: type | None) -> str:
+    """Describe one invalid value, keeping the message of an `attrs` converter or validator."""
+    # cattrs passes no type for an error raised when the structured values are passed to the class,
+    # and its default description of such an error is only "invalid value".
+    if isinstance(exc, ValueError) and type_ is None and len(exc.args) > 0:
+        return f"invalid value ({exc})"
+    return cattrs.v.format_exception(exc, type_)

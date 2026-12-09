@@ -220,7 +220,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 
 - **Breaking:** `sanitize_bibtex()` rejects unknown keys in its configuration file,
   as `check_hrefs()` does.
-  In 4.2, they were silently ignored.
+  It also rejects two entry types, or two fields of one entry type, in `citation_policies`
+  that only differ in case, e.g. `Article` and `article`.
+  In 4.2, unknown keys were silently ignored, and so were entry types and fields not in lowercase.
 
 - The commands report a failure that the user can fix
   as a message of the form `sr-unplot: error: ...` with exit status 1, without a traceback,
@@ -298,6 +300,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   The em dash and the minus sign, e.g. in `123—456`, now become `--`.
   In 4.2, `=` and `~` were also treated as hyphens,
   while the em dash and the minus sign were left unchanged.
+- `sanitize_bibtex()` compares the entry types and field names in its configuration
+  and the value of the `bibsane` field in an entry without regard to case,
+  e.g. `drop_entry_types: [Misc]` drops `@misc` entries.
+  In 4.2, only lowercase entry types and field names in the configuration matched.
 - The tutorial on sanitizing BibTeX files uses the key `duplicate_key` instead of `duplicate_id`,
   and no longer shows the nonexistent key `preambles_allowed`.
   In 4.2, the example configuration had no effect for these keys.

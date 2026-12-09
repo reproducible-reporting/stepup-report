@@ -45,6 +45,30 @@ class FieldPolicy(enum.Enum):
     MAY = "may"
 
 
+def _lowercase_policies(
+    policies: dict[str, dict[str, FieldPolicy]],
+) -> dict[str, dict[str, FieldPolicy]]:
+    """Return a copy of the citation policies with lowercase entry types and field names.
+
+    Raises
+    ------
+    ValueError
+        When two entry types, or two fields of one entry type, only differ in case.
+    """
+    result = {}
+    for etype, fields in policies.items():
+        if etype.lower() in result:
+            raise ValueError(f"Citation policy {etype!r} is given twice, ignoring case")
+        lower_fields = result[etype.lower()] = {}
+        for field, policy in fields.items():
+            if field.lower() in lower_fields:
+                raise ValueError(
+                    f"Field {field!r} of citation policy {etype!r} is given twice, ignoring case"
+                )
+            lower_fields[field.lower()] = policy
+    return result
+
+
 @attrs.define(kw_only=True)
 class BibsaneConfig:
     """The configuration object controlling BibSane behavior.
@@ -66,8 +90,10 @@ class BibsaneConfig:
     after normalization when `normalize_doi` is `True`.
     """
 
-    drop_entry_types: list[str] = attrs.field(default=attrs.Factory(list))
-    """The entry types to drop from the BibTeX database."""
+    drop_entry_types: list[str] = attrs.field(
+        default=attrs.Factory(list), converter=lambda types: [etype.lower() for etype in types]
+    )
+    """The entry types to drop from the BibTeX database, case-insensitive."""
 
     normalize_doi: bool = attrs.field(default=False)
     """When `True`, the DOIs in the entries are normalized.
@@ -115,8 +141,15 @@ class BibsaneConfig:
     The sort key is `{year}{first author lowercase last name}`.
     """
 
-    citation_policies: dict[str, dict[str, FieldPolicy]] = attrs.field(default=attrs.Factory(dict))
-    """The field policies (must or may) for each entry type."""
+    citation_policies: dict[str, dict[str, FieldPolicy]] = attrs.field(
+        default=attrs.Factory(dict), converter=_lowercase_policies
+    )
+    """The field policies (must or may) for each entry type.
+
+    Entry types and field names are case-insensitive.
+    An entry with a `bibsane` field, e.g. `bibsane = {misc.dataset}`,
+    gets the policies of that type instead of its own entry type.
+    """
 
     @classmethod
     def from_file(cls, fn_yaml: str):
@@ -404,8 +437,8 @@ def clean_entries(
         key = old_entry["__KEY__"]
         new_entry = {"__ETYPE__": etype, "__KEY__": key}
         if "bibsane" in old_entry:
-            etype = old_entry.pop("bibsane")
-            new_entry["bibsane"] = etype
+            new_entry["bibsane"] = old_entry.pop("bibsane")
+            etype = new_entry["bibsane"].lower()
         entry_policy = citation_policies.get(etype)
         if entry_policy is None:
             print(f"    🤔 {key}: @{etype} is not configured")

@@ -24,6 +24,7 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "aux-nocite-star",
         "aux-unused",
         "brace-title-words",
+        "config-case",
         "drop-entries",
         "duplicate-doi-ignore",
         "duplicate-doi-prefix-fail",
@@ -148,6 +149,14 @@ def test_brace_words(title: str, expected: str):
         ("- sort\n", "Expecting a mapping at the top level of .*bibsane.yaml', got list."),
         ("duplicate_id: merge\n", r"extra fields found \(duplicate_id\)"),
         ("duplicate_key: maybe\n", "invalid value for type, expected DuplicatePolicy"),
+        (
+            "citation_policies:\n  Article: {}\n  article: {}\n",
+            r"Citation policy 'article' is given twice, ignoring case",
+        ),
+        (
+            "citation_policies:\n  article:\n    Title: must\n    title: may\n",
+            r"Field 'title' of citation policy 'article' is given twice, ignoring case",
+        ),
     ],
 )
 def test_main_invalid_config(
