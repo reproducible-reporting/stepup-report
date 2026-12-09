@@ -95,7 +95,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         # Get existing input files from the dependency file and amend.
         inp_paths = []
         if path_dep.is_file():
-            _, dep_inp = parse_makefile_rules(read_text_generated(path_dep))
+            dep_inp, _ = parse_makefile_rules(read_text_generated(path_dep))
             inp_paths.extend(Path(path) for path in dep_inp)
         else:
             print(f"Dependency file not created: {path_dep}.", file=sys.stderr)
@@ -186,13 +186,13 @@ def parse_makefile_rules(text: str) -> tuple[list[str], list[str]]:
 
     Returns
     -------
-    out_paths
-        The outputs written by Tectonic.
     inp_paths
         The inputs read by Tectonic.
+    out_paths
+        The outputs written by Tectonic.
     """
     dep_out, dep_inp = re.split(r":\s", text.replace("\\\n", " "), maxsplit=1)
-    return dep_out.split(), dep_inp.split()
+    return dep_inp.split(), dep_out.split()
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:

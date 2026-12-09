@@ -20,24 +20,24 @@ from stepup.report.tool_env import TECTONIC_ENV_VARS
 
 
 @pytest.mark.parametrize(
-    ("text", "out_paths", "inp_paths"),
+    ("text", "inp_paths", "out_paths"),
     [
         (
             "paper.pdf : paper.tex \\\n  generated.tex \\\n  smile.pdf\n",
-            ["paper.pdf"],
             ["paper.tex", "generated.tex", "smile.pdf"],
+            ["paper.pdf"],
         ),
-        ("../out\\paper.pdf : paper.tex\n", ["../out\\paper.pdf"], ["paper.tex"]),
+        ("../out\\paper.pdf : paper.tex\n", ["paper.tex"], ["../out\\paper.pdf"]),
         (
             "C:\\work\\out\\paper.pdf : paper.tex \\\n  C:\\work\\out\\smile.pdf\n",
-            ["C:\\work\\out\\paper.pdf"],
             ["paper.tex", "C:\\work\\out\\smile.pdf"],
+            ["C:\\work\\out\\paper.pdf"],
         ),
-        (": paper.tex\n", [], ["paper.tex"]),
+        (": paper.tex\n", ["paper.tex"], []),
     ],
 )
-def test_parse_makefile_rules(text: str, out_paths: list[str], inp_paths: list[str]):
-    assert parse_makefile_rules(text) == (out_paths, inp_paths)
+def test_parse_makefile_rules(text: str, inp_paths: list[str], out_paths: list[str]):
+    assert parse_makefile_rules(text) == (inp_paths, out_paths)
 
 
 # Error lines written by Tectonic 0.17.0 for a missing input,
