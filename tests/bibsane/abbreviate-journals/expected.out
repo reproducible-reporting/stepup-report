@@ -1,12 +1,23 @@
 📂 Load input.bib
-    Found 8 BibTeX entries
+    Found 19 BibTeX entries
 🔨 Check for potential mistakes in BibTeX keys
 🔨 Abbreviate journal names
     📓 Journal of Testing -> J. Test.
     📓 International Journal of Examples -> Int. J. Ex.
     📓 Proceedings of Sample Research -> Proc. Sample Res.
     📓 Unknown Journal -> Unkn. J.
-    📓 P\"unctuation & Symbols Journal -> P\"unctuation Symb. J.
+    🤕 Not abbreviated, contains LaTeX commands: P\"unctuation \& Symbols Journal
     📓 The Naïve Journal of UTF-8 Characters -> Naïve J. UTF-8 Characters
-    📓 Résumé & Caf\'e -> Résumé Caf\'e
+    🤕 Not abbreviated, contains LaTeX commands: Résumé \& Caf\'e
+    📓 Journal of Chemical Physics -> J. Chem. Phys.
+    📓 The Journal of Chemical Physics -> J. Chem. Phys.
+    📓 The Journal of Physical Chemistry Letters -> J. Phys. Chem. Lett.
+    🤕 Not abbreviated, contains LaTeX commands: Zeitschrift f{\"u}r Physikalische Chemie
+    🤕 Not abbreviated, contains LaTeX commands: Comptes Rendus de l'Acad{\'e}mie des Sciences
+    📓 Zeitschrift für Physikalische Chemie -> Z. Phys. Chem.
+    📓 AT&T Technical Journal -> AT&T Tech. J.
+    📓 Energy & Fuels -> Energy Fuels
+    📓 Custom & Special Journal -> Cust. & Spec. J.
+    📓 Another & Custom Journal -> Anoth. & Cust. J.
+    📓 Acta Crystallographica Section A -> Acta Cryst. A
 💾 Please check the new or corrected file: current.bib

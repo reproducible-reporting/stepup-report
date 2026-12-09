@@ -293,6 +293,13 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and e.g. `smith2020a` could end up before `smith2020`.
   Sorting implies the new setting `check_names`.
 
+- **Breaking:** `sanitize_bibtex()` rejects keys and values in `custom_abbreviations`
+  that contain LaTeX commands other than `\&`, e.g. `Zeitschrift f{\"u}r Physik`,
+  because journal names with such commands are no longer abbreviated.
+  Braces are removed from the keys and values, and `&` and `\&` are equivalent in both.
+  In 4.2, a key only matched when written with `&`, not with the `\&` of the BibTeX file,
+  and a `&` in a value was written to the BibTeX file without escaping it.
+
 - **Breaking:** A program that contains a `/` and is not an absolute path, e.g. `bin/mylatex`,
   is an input of the step, like the local executable at the start of a command passed to `run()`.
   This holds for the programs of `compile_latex()`, `compile_tectonic()`, `compile_typst()`,
@@ -356,6 +363,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - The `--help` of the commands describes the options as fully as
   the docstrings of the API functions, including defaults taken from variables.
 
+- `sanitize_bibtex()` with `normalize_braces` no longer changes the `journal` field,
+  because bibliography styles do not change the case of journal names.
+  In 4.2, e.g. `AIChE J.` became `{AIChE} J.`
+
 - **Breaking:** WeasyPrint is no longer installed with StepUp Report by default,
   but with the extra `stepup-report[weasyprint]`.
   `sr-convert-weasyprint` runs WeasyPrint through its Python interface,
@@ -408,6 +419,14 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, only lowercase entry types and field names in the configuration matched.
 - `sanitize_bibtex()` with `duplicate_key: merge` or `ignore` accepts entries with the same key.
   In 4.2, they were reported as keys that only differ by case, and the cleanup failed.
+- `sanitize_bibtex()` with `abbreviate_journals` removes the braces from a journal name
+  before abbreviating it, and writes a `&` in the abbreviation as `\&`.
+  A journal name with other LaTeX commands, e.g. `Zeitschrift f{\"u}r Physikalische Chemie`,
+  is kept unchanged with a warning,
+  because pyiso4 cannot abbreviate it, unlike the Unicode spelling.
+  In 4.2, e.g. `{Journal of Chemical Physics}` became `{Journal Chem. Physics}`,
+  `Zeitschrift f{\"u}r Physikalische Chemie` became `Z. f{\"u}r Phys. Chem.`
+  and `AT\&T Technical Journal` became `AT&T Tech. J.`, which breaks LaTeX.
 - The tutorial on sanitizing BibTeX files uses the key `duplicate_key` instead of `duplicate_id`,
   and no longer shows the nonexistent key `preambles_allowed`.
   In 4.2, the example configuration had no effect for these keys.

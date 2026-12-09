@@ -1,1 +1,5 @@
 abbreviate_journals: true
+custom_abbreviations:
+  Custom \& Special Journal: Cust. & Spec. J.
+  Another & Custom Journal: Anoth. \& Cust. J.
+  Acta Crystallogr. Sect. A: "{Acta Cryst.} A"

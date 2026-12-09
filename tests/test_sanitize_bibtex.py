@@ -218,6 +218,18 @@ def test_case_consistent_keys(keys: list[str], message: str, capsys: pytest.Capt
             "citation_policies:\n  article:\n    Title: must\n    title: may\n",
             r"Field 'title' of citation policy 'article' is given twice, ignoring case",
         ),
+        (
+            'custom_abbreviations:\n  Zeitschrift f{\\"u}r Physik: Z. Phys.\n',
+            r"Custom abbreviation .* contains a LaTeX command other than \\&",
+        ),
+        (
+            'custom_abbreviations:\n  Physik: Z. f{\\"u}r Phys.\n',
+            r"Custom abbreviation .* contains a LaTeX command other than \\&",
+        ),
+        (
+            "custom_abbreviations:\n  A & B: A B\n  A \\& {B}: A. B.\n",
+            r"Custom abbreviation 'A \\\\& {B}' is given twice in plain text",
+        ),
     ],
 )
 def test_main_invalid_config(
