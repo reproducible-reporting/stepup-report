@@ -137,6 +137,18 @@ def _plain_abbreviations(custom: dict[str, str]) -> dict[str, str]:
     return result
 
 
+DEFAULT_IGNORED_CITATIONS = (
+    "REVTEX41Control",
+    "REVTEX42Control",
+    "apsrev42Control",
+    "aip41Control",
+    "aapm41Control",
+    "apsrmp41Control",
+    "sor41Control",
+    "achemso-control",
+)
+
+
 @attrs.define(kw_only=True)
 class BibsaneConfig:
     """The settings of `sr-sanitize-bibtex`, loaded from a YAML configuration file.
@@ -327,6 +339,33 @@ class BibsaneConfig:
     and the entries are only sorted when all names are valid.
     """
 
+    ignored_citations: list[str] = attrs.field(
+        default=attrs.Factory(lambda: list(DEFAULT_IGNORED_CITATIONS))
+    )
+    """The control citations, which are not checked against the entries.
+
+    A control citation is a citation that a template writes to the aux file
+    for an entry in a database that it generates, not in your BibTeX file.
+    Without this setting, it would be reported as a missing reference.
+    The default list contains the following keys, as of TeX Live 2026:
+
+    | Key | Written by |
+    | --- | --- |
+    | `REVTEX41Control` | `revtex4-1.cls` (REVTeX 4.1, not in TeX Live 2026) |
+    | `REVTEX42Control` | `revtex4-2.cls` |
+    | `apsrev42Control` | `aps4-2.rtx` |
+    | `aip41Control` | `aip4-2.rtx` |
+    | `aapm41Control` | `aapm4-2.rtx` |
+    | `apsrmp41Control` | `apsrmp4-2.rtx` |
+    | `sor41Control` | `sor4-2.rtx` |
+    | `achemso-control` | `achemso.cls` and `achemso.sty` |
+
+    Keys are compared case-sensitively.
+    This setting only matters when the citations are checked with an aux file.
+    A value in the configuration file replaces the default list,
+    so when you add a key, also list the default keys that still apply to your document.
+    """
+
     @classmethod
     def from_file(cls, fn_yaml: StrPath | None) -> "BibsaneConfig":
         """Load the configuration from a YAML file.
@@ -465,7 +504,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     # Check the citations only after all steps that may drop entries or their keys.
     if args.aux is not None:
         print("📂 Load", args.aux)
-        citations = parse_aux(args.aux)
+        ignored = set(config.ignored_citations)
+        citations = [citation for citation in parse_aux(args.aux) if citation not in ignored]
         print(f"    Found {len(citations)} citations")
         citations = set(citations)
         print(f"    Found {len(citations)} unique citations")
@@ -573,12 +613,6 @@ def check_duplicate_dois(entries: list[dict]) -> bool:
     return valid
 
 
-# Citations that some LaTeX templates (REVTeX and achemso) write to the aux file
-# to control the bibliography style.
-# They do not refer to entries in the user's BibTeX file.
-IGNORED_CITATIONS = {"REVTEX41Control", "achemso-control"}
-
-
 def parse_aux(fn_aux: StrPath) -> list[str]:
     r"""Return the citation keys in a LaTeX aux file, in order and with repetitions.
 
@@ -587,7 +621,6 @@ def parse_aux(fn_aux: StrPath) -> list[str]:
     The loaded aux files are amended as inputs of the step,
     and their paths are relative to the directory of `fn_aux`,
     which is where LaTeX and BibTeX run.
-    The keys in `IGNORED_CITATIONS` are left out.
 
     Parameters
     ----------
@@ -607,7 +640,7 @@ def parse_aux(fn_aux: StrPath) -> list[str]:
     path_aux = Path(fn_aux)
     citations = []
     _parse_aux_file(path_aux, path_aux.parent, citations, {path_aux.normpath()})
-    return [citation for citation in citations if citation not in IGNORED_CITATIONS]
+    return citations
 
 
 def _parse_aux_file(path_aux: Path, root: Path, citations: list[str], seen: set[Path]):

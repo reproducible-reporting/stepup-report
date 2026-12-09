@@ -1,0 +1,9 @@
+📂 Load input.bib
+    Found 1 BibTeX entries
+🔨 Check for potential mistakes in BibTeX keys
+📂 Load document.aux
+    Found 2 citations
+    Found 2 unique citations
+🔨 Checking unused and missing citations
+    💀 Missing reference: REVTEX42Control
+💥 Broken bibliography. Not writing: current.bib

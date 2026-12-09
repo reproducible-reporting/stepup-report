@@ -1827,6 +1827,8 @@ def sanitize_bibtex(
         The aux files that it loads, e.g. those of the files included with `\include`,
         are read too and become inputs of the step when it runs.
         The citations written for biblatex are not recognized, so they are not checked.
+        The keys of the setting `ignored_citations` in
+        [`BibsaneConfig`][stepup.report.sanitize_bibtex.BibsaneConfig] are not checked either.
         When `None`, the citations are not checked.
     path_config
         The YAML configuration file for the `sr-sanitize-bibtex` script.

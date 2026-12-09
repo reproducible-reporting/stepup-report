@@ -130,6 +130,11 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   is written as one braced value.
   A concatenation with a macro, e.g. `month = jan # "~1"`, is rejected,
   because the macro cannot be expanded.
+- `sanitize_bibtex()` has a setting `ignored_citations`, which lists the citation keys
+  that templates write to the aux file for the control entries of their generated database.
+  These keys are not checked with `path_aux`.
+  The default contains the keys of REVTeX 4.1 and 4.2 and of achemso,
+  and a value in the configuration file replaces it.
 - `compile_latex()` detects the files of `\lstinputlisting`, `\inputminted`,
   `\VerbatimInput`, `\BVerbatimInput` and `\LVerbatimInput`, also with a star,
   and of `\includegraphics` with a star, an overlay of beamer or two optional arguments.
@@ -742,6 +747,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   but the cleaned file is still not written.
   In 4.2, the citations were checked first,
   e.g. merging two entries with the same DOI silently removed a cited key.
+- `sanitize_bibtex()` with `path_aux` ignores the control citations of REVTeX 4.2,
+  e.g. `REVTEX42Control` and `apsrev42Control`.
+  In 4.2, they were reported as missing references.
 - `raster_pdf()` gives each page of a PDF output the size of its crop box.
   In 4.2, a cropped page was stretched to the size of its media box.
 - `nup_pdf()` draws a rotated page as it is displayed, e.g. a page with `/Rotate 90` sideways.

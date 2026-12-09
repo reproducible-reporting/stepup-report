@@ -34,6 +34,10 @@ It will then report the unused entries, which it keeps, and the missing citation
 clean up the `.bib` file by fixing common formatting issues,
 and check for missing or malformed fields.
 When the document contains `\nocite{*}`, every entry counts as cited.
+The control citations that REVTeX and achemso write to the `.aux` file are ignored,
+because they refer to entries in a database that these templates generate.
+The setting `ignored_citations` lists them,
+and can be changed in the configuration file for other templates with such citations.
 
 Every field value in the cleaned-up file is written in braces,
 except for the month abbreviations `jan` to `dec`,
