@@ -448,6 +448,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - `compile_latex()` removes an old `.bbl` file only when it runs BibTeX.
   In 4.2, it also removed the `.bbl` file of a document without `\bibliography`,
   e.g. a hand-written one, after which the step failed on the missing input.
+- `compile_latex()` accepts files declared with `%REPREP vol` or `%REPREP out` that LaTeX reads,
+  e.g. files written with `-shell-escape`, also when the scanner finds them in `\input`.
+  The documentation explains that such files must be declared,
+  because the step otherwise waits for them as inputs that no step builds.
+  In 4.2, a volatile file read by LaTeX failed the step with a traceback,
+  and a declared file in `\input` was also amended as an input.
 - A relative path to the program in `latex` or `bibtex` of `compile_latex()`,
   or in `STEPUP_REPORT_LATEX` or `STEPUP_REPORT_BIBTEX`, that contains a `/`,
   e.g. `bin/mylatex`, is relative to the working directory of the step.

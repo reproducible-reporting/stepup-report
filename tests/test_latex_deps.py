@@ -116,6 +116,25 @@ def test_scan_latex_deps_amend_suffix_any_case(monkeypatch, path_tmp):
     assert amended[-1] == {"inp": ["Chapter.TEX"]}
 
 
+def test_scan_latex_deps_written_files(monkeypatch, path_tmp):
+    """Files declared with `%REPREP out` or `vol` are neither inputs nor BibTeX databases."""
+    monkeypatch.chdir(path_tmp)
+    with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(
+            "%REPREP vol gen.tex\n%REPREP out gen.bib\n%REPREP out fig.pdf\n"
+            "\\input{gen}\n\\includegraphics{fig.pdf}\n\\includegraphics{photo.png}\n"
+            "\\bibliography{gen,refs}\n"
+        )
+    amended = []
+    monkeypatch.setattr("stepup.report.latex_deps.amend", lambda **kwargs: amended.append(kwargs))
+    inp, bib, out, vol = scan_latex_deps("main.tex", "./")
+    assert inp == ["photo.png"]
+    assert bib == ["refs.bib"]
+    assert out == ["fig.pdf", "gen.bib"]
+    assert vol == ["gen.tex"]
+    assert amended[-1] == {"inp": []}
+
+
 @pytest.mark.parametrize(
     ("line", "result"),
     [

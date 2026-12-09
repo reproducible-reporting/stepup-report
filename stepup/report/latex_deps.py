@@ -375,6 +375,9 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
         Files read by the LaTeX source, excluding BibTeX databases.
     bib
         BibTeX databases referenced by the LaTeX source.
+        Neither `inp` nor `bib` contains the files in `out` or `vol`,
+        because the compilation itself writes these files before reading them,
+        e.g. with shell escape.
     out
         Files declared with a `%REPREP out` comment in the LaTeX source.
     vol
@@ -386,10 +389,11 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
     scan.scan_source(path_tex, tex_root, "all")
     bib_root = scan.bib_root(tex_root)
     bib = {((root if bib_root is None else bib_root) / path).normpath() for root, path in scan.bib}
+    written = scan.deps["out"] | scan.deps["vol"]
 
     # Filter dependencies to exclude global files
-    inp = filter_dependencies(scan.deps["inp"])
-    bib = filter_dependencies(bib)
+    inp = filter_dependencies(scan.deps["inp"] - written)
+    bib = filter_dependencies(bib - written)
     if do_amend:
         amend(inp=[path for path in inp if lower_extension(path) == ".tex"])
 

@@ -142,11 +142,13 @@ def main(argv: Sequence[str] | None = None) -> None:
         )
 
     # Look for input files and output files from the fls file.
-    # The files already known from scanning the sources are skipped.
+    # The files already known from scanning the sources are skipped,
+    # including the volatile files, which LaTeX may read after writing them with shell escape.
     amended = get_amended_info()
     skip = {
         *amended.inp,
         *amended.out,
+        *amended.vol,
         args.tex.normpath(),
         path_aux,
         Path(f"{path_stem}.pdf"),
@@ -316,6 +318,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "The options -interaction and -no-file-line-error are not allowed, "
         "because LaTeX always runs with -interaction=errorstopmode and -file-line-error "
         "to locate errors. "
+        "Files that LaTeX writes with -shell-escape and reads afterwards "
+        "must be declared in the LaTeX source with %%REPREP vol or %%REPREP out. "
         "The default is ${STEPUP_REPORT_LATEX_ARGS}, "
         "or no additional arguments when the variable is not set.",
     )

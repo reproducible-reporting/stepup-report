@@ -105,6 +105,7 @@ def has_texlive_2026():
         "compile_pdflatex_include",
         "compile_pdflatex_include_rerun",
         "compile_pdflatex_input",
+        "compile_pdflatex_shell_escape",
         "compile_pdflatex_subdir",
         "compile_xelatex_input",
     ],

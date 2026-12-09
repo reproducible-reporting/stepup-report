@@ -430,6 +430,8 @@ def compile_latex(
         and with the variable `max_print_line` set to its largest value,
         so that a failure can be reported with the source file and the line of the error.
         The options `-interaction` and `-no-file-line-error` are therefore not allowed.
+        Files that LaTeX writes with `-shell-escape` and reads afterwards
+        must be declared in the LaTeX source, see the notes below.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -502,6 +504,15 @@ def compile_latex(
     it is interpreted in the same way as the LaTeX compiler would resolve it.
     A line is hidden from the dependency scanner
     by adding `%REPREP ignore` at the end of the line.
+
+    Files that LaTeX writes with `-shell-escape` and reads afterwards,
+    e.g. those of TikZ externalization, `minted` or `\\immediate\\write18`,
+    must be declared with `%REPREP vol`, or with `%REPREP out` when another step uses them.
+    `sr-compile-latex` does not recognize such files by itself:
+    the `.fls` file lists them as files that LaTeX read,
+    so an undeclared one becomes an input that no step builds, and the step stays pending.
+    A file declared with `%REPREP out` or `%REPREP vol` is never an input of the step,
+    also when the scanner finds it, e.g. in `\\input`.
 
     Environment variables in all path arguments are substituted immediately,
     and the variables referenced are added to the calling step's `env_deps` list with `amend()`.

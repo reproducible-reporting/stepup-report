@@ -8,6 +8,7 @@ import subprocess
 import pytest
 from conftest import raises_reported_error, record_amended_env
 
+from stepup.core.api import track_amend
 from stepup.core.path import Path
 from stepup.report.compile_latex import _digest_aux_files, _read_fls, main
 from stepup.report.tool_env import LATEX_ENV_VARS
@@ -390,3 +391,35 @@ def test_main_include_aux(monkeypatch, capsys, path_tmp: Path, nconverge: int, m
         with raises_reported_error(capsys, "sr-compile-latex", message):
             main(argv)
         assert len(commands) == maxrep
+
+
+@pytest.mark.parametrize("kind", ["vol", "out"])
+def test_main_declared_generated_file(monkeypatch, path_tmp: Path, kind: str):
+    """A file that LaTeX writes with shell escape and then reads is amended only as declared."""
+
+    def fake_run_subprocess(command: str, workdir: str, check: bool):
+        workdir = Path(workdir)
+        (workdir / "gen.txt").write_text("hello\n", encoding="utf-8")
+        (workdir / "doc.fls").write_text(
+            "INPUT doc.tex\nOUTPUT doc.log\nOUTPUT doc.aux\nINPUT gen.txt\n", encoding="utf-8"
+        )
+        for ext in "aux", "log":
+            (workdir / f"doc.{ext}").write_text("", encoding="utf-8")
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
+    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "-shell-escape")
+    monkeypatch.chdir(path_tmp)
+    path_tex = Path("doc.tex")
+    path_tex.write_text(
+        f"\\documentclass{{article}}\n%REPREP {kind} gen.txt\n\\begin{{document}}\n"
+        "\\immediate\\write18{echo hello > gen.txt}\n"
+        "\\input{gen.txt}\n\\end{document}\n",
+        encoding="utf-8",
+    )
+    with track_amend() as tracker:
+        main([path_tex])
+    path_gen = Path("gen.txt")
+    assert path_gen not in tracker.inp
+    assert path_gen in getattr(tracker, kind)
