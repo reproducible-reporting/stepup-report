@@ -40,7 +40,7 @@ import attrs
 
 from stepup.core.exceptions import ReportedError
 
-__all__ = ("BibtexName", "BibtexNameError", "split_name", "split_names")
+__all__ = ("BibtexName", "BibtexNameError", "normalize_name", "split_name", "split_names")
 
 
 class BibtexNameError(ReportedError, ValueError):
@@ -153,6 +153,67 @@ def split_name(name: str) -> BibtexName:
         last=_join_words(words[von_end:]),
         jr=parts[1] if len(parts) == 3 else "",
     )
+
+
+def normalize_name(name: str) -> str:
+    """Rewrite a single name in the normalized form `von Last, Jr, First`.
+
+    The normalized name splits into the same parts as the original,
+    apart from the separators between words:
+    whitespace is reduced to a single space, `~` and `-` are kept,
+    and separators at the start or end of a part are dropped.
+    The parts are written as follows:
+
+    - `von Last, First` when there is no Jr part, e.g. `van der Waals, Johannes Diderik`.
+    - `von Last, Jr, First` with a Jr part, e.g. `Ford, Jr., Henry`.
+    - `von Last` without First and Jr parts, e.g. `Aristotle` or `{World Health Organization}`.
+      A comma is appended when BibTeX would otherwise read a First part,
+      e.g. `Van der Waals,` or `World Health Organization,`.
+    - `von Last, Jr,` without a First part.
+
+    Parameters
+    ----------
+    name
+        One name from a name list, as returned by `split_names()`.
+
+    Returns
+    -------
+    normalized
+        The name in the normalized form.
+        Applying this function to it again gives the same result.
+
+    Raises
+    ------
+    BibtexNameError
+        When the name contains more than two commas outside braces, or has no Last part.
+    """
+    parts = split_name(name)
+    first, von, last, jr = (
+        _normalize_separators(part) for part in (parts.first, parts.von, parts.last, parts.jr)
+    )
+    if last == "":
+        raise BibtexNameError(f"The name '{name}' has no last name.")
+    head = last if von == "" else f"{von} {last}"
+    if jr != "":
+        return f"{head}, {jr}, {first}".rstrip()
+    if first != "":
+        return f"{head}, {first}"
+    if split_name(head) == BibtexName(von=von, last=last):
+        return head
+    return f"{head},"
+
+
+def _normalize_separators(part: str) -> str:
+    """Reduce whitespace between the words of a part to one space, and drop outer separators."""
+    words = _split_words(part)
+    if len(words) == 0:
+        return ""
+    result = []
+    for word, sep in words[:-1]:
+        result.append(word)
+        result.append("".join(char for char in sep if not char.isspace()) or " ")
+    result.append(words[-1][0])
+    return "".join(result)
 
 
 def _brace_depths(text: str) -> list[int]:

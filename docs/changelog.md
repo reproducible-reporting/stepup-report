@@ -106,6 +106,13 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   e.g. `translator`, that have more than two commas outside braces.
   A comma that is part of a name must be written in braces, e.g. `{Barnes, Noble and Co.}`.
   The check is also performed when `sort` is enabled.
+- `sanitize_bibtex()` has a setting `normalize_names`,
+  which writes every name in the fields of `check_names` as `von Last, Jr, First`,
+  e.g. `Johannes Diderik van der Waals` becomes `van der Waals, Johannes Diderik`.
+  BibTeX splits the normalized names into the same parts as the original ones.
+  The setting implies `check_names`,
+  and also reports names without a last name, e.g. `, John`.
+  The names are checked and normalized before duplicate entries are merged.
 - `sanitize_bibtex()` reads files written by JabRef and similar tools:
   it accepts `@comment` blocks in any case, e.g. `@Comment{jabref-meta: databaseType:bibtex;}`,
   and comment lines starting with `%` between the fields of an entry, which biber also accepts.

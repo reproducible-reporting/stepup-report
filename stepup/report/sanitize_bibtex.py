@@ -27,7 +27,7 @@ from stepup.core.extapi import check_input_file, console_script
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, StrPath, check_extension, make_path_out, to_slash
 
-from .bibnames import BibtexNameError, split_name, split_names
+from .bibnames import BibtexNameError, normalize_name, split_name, split_names
 from .bibparser import format_bib, parse_bib
 from .config_file import load_config_file
 
@@ -189,7 +189,27 @@ class BibsaneConfig:
     A name with more than two commas outside braces is reported as a mistake,
     and then nothing is written.
     A comma that is part of a name must be in braces, e.g. `{Barnes, Noble and Co.}`.
-    This check is also performed when `sort` is `True`.
+    This check is also performed when `normalize_names` or `sort` is `True`.
+    """
+
+    normalize_names: bool = attrs.field(default=False)
+    """When `True`, the names in the fields of `check_names` are written in a normalized form.
+
+    Every name is written as `von Last, Jr, First`, or as `von Last, First` without a Jr part,
+    e.g. `John Smith` becomes `Smith, John`
+    and `Johannes Diderik van der Waals` becomes `van der Waals, Johannes Diderik`.
+    A name without First and Jr parts is written as `von Last`, e.g. `{World Health Organization}`,
+    with a trailing comma when BibTeX would otherwise read a First part, e.g. `Van der Waals,`.
+    The names in a field are separated by ` and `,
+    whitespace between words is reduced to a single space,
+    and the hyphens and ties (`~`) between words are kept.
+    The normalized names are split into the same parts by BibTeX as the original ones,
+    so the bibliography is formatted in the same way.
+    A name without a Last part, e.g. `, John`, is reported as a mistake.
+    The names are checked as with `check_names`,
+    and the names in a field are only normalized when all of them are valid.
+    The names are normalized before duplicate entries are merged,
+    so that names written in different forms do not cause merge conflicts.
     """
 
     sort: bool = attrs.field(default=False)
@@ -320,6 +340,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("🔨 Normalize braces in titles, booktitles and journal names")
         normalize_braces(entries)
 
+    # Normalize the names before they are compared when merging entries.
+    names_valid = True
+    if config.normalize_names:
+        print("🔨 Check and normalize names")
+        names_valid = check_names(entries, normalize=True)
+        if not names_valid:
+            retcode = RETURN_CODE_BROKEN
+    elif config.check_names or config.sort:
+        print("🔨 Check names")
+        names_valid = check_names(entries)
+        if not names_valid:
+            retcode = RETURN_CODE_BROKEN
+
     if config.duplicate_key == DuplicatePolicy.MERGE:
         print("🔨 Merge references by BibTeX key")
         if merge_entries(entries, "__KEY__"):
@@ -344,13 +377,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("🔨 Checking unused and missing citations")
             if not check_citations(entries, citations):
                 retcode = RETURN_CODE_BROKEN
-
-    names_valid = True
-    if config.check_names or config.sort:
-        print("🔨 Check names")
-        names_valid = check_names(entries)
-        if not names_valid:
-            retcode = RETURN_CODE_BROKEN
 
     if config.sort and names_valid:
         print("🔨 Sort by year, first author and title")
@@ -995,23 +1021,38 @@ NAME_FIELDS = (
 )
 
 
-def check_names(entries: list[dict]) -> bool:
-    """Report the names in the fields of `NAME_FIELDS` that cannot be split.
+def check_names(entries: list[dict], normalize: bool = False) -> bool:
+    """Report the invalid names in the fields of `NAME_FIELDS`, and optionally normalize them.
+
+    Parameters
+    ----------
+    entries
+        The BibTeX entries, which are modified in place when `normalize` is `True`.
+    normalize
+        When `True`, the names are also normalized with `normalize_name()`,
+        as described in `BibsaneConfig.normalize_names`.
+        A field is only rewritten when all its names are valid.
 
     Returns
     -------
     valid
-        `True` when all names can be split.
+        `True` when all names are valid.
     """
     valid = True
     for entry in entries:
         for field in NAME_FIELDS:
-            for name in split_names(entry.get(field, "")):
+            names = split_names(entry.get(field, ""))
+            if len(names) == 0:
+                continue
+            normalized = []
+            for name in names:
                 try:
-                    split_name(name)
+                    normalized.append(normalize_name(name) if normalize else split_name(name))
                 except BibtexNameError as exc:
                     print(f"    🤕 Field {field} of {entry['__KEY__']}: {exc}")
                     valid = False
+            if normalize and len(normalized) == len(names):
+                entry[field] = " and ".join(normalized)
     return valid
 
 

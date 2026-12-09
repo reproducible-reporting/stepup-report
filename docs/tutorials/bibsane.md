@@ -80,6 +80,7 @@ abbreviate_journals: true
 custom_abbreviations:
     CRAZY J0rnAL: Crazy J.
 check_names: true  # report names with too many commas, also implied by sort
+normalize_names: true  # write names as von Last, Jr, First, also implies check_names
 sort: true  # sort by year, then by first author, then by title
 citation_policies:
   article:

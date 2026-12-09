@@ -2,9 +2,18 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.bibnames."""
 
+import re
+
+import attrs
 import pytest
 
-from stepup.report.bibnames import BibtexName, BibtexNameError, split_name, split_names
+from stepup.report.bibnames import (
+    BibtexName,
+    BibtexNameError,
+    normalize_name,
+    split_name,
+    split_names,
+)
 
 
 @pytest.mark.parametrize(
@@ -32,76 +41,76 @@ def test_split_names(names: str, expected: list[str]):
 # apart from the separators between words,
 # which BibTeX replaces by a space or a tie (~) in its output,
 # and the two deviations from BibTeX documented in stepup.report.bibnames.
-@pytest.mark.parametrize(
-    ("name", "first", "von", "last", "jr"),
-    [
-        # First von Last
-        ("John Smith", "John", "", "Smith", ""),
-        ("J. Smith", "J.", "", "Smith", ""),
-        ("Smith", "", "", "Smith", ""),
-        ("smith", "", "", "smith", ""),
-        ("Johannes Diderik van der Waals", "Johannes Diderik", "van der", "Waals", ""),
-        ("Jean de La Fontaine", "Jean", "de", "La Fontaine", ""),
-        (
-            "Charles Louis Xavier Joseph de la Vallee Poussin",
-            "Charles Louis Xavier Joseph",
-            "de la",
-            "Vallee Poussin",
-            "",
-        ),
-        ("A b C d E", "A", "b C d", "E", ""),
-        ("a b c", "", "a b", "c", ""),
-        ("Henry Ford Jr.", "Henry Ford", "", "Jr.", ""),
-        # von Last, First
-        ("Smith, John", "John", "", "Smith", ""),
-        ("van der Waals, Johannes Diderik", "Johannes Diderik", "van der", "Waals", ""),
-        ("De la Fontaine, Jean", "Jean", "De la", "Fontaine", ""),
-        ("de La Fontaine, Jean", "Jean", "de", "La Fontaine", ""),
-        ("Smith,", "", "", "Smith", ""),
-        (", John", "John", "", "", ""),
-        (",", "", "", "", ""),
-        ("", "", "", "", ""),
-        # von Last, Jr, First
-        ("Ford, Jr., Henry", "Henry", "", "Ford", "Jr."),
-        ("Jones, , John", "John", "", "Jones", ""),
-        # Commas inside braces do not count.
-        ("{Barnes, Noble and Co.}", "", "", "{Barnes, Noble and Co.}", ""),
-        ("Ford, Jr., {Henry, Extra}", "{Henry, Extra}", "", "Ford", "Jr."),
-        # Brace groups
-        ("{World Health Organization}", "", "", "{World Health Organization}", ""),
-        ("{van der Waals}, J. D.", "J. D.", "", "{van der Waals}", ""),
-        ("J. D. {van der Waals}", "J. D.", "", "{van der Waals}", ""),
-        ("Ali {de Smith}", "Ali", "", "{de Smith}", ""),
-        ("Ali {Ozt}urk Smith", "Ali", "{Ozt}urk", "Smith", ""),
-        ("Ali {ozt}Urk Smith", "Ali {ozt}Urk", "", "Smith", ""),
-        ("Ali {}van Smith", "Ali", "{}van", "Smith", ""),
-        ("Ali 1van Smith", "Ali", "1van", "Smith", ""),
-        # Special characters
-        ('{\\"O}zt{\\"u}rk, Ali', "Ali", "", '{\\"O}zt{\\"u}rk', ""),
-        ('Ali {\\"o}zt{\\"u}rk Smith', "Ali", '{\\"o}zt{\\"u}rk', "Smith", ""),
-        ('Ali \\"Ozt\\"urk', "Ali", "", '\\"Ozt\\"urk', ""),
-        ('Ali \\"{O}zturk Smith', "Ali", '\\"{O}zturk', "Smith", ""),
-        ("Ali {\\aa}berg Smith", "Ali", "{\\aa}berg", "Smith", ""),
-        ("Ali {\\AA}berg Smith", "Ali {\\AA}berg", "", "Smith", ""),
-        ("Ali {\\ss}mith Smith", "Ali", "{\\ss}mith", "Smith", ""),
-        ("{\\relax Ch}ristopher Smith", "{\\relax Ch}ristopher", "", "Smith", ""),
-        ("Ali {\\relax}van Smith", "Ali {\\relax}van", "", "Smith", ""),
-        # Hyphens and ties
-        ("John Smith-Jones", "John", "", "Smith-Jones", ""),
-        ("John Paul Smith-Jones-Brown", "John Paul", "", "Smith-Jones-Brown", ""),
-        ("Smith-Jones, John", "John", "", "Smith-Jones", ""),
-        ("Jean-Paul Sartre", "Jean-Paul", "", "Sartre", ""),
-        ("jean-paul Sartre", "", "jean-paul", "Sartre", ""),
-        ("Ludwig van-Beethoven", "Ludwig", "van", "Beethoven", ""),
-        ("John~Smith", "John", "", "Smith", ""),
-        ("Ali~de~Smith", "Ali", "de", "Smith", ""),
-        # Separators within a part are kept, the ones around it are dropped.
-        ("  Johannes\nDiderik  van~der\tWaals ", "Johannes\nDiderik", "van~der", "Waals", ""),
-        # Unlike BibTeX, letters outside ASCII have a case.
-        ("Ali Ödegaard Smith", "Ali Ödegaard", "", "Smith", ""),
-        ("Ali ödegaard Smith", "Ali", "ödegaard", "Smith", ""),
-    ],
-)
+SPLIT_NAME_CASES = [
+    # First von Last
+    ("John Smith", "John", "", "Smith", ""),
+    ("J. Smith", "J.", "", "Smith", ""),
+    ("Smith", "", "", "Smith", ""),
+    ("smith", "", "", "smith", ""),
+    ("Johannes Diderik van der Waals", "Johannes Diderik", "van der", "Waals", ""),
+    ("Jean de La Fontaine", "Jean", "de", "La Fontaine", ""),
+    (
+        "Charles Louis Xavier Joseph de la Vallee Poussin",
+        "Charles Louis Xavier Joseph",
+        "de la",
+        "Vallee Poussin",
+        "",
+    ),
+    ("A b C d E", "A", "b C d", "E", ""),
+    ("a b c", "", "a b", "c", ""),
+    ("Henry Ford Jr.", "Henry Ford", "", "Jr.", ""),
+    # von Last, First
+    ("Smith, John", "John", "", "Smith", ""),
+    ("van der Waals, Johannes Diderik", "Johannes Diderik", "van der", "Waals", ""),
+    ("De la Fontaine, Jean", "Jean", "De la", "Fontaine", ""),
+    ("de La Fontaine, Jean", "Jean", "de", "La Fontaine", ""),
+    ("Smith,", "", "", "Smith", ""),
+    (", John", "John", "", "", ""),
+    (",", "", "", "", ""),
+    ("", "", "", "", ""),
+    # von Last, Jr, First
+    ("Ford, Jr., Henry", "Henry", "", "Ford", "Jr."),
+    ("Jones, , John", "John", "", "Jones", ""),
+    # Commas inside braces do not count.
+    ("{Barnes, Noble and Co.}", "", "", "{Barnes, Noble and Co.}", ""),
+    ("Ford, Jr., {Henry, Extra}", "{Henry, Extra}", "", "Ford", "Jr."),
+    # Brace groups
+    ("{World Health Organization}", "", "", "{World Health Organization}", ""),
+    ("{van der Waals}, J. D.", "J. D.", "", "{van der Waals}", ""),
+    ("J. D. {van der Waals}", "J. D.", "", "{van der Waals}", ""),
+    ("Ali {de Smith}", "Ali", "", "{de Smith}", ""),
+    ("Ali {Ozt}urk Smith", "Ali", "{Ozt}urk", "Smith", ""),
+    ("Ali {ozt}Urk Smith", "Ali {ozt}Urk", "", "Smith", ""),
+    ("Ali {}van Smith", "Ali", "{}van", "Smith", ""),
+    ("Ali 1van Smith", "Ali", "1van", "Smith", ""),
+    # Special characters
+    ('{\\"O}zt{\\"u}rk, Ali', "Ali", "", '{\\"O}zt{\\"u}rk', ""),
+    ('Ali {\\"o}zt{\\"u}rk Smith', "Ali", '{\\"o}zt{\\"u}rk', "Smith", ""),
+    ('Ali \\"Ozt\\"urk', "Ali", "", '\\"Ozt\\"urk', ""),
+    ('Ali \\"{O}zturk Smith', "Ali", '\\"{O}zturk', "Smith", ""),
+    ("Ali {\\aa}berg Smith", "Ali", "{\\aa}berg", "Smith", ""),
+    ("Ali {\\AA}berg Smith", "Ali {\\AA}berg", "", "Smith", ""),
+    ("Ali {\\ss}mith Smith", "Ali", "{\\ss}mith", "Smith", ""),
+    ("{\\relax Ch}ristopher Smith", "{\\relax Ch}ristopher", "", "Smith", ""),
+    ("Ali {\\relax}van Smith", "Ali {\\relax}van", "", "Smith", ""),
+    # Hyphens and ties
+    ("John Smith-Jones", "John", "", "Smith-Jones", ""),
+    ("John Paul Smith-Jones-Brown", "John Paul", "", "Smith-Jones-Brown", ""),
+    ("Smith-Jones, John", "John", "", "Smith-Jones", ""),
+    ("Jean-Paul Sartre", "Jean-Paul", "", "Sartre", ""),
+    ("jean-paul Sartre", "", "jean-paul", "Sartre", ""),
+    ("Ludwig van-Beethoven", "Ludwig", "van", "Beethoven", ""),
+    ("John~Smith", "John", "", "Smith", ""),
+    ("Ali~de~Smith", "Ali", "de", "Smith", ""),
+    # Separators within a part are kept, the ones around it are dropped.
+    ("  Johannes\nDiderik  van~der\tWaals ", "Johannes\nDiderik", "van~der", "Waals", ""),
+    # Unlike BibTeX, letters outside ASCII have a case.
+    ("Ali Ödegaard Smith", "Ali Ödegaard", "", "Smith", ""),
+    ("Ali ödegaard Smith", "Ali", "ödegaard", "Smith", ""),
+]
+
+
+@pytest.mark.parametrize(("name", "first", "von", "last", "jr"), SPLIT_NAME_CASES)
 def test_split_name(name: str, first: str, von: str, last: str, jr: str):
     assert split_name(name) == BibtexName(first, von, last, jr)
 
@@ -110,3 +119,61 @@ def test_split_name(name: str, first: str, von: str, last: str, jr: str):
 def test_split_name_too_many_commas(name: str):
     with pytest.raises(BibtexNameError, match="Too many commas"):
         split_name(name)
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("John Smith", "Smith, John"),
+        ("Smith, John", "Smith, John"),
+        ("Smith", "Smith"),
+        ("others", "others"),
+        ("Johannes Diderik van der Waals", "van der Waals, Johannes Diderik"),
+        ("Jean de La Fontaine", "de La Fontaine, Jean"),
+        ("A b C d E", "b C d E, A"),
+        ("a b c", "a b c"),
+        ("De la Fontaine, Jean", "De la Fontaine, Jean"),
+        ("Henry Ford Jr.", "Jr., Henry Ford"),
+        ("Ford, Jr., Henry", "Ford, Jr., Henry"),
+        ("Jones, , John", "Jones, John"),
+        ("Ford , Jr. ,", "Ford, Jr.,"),
+        # A trailing comma is needed when the name would otherwise get a First part.
+        ("Smith,", "Smith"),
+        ("World Health Organization,", "World Health Organization,"),
+        ("Van der Waals,", "Van der Waals,"),
+        ("{Barnes, Noble and Co.}", "{Barnes, Noble and Co.}"),
+        ("{World Health Organization}", "{World Health Organization}"),
+        ("J. D. {van der Waals}", "{van der Waals}, J. D."),
+        ('Ali {\\"o}zt{\\"u}rk Smith', '{\\"o}zt{\\"u}rk Smith, Ali'),
+        # Whitespace is reduced to a single space, hyphens and ties are kept.
+        ("  Johannes\nDiderik  van~der\tWaals ", "van~der Waals, Johannes Diderik"),
+        ("Jean-Paul Sartre", "Sartre, Jean-Paul"),
+        ("John Paul Smith-Jones-Brown", "Smith-Jones-Brown, John Paul"),
+        ("Ludwig van-Beethoven", "van Beethoven, Ludwig"),
+        ("Smith, ~John", "Smith, John"),
+        ("Smith, J. -P.", "Smith, J.-P."),
+    ],
+)
+def test_normalize_name(name: str, expected: str):
+    assert normalize_name(name) == expected
+
+
+@pytest.mark.parametrize("name", [case[0] for case in SPLIT_NAME_CASES])
+def test_normalize_name_roundtrip(name: str):
+    parts = split_name(name)
+    if parts.last == "":
+        with pytest.raises(BibtexNameError, match="no last name"):
+            normalize_name(name)
+        return
+    normalized = normalize_name(name)
+    assert normalize_name(normalized) == normalized
+    new_parts = split_name(normalized)
+    # Only the separators between words may differ.
+    for old, new in zip(attrs.astuple(parts), attrs.astuple(new_parts), strict=True):
+        assert re.split(r"[\s~-]+", old) == re.split(r"[\s~-]+", new)
+
+
+@pytest.mark.parametrize("name", ["Smith, John, Jr, Extra", ", John", ","])
+def test_normalize_name_invalid(name: str):
+    with pytest.raises(BibtexNameError):
+        normalize_name(name)
