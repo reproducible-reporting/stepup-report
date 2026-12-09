@@ -256,6 +256,7 @@ __all__ = (
 def add_notes_pdf(
     path_pdf: StrPath,
     path_notes: StrPath,
+    /,
     dest: StrPath,
     *,
     optional: bool = False,
@@ -329,6 +330,7 @@ def add_notes_pdf(
 
 def cat_pdf(
     paths_pdf: StrPath | Iterable[StrPath],
+    /,
     dest: StrPath,
     *,
     insert_blank: bool = False,
@@ -401,6 +403,7 @@ def cat_pdf(
 
 def check_hrefs(
     path_src: StrPath,
+    /,
     *,
     inp: StrPath | Iterable[StrPath] = (),
     path_config: StrPath | None = None,
@@ -465,6 +468,7 @@ def check_hrefs(
 
 def compile_latex(
     path_tex: StrPath,
+    /,
     *,
     inp: StrPath | Iterable[StrPath] = (),
     workdir: StrPath = ".",
@@ -701,6 +705,7 @@ def compile_latex(
 
 def compile_tectonic(
     path_tex: StrPath,
+    /,
     dest: StrPath | None = None,
     *,
     inp: StrPath | Iterable[StrPath] = (),
@@ -878,6 +883,7 @@ def compile_tectonic(
 
 def compile_typst(
     path_typ: StrPath,
+    /,
     dest: StrPath | None = None,
     *,
     inp: StrPath | Iterable[StrPath] = (),
@@ -1055,6 +1061,7 @@ def compile_typst(
 
 def convert_inkscape(
     path_svg: StrPath,
+    /,
     dest: StrPath | None = None,
     *,
     inp: StrPath | Iterable[StrPath] = (),
@@ -1171,6 +1178,7 @@ def convert_inkscape(
 
 def convert_markdown(
     path_md: StrPath,
+    /,
     dest: StrPath | None = None,
     *,
     inp: StrPath | Iterable[StrPath] = (),
@@ -1275,6 +1283,7 @@ def convert_markdown(
 
 def convert_weasyprint(
     path_html: StrPath,
+    /,
     dest: StrPath | None = None,
     *,
     inp: StrPath | Iterable[StrPath] = (),
@@ -1384,6 +1393,7 @@ def convert_weasyprint(
 def diff_latex(
     path_old: StrPath,
     path_new: StrPath,
+    /,
     dest: StrPath,
     *,
     inp: StrPath | Iterable[StrPath] = (),
@@ -1489,6 +1499,7 @@ def diff_latex(
 
 def flatten_latex(
     path_tex: StrPath,
+    /,
     dest: StrPath | None = None,
     *,
     inp: StrPath | Iterable[StrPath] = (),
@@ -1601,6 +1612,7 @@ def flatten_latex(
 
 def nup_pdf(
     path_pdf: StrPath,
+    /,
     dest: StrPath,
     *,
     nrow: int | None = None,
@@ -1703,6 +1715,7 @@ def nup_pdf(
 
 def raster_pdf(
     path_pdf: StrPath,
+    /,
     dest: StrPath,
     *,
     resolution: int | None = None,
@@ -1809,6 +1822,7 @@ def raster_pdf(
 
 def sanitize_bibtex(
     path_bib: StrPath,
+    /,
     dest: StrPath | None = None,
     *,
     path_cites: StrPath | None = None,
@@ -1920,6 +1934,7 @@ def sanitize_bibtex(
 
 def unplot(
     path_svg: StrPath,
+    /,
     dest: StrPath | None = None,
     *,
     optional: bool = False,

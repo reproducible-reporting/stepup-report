@@ -153,8 +153,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   The tutorial "Archiving the Files of a Compiled Document"
   explains how to make an inventory or a ZIP file from it with StepUp Data.
 
-- **Breaking:** All functions take the input paths and the output destination `dest`
-  as positional arguments, and all other arguments as keyword-only arguments.
+- **Breaking:** All functions take the input paths as positional-only arguments,
+  so that their names are not part of the interface.
+  The output destination `dest` may be given by position or by keyword,
+  and all other arguments are keyword-only.
   The following arguments changed:
 
     - `add_notes_pdf(path_pdf, path_notes, dest)`,

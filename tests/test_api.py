@@ -708,6 +708,18 @@ def test_nup_pdf_dest_dir(run_calls: list[RunCall]):
     assert [args.nrow, args.ncol, args.margin, args.page_format] == [2, 2, 10.0, "A4-L"]
 
 
+def test_nup_pdf_dest_keyword(run_calls: list[RunCall]):
+    nup_pdf("doc.pdf", dest="nup/")
+    (call,) = run_calls
+    assert call.command == "sr-nup-pdf doc.pdf nup/doc.pdf"
+
+
+def test_nup_pdf_input_keyword(run_calls: list[RunCall]):
+    with pytest.raises(TypeError, match="positional-only"):
+        nup_pdf(path_pdf="doc.pdf", dest="nup/")
+    assert run_calls == []
+
+
 def test_nup_pdf_options(run_calls: list[RunCall]):
     nup_pdf("doc.pdf", "nup.pdf", nrow=1, ncol=3, margin=5.0, page_format="A3-L")
     (call,) = run_calls
