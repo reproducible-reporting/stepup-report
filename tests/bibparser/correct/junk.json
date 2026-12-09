@@ -9,7 +9,8 @@
     "lines": {
       "title": 4,
       "year": 5
-    }
+    },
+    "line": 3
   },
   {
     "etype": "misc",
@@ -19,6 +20,7 @@
     },
     "lines": {
       "title": 10
-    }
+    },
+    "line": 9
   }
 ]

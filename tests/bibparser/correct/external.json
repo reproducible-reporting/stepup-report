@@ -13,7 +13,8 @@
       "title": 3,
       "year": 4,
       "journal": 5
-    }
+    },
+    "line": 1
   },
   {
     "etype": "book",
@@ -33,7 +34,8 @@
       "publisher": 12,
       "address": 13,
       "edition": 14
-    }
+    },
+    "line": 8
   },
   {
     "etype": "proceedings",
@@ -49,7 +51,8 @@
       "year": 19,
       "organization": 20,
       "note": 21
-    }
+    },
+    "line": 17
   },
   {
     "etype": "inproceedings",
@@ -67,7 +70,8 @@
       "booktitle": 27,
       "pages": 28,
       "note": 29
-    }
+    },
+    "line": 24
   },
   {
     "etype": "misc",
@@ -89,7 +93,8 @@
       "month": 37,
       "organization": 38,
       "note": 39
-    }
+    },
+    "line": 32
   },
   {
     "etype": "phdthesis",
@@ -107,7 +112,8 @@
       "school": 45,
       "type": 46,
       "year": 47
-    }
+    },
+    "line": 42
   },
   {
     "etype": "techreport",
@@ -131,7 +137,8 @@
       "address": 56,
       "month": 57,
       "note": 58
-    }
+    },
+    "line": 50
   },
   {
     "etype": "incollection",
@@ -155,7 +162,8 @@
       "editor": 67,
       "chapter": 68,
       "pages": 69
-    }
+    },
+    "line": 61
   },
   {
     "etype": "article",
@@ -179,7 +187,8 @@
       "number": 78,
       "pages": 79,
       "month": 80
-    }
+    },
+    "line": 72
   },
   {
     "etype": "article",
@@ -205,7 +214,8 @@
       "abstract": 92,
       "comments": 94,
       "keywords": 95
-    }
+    },
+    "line": 85
   },
   {
     "etype": "inproceedings",
@@ -229,7 +239,8 @@
       "title": 104,
       "venue": 105,
       "year": 106
-    }
+    },
+    "line": 98
   },
   {
     "etype": "article",
@@ -263,7 +274,8 @@
       "title": 120,
       "volume": 121,
       "year": 122
-    }
+    },
+    "line": 109
   },
   {
     "etype": "article",
@@ -299,7 +311,8 @@
       "title": 137,
       "volume": 138,
       "year": 139
-    }
+    },
+    "line": 125
   },
   {
     "etype": "inproceedings",
@@ -327,7 +340,8 @@
       "title": 150,
       "venue": 151,
       "year": 152
-    }
+    },
+    "line": 142
   },
   {
     "etype": "inproceedings",
@@ -355,7 +369,8 @@
       "title": 163,
       "venue": 164,
       "year": 165
-    }
+    },
+    "line": 155
   },
   {
     "etype": "inproceedings",
@@ -383,7 +398,8 @@
       "title": 176,
       "venue": 177,
       "year": 178
-    }
+    },
+    "line": 168
   },
   {
     "etype": "article",
@@ -409,7 +425,8 @@
       "number": 188,
       "pages": 189,
       "publisher": 190
-    }
+    },
+    "line": 181
   },
   {
     "etype": "article",
@@ -435,7 +452,8 @@
       "number": 200,
       "pages": 201,
       "publisher": 202
-    }
+    },
+    "line": 193
   },
   {
     "etype": "article",
@@ -453,7 +471,8 @@
       "journal": 208,
       "year": 209,
       "pages": 210
-    }
+    },
+    "line": 205
   },
   {
     "etype": "article",
@@ -469,7 +488,8 @@
       "title": 215,
       "year": 216,
       "journal": 217
-    }
+    },
+    "line": 213
   },
   {
     "etype": "article",
@@ -485,7 +505,8 @@
       "title": 222,
       "year": 223,
       "journal": 224
-    }
+    },
+    "line": 220
   },
   {
     "etype": "article",
@@ -501,7 +522,8 @@
       "title": 229,
       "year": 230,
       "journal": 231
-    }
+    },
+    "line": 227
   },
   {
     "etype": "article",
@@ -517,7 +539,8 @@
       "title": 236,
       "year": 237,
       "journal": 238
-    }
+    },
+    "line": 234
   },
   {
     "etype": "article",
@@ -533,7 +556,8 @@
       "title": 243,
       "year": 244,
       "journal": 245
-    }
+    },
+    "line": 241
   },
   {
     "etype": "article",
@@ -553,7 +577,8 @@
       "journal": 252,
       "abstract": 253,
       "annote": 254
-    }
+    },
+    "line": 248
   },
   {
     "etype": "article",
@@ -573,7 +598,8 @@
       "year": 263,
       "month": 264,
       "pages": 265
-    }
+    },
+    "line": 259
   },
   {
     "etype": "article",
@@ -607,7 +633,8 @@
       "year": 279,
       "month": 280,
       "pages": 281
-    }
+    },
+    "line": 268
   },
   {
     "etype": "article",
@@ -629,7 +656,8 @@
       "pmid": 289,
       "title": 290,
       "year": 291
-    }
+    },
+    "line": 284
   },
   {
     "etype": "inproceedings",
@@ -653,7 +681,8 @@
       "publisher": 300,
       "title": 301,
       "year": 302
-    }
+    },
+    "line": 294
   },
   {
     "etype": "inproceedings",
@@ -671,7 +700,8 @@
       "pages": 308,
       "title": 309,
       "year": 310
-    }
+    },
+    "line": 305
   },
   {
     "etype": "article",
@@ -695,7 +725,8 @@
       "pubstate": 319,
       "doi": 320,
       "eprint": 321
-    }
+    },
+    "line": 313
   },
   {
     "etype": "techreport",
@@ -709,7 +740,8 @@
       "institution": 325,
       "title": 326,
       "year": 327
-    }
+    },
+    "line": 324
   },
   {
     "etype": "article",
@@ -735,7 +767,8 @@
       "abstract": 337,
       "comments": 339,
       "keywords": 340
-    }
+    },
+    "line": 330
   },
   {
     "etype": "article",
@@ -753,7 +786,8 @@
       "journal": 346,
       "pages": 347,
       "year": 348
-    }
+    },
+    "line": 343
   },
   {
     "etype": "book",
@@ -773,7 +807,8 @@
       "publisher": 356,
       "author": 357,
       "title": 358
-    }
+    },
+    "line": 352
   },
   {
     "etype": "book",
@@ -793,7 +828,8 @@
       "year": 368,
       "address": 369,
       "isbn": 370
-    }
+    },
+    "line": 364
   },
   {
     "etype": "phdthesis",
@@ -815,7 +851,8 @@
       "journal": 377,
       "school": 378,
       "title": 379
-    }
+    },
+    "line": 372
   },
   {
     "etype": "book",
@@ -833,7 +870,8 @@
       "publisher": 385,
       "address": 386,
       "year": 387
-    }
+    },
+    "line": 381
   },
   {
     "etype": "article",
@@ -863,6 +901,7 @@
       "note": 402,
       "url": 404,
       "eprint": 411
-    }
+    },
+    "line": 393
   }
 ]

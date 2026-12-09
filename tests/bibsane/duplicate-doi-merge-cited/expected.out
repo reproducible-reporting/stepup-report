@@ -9,5 +9,5 @@
     Found 1 unique citations
 🔨 Checking unused and missing citations
     💀 Missing reference: foo1other
-    🧹 Unused key: foo1
+    🧹 Unused key: foo1 (line 1)
 💥 Broken bibliography. Not writing: current.bib

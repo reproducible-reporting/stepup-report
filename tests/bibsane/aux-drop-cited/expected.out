@@ -1,7 +1,7 @@
 📂 Load input.bib
     Found 2 BibTeX entries
 🔨 Drop irrelevant entry types
-    🧹 Dropping irrelevant entry type: misc
+    🧹 Dropping irrelevant entry type @misc: foo2 (line 4)
     1 BibTeX entries left
 🔨 Check for potential mistakes in BibTeX keys
 📂 Load document.aux

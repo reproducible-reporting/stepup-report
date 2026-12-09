@@ -607,28 +607,50 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def check_duplicate_keys(entries: list[BibtexEntry]) -> bool:
     """Report duplicate BibTeX keys and return `True` when there are none."""
-    seen_ids = set()
+    first_entries = {}
     valid = True
     for entry in entries:
-        if entry.key in seen_ids:
-            print(f"    ‼️ Duplicate BibTeX entry: {entry.key}")
+        first = first_entries.setdefault(entry.key, entry)
+        if first is not entry:
+            print(f"    ‼️ Duplicate BibTeX entries: {_locate(first)} and {_locate(entry)}")
             valid = False
-        seen_ids.add(entry.key)
     return valid
 
 
 def check_duplicate_dois(entries: list[BibtexEntry]) -> bool:
     """Report duplicate DOIs and return `True` when there are none."""
-    seen_dois = set()
+    first_entries = {}
     valid = True
     for entry in entries:
         doi = get_doi(entry)
         if doi is not None:
-            if doi in seen_dois:
-                print(f"    ‼️ Duplicate DOI: {doi}")
+            first = first_entries.setdefault(doi, entry)
+            if first is not entry:
+                print(
+                    f"    ‼️ Duplicate DOI in {_locate(first, 'doi')} "
+                    f"and {_locate(entry, 'doi')}: {doi}"
+                )
                 valid = False
-            seen_dois.add(doi)
     return valid
+
+
+def _locate(entry: BibtexEntry, field: str | None = None) -> str:
+    """Return the key of an entry, followed by its line number when it is known.
+
+    Parameters
+    ----------
+    entry
+        The entry to locate.
+    field
+        When given, the line number of this field is used instead of that of the entry.
+
+    Returns
+    -------
+    location
+        The key, e.g. `smith2020`, or the key and the line, e.g. `smith2020 (line 12)`.
+    """
+    line = entry.line if field is None else entry.lines.get(field)
+    return entry.key if line is None else f"{entry.key} (line {line})"
 
 
 def parse_aux(fn_aux: StrPath) -> list[str]:
@@ -745,7 +767,7 @@ def check_citations(entries: list[BibtexEntry], citations: Collection[str]) -> b
         return valid
     for entry in entries:
         if entry.key not in citations:
-            print("    🧹 Unused key:", entry.key)
+            print("    🧹 Unused key:", _locate(entry))
             continue
     return valid
 
@@ -755,7 +777,7 @@ def drop_entry_types(entries: list[BibtexEntry], drop: Collection[str]):
     result = []
     for entry in entries:
         if entry.etype in drop:
-            print("    🧹 Dropping irrelevant entry type:", entry.etype)
+            print(f"    🧹 Dropping irrelevant entry type @{entry.etype}:", _locate(entry))
             continue
         result.append(entry)
     entries[:] = result
@@ -776,7 +798,7 @@ def clean_entries(
     valid = True
     for entry in entries:
         etype = entry.etype
-        key = entry.key
+        where = _locate(entry)
         old_fields = entry.fields
         new_fields = {}
         if "bibsane" in old_fields:
@@ -784,13 +806,13 @@ def clean_entries(
             etype = new_fields["bibsane"].lower()
         entry_policy = citation_policies.get(etype)
         if entry_policy is None:
-            print(f"    🤔 {key}: @{etype} is not configured")
+            print(f"    🤔 {where}: @{etype} is not configured")
             valid = False
             continue
         for field, policy in entry_policy.items():
             if policy == FieldPolicy.MUST:
                 if field not in old_fields:
-                    print(f"    🫥 {key}: @{etype} missing field {field}")
+                    print(f"    🫥 {where}: @{etype} missing field {field}")
                     valid = False
                 else:
                     new_fields[field] = old_fields.pop(field)
@@ -799,7 +821,7 @@ def clean_entries(
                 if field in old_fields:
                     new_fields[field] = old_fields.pop(field)
         for field in old_fields:
-            print(f"    💨 {key}: @{etype} discarding field {field}")
+            print(f"    💨 {_locate(entry, field)}: @{etype} discarding field {field}")
         entry.fields = new_fields
     return valid
 
@@ -810,14 +832,16 @@ def case_consistent_keys(entries: list[BibtexEntry]) -> bool:
     Such keys are most likely typos.
     Identical keys are not reported, because the setting `duplicate_key` governs them.
     """
+    # The first entry of each spelling, grouped by the lowercase key.
     id_case_map = {}
     for entry in entries:
-        id_case_map.setdefault(entry.key.lower(), set()).add(entry.key)
+        id_case_map.setdefault(entry.key.lower(), {}).setdefault(entry.key, entry)
 
     valid = True
     for spellings in id_case_map.values():
         if len(spellings) > 1:
-            print("    👻 BibTeX entry keys that only differ by case:", " ".join(sorted(spellings)))
+            located = " ".join(_locate(spellings[key]) for key in sorted(spellings))
+            print("    👻 BibTeX entry keys that only differ by case:", located)
             valid = False
     return valid
 
@@ -853,7 +877,7 @@ def normalize_doi(entries: list[BibtexEntry]) -> bool:
                 doi = "".join(parts)
             doi = doi.strip().lower()
             if doi.count("/") == 0 or not doi.startswith("10."):
-                print("    🤕 invalid DOI:", doi)
+                print(f"    🤕 Invalid DOI in {_locate(entry, 'doi')}:", doi)
                 valid = False
             entry.fields["doi"] = doi
     return valid
@@ -1050,14 +1074,20 @@ def abbreviate_journal_iso(entries: list[BibtexEntry], custom: dict[str, str]) -
             continue
         plain = plain_journal(journal)
         if plain is None:
-            print("    🤕 Not abbreviated, contains LaTeX commands:", journal)
+            print(
+                f"    🤕 Journal of {_locate(entry, 'journal')} not abbreviated, "
+                f"contains LaTeX commands: {journal}"
+            )
             continue
         if plain in custom:
             abbrev = custom[plain]
         elif plain in custom_values:
             abbrev = plain
         elif not UNPERIODED_ABBREVIATIONS.isdisjoint(_journal_words(plain)):
-            print(f"    ❌ Looks like an abbreviation without periods: {plain}")
+            print(
+                f"    ❌ Journal of {_locate(entry, 'journal')} "
+                f"looks like an abbreviation without periods: {plain}"
+            )
             print("       Write it with periods, or add it to custom_abbreviations.")
             valid = False
             continue
@@ -1065,14 +1095,20 @@ def abbreviate_journal_iso(entries: list[BibtexEntry], custom: dict[str, str]) -
             try:
                 abbrev = abbreviator(plain, remove_part=False)
             except (LookupError, ValueError) as exc:
-                print(f"    🤕 Not abbreviated, pyiso4 failed with {exc!r}: {plain}")
+                print(
+                    f"    🤕 Journal of {_locate(entry, 'journal')} not abbreviated, "
+                    f"pyiso4 failed with {exc!r}: {plain}"
+                )
                 continue
             if abbrev in custom:
                 abbrev = custom[abbrev]
             else:
                 dropped = _dropped_words(plain, abbrev)
                 if len(dropped) > 0:
-                    print(f"    ⚠️ pyiso4 dropped {' '.join(dropped)} from: {plain}")
+                    print(
+                        f"    ⚠️ pyiso4 dropped {' '.join(dropped)} "
+                        f"from the journal of {_locate(entry, 'journal')}: {plain}"
+                    )
                     print("       Add a custom abbreviation if the dropped words are needed.")
         if abbrev != plain:
             print(f"    📓 {plain} -> {abbrev}")
@@ -1376,7 +1412,7 @@ def merge_entries(
     for entry in entries:
         identifier = identify(entry)
         if identifier is None or identifier.strip() == "":
-            print(f"    👽 Cannot merge entry without {label}:", entry.key)
+            print(f"    👽 Cannot merge entry without {label}:", _locate(entry))
             missing_identifier.append(entry)
             continue
         other = lookup.setdefault(identifier)
@@ -1384,7 +1420,10 @@ def merge_entries(
             lookup[identifier] = entry
             continue
         if entry.etype != other.etype:
-            print(f"    😭 Same {label}={identifier}, different entry type:")
+            print(
+                f"    😭 Same {label}={identifier}, different entry type "
+                f"in {_locate(entry)} and {_locate(other)}:"
+            )
             print(f"        {entry.etype}")
             print(f"        {other.etype}")
             merge_conflict = True
@@ -1394,7 +1433,10 @@ def merge_entries(
                 if name in entry.lines:
                     other.lines[name] = entry.lines[name]
             elif other.fields[name] != value:
-                print(f"    😭 Same {label}={identifier}, different {name}:")
+                print(
+                    f"    😭 Same {label}={identifier}, different {name} "
+                    f"in {_locate(entry, name)} and {_locate(other, name)}:"
+                )
                 print(f"        {value}")
                 print(f"        {other.fields[name]}")
                 merge_conflict = True
@@ -1453,7 +1495,7 @@ def check_names(entries: list[BibtexEntry], normalize: bool = False) -> bool:
                 try:
                     normalized.append(normalize_name(name) if normalize else split_name(name))
                 except BibtexNameError as exc:
-                    print(f"    🤕 Field {field} of {entry.key}: {exc}")
+                    print(f"    🤕 Field {field} of {_locate(entry, field)}: {exc}")
                     valid = False
             if normalize and len(normalized) == len(names):
                 entry.fields[field] = " and ".join(normalized)

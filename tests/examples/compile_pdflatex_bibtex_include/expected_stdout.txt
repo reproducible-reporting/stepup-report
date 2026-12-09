@@ -14,7 +14,7 @@
     Found 1 citations
     Found 1 unique citations
 🔨 Checking unused and missing citations
-    🧹 Unused key: dijkstra:1968
+    🧹 Unused key: dijkstra:1968 (line 12)
 😀 No changes to references.bib
 ────────────────────────────────────────────────────────────────────────────────
 DIRECTOR │ Ran 3 job(s).

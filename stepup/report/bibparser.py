@@ -68,6 +68,13 @@ class BibtexEntry:
     This attribute is ignored when entries are compared.
     """
 
+    line: int | None = attrs.field(default=None, eq=False)
+    """The line of the `@` that starts the entry in the BibTeX file it was read from.
+
+    It is `None` when the entry was not read from a file.
+    This attribute is ignored when entries are compared.
+    """
+
 
 MONTH_MACROS = frozenset(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
@@ -98,7 +105,7 @@ class BibTransformer(Transformer):
 
     def entry(self, items):
         etype, key, *fields = (item for item in items if not isinstance(item, Token))
-        entry = BibtexEntry(etype, key)
+        entry = BibtexEntry(etype, key, line=items[0].line)
         for name_token, parts in fields:
             name = name_token.lower()
             if name == "crossref":
@@ -221,7 +228,7 @@ def parse_bib(text: str) -> list[BibtexEntry]:
     Returns
     -------
     entries
-        The entries in the order of the text, with the line numbers of their fields.
+        The entries in the order of the text, with their line numbers and those of their fields.
 
     Raises
     ------

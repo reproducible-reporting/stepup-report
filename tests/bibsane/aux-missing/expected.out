@@ -6,6 +6,6 @@
     Found 1 unique citations
 🔨 Checking unused and missing citations
     💀 Missing reference: foo3
-    🧹 Unused key: foo1
-    🧹 Unused key: foo2
+    🧹 Unused key: foo1 (line 1)
+    🧹 Unused key: foo2 (line 5)
 💥 Broken bibliography. Not writing: current.bib

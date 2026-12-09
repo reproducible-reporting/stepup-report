@@ -3,18 +3,21 @@
     "etype": "misc",
     "key": "key1",
     "fields": {},
-    "lines": {}
+    "lines": {},
+    "line": 1
   },
   {
     "etype": "misc",
     "key": "key2",
     "fields": {},
-    "lines": {}
+    "lines": {},
+    "line": 2
   },
   {
     "etype": "misc",
     "key": "key3",
     "fields": {},
-    "lines": {}
+    "lines": {},
+    "line": 3
   }
 ]

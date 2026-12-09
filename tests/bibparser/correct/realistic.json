@@ -11,7 +11,8 @@
       "bibsane": 2,
       "note": 3,
       "title": 4
-    }
+    },
+    "line": 1
   },
   {
     "etype": "misc",
@@ -25,7 +26,8 @@
       "bibsane": 8,
       "note": 9,
       "title": 10
-    }
+    },
+    "line": 7
   },
   {
     "etype": "misc",
@@ -41,7 +43,8 @@
       "bibsane": 15,
       "note": 16,
       "title": 17
-    }
+    },
+    "line": 13
   },
   {
     "etype": "misc",
@@ -57,7 +60,8 @@
       "bibsane": 22,
       "note": 23,
       "title": 24
-    }
+    },
+    "line": 20
   },
   {
     "etype": "article",
@@ -81,7 +85,8 @@
       "title": 33,
       "volume": 34,
       "year": 35
-    }
+    },
+    "line": 27
   },
   {
     "etype": "article",
@@ -105,7 +110,8 @@
       "title": 44,
       "volume": 45,
       "year": 46
-    }
+    },
+    "line": 38
   },
   {
     "etype": "article",
@@ -129,7 +135,8 @@
       "title": 55,
       "volume": 56,
       "year": 57
-    }
+    },
+    "line": 49
   },
   {
     "etype": "article",
@@ -153,7 +160,8 @@
       "title": 66,
       "volume": 67,
       "year": 68
-    }
+    },
+    "line": 60
   },
   {
     "etype": "article",
@@ -175,7 +183,8 @@
       "title": 76,
       "volume": 77,
       "year": 78
-    }
+    },
+    "line": 71
   },
   {
     "etype": "article",
@@ -199,7 +208,8 @@
       "title": 87,
       "volume": 88,
       "year": 89
-    }
+    },
+    "line": 81
   },
   {
     "etype": "book",
@@ -217,7 +227,8 @@
       "publisher": 95,
       "title": 96,
       "year": 97
-    }
+    },
+    "line": 92
   },
   {
     "etype": "book",
@@ -239,7 +250,8 @@
       "remarks": 105,
       "title": 106,
       "year": 107
-    }
+    },
+    "line": 100
   },
   {
     "etype": "article",
@@ -263,7 +275,8 @@
       "title": 116,
       "volume": 117,
       "year": 118
-    }
+    },
+    "line": 110
   },
   {
     "etype": "article",
@@ -287,7 +300,8 @@
       "title": 127,
       "volume": 128,
       "year": 129
-    }
+    },
+    "line": 121
   },
   {
     "etype": "article",
@@ -311,7 +325,8 @@
       "title": 138,
       "volume": 139,
       "year": 140
-    }
+    },
+    "line": 132
   },
   {
     "etype": "book",
@@ -331,7 +346,8 @@
       "remarks": 147,
       "title": 148,
       "year": 149
-    }
+    },
+    "line": 143
   },
   {
     "etype": "article",
@@ -355,7 +371,8 @@
       "title": 158,
       "volume": 159,
       "year": 160
-    }
+    },
+    "line": 152
   },
   {
     "etype": "article",
@@ -379,7 +396,8 @@
       "title": 169,
       "volume": 170,
       "year": 171
-    }
+    },
+    "line": 163
   },
   {
     "etype": "article",
@@ -403,7 +421,8 @@
       "title": 180,
       "volume": 181,
       "year": 182
-    }
+    },
+    "line": 174
   },
   {
     "etype": "book",
@@ -423,7 +442,8 @@
       "remarks": 189,
       "title": 190,
       "year": 191
-    }
+    },
+    "line": 185
   },
   {
     "etype": "article",
@@ -447,7 +467,8 @@
       "title": 200,
       "volume": 201,
       "year": 202
-    }
+    },
+    "line": 194
   },
   {
     "etype": "article",
@@ -471,7 +492,8 @@
       "title": 211,
       "volume": 212,
       "year": 213
-    }
+    },
+    "line": 205
   },
   {
     "etype": "book",
@@ -491,7 +513,8 @@
       "publisher": 220,
       "title": 221,
       "year": 222
-    }
+    },
+    "line": 216
   },
   {
     "etype": "article",
@@ -515,7 +538,8 @@
       "title": 231,
       "volume": 232,
       "year": 233
-    }
+    },
+    "line": 225
   },
   {
     "etype": "article",
@@ -539,7 +563,8 @@
       "title": 242,
       "volume": 243,
       "year": 244
-    }
+    },
+    "line": 236
   },
   {
     "etype": "book",
@@ -559,7 +584,8 @@
       "remarks": 251,
       "title": 252,
       "year": 253
-    }
+    },
+    "line": 247
   },
   {
     "etype": "article",
@@ -583,7 +609,8 @@
       "title": 262,
       "volume": 263,
       "year": 264
-    }
+    },
+    "line": 256
   },
   {
     "etype": "article",
@@ -607,7 +634,8 @@
       "title": 273,
       "volume": 274,
       "year": 275
-    }
+    },
+    "line": 267
   },
   {
     "etype": "book",
@@ -627,7 +655,8 @@
       "remarks": 282,
       "title": 283,
       "year": 284
-    }
+    },
+    "line": 278
   },
   {
     "etype": "book",
@@ -647,7 +676,8 @@
       "publisher": 291,
       "title": 292,
       "year": 293
-    }
+    },
+    "line": 287
   },
   {
     "etype": "article",
@@ -671,7 +701,8 @@
       "title": 302,
       "volume": 303,
       "year": 304
-    }
+    },
+    "line": 296
   },
   {
     "etype": "book",
@@ -693,7 +724,8 @@
       "remarks": 312,
       "title": 313,
       "year": 314
-    }
+    },
+    "line": 307
   },
   {
     "etype": "article",
@@ -717,7 +749,8 @@
       "title": 323,
       "volume": 324,
       "year": 325
-    }
+    },
+    "line": 317
   },
   {
     "etype": "article",
@@ -741,7 +774,8 @@
       "title": 334,
       "volume": 335,
       "year": 336
-    }
+    },
+    "line": 328
   },
   {
     "etype": "article",
@@ -765,7 +799,8 @@
       "title": 345,
       "volume": 346,
       "year": 347
-    }
+    },
+    "line": 339
   },
   {
     "etype": "article",
@@ -789,7 +824,8 @@
       "title": 356,
       "volume": 357,
       "year": 358
-    }
+    },
+    "line": 350
   },
   {
     "etype": "article",
@@ -813,7 +849,8 @@
       "title": 367,
       "volume": 368,
       "year": 369
-    }
+    },
+    "line": 361
   },
   {
     "etype": "article",
@@ -837,7 +874,8 @@
       "title": 378,
       "volume": 379,
       "year": 380
-    }
+    },
+    "line": 372
   },
   {
     "etype": "article",
@@ -861,7 +899,8 @@
       "title": 389,
       "volume": 390,
       "year": 391
-    }
+    },
+    "line": 383
   },
   {
     "etype": "article",
@@ -885,7 +924,8 @@
       "title": 400,
       "volume": 401,
       "year": 402
-    }
+    },
+    "line": 394
   },
   {
     "etype": "article",
@@ -909,7 +949,8 @@
       "title": 411,
       "volume": 412,
       "year": 413
-    }
+    },
+    "line": 405
   },
   {
     "etype": "book",
@@ -929,7 +970,8 @@
       "publisher": 420,
       "title": 421,
       "year": 422
-    }
+    },
+    "line": 416
   },
   {
     "etype": "article",
@@ -953,7 +995,8 @@
       "title": 431,
       "volume": 432,
       "year": 433
-    }
+    },
+    "line": 425
   },
   {
     "etype": "article",
@@ -977,7 +1020,8 @@
       "title": 442,
       "volume": 443,
       "year": 444
-    }
+    },
+    "line": 436
   },
   {
     "etype": "article",
@@ -1001,7 +1045,8 @@
       "title": 453,
       "volume": 454,
       "year": 455
-    }
+    },
+    "line": 447
   },
   {
     "etype": "inproceedings",
@@ -1023,7 +1068,8 @@
       "pages": 463,
       "title": 464,
       "year": 465
-    }
+    },
+    "line": 458
   },
   {
     "etype": "book",
@@ -1043,7 +1089,8 @@
       "publisher": 472,
       "title": 473,
       "year": 474
-    }
+    },
+    "line": 468
   },
   {
     "etype": "article",
@@ -1067,7 +1114,8 @@
       "title": 483,
       "volume": 484,
       "year": 485
-    }
+    },
+    "line": 477
   },
   {
     "etype": "article",
@@ -1091,7 +1139,8 @@
       "title": 494,
       "volume": 495,
       "year": 496
-    }
+    },
+    "line": 488
   },
   {
     "etype": "book",
@@ -1111,7 +1160,8 @@
       "remarks": 503,
       "title": 504,
       "year": 505
-    }
+    },
+    "line": 499
   },
   {
     "etype": "incollection",
@@ -1139,7 +1189,8 @@
       "publisher": 516,
       "title": 517,
       "year": 518
-    }
+    },
+    "line": 508
   },
   {
     "etype": "article",
@@ -1163,7 +1214,8 @@
       "title": 527,
       "volume": 528,
       "year": 529
-    }
+    },
+    "line": 521
   },
   {
     "etype": "article",
@@ -1187,7 +1239,8 @@
       "title": 538,
       "volume": 539,
       "year": 540
-    }
+    },
+    "line": 532
   },
   {
     "etype": "article",
@@ -1209,7 +1262,8 @@
       "title": 548,
       "volume": 549,
       "year": 550
-    }
+    },
+    "line": 543
   },
   {
     "etype": "article",
@@ -1233,7 +1287,8 @@
       "title": 559,
       "volume": 560,
       "year": 561
-    }
+    },
+    "line": 553
   },
   {
     "etype": "article",
@@ -1257,7 +1312,8 @@
       "title": 570,
       "volume": 571,
       "year": 572
-    }
+    },
+    "line": 564
   },
   {
     "etype": "article",
@@ -1281,7 +1337,8 @@
       "title": 581,
       "volume": 582,
       "year": 583
-    }
+    },
+    "line": 575
   },
   {
     "etype": "inproceedings",
@@ -1303,7 +1360,8 @@
       "pages": 591,
       "title": 592,
       "year": 593
-    }
+    },
+    "line": 586
   },
   {
     "etype": "article",
@@ -1327,7 +1385,8 @@
       "title": 602,
       "volume": 603,
       "year": 604
-    }
+    },
+    "line": 596
   },
   {
     "etype": "article",
@@ -1351,7 +1410,8 @@
       "title": 613,
       "volume": 614,
       "year": 615
-    }
+    },
+    "line": 607
   },
   {
     "etype": "article",
@@ -1375,7 +1435,8 @@
       "title": 624,
       "volume": 625,
       "year": 626
-    }
+    },
+    "line": 618
   },
   {
     "etype": "article",
@@ -1399,7 +1460,8 @@
       "title": 635,
       "volume": 636,
       "year": 637
-    }
+    },
+    "line": 629
   },
   {
     "etype": "article",
@@ -1423,7 +1485,8 @@
       "title": 646,
       "volume": 647,
       "year": 648
-    }
+    },
+    "line": 640
   },
   {
     "etype": "article",
@@ -1447,7 +1510,8 @@
       "title": 657,
       "volume": 658,
       "year": 659
-    }
+    },
+    "line": 651
   },
   {
     "etype": "article",
@@ -1469,7 +1533,8 @@
       "title": 667,
       "volume": 668,
       "year": 669
-    }
+    },
+    "line": 662
   },
   {
     "etype": "article",
@@ -1493,7 +1558,8 @@
       "title": 678,
       "volume": 679,
       "year": 680
-    }
+    },
+    "line": 672
   },
   {
     "etype": "article",
@@ -1517,7 +1583,8 @@
       "title": 689,
       "volume": 690,
       "year": 691
-    }
+    },
+    "line": 683
   },
   {
     "etype": "article",
@@ -1541,7 +1608,8 @@
       "title": 700,
       "volume": 701,
       "year": 702
-    }
+    },
+    "line": 694
   },
   {
     "etype": "article",
@@ -1565,7 +1633,8 @@
       "title": 711,
       "volume": 712,
       "year": 713
-    }
+    },
+    "line": 705
   },
   {
     "etype": "article",
@@ -1587,7 +1656,8 @@
       "title": 721,
       "volume": 722,
       "year": 723
-    }
+    },
+    "line": 716
   },
   {
     "etype": "article",
@@ -1609,7 +1679,8 @@
       "title": 731,
       "volume": 732,
       "year": 733
-    }
+    },
+    "line": 726
   },
   {
     "etype": "article",
@@ -1633,7 +1704,8 @@
       "title": 742,
       "volume": 743,
       "year": 744
-    }
+    },
+    "line": 736
   },
   {
     "etype": "article",
@@ -1655,7 +1727,8 @@
       "title": 752,
       "volume": 753,
       "year": 754
-    }
+    },
+    "line": 747
   },
   {
     "etype": "misc",
@@ -1675,7 +1748,8 @@
       "publisher": 761,
       "title": 762,
       "year": 763
-    }
+    },
+    "line": 757
   },
   {
     "etype": "article",
@@ -1699,7 +1773,8 @@
       "title": 772,
       "volume": 773,
       "year": 774
-    }
+    },
+    "line": 766
   },
   {
     "etype": "article",
@@ -1721,7 +1796,8 @@
       "title": 782,
       "volume": 783,
       "year": 784
-    }
+    },
+    "line": 777
   },
   {
     "etype": "article",
@@ -1745,7 +1821,8 @@
       "title": 793,
       "volume": 794,
       "year": 795
-    }
+    },
+    "line": 787
   },
   {
     "etype": "article",
@@ -1769,7 +1846,8 @@
       "title": 804,
       "volume": 805,
       "year": 806
-    }
+    },
+    "line": 798
   },
   {
     "etype": "article",
@@ -1793,7 +1871,8 @@
       "title": 815,
       "volume": 816,
       "year": 817
-    }
+    },
+    "line": 809
   },
   {
     "etype": "article",
@@ -1815,7 +1894,8 @@
       "title": 825,
       "volume": 826,
       "year": 827
-    }
+    },
+    "line": 820
   },
   {
     "etype": "article",
@@ -1839,7 +1919,8 @@
       "title": 836,
       "volume": 837,
       "year": 838
-    }
+    },
+    "line": 830
   },
   {
     "etype": "article",
@@ -1863,7 +1944,8 @@
       "title": 847,
       "volume": 848,
       "year": 849
-    }
+    },
+    "line": 841
   },
   {
     "etype": "article",
@@ -1887,7 +1969,8 @@
       "title": 858,
       "volume": 859,
       "year": 860
-    }
+    },
+    "line": 852
   },
   {
     "etype": "article",
@@ -1911,7 +1994,8 @@
       "title": 869,
       "volume": 870,
       "year": 871
-    }
+    },
+    "line": 863
   },
   {
     "etype": "misc",
@@ -1931,7 +2015,8 @@
       "publisher": 878,
       "title": 879,
       "year": 880
-    }
+    },
+    "line": 874
   },
   {
     "etype": "misc",
@@ -1951,7 +2036,8 @@
       "publisher": 887,
       "title": 888,
       "year": 889
-    }
+    },
+    "line": 883
   },
   {
     "etype": "misc",
@@ -1971,6 +2057,7 @@
       "publisher": 896,
       "title": 897,
       "year": 898
-    }
+    },
+    "line": 892
   }
 ]

@@ -6,14 +6,14 @@
     📓 International Journal of Examples -> Int. J. Ex.
     📓 Proceedings of Sample Research -> Proc. Sample Res.
     📓 Unknown Journal -> Unkn. J.
-    🤕 Not abbreviated, contains LaTeX commands: P\"unctuation \& Symbols Journal
+    🤕 Journal of foo5 (line 14) not abbreviated, contains LaTeX commands: P\"unctuation \& Symbols Journal
     📓 The Naïve Journal of UTF-8 Characters -> Naïve J. UTF-8 Characters
-    🤕 Not abbreviated, contains LaTeX commands: Résumé \& Caf\'e
+    🤕 Journal of foo8 (line 23) not abbreviated, contains LaTeX commands: Résumé \& Caf\'e
     📓 Journal of Chemical Physics -> J. Chem. Phys.
     📓 The Journal of Chemical Physics -> J. Chem. Phys.
     📓 The Journal of Physical Chemistry Letters -> J. Phys. Chem. Lett.
-    🤕 Not abbreviated, contains LaTeX commands: Zeitschrift f{\"u}r Physikalische Chemie
-    🤕 Not abbreviated, contains LaTeX commands: Comptes Rendus de l'Acad{\'e}mie des Sciences
+    🤕 Journal of foo12 (line 35) not abbreviated, contains LaTeX commands: Zeitschrift f{\"u}r Physikalische Chemie
+    🤕 Journal of foo13 (line 38) not abbreviated, contains LaTeX commands: Comptes Rendus de l'Acad{\'e}mie des Sciences
     📓 Zeitschrift für Physikalische Chemie -> Z. Phys. Chem.
     📓 AT&T Technical Journal -> AT&T Tech. J.
     📓 Energy & Fuels -> Energy Fuels
@@ -22,8 +22,8 @@
     📓 Acta Crystallographica Section A -> Acta Cryst. A
     📓 Angewandte Chemie International Edition -> Angew Chem Int Ed
     📓 Materials Science & Engineering A -> Mater Sci & Eng A
-    🤕 Not abbreviated, pyiso4 failed with IndexError('string index out of range'): Statistical Model
-    ⚠️ pyiso4 dropped A from: Physica A Statistical Mechanics and its Applications
+    🤕 Journal of foo23 (line 68) not abbreviated, pyiso4 failed with IndexError('string index out of range'): Statistical Model
+    ⚠️ pyiso4 dropped A from the journal of foo24 (line 71): Physica A Statistical Mechanics and its Applications
        Add a custom abbreviation if the dropped words are needed.
     📓 Physica A Statistical Mechanics and its Applications -> Phys. Stat. Mech. Appl.
     📓 Annals Of Physics -> Ann. Phys.

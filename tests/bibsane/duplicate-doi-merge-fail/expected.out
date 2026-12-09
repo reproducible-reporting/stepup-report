@@ -2,7 +2,7 @@
     Found 2 BibTeX entries
 🔨 Check for potential mistakes in BibTeX keys
 🔨 Merge references by DOI
-    😭 Same doi=10.1000/xyz123, different title:
+    😭 Same doi=10.1000/xyz123, different title in foo2 (line 7) and foo1 (line 3):
         Foo 2
         Foo 1
     🔗 Merged entries with same doi = 10.1000/xyz123

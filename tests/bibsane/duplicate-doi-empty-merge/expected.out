@@ -2,8 +2,8 @@
     Found 3 BibTeX entries
 🔨 Check for potential mistakes in BibTeX keys
 🔨 Merge references by DOI
-    👽 Cannot merge entry without doi: foo1
-    👽 Cannot merge entry without doi: foo2
-    👽 Cannot merge entry without doi: foo3
+    👽 Cannot merge entry without doi: foo1 (line 1)
+    👽 Cannot merge entry without doi: foo2 (line 5)
+    👽 Cannot merge entry without doi: foo3 (line 9)
     3 entries left
 💾 Please check the new or corrected file: current.bib

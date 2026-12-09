@@ -19,6 +19,7 @@ from stepup.report.sanitize_bibtex import (
     abbreviate_journal_iso,
     brace_words,
     case_consistent_keys,
+    check_duplicate_keys,
     fix_pages,
     get_doi,
     merge_entries,
@@ -337,11 +338,17 @@ def test_case_consistent_keys(keys: list[str], message: str, capsys: pytest.Capt
     assert capsys.readouterr().out == message
 
 
+def test_check_duplicate_keys(capsys: pytest.CaptureFixture):
+    entries = parse_bib("@misc{a}\n@misc{b}\n\n@misc{a,\n  title = {A}}\n")
+    assert not check_duplicate_keys(entries)
+    assert capsys.readouterr().out == "    ‼️ Duplicate BibTeX entries: a (line 1) and a (line 4)\n"
+
+
 def test_merge_entries_by_doi(capsys: pytest.CaptureFixture):
     entries = [
-        BibtexEntry("article", "a", {"doi": "10.1000/x", "title": "T"}, {"doi": 2, "title": 3}),
-        BibtexEntry("misc", "b", {"doi": "10.1000/x", "year": "2020"}, {"doi": 6, "year": 7}),
-        BibtexEntry("article", "c", {"title": "U"}),
+        BibtexEntry("article", "a", {"doi": "10.1000/x", "title": "T"}, {"doi": 2, "title": 3}, 1),
+        BibtexEntry("misc", "b", {"doi": "10.1000/x", "year": "2020"}, {"doi": 6, "year": 7}, 5),
+        BibtexEntry("article", "c", {"title": "U"}, line=9),
     ]
     assert merge_entries(entries, "doi", get_doi)
     assert entries == [
@@ -350,11 +357,11 @@ def test_merge_entries_by_doi(capsys: pytest.CaptureFixture):
     ]
     assert entries[0].lines == {"doi": 2, "title": 3, "year": 7}
     assert capsys.readouterr().out == (
-        "    😭 Same doi=10.1000/x, different entry type:\n"
+        "    😭 Same doi=10.1000/x, different entry type in b (line 5) and a (line 1):\n"
         "        misc\n"
         "        article\n"
         "    🔗 Merged entries with same doi = 10.1000/x\n"
-        "    👽 Cannot merge entry without doi: c\n"
+        "    👽 Cannot merge entry without doi: c (line 9)\n"
     )
 
 
@@ -496,8 +503,8 @@ def test_parse_aux_not_utf8(path_tmp: Path):
             "Statistical Model",
             {},
             "Statistical Model",
-            "    🤕 Not abbreviated, pyiso4 failed with IndexError('string index out of range'): "
-            "Statistical Model\n",
+            "    🤕 Journal of a not abbreviated, "
+            "pyiso4 failed with IndexError('string index out of range'): Statistical Model\n",
         ),
         # Full titles with words that resemble abbreviations.
         ("Metal Ions", {}, "Met. Ions", "    📓 Metal Ions -> Met. Ions\n"),
@@ -509,7 +516,8 @@ def test_parse_aux_not_utf8(path_tmp: Path):
             "Physica A Statistical Mechanics and its Applications",
             {},
             "Phys. Stat. Mech. Appl.",
-            "    ⚠️ pyiso4 dropped A from: Physica A Statistical Mechanics and its Applications\n"
+            "    ⚠️ pyiso4 dropped A from the journal of a: "
+            "Physica A Statistical Mechanics and its Applications\n"
             "       Add a custom abbreviation if the dropped words are needed.\n"
             "    📓 Physica A Statistical Mechanics and its Applications -> "
             "Phys. Stat. Mech. Appl.\n",
@@ -553,7 +561,7 @@ def test_abbreviate_journal_iso_unperioded(capsys: pytest.CaptureFixture, journa
     assert not abbreviate_journal_iso(entries, {})
     assert entries[0].fields["journal"] == journal
     assert capsys.readouterr().out == (
-        f"    ❌ Looks like an abbreviation without periods: {journal}\n"
+        f"    ❌ Journal of a looks like an abbreviation without periods: {journal}\n"
         "       Write it with periods, or add it to custom_abbreviations.\n"
     )
 
@@ -569,7 +577,7 @@ def test_main_unperioded_journal(path_tmp: Path, capsys: pytest.CaptureFixture):
     path_config.write_text("abbreviate_journals: true\n", encoding="utf-8")
     args = [path_bib, path_tmp / "out.bib", "--config", path_config]
     assert sanitize_bibtex_main(args) == 2
-    assert "Looks like an abbreviation without periods: J Chem Theory Comput" in (
+    assert "looks like an abbreviation without periods: J Chem Theory Comput" in (
         capsys.readouterr().out
     )
     assert not (path_tmp / "out.bib").exists()

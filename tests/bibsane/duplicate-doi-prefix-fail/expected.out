@@ -2,5 +2,5 @@
     Found 2 BibTeX entries
 🔨 Normalize DOIs
 🔨 Checking for duplicate DOIs
-    ‼️ Duplicate DOI: 10.1000/xyz123
+    ‼️ Duplicate DOI in foo1 (line 2) and foo2 (line 6): 10.1000/xyz123
     ❌ Stop early due to duplicate DOIs

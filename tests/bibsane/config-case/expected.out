@@ -1,7 +1,7 @@
 📂 Load input.bib
     Found 4 BibTeX entries
 🔨 Drop irrelevant entry types
-    🧹 Dropping irrelevant entry type: control
+    🧹 Dropping irrelevant entry type @control: foo2 (line 5)
     3 BibTeX entries left
 🔨 Apply and check citation policies
 🔨 Check for potential mistakes in BibTeX keys

@@ -1,9 +1,9 @@
 📂 Load input.bib
     Found 3 BibTeX entries
 🔨 Apply and check citation policies
-    💨 bluh: @article discarding field doi
-    🫥 brrr: @article missing field title
-    💨 brrr: @article discarding field doi
-    🤔 ts: @misc is not configured
+    💨 bluh (line 2): @article discarding field doi
+    🫥 brrr (line 5): @article missing field title
+    💨 brrr (line 6): @article discarding field doi
+    🤔 ts (line 8): @misc is not configured
 🔨 Check for potential mistakes in BibTeX keys
 💥 Broken bibliography. Not writing: current.bib

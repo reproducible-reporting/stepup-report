@@ -426,10 +426,14 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - **Breaking:** `parse_bib()` in `stepup.report.bibparser` returns a list of `BibtexEntry` objects,
   and `format_bib()` takes such a list.
   A `BibtexEntry` has the attributes `etype`, `key`, `fields`,
-  and `lines` with the line numbers of the fields.
+  `line` with the line number of the entry, and `lines` with those of the fields.
   In 4.2, an entry was a dictionary with the entry type and key under `__ETYPE__` and `__KEY__`,
   which could collide with a field of the same name.
   `sr-sanitize-bibtex` prints `key` instead of `__KEY__` when it merges entries by key.
+
+- `sr-sanitize-bibtex` reports the line of the entry or field with each problem,
+  e.g. `Field author of smith (line 8): ...`,
+  and names both entries of a duplicate key, DOI or conflicting field.
 
 ### Removed
 

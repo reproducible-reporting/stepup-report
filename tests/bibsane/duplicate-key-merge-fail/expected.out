@@ -2,7 +2,7 @@
     Found 2 BibTeX entries
 🔨 Check for potential mistakes in BibTeX keys
 🔨 Merge references by BibTeX key
-    😭 Same key=foo1, different title:
+    😭 Same key=foo1, different title in foo1 (line 5) and foo1 (line 2):
         Foo 2
         Foo 1
     🔗 Merged entries with same key = foo1
