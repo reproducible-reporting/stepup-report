@@ -398,6 +398,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and the value of the `bibsane` field in an entry without regard to case,
   e.g. `drop_entry_types: [Misc]` drops `@misc` entries.
   In 4.2, only lowercase entry types and field names in the configuration matched.
+- `sanitize_bibtex()` with `duplicate_key: merge` or `ignore` accepts entries with the same key.
+  In 4.2, they were reported as keys that only differ by case, and the cleanup failed.
 - The tutorial on sanitizing BibTeX files uses the key `duplicate_key` instead of `duplicate_id`,
   and no longer shows the nonexistent key `preambles_allowed`.
   In 4.2, the example configuration had no effect for these keys.

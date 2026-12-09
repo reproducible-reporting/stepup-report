@@ -10,7 +10,12 @@ from conftest import raises_reported_error
 
 from stepup.core.path import Path
 from stepup.core.pytest import overwrite_expected_requested
-from stepup.report.sanitize_bibtex import BibsaneConfig, brace_words, sort_entries
+from stepup.report.sanitize_bibtex import (
+    BibsaneConfig,
+    brace_words,
+    case_consistent_keys,
+    sort_entries,
+)
 from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
 
 
@@ -34,6 +39,10 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "duplicate-doi-merge-cited",
         "duplicate-doi-merge-fail",
         "duplicate-doi-merge-pass",
+        "duplicate-key-case",
+        "duplicate-key-ignore",
+        "duplicate-key-merge",
+        "duplicate-key-merge-fail",
         "jabref",
         "math",
         "minimal",
@@ -174,6 +183,23 @@ def test_sort_entries():
     entries = [expected[i] for i in [5, 8, 0, 3, 10, 9, 1, 7, 4, 2, 6]]
     sort_entries(entries)
     assert [entry["__KEY__"] for entry in entries] == [entry["__KEY__"] for entry in expected]
+
+
+@pytest.mark.parametrize(
+    ("keys", "message"),
+    [
+        (["smith2020", "jones2021"], ""),
+        (["smith2020", "smith2020"], ""),
+        (
+            ["smith2020", "Smith2020", "smith2020"],
+            "    👻 BibTeX entry keys that only differ by case: Smith2020 smith2020\n",
+        ),
+    ],
+)
+def test_case_consistent_keys(keys: list[str], message: str, capsys: pytest.CaptureFixture):
+    entries = [{"__ETYPE__": "article", "__KEY__": key} for key in keys]
+    assert case_consistent_keys(entries) == (message == "")
+    assert capsys.readouterr().out == message
 
 
 @pytest.mark.parametrize(

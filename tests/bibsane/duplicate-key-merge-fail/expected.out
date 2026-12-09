@@ -1,0 +1,10 @@
+📂 Load input.bib
+    Found 2 BibTeX entries
+🔨 Check for potential mistakes in BibTeX keys
+🔨 Merge references by BibTeX key
+    😭 Same __KEY__=foo1, different title:
+        Foo 2
+        Foo 1
+    🔗 Merged entries with same __KEY__ = foo1
+    1 entries left
+💥 Broken bibliography. Not writing: current.bib

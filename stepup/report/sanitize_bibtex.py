@@ -593,15 +593,16 @@ def case_consistent_keys(entries: list[dict]) -> bool:
     """Report BibTeX keys that only differ in case and return `True` when there are none.
 
     Such keys are most likely typos.
+    Identical keys are not reported, because the setting `duplicate_key` governs them.
     """
     id_case_map = {}
     for entry in entries:
-        id_case_map.setdefault(entry["__KEY__"].lower(), []).append(entry["__KEY__"])
+        id_case_map.setdefault(entry["__KEY__"].lower(), set()).add(entry["__KEY__"])
 
     valid = True
-    for groups in id_case_map.values():
-        if len(groups) > 1:
-            print("    👻 BibTeX entry keys that only differ by case:", " ".join(groups))
+    for spellings in id_case_map.values():
+        if len(spellings) > 1:
+            print("    👻 BibTeX entry keys that only differ by case:", " ".join(sorted(spellings)))
             valid = False
     return valid
 

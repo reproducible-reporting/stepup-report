@@ -1,0 +1,8 @@
+📂 Load input.bib
+    Found 4 BibTeX entries
+🔨 Check for potential mistakes in BibTeX keys
+    👻 BibTeX entry keys that only differ by case: SMITH2020 Smith2020 smith2020
+🔨 Merge references by BibTeX key
+    🔗 Merged entries with same __KEY__ = smith2020
+    3 entries left
+💥 Broken bibliography. Not writing: current.bib
