@@ -15,7 +15,8 @@ StepUp Report follows [Effort-based Versioning](https://jacobtomlinson.dev/effve
 A release that requires you to change your project,
 e.g. your `plan.py`, your LaTeX sources or a configuration file,
 increments the macro or the meso version number.
-This promise covers the interfaces listed on this page, and nothing else.
+This stability is only guaranteed for interfaces listed on this page.
+All other aspects of StepUp Report are considered internal and may change between micro releases.
 
 ## Python API
 
@@ -27,9 +28,9 @@ This promise covers the interfaces listed on this page, and nothing else.
   that the API reference mentions as defaults of arguments,
   e.g. `STEPUP_REPORT_LATEX` and `STEPUP_REPORT_INKSCAPE_ARGS`.
 
-## Files That You Write
+## Files In Your Workflow
 
-StepUp Report interprets the following parts of your own files:
+The stability guarantee applies to the following parts of your workflow files:
 
 - The comments `%REPREP inp`, `%REPREP out`, `%REPREP vol` and `%REPREP ignore`
   in the LaTeX sources of [`compile_latex()`][stepup.report.api.compile_latex].
@@ -57,7 +58,7 @@ A release may detect more files at any time, because this only adds dependencies
 A release that stops detecting a file that the step uses is treated as a breaking change,
 because a project that relied on it could then build in the wrong order or miss a rebuild.
 A detected file that the step does not use is a bug,
-and a release may replace it by the file that the step uses.
+and a micro release may replace it by the file that the step uses.
 For example, LaTeX reads `sub.v2.tex` for `\input{sub.v2}` when that file exists,
 while StepUp Report detects `sub.v2`,
 as described with the other known limits in
@@ -86,11 +87,10 @@ or the default value of `ignored_citations` in
 [`BibsaneConfig`][stepup.report.sanitize_bibtex.BibsaneConfig]
 when a new LaTeX template writes another control citation.
 
-## Files That StepUp Report Writes
+## Output Files Of StepUp Report
 
 - The structure of the JSON file written by [`unplot()`][stepup.report.api.unplot],
-  as explained in the [Unplot](tutorials/unplot.md) tutorial,
-  but not its indentation.
+  as explained in the [Unplot](tutorials/unplot.md) tutorial.
 - The paths of the outputs, as the docstrings describe them,
   e.g. the rules of `dest` and the `.bbl` file of
   [`compile_latex()`][stepup.report.api.compile_latex].
@@ -104,7 +104,6 @@ The following may change in any release:
 
 - The `sr-*` commands, including their names, positional arguments and options.
   They connect the steps defined by the API functions to their implementation.
-  Call the API functions in your `plan.py` instead of running these commands yourself.
 - All other modules of the `stepup.report` package,
   including the names listed in their `__all__`.
   These serve the implementation.
