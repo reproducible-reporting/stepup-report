@@ -66,7 +66,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - `convert_inkscape()`, `convert_markdown()`, `convert_weasyprint()`, `flatten_latex()`
   and `raster_pdf()` have an argument `path_info`, and their commands the option `--info`,
   as the compile steps.
-  The step info file lists the images and style sheets used by the SVG or HTML file,
+  The step info file lists the images, style sheets and other files used by the SVG or HTML file,
   the files included in the LaTeX source, or the PNG files with page placeholders in their names.
 - `compile_latex()` has an argument `latex_args`
   and `convert_weasyprint()` has an argument `weasyprint_args`,
@@ -283,6 +283,13 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, a missing file of the variable went unnoticed,
   and a file of the variable built by another step could be linked before it existed.
 - `sr-convert-markdown` converts an empty Markdown file, instead of failing with an `IndexError`.
+- `convert_weasyprint()` reads its input as HTML instead of XML,
+  so it accepts HTML5, e.g. the output of Typst or a `<br>` in Markdown.
+  It only detects the files that WeasyPrint loads:
+  style sheets, images, embedded objects and attachments.
+  In 4.2, `sr-convert-weasyprint` failed with a `ParseError` on such input,
+  and it made every file in a `<link>` an input, e.g. `<link rel="canonical">`,
+  and also scanned linked HTML files.
 - The help of `sr-convert-inkscape` names `STEPUP_REPORT_INKSCAPE_PNG_ARGS`
   for PNG output, instead of the variable for PDF output.
 - `sr-convert-inkscape`, `sr-convert-weasyprint` and `sr-unplot` close the files they parse,

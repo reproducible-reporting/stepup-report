@@ -1,0 +1,57 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:doc.typ
+             product   step:sr-compile-typst doc.typ doc.html
+             product   step:sr-convert-weasyprint doc.html doc.pdf
+
+file:doc.typ
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-typst doc.typ doc.html
+
+step:sr-compile-typst doc.typ doc.html
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_TYPST [dynamic]
+                     = STEPUP_REPORT_TYPST_ARGS [dynamic]
+                     = STEPUP_REPORT_TYPST_KEEP_DEPS [dynamic]
+             creator   step:./plan.py
+              source   file:doc.typ
+             product   file:doc.html
+                sink   file:doc.html
+
+file:doc.html
+               state = BUILT
+             creator   step:sr-compile-typst doc.typ doc.html
+              source   step:sr-compile-typst doc.typ doc.html
+                sink   step:sr-convert-weasyprint doc.html doc.pdf
+
+step:sr-convert-weasyprint doc.html doc.pdf
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_WEASYPRINT [dynamic]
+                     = STEPUP_REPORT_WEASYPRINT_ARGS [dynamic]
+             creator   step:./plan.py
+              source   file:doc.html
+             product   file:doc.pdf
+                sink   file:doc.pdf
+
+file:doc.pdf
+               state = BUILT
+             creator   step:sr-convert-weasyprint doc.html doc.pdf
+              source   step:sr-convert-weasyprint doc.html doc.pdf

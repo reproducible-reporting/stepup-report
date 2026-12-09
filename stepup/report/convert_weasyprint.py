@@ -7,7 +7,7 @@ import shlex
 import sys
 from collections.abc import Iterator, Sequence
 
-from defusedxml import ElementTree
+from bs4 import BeautifulSoup, Tag
 
 from stepup.core.api import amend, getenv
 from stepup.core.exceptions import StepUpError
@@ -19,7 +19,7 @@ from stepup.core.extapi import (
     run_subprocess,
     write_step_info,
 )
-from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
+from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .arguments import getenv_split_args, split_args
 
@@ -103,44 +103,72 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return args
 
 
-def search_html_deps(src: str) -> list[str]:
-    """Search implicit dependencies in HTML files: included images and css."""
-    implicit = []
-    todo = [src]
-    idep = 0
-    while idep < len(todo):
-        path_html = Path(todo[idep])
-        for href in iter_html_hrefs(path_html):
-            if href.startswith("file://"):
-                href = href[7:]
-            if "://" not in href:
-                if not href.startswith("/"):
-                    href = path_html.parent / href
-                implicit.append(href)
-                if lower_extension(href) == ".html":
-                    todo.append(href)
-        idep += 1
-    return implicit
+def search_html_deps(path_html: str) -> list[Path]:
+    """Search the local files that WeasyPrint loads when it converts an HTML file.
+
+    These are the style sheets, images, embedded objects and attachments.
+    Linked pages, e.g. in `<a href>` or `<link rel="next">`, are not loaded and not included.
+
+    Parameters
+    ----------
+    path_html
+        The HTML file to scan.
+
+    Returns
+    -------
+    paths
+        The local files, in the order of their first occurrence.
+        A relative reference is resolved against the directory of the HTML file.
+    """
+    path_html = Path(path_html)
+    paths = []
+    for href in iter_html_hrefs(path_html):
+        if href.startswith("file://"):
+            href = href[7:]
+        if "://" not in href and not href.startswith("data:"):
+            path = Path(href) if href.startswith("/") else path_html.parent / href
+            if path not in paths:
+                paths.append(path)
+    return paths
 
 
 def iter_html_hrefs(path_html: str) -> Iterator[str]:
+    """Iterate over the references to the files that WeasyPrint loads from an HTML file.
+
+    Parameters
+    ----------
+    path_html
+        The HTML file to scan.
+
+    Yields
+    ------
+    href
+        A reference as it appears in the HTML file, with surrounding whitespace removed.
+    """
     with open(path_html, "rb") as fh:
-        for event, elem in ElementTree.iterparse(fh, events=("start",)):
-            if event == "start":
-                tag = elem.tag.rpartition("}")[2]
-                if tag == "img":
-                    for key in "src", "{http://www.w3.org/1999/xhtml}src":
-                        href = elem.attrib.get(key)
-                        if href is not None and "data:image" not in href:
-                            yield href
-                            break
-                elif tag == "link":
-                    for key in "href", "{http://www.w3.org/1999/xhtml}href":
-                        href = elem.attrib.get(key)
-                        if href is not None and "data:image" not in href:
-                            yield href
-                            break
-            elem.clear()
+        soup = BeautifulSoup(fh.read(), "html.parser")
+    for tag in soup.find_all(["img", "embed", "object", "link", "a"]):
+        match tag.name:
+            case "img" | "embed":
+                href = tag.get("src")
+            case "object":
+                href = tag.get("data")
+            case "link":
+                rel = _get_rel(tag)
+                loaded = ("stylesheet" in rel and "alternate" not in rel) or "attachment" in rel
+                href = tag.get("href") if loaded else None
+            case "a":
+                href = tag.get("href") if "attachment" in _get_rel(tag) else None
+        if href is not None and href.strip() != "":
+            yield href.strip()
+
+
+def _get_rel(tag: Tag) -> set[str]:
+    """Return the lowercase link types in the `rel` attribute of an HTML element."""
+    rel = tag.get("rel", [])
+    if isinstance(rel, str):
+        rel = rel.split()
+    return {token.lower() for token in rel}
 
 
 if __name__ == "__main__":

@@ -184,3 +184,10 @@ def has_typst_0_15():
 @pytest.mark.asyncio
 async def test_typst_example(path_tmp: Path, name: str):
     await run_example(Path("tests/examples") / name, path_tmp)
+
+
+@pytest.mark.skipif(not has_weasyprint_libraries(), reason="No libraries for WeasyPrint")
+@pytest.mark.skipif(not has_typst_0_15(), reason="No Typst 0.15.x")
+@pytest.mark.asyncio
+async def test_weasyprint_typst_example(path_tmp: Path):
+    await run_example(Path("tests/examples/convert_weasyprint_typst"), path_tmp)

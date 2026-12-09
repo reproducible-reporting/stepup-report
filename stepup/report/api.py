@@ -981,8 +981,8 @@ def convert_weasyprint(
         A file must have the extension `.pdf`.
     inp
         Additional inputs of the conversion, e.g. a style sheet given in `weasyprint_args`.
-        The images, style sheets and HTML files that the HTML file refers to
-        are detected automatically when the step runs,
+        The local style sheets, images, embedded objects and attachments
+        that WeasyPrint loads from the HTML file are detected automatically when the step runs,
         see [Detected Inputs][stepup.report.api--detected-inputs].
     weasyprint
         The WeasyPrint executable, looked up in `PATH` unless it is a path.
@@ -1000,7 +1000,7 @@ def convert_weasyprint(
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
         It lists the HTML file, the files in `inp`, the PDF,
-        and the images and style sheets used by the HTML file.
+        and the files loaded from the HTML file, which are detected as described for `inp`.
         The file is an output of the step, but it does not list itself.
         Pass it to `make_inventory()` of StepUp Data to archive these files.
     optional
