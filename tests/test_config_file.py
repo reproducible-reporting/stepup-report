@@ -11,6 +11,11 @@ from stepup.report.config_file import ConfigFileError, load_config_file
 
 
 @attrs.define
+class Inner:
+    level: int = attrs.field(default=0)
+
+
+@attrs.define
 class Config:
     name: str = attrs.field(default="spam")
     size: int = attrs.field(default=1)
@@ -22,6 +27,7 @@ class Config:
     pair: tuple[str, int] = attrs.field(default=("a", 1))
     sizes: tuple[int, ...] = attrs.field(default=())
     options: dict[str, bool] = attrs.field(factory=dict)
+    inner: Inner = attrs.field(factory=Inner)
 
 
 def test_load_config_file(path_tmp: Path):
@@ -60,6 +66,15 @@ def test_load_config_file_merge_key(path_tmp: Path):
         ("name: [unclosed\n", "Cannot parse"),
         ("- name\n", "Expecting a mapping at the top level of .*, got list."),
         ("name: spam\ncolor: red\n", r"extra fields found \(color\)"),
+        ("1: 2\n", r"extra fields found \(1 \(not a string\)\) @ '.*config\.yaml'$"),
+        ("true: 1\n", r"extra fields found \(true \(not a string\)\)"),
+        ("null: x\n", r"extra fields found \(null \(not a string\)\)"),
+        ("1.5: x\n", r"extra fields found \(1\.5 \(not a string\)\)"),
+        (
+            "color: red\n1: 2\nnull: x\n",
+            r"extra fields found \(1 \(not a string\), color, null \(not a string\)\)",
+        ),
+        ("inner: {1: 2}\n", r"extra fields found \(1 \(not a string\)\) @ .*\.inner$"),
         ("size: 1\nsize: 2\n", r"Cannot parse .*\n.*\nfound duplicate key 'size'"),
         ("options: {fast: true, fast: false}\n", "found duplicate key 'fast'"),
         ("size: big\n", r"invalid value \(expected an integer, got 'big'\) @ .*\.size$"),

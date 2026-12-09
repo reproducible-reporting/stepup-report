@@ -90,6 +90,14 @@ def _format_exception(exc: BaseException, type_: type | None) -> str:
     # and its default description of such an error is only "invalid value".
     if isinstance(exc, ValueError) and type_ is None and len(exc.args) > 0:
         return f"invalid value ({exc})"
+    if isinstance(exc, cattrs.ForbiddenExtraKeysError):
+        # YAML reads keys such as `1`, `true`, `yes` or `null` as other types than strings,
+        # which the default description of this error cannot sort or join.
+        keys = sorted(
+            key if isinstance(key, str) else f"{_describe(key)} (not a string)"
+            for key in exc.extra_fields
+        )
+        return f"extra fields found ({', '.join(keys)})"
     return cattrs.v.format_exception(exc, type_)
 
 
