@@ -365,22 +365,29 @@ def test_read_fls(path_tmp: Path):
     """Paths in the fls file are relative to the working directory of LaTeX."""
     path_fls = path_tmp / "sub/doc.fls"
     path_fls.parent.mkdir()
+    path_cls = path_tmp / "texmf/tex/latex/base/article.cls"
     path_fls.write_text(
         "PWD /somewhere\n"
         "INPUT doc.tex\n"
         "INPUT ../common/macros.tex\n"
-        "INPUT /usr/share/texmf/tex/latex/base/article.cls\n"
+        f"INPUT {path_cls}\n"
         "OUTPUT doc.log\n"
         "OUTPUT ./ch1.aux\n",
         encoding="utf-8",
     )
     inp, out = _read_fls(path_fls, path_tmp / "sub")
-    assert inp == {
-        path_tmp / "sub/doc.tex",
-        path_tmp / "common/macros.tex",
-        Path("/usr/share/texmf/tex/latex/base/article.cls"),
-    }
+    assert inp == {path_tmp / "sub/doc.tex", path_tmp / "common/macros.tex", path_cls}
     assert out == {path_tmp / "sub/doc.log", path_tmp / "sub/ch1.aux"}
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Drive letters only exist on Windows.")
+def test_read_fls_drive_letter(path_tmp: Path):
+    """An absolute path with a lower-case drive letter, as TeX Live writes on Windows, is kept."""
+    path_fls = path_tmp / "doc.fls"
+    path_fls.write_text("INPUT c:/texlive/2026/texmf-dist/article.cls\n", encoding="utf-8")
+    inp, out = _read_fls(path_fls, path_tmp)
+    assert inp == {Path("C:/texlive/2026/texmf-dist/article.cls")}
+    assert out == set()
 
 
 def test_digest_aux_files(path_tmp: Path):
