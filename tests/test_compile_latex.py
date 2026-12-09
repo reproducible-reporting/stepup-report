@@ -37,8 +37,52 @@ def test_main_latex_args(monkeypatch, path_tmp: Path, option: list[str], extra: 
     path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
     main([path_tex, *option])
     # The aux file converges after the second run.
-    expected = ["pdflatex", "-recorder", "-interaction=errorstopmode", *extra, "doc"]
+    expected = [
+        "max_print_line=2147483647",
+        "pdflatex",
+        "-recorder",
+        *extra,
+        "-interaction=errorstopmode",
+        "-file-line-error",
+        "doc",
+    ]
     assert commands == [expected, expected]
+
+
+REJECTED_LATEX_ARGS = [
+    "-interaction=nonstopmode",
+    "--interaction=batchmode",
+    "-int=scrollmode",
+    "-interaction=errorstopmode",
+    "-no-file-line-error",
+    "--no-file-line-error",
+    "-no-file-line-error-style",
+    "-no-file-line",
+    "-no-f",
+]
+
+
+@pytest.mark.parametrize("word", REJECTED_LATEX_ARGS)
+def test_main_rejected_latex_args_option(monkeypatch, capsys, path_tmp: Path, word: str):
+    """Options that override those needed to locate an error are rejected in `--latex-args`."""
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", None)
+    path_tex = path_tmp / "doc.tex"
+    path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        main([path_tex, f"--latex-args=-shell-escape {word}"])
+    assert f"`--latex-args` must not contain {word!r}, because" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("word", REJECTED_LATEX_ARGS)
+def test_main_rejected_latex_args_env(monkeypatch, capsys, path_tmp: Path, word: str):
+    """Options that override those needed to locate an error are rejected in the variable."""
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", None)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", f"-shell-escape {word}")
+    path_tex = path_tmp / "doc.tex"
+    path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
+    message = f"^`STEPUP_REPORT_LATEX_ARGS` must not contain '{word}', because"
+    with raises_reported_error(capsys, "sr-compile-latex", message):
+        main([path_tex])
 
 
 def test_main_bibtex_stem_with_space(monkeypatch, path_tmp: Path):
@@ -85,7 +129,7 @@ def test_main_failure_with_log(monkeypatch, capsys, path_tmp: Path):
     """The error extracted from the log file is the message of the reported error."""
 
     def fake_run_subprocess(command: str, workdir: str, check: bool):
-        log = "(./doc.tex\n! Undefined control sequence.\nl.3 \\foo\n\n"
+        log = "(./doc.tex\n./doc.tex:3: Undefined control sequence.\nl.3 \\foo\n\n"
         (Path(workdir) / "doc.log").write_text(log, encoding="utf-8")
         return subprocess.CompletedProcess(command, 1, "", "")
 
@@ -95,8 +139,8 @@ def test_main_failure_with_log(monkeypatch, capsys, path_tmp: Path):
     path_tex = path_tmp / "doc.tex"
     path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
     message = (
-        f"^LaTeX error in ./doc.tex, see {path_tmp}/doc.log:\n"
-        "! Undefined control sequence.\nl.3 \\\\foo\n"
+        f"^LaTeX error in ./doc.tex:3, see {path_tmp}/doc.log:\n"
+        "./doc.tex:3: Undefined control sequence.\nl.3 \\\\foo\n"
     )
     with raises_reported_error(capsys, "sr-compile-latex", message):
         main([path_tex])

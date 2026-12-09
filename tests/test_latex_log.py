@@ -8,67 +8,213 @@ from report_common import local_file
 from stepup.report.latex_log import (
     DEFAULT_MESSAGE,
     MESSAGE_SUFFIX,
-    LatexSourceStack,
+    ErrorInfo,
     parse_latex_log,
 )
 
-LATEX_LOG1 = r"""
-**article
-(./article.tex
-LaTeX2e <2022-06-01> patch level 5
+# The logs below are excerpts of logs written by pdfLaTeX of TeX Live 2026, unless noted otherwise,
+# with the options `-recorder -interaction=errorstopmode -file-line-error`,
+# the variable `max_print_line=2147483647` and no standard input.
+# Trailing whitespace is removed, which `parse_latex_log()` ignores.
 
-[17] [18] [19]
-<fig1.pdf, id=90, 200pt x 200pt>
-File: fig1.pdf Graphic file (type pdf)
-<use fig1.pdf>
-Package pdftex.def Info: fig1.pdf  used on input line 300.
-(pdftex.def)             Requested size:  200pt x 200pt.
-[20] [21]
-! Undefined control sequence.
-l.396         \begin{center}\foo
+LOG_MAIN = r"""
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 2.
+LaTeX Font Info:    ... okay on input line 2.
+./main.tex:4: Undefined control sequence.
+l.4 \foo
 
-The control sequence at the end of the top line
-of your error message was never \def'ed. If you have
-misspelled it (e.g., `\hobx'), type `I' and the correct
-spelling (e.g., `I\hbox'). Otherwise just continue,
-and I'll forget about whatever was undefined.
+?
+./main.tex:4: Emergency stop.
+l.4
 
-<fig2.pdf, id=97, 100pt x 100pt>
-File: fig2.pdf Graphic file (type pdf)
-<use fig2.pdf>
+End of file on the terminal!
+
+
+Here is how much of TeX's memory you used:
 """
 
-LATEX_LOG1_MESSAGE = r"""
-! Undefined control sequence.
-l.396         \begin{center}\foo
+# The path of the input file contains a space and a non-ASCII character,
+# and the error line is longer than the default `max_print_line`.
+SRC_INPUT = (
+    "./my chapters/verzeichnis_mit_ümlauten_und_einem_ziemlich_langen_namen"
+    "_damit_die_zeile_umbricht/ch.tex"
+)
+
+LOG_INPUT = rf"""
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 2.
+LaTeX Font Info:    ... okay on input line 2.
+({SRC_INPUT}
+{SRC_INPUT}:2: Undefined control sequence.
+l.2 \foo
+
+?
+{SRC_INPUT}:2: Emergency stop.
+l.2
+
+End of file on the terminal!
 """
 
-
-def test_parse_latex_log1(tmpdir):
-    with local_file(LATEX_LOG1, "article.log", tmpdir):
-        error_info = parse_latex_log("article.log")
-    assert error_info.program == "LaTeX"
-    assert error_info.src == "./article.tex"
-    assert (
-        error_info.message.strip()
-        == (LATEX_LOG1_MESSAGE + MESSAGE_SUFFIX.format(path="article.log")).strip()
-    )
+# `\PackageError` in a local package.
+LOG_PACKAGE = r"""
+\bibindent=\dimen150
+) (./mypkg.sty
+Package: mypkg
 
 
-LATEX_LOG2 = r"""
+./mypkg.sty:2: Package mypkg Error: Something is wrong.
+
+See the mypkg package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...
+
+l.2 ...geError{mypkg}{Something is wrong}{Fix it.}
+
+?
+./mypkg.sty:2: Emergency stop.
+ ...
+
+l.2 ...geError{mypkg}{Something is wrong}{Fix it.}
+
+Fix it.
+"""
+
+# LaTeX writes a missing file as plain text, starting with `!`.
+LOG_MISSING = r"""
+\bibindent=\dimen150
+)
+
+! LaTeX Error: File `doesnotexist.sty' not found.
+
+Type X to quit or <RETURN> to proceed,
+or enter new name. (Default extension: sty)
+
+Enter file name:
+./main.tex:3: Emergency stop.
+<read *>
+
+l.3 \begin
+          {document}^^M
+End of file on the terminal!
+"""
+
+# A source without `\end{document}`, after which no file is open.
+LOG_NO_FILE = r"""
+LaTeX Font Info:    ... okay on input line 2.
+)
+*
+! Emergency stop.
+<*>
+
+End of file on the terminal!
+"""
+
+# The context of the error is followed by the prompt of TeX, without an empty line.
+LOG_PROMPT = r"""
+LaTeX Font Info:    ... okay on input line 2.
+./main.tex:3: Missing $ inserted.
+<inserted text>
+                $
+l.3 x^
+      2
+?
+./main.tex:3: Emergency stop.
+<inserted text>
+                $
+l.3 x^
+      2
+End of file on the terminal!
+"""
+
+# Constructed: a path with a drive letter.
+LOG_WINDOWS = r"""
+(C:/Users/me/my doc/main.tex
+C:/Users/me/my doc/main.tex:7: Undefined control sequence.
+l.7 \foo
+
+"""
+
+# Constructed: a message that contains a colon after digits.
+LOG_COLON = r"""
+./main.tex:3: Package clock Error: Invalid time 10:30: use 24-hour format.
+
+l.3 \settime{10:30}
+
+"""
+
+LOG_NO_ERROR = r"""
 not so much
 """
 
 
-def test_parse_latex_log2(tmpdir):
-    with local_file(LATEX_LOG2, "article.log", tmpdir):
-        error_info = parse_latex_log("article.log")
+@pytest.mark.parametrize(
+    ("log", "src", "line", "message"),
+    [
+        (LOG_MAIN, "./main.tex", 4, "./main.tex:4: Undefined control sequence.\nl.4 \\foo"),
+        (
+            LOG_INPUT,
+            SRC_INPUT,
+            2,
+            f"{SRC_INPUT}:2: Undefined control sequence.\nl.2 \\foo",
+        ),
+        (
+            LOG_PACKAGE,
+            "./mypkg.sty",
+            2,
+            "./mypkg.sty:2: Package mypkg Error: Something is wrong.\n\n"
+            "l.2 ...geError{mypkg}{Something is wrong}{Fix it.}",
+        ),
+        (
+            LOG_MISSING,
+            "./main.tex",
+            3,
+            "! LaTeX Error: File `doesnotexist.sty' not found.\n\n"
+            "l.3 \\begin\n          {document}^^M",
+        ),
+        (LOG_NO_FILE, None, None, "! Emergency stop.\n<*>"),
+        (
+            LOG_PROMPT,
+            "./main.tex",
+            3,
+            "./main.tex:3: Missing $ inserted.\n<inserted text>\n                $\n"
+            "l.3 x^\n      2",
+        ),
+        (
+            LOG_WINDOWS,
+            "C:/Users/me/my doc/main.tex",
+            7,
+            "C:/Users/me/my doc/main.tex:7: Undefined control sequence.\nl.7 \\foo",
+        ),
+        (
+            LOG_COLON,
+            "./main.tex",
+            3,
+            "./main.tex:3: Package clock Error: Invalid time 10:30: use 24-hour format.\n\n"
+            "l.3 \\settime{10:30}",
+        ),
+    ],
+)
+def test_parse_latex_log(tmpdir, log: str, src: str | None, line: int | None, message: str):
+    with local_file(log, "main.log", tmpdir):
+        error_info = parse_latex_log("main.log")
+    assert error_info.program == "LaTeX"
+    assert error_info.src == src
+    assert error_info.line == line
+    assert error_info.message == message + "\n" + MESSAGE_SUFFIX.format(path="main.log")
+
+
+def test_parse_latex_log_no_error(tmpdir):
+    with local_file(LOG_NO_ERROR, "main.log", tmpdir):
+        error_info = parse_latex_log("main.log")
     assert error_info.program == "LaTeX"
     assert error_info.src is None
-    assert error_info.message == DEFAULT_MESSAGE.format(path="article.log")
+    assert error_info.line is None
+    assert error_info.message == DEFAULT_MESSAGE.format(path="main.log")
 
 
-LATEX_LOG3 = r"""
+# The legacy logs below were written without `-file-line-error`, by TeX Live 2022 and 2023.
+# Only the message can be isolated from them.
+
+LEGACY_LOG_ITEM = r"""
 LaTeX Font Info:    Font shape `T1/mdput/m/sl' will be
 (Font)              scaled to size 11.28003pt on input line 24.
 [1
@@ -93,27 +239,14 @@ LaTeX Font Info:    Font shape `OML/mdput/b/n' will be
 (Font)              scaled to size 7.52002pt on input line 2.
 """
 
-
-LATEX_LOG3_MESSAGE = r"""
+LEGACY_LOG_ITEM_MESSAGE = r"""
 ! LaTeX Error: Something's wrong--perhaps a missing \item.
 
 l.2 \item E
            lektrisch veld opgewekt door continue ladingsverdeling: $\vec{E} ...
 """
 
-
-def test_parse_latex_log3(tmpdir):
-    with local_file(LATEX_LOG3, "article.log", tmpdir):
-        error_info = parse_latex_log("article.log")
-    assert error_info.program == "LaTeX"
-    assert error_info.src == "./kwart_cirkelboog_e/divergent.inc.tex"
-    assert (
-        error_info.message.strip()
-        == (LATEX_LOG3_MESSAGE + MESSAGE_SUFFIX.format(path="article.log")).strip()
-    )
-
-
-LATEX_LOG4 = r"""
+LEGACY_LOG_MATH = r"""
 **foo
 ] (./review.tex
 
@@ -166,265 +299,14 @@ I've inserted a begin-math/end-math symbol since I think
 you left one out. Proceed, with fingers crossed.
 """
 
-LATEX_LOG4_MESSAGE = r"""
+LEGACY_LOG_MATH_MESSAGE = r"""
 ! Missing $ inserted.
 <inserted text>
                 $
 l.116 \end{gather*}
 """
 
-
-def test_parse_latex_log4(tmpdir):
-    with local_file(LATEX_LOG4, "article.log", tmpdir):
-        error_info = parse_latex_log("article.log")
-    assert error_info.program == "LaTeX"
-    assert error_info.src == "./review.tex"
-    assert (
-        error_info.message.strip()
-        == (LATEX_LOG4_MESSAGE + MESSAGE_SUFFIX.format(path="article.log")).strip()
-    )
-
-
-LATEX_LOG5 = r"""
-This is XeTeX, Version 3.141592653-2.6-0.999994 (TeX Live 2022/CVE-2023-32700 patched)
-entering extended mode
- restricted \write18 enabled.
- %&-line parsing enabled.
-**solutions
-(./solutions.tex
-LaTeX2e <2022-06-01> patch level 5
-L3 programming layer <2022-12-17> (/usr/share/texlive/texmf-dist/tex/latex/base
-/article.cls
-Document Class: article 2021/10/04 v1.4n Standard LaTeX document class
-(/usr/share/texlive/texmf-dist/tex/latex/base/size12.clo
-File: size12.clo 2021/10/04 v1.4n Standard LaTeX file (size option)
-)
-\bibindent=\dimen140
-) (../../../../preamble.inc.tex (/usr/share/texlive/texmf-dist/tex/latex/mathde
-sign/mathdesign.sty
-))
-
-[1
-
-] (./example/solution.inc.tex
-LaTeX Font Info:    Font shape `T1/mdput/m/n' will be
-(Font)              scaled to size 7.52002pt on input line 5.
-LaTeX Font Info:    Font shape `T1/mdput/m/n' will be
-(Font)              scaled to size 4.70001pt on input line 5.
-)
-
-! LaTeX Error: Something's wrong--perhaps a missing \item.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...
-
-l.40 \end{enumerate}
-
-Try typing  <return>  to proceed.
-If that doesn't work, type  X <return>  to quit.
-"""
-
-LATEX_LOG5_MESSAGE = r"""
-! LaTeX Error: Something's wrong--perhaps a missing \item.
-
-l.40 \end{enumerate}
-"""
-
-
-def test_parse_latex_log5(tmpdir):
-    with local_file(LATEX_LOG5, "article.log", tmpdir):
-        error_info = parse_latex_log("article.log")
-    assert error_info.program == "LaTeX"
-    assert error_info.src == "./solutions.tex"
-    assert (
-        error_info.message.strip()
-        == (LATEX_LOG5_MESSAGE + MESSAGE_SUFFIX.format(path="article.log")).strip()
-    )
-
-
-def check_source_stack(latex_log, nline, stack, unfinished):
-    lines = latex_log.split("\n")[:nline]
-    lss = LatexSourceStack()
-    for line in lines:
-        lss.feed(line + "\n")
-    assert lss.stack == stack
-    assert lss.unfinished == unfinished
-    assert not lss.unmatched
-
-
-@pytest.mark.parametrize(
-    ("nline", "stack", "unfinished"),
-    [
-        (7, ["./solutions.tex"], None),
-        (
-            9,
-            ["./solutions.tex"],
-            "L3 programming layer <2022-12-17> (/usr/share/texlive/texmf-dist/tex/latex/base",
-        ),
-        (
-            10,
-            [
-                "./solutions.tex",
-                "/usr/share/texlive/texmf-dist/tex/latex/base/article.cls",
-            ],
-            None,
-        ),
-        (
-            16,
-            [
-                "./solutions.tex",
-                "/usr/share/texlive/texmf-dist/tex/latex/base/article.cls",
-            ],
-            ") (../../../../preamble.inc.tex (/usr/share/texlive/texmf-dist/tex/latex/mathde",
-        ),
-        (
-            17,
-            [
-                "./solutions.tex",
-                "../../../../preamble.inc.tex",
-                "/usr/share/texlive/texmf-dist/tex/latex/mathdesign/mathdesign.sty",
-            ],
-            None,
-        ),
-        (18, ["./solutions.tex"], None),
-        (24, ["./solutions.tex", "./example/solution.inc.tex"], None),
-        (30, ["./solutions.tex"], None),
-    ],
-)
-def test_latex_source_stack5(nline, stack, unfinished):
-    check_source_stack(LATEX_LOG5, nline, stack, unfinished)
-
-
-LATEX_LOG6 = r"""
-This is XeTeX, Version 3.141592653-2.6-0.999994 (TeX Live 2022/CVE-2023-32700 patched)
-entering extended mode
- restricted \write18 enabled.
- %&-line parsing enabled.
-**review
-(./review.tex
-
-[5] (./weerstand_serie_en_parallel2/method.inc.tex) (./weerstand_serie_en_paral
-lel2/answer.inc.tex)
-Overfull \hbox (6.20514pt too wide) in paragraph at lines 315--336
-\T1/mdput/m/n/12 -  []
- []
-
-(./weerstand_serie_en_parallel2/solution.inc.tex
-File: weerstand_serie_en_parallel2//stappen12.pdf Graphic file (type pdf)
-<use weerstand_serie_en_parallel2//stappen12.pdf>
-[6]
-File: weerstand_serie_en_parallel2//stappen34.pdf Graphic file (type pdf)
-<use weerstand_serie_en_parallel2//stappen34.pdf>
-) (./interactie_eindige_dipolen/stem.inc.tex
-File: interactie_eindige_dipolen//paar_dipolen.pdf Graphic file (type pdf)
-<use interactie_eindige_dipolen//paar_dipolen.pdf>
-) [7] (./interactie_eindige_dipolen/validation.inc.tex)
-! Missing $ inserted.
-<inserted text>
-                $
-l.355
-
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-"""
-
-LATEX_LOG6_MESSAGE = r"""
-! Missing $ inserted.
-<inserted text>
-                $
-l.355
-"""
-
-
-def test_parse_latex_log6(tmpdir):
-    with local_file(LATEX_LOG6, "article.log", tmpdir):
-        error_info = parse_latex_log("article.log")
-    assert error_info.program == "LaTeX"
-    assert error_info.src == "./review.tex"
-    assert (
-        error_info.message.strip()
-        == (LATEX_LOG6_MESSAGE + MESSAGE_SUFFIX.format(path="article.log")).strip()
-    )
-
-
-LATEX_LOG7 = r"""
-(./pdftexcmds.sty
-Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO
-)
-(./infwarerr.sty
-Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
-)
-)
-"""
-
-
-@pytest.mark.parametrize(
-    ("nline", "stack", "unfinished"),
-    [
-        (2, ["./pdftexcmds.sty"], None),
-        (
-            3,
-            ["./pdftexcmds.sty"],
-            "Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO",
-        ),
-        (4, ["./pdftexcmds.sty"], None),
-        (5, ["./pdftexcmds.sty", "./infwarerr.sty"], None),
-        (6, ["./pdftexcmds.sty", "./infwarerr.sty"], None),
-        (7, ["./pdftexcmds.sty"], None),
-        (8, [], None),
-    ],
-)
-def test_latex_source_stack7(nline, stack, unfinished):
-    check_source_stack(LATEX_LOG7, nline, stack, unfinished)
-
-
-LATEX_LOG8 = r"""
-(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorequick.code.tex
-File: pgfcorequick.code.tex 2021/05/15 v3.1.9a (3.1.9a)
-)
-"""
-
-
-@pytest.mark.parametrize(
-    ("nline", "stack", "unfinished"),
-    [
-        (
-            3,
-            ["/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorequick.code.tex"],
-            None,
-        ),
-    ],
-)
-def test_latex_source_stack8(nline, stack, unfinished):
-    check_source_stack(LATEX_LOG8, nline, stack, unfinished)
-
-
-LATEX_LOG9 = r"""
-(./first.tex
-Bluh
-(./second.tex))
-Blah
-"""
-
-
-@pytest.mark.parametrize(
-    ("nline", "stack", "unfinished"),
-    [
-        (2, ["./first.tex"], None),
-        (3, ["./first.tex"], None),
-        (4, [], None),
-        (5, [], None),
-    ],
-)
-def test_latex_source_stack9(nline, stack, unfinished):
-    check_source_stack(LATEX_LOG9, nline, stack, unfinished)
-
-
-LATEX_LOG10 = r"""
+LEGACY_LOG_PICTURE = r"""
 This is XeTeX, Version 3.141592653-2.6-0.999995 (TeX Live 2023)
 (preloaded format=xelatex 2023.12.26)  14 JAN 2024 10:12
 entering extended mode
@@ -452,7 +334,7 @@ l.549     \answergrid
 <to be read again>
 """
 
-LATEX_LOG10_MESSAGE = r"""
+LEGACY_LOG_PICTURE_MESSAGE = r"""
 ! Unable to load picture or PDF file '20.png'.
 <to be read again>
                    }
@@ -460,15 +342,30 @@ l.549     \answergrid
 """
 
 
-def test_parse_latex_log10(tmpdir):
-    with local_file(LATEX_LOG10, "questions.log", tmpdir):
-        error_info = parse_latex_log("questions.log")
-    assert error_info.program == "LaTeX"
-    assert error_info.src == "./questions.tex"
-    print(error_info.message.strip())
-    print("####")
-    print((LATEX_LOG10_MESSAGE + MESSAGE_SUFFIX.format(path="questions.log")).strip())
-    assert (
-        error_info.message.strip()
-        == (LATEX_LOG10_MESSAGE + MESSAGE_SUFFIX.format(path="questions.log")).strip()
-    )
+@pytest.mark.parametrize(
+    ("log", "message"),
+    [
+        (LEGACY_LOG_ITEM, LEGACY_LOG_ITEM_MESSAGE),
+        (LEGACY_LOG_MATH, LEGACY_LOG_MATH_MESSAGE),
+        (LEGACY_LOG_PICTURE, LEGACY_LOG_PICTURE_MESSAGE),
+    ],
+)
+def test_parse_latex_log_legacy(tmpdir, log: str, message: str):
+    with local_file(log, "main.log", tmpdir):
+        error_info = parse_latex_log("main.log")
+    assert error_info.src is None
+    assert error_info.line is None
+    assert error_info.message == message.strip() + "\n" + MESSAGE_SUFFIX.format(path="main.log")
+
+
+@pytest.mark.parametrize(
+    ("src", "line", "header"),
+    [
+        ("./main.tex", 4, "LaTeX error in ./main.tex:4, see main.log:"),
+        ("./main.tex", None, "LaTeX error in ./main.tex, see main.log:"),
+        (None, None, "LaTeX error, see main.log:"),
+    ],
+)
+def test_describe(src: str | None, line: int | None, header: str):
+    error_info = ErrorInfo("LaTeX", src, line, message="! Some error.\n")
+    assert error_info.describe("main.log") == f"{header}\n! Some error."

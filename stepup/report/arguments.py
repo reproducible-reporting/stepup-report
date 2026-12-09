@@ -23,11 +23,12 @@ from stepup.core.path import (
     make_path_out,
 )
 
-from .converters import JPEG_QUALITY_MAX
+from .converters import JPEG_QUALITY_MAX, latex_args
 
 __all__ = (
     "check_dest_dir",
     "check_jpeg_quality",
+    "check_latex_args",
     "check_page_placeholders",
     "check_sysinp",
     "format_sysinp",
@@ -206,6 +207,28 @@ def check_jpeg_quality(value: Any, name: str):
     check_positive_int(value, name)
     if value is not None and value > JPEG_QUALITY_MAX:
         raise StepUpError(f"`{name}` must be at most {JPEG_QUALITY_MAX}, got {value!r}.")
+
+
+def check_latex_args(words: Collection[str], name: str):
+    """Check that extra arguments of LaTeX do not change the options that `sr-compile-latex` sets.
+
+    Parameters
+    ----------
+    words
+        The extra arguments, one item for each argument.
+    name
+        The name of the argument, the option or the variable, used in the error message.
+
+    Raises
+    ------
+    StepUpError
+        When `words` sets the interaction mode or disables the file:line:error style,
+        see [`latex_args()`][stepup.report.converters.latex_args].
+    """
+    try:
+        latex_args(words)
+    except StepUpError as exc:
+        raise StepUpError(f"`{name}` {exc}.") from exc
 
 
 def check_dest_dir(dest: StrPath | None, name: str = "dest"):

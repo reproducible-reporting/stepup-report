@@ -8,13 +8,14 @@ so that `stepup config` can use it to check the environment variables.
 """
 
 import os
+import shlex
 from collections.abc import Iterable
 
 from stepup.core.converters import positive_int
 from stepup.core.exceptions import StepUpError
 from stepup.core.path import lower_extension
 
-__all__ = ("JPEG_QUALITY_MAX", "css_files", "jpeg_quality")
+__all__ = ("JPEG_QUALITY_MAX", "css_files", "jpeg_quality", "latex_args")
 
 
 JPEG_QUALITY_MAX = 100
@@ -85,3 +86,64 @@ def css_files(value: str | Iterable[str]) -> list[str]:
         if "$" not in path and lower_extension(path) != ".css":
             raise StepUpError(f"must contain only files with the extension `.css`, got {path!r}")
     return paths
+
+
+def latex_args(value: str | Iterable[str]) -> list[str]:
+    """Convert extra arguments of LaTeX and reject the options that `sr-compile-latex` sets itself.
+
+    `sr-compile-latex` runs LaTeX with `-interaction=errorstopmode` and `-file-line-error`,
+    which it needs to locate the error of a failed run in the log file.
+    The programs of TeX Live accept options with one or two leading dashes,
+    and any unambiguous abbreviation of an option, e.g. `-int=nonstopmode`.
+    An argument is therefore rejected when, without its leading dashes and its value after `=`,
+    it is a prefix of `interaction` of at least three characters,
+    or a prefix of `no-file-line-error-style` of at least four characters.
+    This covers all spellings of the options `-interaction`, `-no-file-line-error`
+    and `-no-file-line-error-style` in pdfTeX, XeTeX and LuaTeX of TeX Live 2026,
+    which have no other options with these prefixes.
+    Ambiguous abbreviations, e.g. `-no-file-line`, which TeX ignores with a warning,
+    are rejected as well.
+
+    Parameters
+    ----------
+    value
+        The arguments, as a string that is split like a shell command,
+        or as an iterable with one item for each argument.
+
+    Returns
+    -------
+    words
+        One item for each argument.
+
+    Raises
+    ------
+    StepUpError
+        When a string cannot be split like a shell command,
+        or when an argument sets the interaction mode or disables the file:line:error style.
+
+    Examples
+    --------
+    >>> latex_args('-shell-escape -synctex=1')
+    ['-shell-escape', '-synctex=1']
+    """
+    if isinstance(value, str):
+        try:
+            words = shlex.split(value)
+        except ValueError as exc:
+            raise StepUpError(
+                f"cannot be split like a shell command ({exc}), got {value!r}"
+            ) from exc
+    else:
+        words = list(value)
+    for word in words:
+        if not word.startswith("-"):
+            continue
+        name = word.removeprefix("-").removeprefix("-").partition("=")[0]
+        if (len(name) >= 3 and "interaction".startswith(name)) or (
+            len(name) >= 4 and "no-file-line-error-style".startswith(name)
+        ):
+            raise StepUpError(
+                f"must not contain {word!r}, because sr-compile-latex sets "
+                "-interaction=errorstopmode and -file-line-error itself to locate LaTeX errors"
+            )
+    return words

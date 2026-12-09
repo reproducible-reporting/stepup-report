@@ -231,6 +231,13 @@ def test_extra_args_unbalanced_quote(run_calls: list[RunCall], func, paths: list
     assert run_calls == []
 
 
+@pytest.mark.parametrize("latex_args", ["-int=batchmode", ["--no-file-line-error"]])
+def test_compile_latex_rejected_latex_args(run_calls: list[RunCall], latex_args):
+    with pytest.raises(StepUpError, match=r"^`latex_args` must not contain '-"):
+        compile_latex("paper.tex", latex_args=latex_args)
+    assert run_calls == []
+
+
 def test_compile_typst_step_info(run_calls: list[RunCall]):
     compile_typst("doc.typ", path_info="doc.json")
     (call,) = run_calls

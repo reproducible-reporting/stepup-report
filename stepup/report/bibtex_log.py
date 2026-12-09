@@ -11,7 +11,7 @@ __all__ = ("parse_bibtex_log",)
 
 # BibTeX locates most errors with this suffix, either on the line of the message
 # or on the next line, when the message ends with a newline.
-RE_LOCATION = re.compile(r"---line \d+ of file (?P<src>.+)$")
+RE_LOCATION = re.compile(r"---line (?P<line>\d+) of file (?P<src>.+)$")
 # Errors found after reading the entire aux file, e.g. a missing `\citation` or `\bibstyle`.
 RE_AUX_END = re.compile(r"^I found no .*---while reading file (?P<src>.+)$")
 
@@ -33,6 +33,7 @@ def parse_bibtex_log(path_blg: str) -> ErrorInfo:
         with a message that explains how to proceed when no error could be isolated.
     """
     last_src = None
+    last_line = None
     error = False
     recorded = []
     previous = ""
@@ -42,12 +43,14 @@ def parse_bibtex_log(path_blg: str) -> ErrorInfo:
             match = RE_AUX_END.match(line)
             if match is not None:
                 last_src = match["src"]
+                last_line = None
                 recorded = [line]
                 error = True
                 break
             match = RE_LOCATION.search(line)
             if match is not None:
                 last_src = match["src"]
+                last_line = int(match["line"])
                 recorded = [previous, line] if line.startswith("---") else [line]
             else:
                 recorded.append(line)
@@ -57,4 +60,4 @@ def parse_bibtex_log(path_blg: str) -> ErrorInfo:
             previous = line
 
     message = "\n".join(recorded) if error else DEFAULT_MESSAGE.format(path=path_blg)
-    return ErrorInfo("BibTeX", last_src, message=message)
+    return ErrorInfo("BibTeX", last_src, last_line, message=message)

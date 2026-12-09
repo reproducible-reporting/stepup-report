@@ -25,7 +25,7 @@ from stepup.core.extapi import (
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, check_extension
 
-from .arguments import getenv_split_args, split_args
+from .arguments import check_latex_args, getenv_split_args, split_args
 from .bibtex_log import parse_bibtex_log
 from .latex_deps import scan_latex_deps
 from .latex_log import ErrorInfo, parse_latex_log
@@ -46,6 +46,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         args.latex = getenv("STEPUP_REPORT_LATEX", "pdflatex")
     if args.latex_args is None:
         args.latex_args = getenv_split_args("STEPUP_REPORT_LATEX_ARGS")
+        check_latex_args(args.latex_args, "STEPUP_REPORT_LATEX_ARGS")
 
     workdir, fn_tex = args.tex.splitpath()
     workdir = workdir.normpath()
@@ -75,7 +76,18 @@ def main(argv: Sequence[str] | None = None) -> None:
     else:
         amend(inp=[*inp, path_bbl], out=out, vol=vol)
 
-    latex_words = [args.latex, "-recorder", "-interaction=errorstopmode", *args.latex_args]
+    # `parse_latex_log()` relies on the options after the extra arguments,
+    # which come last because the last occurrence of an option wins
+    # (observed with TeX Live 2026).
+    # The largest value of `max_print_line` turns off the wrapping of lines in the log file.
+    latex_prefix = "max_print_line=2147483647 "
+    latex_words = [
+        args.latex,
+        "-recorder",
+        *args.latex_args,
+        "-interaction=errorstopmode",
+        "-file-line-error",
+    ]
     aux_digest_hist = []
     if len(bib) > 0 and args.run_bibtex:
         if args.bibtex is None:
@@ -83,7 +95,9 @@ def main(argv: Sequence[str] | None = None) -> None:
 
         # Run LaTeX once to generate the .aux file
         cp = run_subprocess(
-            shlex.join([*latex_words, "-draftmode", stem]), workdir=workdir, check=False
+            latex_prefix + shlex.join([*latex_words, "-draftmode", stem]),
+            workdir=workdir,
+            check=False,
         )
         if cp.returncode != 0:
             _report_failure(cp, args.latex, Path(f"{path_stem}.log"), parse_latex_log)
@@ -96,7 +110,9 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     # Keep running LaTeX until the .aux file converges.
     for _ in range(args.maxrep):
-        cp = run_subprocess(shlex.join([*latex_words, stem]), workdir=workdir, check=False)
+        cp = run_subprocess(
+            latex_prefix + shlex.join([*latex_words, stem]), workdir=workdir, check=False
+        )
         if cp.returncode != 0:
             _report_failure(cp, args.latex, Path(f"{path_stem}.log"), parse_latex_log)
         aux_digest_hist.append(compute_file_digest(path_aux))
@@ -229,6 +245,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Additional arguments for every run of LaTeX, split like a shell command, "
         "e.g. --latex-args=-shell-escape. "
         "A value that starts with a dash must be given as --latex-args=ARGS. "
+        "The options -interaction and -no-file-line-error are not allowed, "
+        "because LaTeX always runs with -interaction=errorstopmode and -file-line-error "
+        "to locate errors. "
         "The default is ${STEPUP_REPORT_LATEX_ARGS}, "
         "or no additional arguments when the variable is not set.",
     )
@@ -246,6 +265,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         check_positive_int(args.maxrep, "--maxrep")
         if args.latex_args is not None:
             args.latex_args = split_args(args.latex_args, "--latex-args")
+            check_latex_args(args.latex_args, "--latex-args")
         if args.info is not None:
             check_extension(args.info, ".json", "--info")
     except StepUpError as exc:

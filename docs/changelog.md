@@ -74,6 +74,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   They fall back to the new variables `STEPUP_REPORT_LATEX_ARGS`
   and `STEPUP_REPORT_WEASYPRINT_ARGS`.
   The arguments of `compile_latex()` are passed to every run of LaTeX.
+  They cannot contain the options `-interaction` and `-no-file-line-error`,
+  because `sr-compile-latex` sets the interaction mode and the file:line:error style itself.
 - The arguments for extra arguments of a program, e.g. `typst_args`, also accept a string,
   which is split like a shell command, e.g. `typst_args="--pages 2 --no-pdf-tags"`.
 - Every API function that detects inputs when its step runs has an optional argument `inp`,
@@ -230,7 +232,15 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   an external program that fails or is not installed,
   and an aux file of LaTeX that still changes after the last run.
   For a failure of LaTeX or BibTeX, the message contains the error from the log file,
+  headed by its source file and line when the log file gives them,
   or the output of the program when it wrote no log file.
+
+- `sr-compile-latex` runs LaTeX with the option `-file-line-error`
+  and with the variable `max_print_line` set to its largest value,
+  so that LaTeX writes the source file and the line of an error in the log file
+  and no longer wraps the lines of the log file.
+  The options `-interaction=errorstopmode` and `-file-line-error`
+  come after the extra arguments of LaTeX.
 
 - The steps have commands with the positional arguments first,
   followed by long options in the form `--option=value`, in the order of the API arguments.
@@ -300,6 +310,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, the next line of the parent was appended to its last line.
 - `compile_latex()` runs BibTeX for a LaTeX source whose name contains a space.
   In 4.2, BibTeX received the name as two arguments.
+- A failure of LaTeX is reported with the full path of the source file in which the error occurred,
+  also when the path contains spaces or non-ASCII characters,
+  or when the file:line:error style is enabled in the configuration of TeX Live.
+  In 4.2, the source file was guessed from the parentheses in the log file,
+  which cut off such paths and could name the wrong file,
+  and with the file:line:error style only the context of the error was shown.
 - A failure of BibTeX is reported with its cause, e.g. a missing style or database file,
   and a document without citations is reported as such.
   In 4.2, the cause was left out of the message,

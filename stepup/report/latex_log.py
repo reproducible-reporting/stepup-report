@@ -22,6 +22,12 @@ class ErrorInfo:
     )
     """The source file in which the error occurred, or `None` when it could not be detected."""
 
+    line: int | None = attrs.field(
+        default=None,
+        validator=attrs.validators.optional(attrs.validators.instance_of(int)),
+    )
+    """The line of `src` at which the error occurred, or `None` when it could not be detected."""
+
     message: str | None = attrs.field(
         default=None,
         validator=attrs.validators.optional(attrs.validators.instance_of(str)),
@@ -39,10 +45,12 @@ class ErrorInfo:
         Returns
         -------
         text
-            A header line with the program, the source file and the log file,
+            A header line with the program, the source file, the line and the log file,
             followed by the message on the next lines.
         """
-        where = "" if self.src is None else f" in {self.src}"
+        where = ""
+        if self.src is not None:
+            where = f" in {self.src}" if self.line is None else f" in {self.src}:{self.line}"
         text = f"{self.program} error{where}, see {path_log}:"
         if self.message is not None:
             text += "\n" + self.message.rstrip()
@@ -67,55 +75,21 @@ MESSAGE_SUFFIX = """
 """
 
 
-@attrs.define
-class LatexSourceStack:
-    stack: list[str] = attrs.field(init=False, default=attrs.Factory(list))
-    unfinished: str | None = attrs.field(init=False, default=None)
-    unmatched: bool = attrs.field(init=False, default=False)
-
-    @property
-    def current(self) -> str | None:
-        """The current file to which the error message belongs, or `None` when unknown."""
-        if len(self.stack) == 0:
-            return None
-        return self.stack[-1]
-
-    def feed(self, line: str):
-        # Check if we need to anticipate line wrapping
-        full = len(line) == 80
-        if full:
-            # Some exceptions: guess when 80-char lines end exactly with a filename.
-            # This is fragile, but LaTeX log files are just a mess to parse.
-            for end in ".tex\n", ".sty\n", ".cls\n", ".def\n", ".cfg\n", ".clo\n":
-                if line.endswith(end):
-                    full = False
-                    break
-
-        # Continue from previous line if needed
-        if self.unfinished is not None:
-            line = self.unfinished + line
-            self.unfinished = None
-
-        if full:
-            self.unfinished = line[:-1]
-            return
-
-        # Update to stack
-        brackets = re.findall(r"\((?:(?:\./|\.\./|/)[-_./a-zA-Z0-9]+)?|\)", line)
-        for bracket in brackets:
-            if bracket == ")":
-                if len(self.stack) == 0:
-                    self.unmatched = True
-                else:
-                    del self.stack[-1]
-            else:
-                if not bracket.startswith("("):
-                    raise AssertionError("Inconsistent parenthesis logic in LatexSourceStack")
-                self.stack.append(bracket[1:])
+# The start of an error written by TeX with `-file-line-error`, e.g. `./x.tex:3: Undefined ...`.
+# The non-greedy `src` accepts any character in the path, also a colon after a drive letter,
+# and stops at the first `:<line>: `, even when the message contains such a pattern.
+RE_FILE_LINE_ERROR = re.compile(r"^(?P<src>.+?):(?P<line>\d+): ")
 
 
 def parse_latex_log(path_log: str) -> ErrorInfo:
-    """Parse a LaTeX log file.
+    """Parse the log file of a LaTeX run with the option `-file-line-error`.
+
+    Only the first error in the log file is reported.
+    Its message consists of the lines of the error up to the first empty line,
+    followed by the two context lines, the first starting with `l.<line>`,
+    that show where TeX stopped reading.
+    The lines of the log file must not be wrapped,
+    see the variable `max_print_line` in the documentation of TeX Live.
 
     Parameters
     ----------
@@ -127,45 +101,74 @@ def parse_latex_log(path_log: str) -> ErrorInfo:
     error_info
         The error found in the log file,
         with a message that explains how to proceed when no error could be isolated.
+        The source file and the line are those of the first error in the form `file:line: ...`.
+        They are `None` when TeX wrote no error in this form,
+        which happens when no file is open, e.g. after the end of the main file.
     """
-    lss = LatexSourceStack()
-    src = None
-    record = False
-    found_line = False
-    recorded = []
-
     # LaTeX log files may have encoding errors, so such errors must be ignored.
     with open(path_log, encoding="utf-8", errors="ignore") as fh:
-        for line in fh.readlines():
-            if record:
-                recorded.append(line.rstrip())
-                if recorded[-1].strip() == "":
-                    record = False
-                    if found_line:
-                        break
-            if line.startswith("!"):
-                if not record:
-                    recorded.append(line.rstrip())
-                record = True
-                src = lss.current
-            elif line.startswith("l."):
-                if not record:
-                    recorded.append(line.rstrip())
-                record = True
-                found_line = True
-            else:
-                lss.feed(line)
+        lines = [line.rstrip() for line in fh]
 
-    if len(recorded) > 0:
-        message = "\n".join(recorded) + MESSAGE_SUFFIX.format(path=path_log)
-    else:
-        message = DEFAULT_MESSAGE.format(path=path_log)
-    if lss.unmatched:
-        message += "> [warning: unmatched closing parenthesis]\n"
-    return ErrorInfo("LaTeX", src, message=message)
+    first = next(
+        (
+            index
+            for index, line in enumerate(lines)
+            if line.startswith("!") or RE_FILE_LINE_ERROR.match(line) is not None
+        ),
+        None,
+    )
+    if first is None:
+        return ErrorInfo("LaTeX", message=DEFAULT_MESSAGE.format(path=path_log))
+    lines = lines[first:]
+
+    # When the first error starts with `!`, the location is that of the next error.
+    # LaTeX writes some errors as plain text with a literal `!`,
+    # e.g. `! LaTeX Error: File 'x.sty' not found.`,
+    # after which it asks for another file name on the terminal.
+    # Without input on the terminal, TeX stops with `Emergency stop.` at the same place,
+    # in the form `file:line: ...` when a file is open (observed with TeX Live 2026).
+    src = None
+    line_number = None
+    for line in lines:
+        match = RE_FILE_LINE_ERROR.match(line)
+        if match is not None:
+            src = match["src"]
+            line_number = int(match["line"])
+            break
+
+    message = "\n".join(_select_message(lines)) + "\n" + MESSAGE_SUFFIX.format(path=path_log)
+    return ErrorInfo("LaTeX", src, line_number, message=message)
 
 
-def update_last_src(line, last_src):
-    if not ("(" in line or ")" in line or line.startswith("/")):
-        last_src = line
-    return last_src
+def _select_message(lines: list[str]) -> list[str]:
+    """Select the lines of an error message that are worth reporting.
+
+    Parameters
+    ----------
+    lines
+        The lines of the log file, without trailing whitespace,
+        starting with the first line of the error.
+
+    Returns
+    -------
+    selected
+        The lines of the error up to the first empty line,
+        and the first context line, which starts with `l.`, with the line after it.
+        The help text of TeX and LaTeX in between is replaced by one empty line.
+    """
+    selected = []
+    skipping = False
+    for index, line in enumerate(lines):
+        if line.startswith("l."):
+            selected.append(line)
+            # TeX shows the context in two lines: the part already read and the part still unread,
+            # which is empty after the rstrip when TeX stopped at the end of the line.
+            if index + 1 < len(lines) and lines[index + 1] != "":
+                selected.append(lines[index + 1])
+            break
+        if not skipping:
+            selected.append(line)
+            skipping = line == ""
+    while len(selected) > 0 and selected[-1] == "":
+        selected.pop()
+    return selected

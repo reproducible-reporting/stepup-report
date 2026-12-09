@@ -7,7 +7,7 @@ import os
 import pytest
 
 from stepup.core.exceptions import StepUpError
-from stepup.report.converters import css_files, jpeg_quality
+from stepup.report.converters import css_files, jpeg_quality, latex_args
 
 
 @pytest.mark.parametrize(("value", "quality"), [("1", 1), ("80", 80), (100, 100)])
@@ -52,3 +52,49 @@ def test_css_files_invalid(value: str | list[str], path: str):
     with pytest.raises(StepUpError) as excinfo:
         css_files(value)
     assert str(excinfo.value) == f"must contain only files with the extension `.css`, got {path!r}"
+
+
+@pytest.mark.parametrize(
+    ("value", "words"),
+    [
+        ("", []),
+        ("-shell-escape -synctex=1", ["-shell-escape", "-synctex=1"]),
+        ("-file-line-error -file-line-error-style", ["-file-line-error", "-file-line-error-style"]),
+        (
+            "-no-shell-escape -ini -in -no-pdf -no-",
+            ["-no-shell-escape", "-ini", "-in", "-no-pdf", "-no-"],
+        ),
+        ("-halt-on-error nonstopmode", ["-halt-on-error", "nonstopmode"]),
+        (["-jobname", "my doc"], ["-jobname", "my doc"]),
+    ],
+)
+def test_latex_args(value: str | list[str], words: list[str]):
+    assert latex_args(value) == words
+
+
+@pytest.mark.parametrize(
+    "word",
+    [
+        "-interaction=nonstopmode",
+        "--interaction=batchmode",
+        "-interaction",
+        "-intera=scrollmode",
+        "-int=scrollmode",
+        "-interaction=errorstopmode",
+        "-no-file-line-error",
+        "--no-file-line-error",
+        "-no-file-line-error-style",
+        "-no-file-line",
+        "-no-fi",
+        "-no-f",
+    ],
+)
+def test_latex_args_rejected(word: str):
+    with pytest.raises(StepUpError) as excinfo:
+        latex_args(["-shell-escape", word])
+    assert str(excinfo.value).startswith(f"must not contain {word!r}, because sr-compile-latex ")
+
+
+def test_latex_args_unbalanced_quote():
+    with pytest.raises(StepUpError, match=r"^cannot be split like a shell command"):
+        latex_args("-jobname='my doc")

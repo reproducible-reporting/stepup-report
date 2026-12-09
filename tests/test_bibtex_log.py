@@ -40,6 +40,7 @@ def test_parse_bibtex_log1(tmpdir):
         error_info = parse_bibtex_log("bibtex.blg")
     assert error_info.program == "BibTeX"
     assert error_info.src == "references.bib"
+    assert error_info.line == 12
     assert error_info.message == BIBTEX_BLG1_MESSAGE.strip()
 
 
@@ -54,6 +55,7 @@ def test_parse_bibtex_log2(tmpdir):
         error_info = parse_bibtex_log("bibtex.blg")
     assert error_info.program == "BibTeX"
     assert error_info.src is None
+    assert error_info.line is None
     assert error_info.message == DEFAULT_MESSAGE.format(path="bibtex.blg")
 
 
@@ -74,6 +76,7 @@ def test_parse_bibtex_log3(tmpdir):
         error_info = parse_bibtex_log("bibtex.blg")
     assert error_info.program == "BibTeX"
     assert error_info.src == "reply.aux"
+    assert error_info.line is None
     assert error_info.message == r"I found no \bibstyle command---while reading file reply.aux"
 
 
@@ -103,6 +106,7 @@ def test_parse_bibtex_log4(tmpdir):
     print(error_info)
     assert error_info.program == "BibTeX"
     assert error_info.src == "article.aux"
+    assert error_info.line == 78
     assert error_info.message == BLG_ERROR4
 
 
@@ -135,6 +139,7 @@ def test_parse_bibtex_log_no_style(tmpdir):
         error_info = parse_bibtex_log("bibtex.blg")
     assert error_info.program == "BibTeX"
     assert error_info.src == "q.aux"
+    assert error_info.line == 3
     assert error_info.message == BLG_ERROR_NO_STYLE
 
 
@@ -169,6 +174,7 @@ def test_parse_bibtex_log_no_database(tmpdir):
         error_info = parse_bibtex_log("bibtex.blg")
     assert error_info.program == "BibTeX"
     assert error_info.src == "q.aux"
+    assert error_info.line == 4
     assert error_info.message == BLG_ERROR_NO_DATABASE
 
 
@@ -192,4 +198,5 @@ def test_parse_bibtex_log_no_citation(tmpdir):
         error_info = parse_bibtex_log("bibtex.blg")
     assert error_info.program == "BibTeX"
     assert error_info.src == "q.aux"
+    assert error_info.line is None
     assert error_info.message == r"I found no \citation commands---while reading file q.aux"

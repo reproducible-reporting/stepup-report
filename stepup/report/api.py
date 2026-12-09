@@ -85,6 +85,7 @@ from stepup.core.stepinfo import StepInfo
 from .arguments import (
     check_dest_dir,
     check_jpeg_quality,
+    check_latex_args,
     check_page_placeholders,
     format_sysinp,
     has_page_placeholder,
@@ -375,6 +376,10 @@ def compile_latex(
         split like a shell command, or no additional arguments when the variable is not set.
         Arguments that change the name or the location of the outputs,
         such as `-jobname` or `-output-directory`, are not supported.
+        LaTeX always runs with `-interaction=errorstopmode` and `-file-line-error`,
+        and with the variable `max_print_line` set to its largest value,
+        so that a failure can be reported with the source file and the line of the error.
+        The options `-interaction` and `-no-file-line-error` are therefore not allowed.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -413,7 +418,8 @@ def compile_latex(
         or when `path_info` does not have the extension `.json`.
     StepUpError
         When `maxrep` is not a strictly positive integer,
-        or when `latex_args` is a string that cannot be split like a shell command.
+        or when `latex_args` is a string that cannot be split like a shell command,
+        or when it contains the option `-interaction` or `-no-file-line-error`.
 
     Notes
     -----
@@ -476,6 +482,7 @@ def compile_latex(
         parts.append(f"--bibtex={shq(bibtex)}")
     if latex_args is not None:
         words = split_args(latex_args, "latex_args")
+        check_latex_args(words, "latex_args")
         parts.append(f"--latex-args={shlex.quote(shlex.join(words))}")
     if su_path_info is not None:
         parts.append(f"--info={shq(su_path_info)}")
