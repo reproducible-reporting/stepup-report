@@ -227,6 +227,11 @@ def test_page_placeholder_in_directory(
         ("check_hrefs", ["doc.md", "--config=c.json"], "`--config` must have the extension"),
         ("sanitize_bibtex", ["refs.bib", "--config=c.toml"], "`--config` must have the extension"),
         ("convert_markdown", ["doc.md", "--css", "a.css", "b.txt"], "`--css` must have"),
+        (
+            "convert_markdown",
+            ["doc.md", "--css", "https://example.com/a.css"],
+            "`--css` must contain local files, not URLs",
+        ),
         ("compile_latex", ["doc.tex", "--info=i.txt"], "`--info` must have"),
         ("compile_tectonic", ["doc.tex", "--info=i.txt"], "`--info` must have"),
         ("compile_typst", ["doc.typ", "--info=i.txt"], "`--info` must have"),

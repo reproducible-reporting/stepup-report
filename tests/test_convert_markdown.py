@@ -95,6 +95,23 @@ def test_convert_escape_css():
     )
 
 
+def test_convert_front_matter_url(monkeypatch):
+    """A URL in the front matter is linked as it is, but only local files are inputs."""
+    amended = []
+
+    def amend(inp):
+        amended.extend(inp)
+
+    monkeypatch.setattr("stepup.report.convert_markdown.amend", amend)
+    html = convert_markdown(
+        "---\ncss: [https://example.com/a.css, b.css]\n---\n# Hello\n", "c.css", "out"
+    )
+    assert '<link rel="stylesheet" href="https://example.com/a.css" />' in html
+    assert '<link rel="stylesheet" href="b.css" />' in html
+    assert '<link rel="stylesheet" href="../c.css" />' in html
+    assert amended == ["out/b.css"]
+
+
 def test_main_not_utf8(monkeypatch, capsys, path_tmp: Path):
     monkeypatch.delenv("STEPUP_REPORT_MARKDOWN_CSS", raising=False)
     (path_tmp / "doc.md").write_bytes(b"# Caf\xe9\n")

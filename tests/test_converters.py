@@ -7,7 +7,7 @@ import os
 import pytest
 
 from stepup.core.exceptions import StepUpError
-from stepup.report.converters import css_files, jpeg_quality, latex_args, latex_maxrep
+from stepup.report.converters import css_files, is_url, jpeg_quality, latex_args, latex_maxrep
 
 
 @pytest.mark.parametrize(("value", "quality"), [("1", 1), ("80", 80), (100, 100)])
@@ -72,6 +72,33 @@ def test_css_files_invalid(value: str | list[str], path: str):
     with pytest.raises(StepUpError) as excinfo:
         css_files(value)
     assert str(excinfo.value) == f"must contain only files with the extension `.css`, got {path!r}"
+
+
+def test_css_files_url():
+    """A URL is a list item here, because a string is split at the colon of the scheme on POSIX."""
+    with pytest.raises(StepUpError) as excinfo:
+        css_files(["a.css", "https://example.com/b.css"])
+    assert str(excinfo.value) == (
+        "must contain only local files, not URLs, got 'https://example.com/b.css'"
+    )
+
+
+@pytest.mark.parametrize(
+    ("path", "url"),
+    [
+        ("https://example.com/a.css", True),
+        ("https:/example.com/a.css", True),
+        ("file:///home/a.css", True),
+        ("a.css", False),
+        ("dir/a.css", False),
+        ("/home/a.css", False),
+        ("C:/a.css", False),
+        ("C:\\a.css", False),
+        ("${CDN}/a.css", False),
+    ],
+)
+def test_is_url(path: str, url: bool):
+    assert is_url(path) is url
 
 
 @pytest.mark.parametrize(

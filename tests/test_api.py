@@ -636,6 +636,15 @@ def test_convert_markdown_css_set(run_calls: list[RunCall]):
     assert run_calls == []
 
 
+@pytest.mark.parametrize(
+    "paths_css", ["https://example.com/a.css", ["a.css", "http://example.com/b.css"]]
+)
+def test_convert_markdown_css_url(run_calls: list[RunCall], paths_css: str | list[str]):
+    with pytest.raises(PathError, match=r"^`paths_css` must contain local files, not URLs, got "):
+        convert_markdown("doc.md", paths_css=paths_css)
+    assert run_calls == []
+
+
 @pytest.mark.parametrize("paths_css", [(), []])
 def test_convert_markdown_no_css(run_calls: list[RunCall], paths_css: list[StrPath]):
     convert_markdown("doc.md", paths_css=paths_css)

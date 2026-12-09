@@ -8,6 +8,7 @@ so that `stepup config` can use it to check the environment variables.
 """
 
 import os
+import re
 import shlex
 from collections.abc import Iterable
 
@@ -19,6 +20,7 @@ __all__ = (
     "JPEG_QUALITY_MAX",
     "LATEX_MAXREP_MIN",
     "css_files",
+    "is_url",
     "jpeg_quality",
     "latex_args",
     "latex_maxrep",
@@ -119,7 +121,8 @@ def css_files(value: str | Iterable[str]) -> list[str]:
     Raises
     ------
     StepUpError
-        When a file without a shell variable does not have the extension `.css`.
+        When a file is a URL, see `is_url()`,
+        or when a file without a shell variable does not have the extension `.css`.
 
     Examples
     --------
@@ -130,9 +133,41 @@ def css_files(value: str | Iterable[str]) -> list[str]:
     paths = [str(item).strip() for item in items]
     paths = [path for path in paths if len(path) > 0]
     for path in paths:
+        if is_url(path):
+            raise StepUpError(f"must contain only local files, not URLs, got {path!r}")
         if "$" not in path and lower_extension(path) != ".css":
             raise StepUpError(f"must contain only files with the extension `.css`, got {path!r}")
     return paths
+
+
+_URL_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9+.-]+:/")
+
+
+def is_url(path: str) -> bool:
+    """Tell whether a path is a URL with a scheme, e.g. `https://example.com/style.css`.
+
+    A scheme has at least two characters, so a Windows drive letter is not a scheme.
+    The URL may have only one slash after the scheme,
+    because the normalization of a path collapses `//` into `/`.
+
+    Parameters
+    ----------
+    path
+        The path to test.
+
+    Returns
+    -------
+    url
+        `True` when `path` starts with a scheme followed by `:/`.
+
+    Examples
+    --------
+    >>> is_url("https://example.com/style.css")
+    True
+    >>> is_url("C:/style.css")
+    False
+    """
+    return _URL_PATTERN.match(path) is not None
 
 
 _LATEX_REASON_ERRORS = (

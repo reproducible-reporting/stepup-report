@@ -18,6 +18,7 @@ from stepup.core.extapi import check_positive_int
 from stepup.core.path import (
     Path,
     StrPath,
+    check_extension,
     coerce_path,
     coerce_str,
     lower_extension,
@@ -25,10 +26,11 @@ from stepup.core.path import (
     parent_dir,
 )
 
-from .converters import JPEG_QUALITY_MAX, LATEX_MAXREP_MIN, latex_args
+from .converters import JPEG_QUALITY_MAX, LATEX_MAXREP_MIN, is_url, latex_args
 
 __all__ = (
     "amend_program",
+    "check_css_path",
     "check_dest_dir",
     "check_jpeg_quality",
     "check_latex_args",
@@ -225,6 +227,27 @@ def check_ordered_paths(paths: StrPath | Iterable[StrPath] | None, name: str):
         raise StepUpError(
             f"`{name}` must be ordered, got a {type(paths).__name__}: use a list or a tuple."
         )
+
+
+def check_css_path(path: StrPath, name: str):
+    """Check that a path is a local CSS file, i.e. not a URL and with the extension `.css`.
+
+    Parameters
+    ----------
+    path
+        The path to check.
+    name
+        The name of the argument or the option, used in the error message.
+
+    Raises
+    ------
+    PathError
+        When `path` is a URL, see [`is_url()`][stepup.report.converters.is_url],
+        or when it does not have the extension `.css`.
+    """
+    if is_url(str(path)):
+        raise PathError(f"`{name}` must contain local files, not URLs, got {path}.")
+    check_extension(path, ".css", name)
 
 
 def check_jpeg_quality(value: Any, name: str):

@@ -204,6 +204,7 @@ from stepup.core.path import (
 from stepup.core.stepinfo import StepInfo
 
 from .arguments import (
+    check_css_path,
     check_dest_dir,
     check_jpeg_quality,
     check_latex_args,
@@ -1160,7 +1161,10 @@ def convert_markdown(
     paths_css
         One local CSS file, or a list of such files, to link to in the HTML header,
         in the order of the list.
-        CSS files may also be specified in the Markdown header.
+        A URL is rejected, because these files are inputs of the step
+        and are listed in `path_info` for archiving.
+        CSS files may also be specified in the Markdown header,
+        where a URL is accepted, linked as it is, and not an input of the step.
         When `None`, `sr-convert-markdown` uses `${STEPUP_REPORT_MARKDOWN_CSS}`,
         or no CSS files when the variable is not set.
         The variable holds a list of files separated by `:`, or by `;` on Windows.
@@ -1192,7 +1196,7 @@ def convert_markdown(
     PathError
         When `path_md` does not have the extension `.md`,
         when `dest` is a file without the extension `.html`,
-        when a file in `paths_css` does not have the extension `.css`,
+        when a file in `paths_css` is a URL or does not have the extension `.css`,
         or when `path_info` does not have the extension `.json`.
     StepUpError
         When `paths_css` is a set.
@@ -1216,7 +1220,7 @@ def convert_markdown(
     check_extension(su_path_md, ".md", "path_md")
     path_out = make_path_out(su_path_md, su_dest, ".html")
     for path_css in su_paths_css or ():
-        check_extension(path_css, ".css", "paths_css")
+        check_css_path(path_css, "paths_css")
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
     paths_inp = [su_path_md, *su_inp]

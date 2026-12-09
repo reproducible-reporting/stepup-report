@@ -24,6 +24,7 @@ from stepup.core.extapi import (
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 from stepup.core.render_jinja import render_jinja_str
 
+from .arguments import check_css_path
 from .converters import css_files
 from .text_files import read_text_utf8
 
@@ -92,7 +93,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         nargs="+",
         action="extend",
         metavar="PATH",
-        help="Local CSS files to link to in the HTML header. "
+        help="Local CSS files to link to in the HTML header. URLs are not accepted. "
         "This option takes one or more files and can be repeated. "
         "The default is ${STEPUP_REPORT_MARKDOWN_CSS}, "
         "or no CSS files when the variable is not set. "
@@ -119,7 +120,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         check_extension(args.markdown, ".md", "markdown")
         args.path_out = make_path_out(args.markdown, args.dest, ".html", reject_existing_dir=True)
         for path_css in args.css or ():
-            check_extension(path_css, ".css", "--css")
+            check_css_path(path_css, "--css")
         if args.info is not None:
             check_extension(args.info, ".json", "--info")
     except PathError as exc:
@@ -199,9 +200,7 @@ def convert_markdown(
 
     if isinstance(paths_css, str):
         paths_css = [paths_css]
-    paths_css = [
-        Path(path_css).relpath(parent_html) for path_css in paths_css if "://" not in path_css
-    ]
+    paths_css = [Path(path_css).relpath(parent_html) for path_css in paths_css]
     paths_css.extend(paths_doc_css)
 
     variables = {
