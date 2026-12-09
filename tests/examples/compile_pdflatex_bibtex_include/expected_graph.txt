@@ -17,7 +17,7 @@ step:./plan.py
              product   file:paper.tex
              product   file:references.bib
              product   step:sr-compile-latex paper.tex
-             product   step:sr-sanitize-bibtex references.bib --aux=paper.aux
+             product   step:sr-sanitize-bibtex references.bib --cites=paper.aux
 
 file:chapter.tex
                state = CONFIRMED
@@ -33,7 +33,7 @@ file:references.bib
                state = CONFIRMED
              creator   step:./plan.py
                 sink   step:sr-compile-latex paper.tex
-                sink   step:sr-sanitize-bibtex references.bib --aux=paper.aux
+                sink   step:sr-sanitize-bibtex references.bib --cites=paper.aux
 
 step:sr-compile-latex paper.tex
                state = SUCCEEDED
@@ -89,7 +89,7 @@ file:paper.aux
                state = BUILT
              creator   step:sr-compile-latex paper.tex
               source   step:sr-compile-latex paper.tex
-                sink   step:sr-sanitize-bibtex references.bib --aux=paper.aux
+                sink   step:sr-sanitize-bibtex references.bib --cites=paper.aux
 
 file:paper.fls
                state = BUILT
@@ -101,7 +101,7 @@ file:paper.pdf
              creator   step:sr-compile-latex paper.tex
               source   step:sr-compile-latex paper.tex
 
-step:sr-sanitize-bibtex references.bib --aux=paper.aux
+step:sr-sanitize-bibtex references.bib --cites=paper.aux
                state = SUCCEEDED
                 need = DEFAULT
              creator   step:./plan.py
@@ -118,7 +118,7 @@ file:chapter.aux
                state = BUILT
              creator   step:sr-compile-latex paper.tex
               source   step:sr-compile-latex paper.tex
-                sink   step:sr-sanitize-bibtex references.bib --aux=paper.aux
+                sink   step:sr-sanitize-bibtex references.bib --cites=paper.aux
 
 file:paper.blg
                state = VOLATILE

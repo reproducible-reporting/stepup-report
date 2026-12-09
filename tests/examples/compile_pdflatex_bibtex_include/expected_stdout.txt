@@ -4,8 +4,8 @@
  SUCCESS │ ./plan.py
    START │ sr-compile-latex paper.tex
  SUCCESS │ sr-compile-latex paper.tex
-   START │ sr-sanitize-bibtex references.bib --aux=paper.aux
- SUCCESS │ sr-sanitize-bibtex references.bib --aux=paper.aux
+   START │ sr-sanitize-bibtex references.bib --cites=paper.aux
+ SUCCESS │ sr-sanitize-bibtex references.bib --cites=paper.aux
 ─────────────────────────────── Standard output ────────────────────────────────
 📂 Load references.bib
     Found 2 BibTeX entries
@@ -25,8 +25,8 @@ DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and 
    PHASE │ build
    START │ sr-compile-latex paper.tex
  SUCCESS │ sr-compile-latex paper.tex
-   START │ sr-sanitize-bibtex references.bib --aux=paper.aux
- SUCCESS │ sr-sanitize-bibtex references.bib --aux=paper.aux
+   START │ sr-sanitize-bibtex references.bib --cites=paper.aux
+ SUCCESS │ sr-sanitize-bibtex references.bib --cites=paper.aux
 ─────────────────────────────── Standard output ────────────────────────────────
 📂 Load references.bib
     Found 2 BibTeX entries

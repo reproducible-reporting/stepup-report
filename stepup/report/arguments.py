@@ -29,6 +29,7 @@ from stepup.core.path import (
 from .converters import JPEG_QUALITY_MAX, LATEX_MAXREP_MIN, is_url, latex_args
 
 __all__ = (
+    "CITATION_EXTENSIONS",
     "amend_program",
     "check_css_path",
     "check_dest_dir",
@@ -45,6 +46,15 @@ __all__ = (
     "quote_program",
     "split_args",
 )
+
+
+CITATION_EXTENSIONS = (".aux",)
+"""The extensions of the files from which `sr-sanitize-bibtex` reads the citations of a document.
+
+The extension selects the format of the file:
+
+- `.aux`: the aux file of LaTeX, see `parse_aux()` in `stepup.report.sanitize_bibtex`.
+"""
 
 
 PAGE_PLACEHOLDERS = ("{p}", "{0p}", "{t}")

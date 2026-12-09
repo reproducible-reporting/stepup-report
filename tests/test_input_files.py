@@ -26,7 +26,7 @@ from stepup.core.path import Path
             "notes.pdf",
         ),
         ("sanitize_bibtex", ["refs.bib"], "bib", "refs.bib"),
-        ("sanitize_bibtex", ["refs.bib", "--aux", "doc.aux"], "--aux", "doc.aux"),
+        ("sanitize_bibtex", ["refs.bib", "--cites", "doc.aux"], "--cites", "doc.aux"),
         ("sanitize_bibtex", ["refs.bib", "--config", "bibsane.yaml"], "--config", "bibsane.yaml"),
         pytest.param("cat_pdf", ["a.pdf", "b.pdf", "out.pdf"], "pdfs", "b.pdf"),
         ("check_hrefs", ["doc.md"], "src", "doc.md"),

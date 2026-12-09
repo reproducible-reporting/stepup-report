@@ -888,7 +888,9 @@ def test_suffix_any_case(run_calls: list[RunCall], func, args: tuple):
         pytest.param(raster_pdf, ("doc.pdf", "doc-{t}.PDF"), {}, id="raster_pdf_placeholder_t"),
         pytest.param(raster_pdf, ("doc.pdf", "out{p}/x.png"), {}, id="raster_placeholder_dir"),
         pytest.param(sanitize_bibtex, ("refs.txt",), {}, id="sanitize_bibtex"),
-        pytest.param(sanitize_bibtex, ("refs.bib",), {"path_aux": "paper.log"}, id="bibtex_aux"),
+        pytest.param(
+            sanitize_bibtex, ("refs.bib",), {"path_cites": "paper.log"}, id="bibtex_cites"
+        ),
         pytest.param(sanitize_bibtex, ("refs.bib", "refs.bib"), {}, id="sanitize_bibtex_same"),
         pytest.param(unplot, ("fig.png",), {}, id="unplot"),
         pytest.param(unplot, ("fig.svg", "fig.csv"), {}, id="unplot_dest"),
@@ -966,7 +968,7 @@ def test_sanitize_bibtex_dest(run_calls: list[RunCall]):
 def test_sanitize_bibtex_dest_checked_first(run_calls: list[RunCall]):
     """`dest` is checked right after the BibTeX file, as in the other functions."""
     with pytest.raises(PathError, match="`dest` must have"):
-        sanitize_bibtex("refs.bib", "out.txt", path_aux="p.log", path_config="c.toml")
+        sanitize_bibtex("refs.bib", "out.txt", path_cites="p.log", path_config="c.toml")
 
 
 @pytest.mark.parametrize(

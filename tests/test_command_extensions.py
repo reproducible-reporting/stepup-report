@@ -24,7 +24,9 @@ def wrong_extension(name: str) -> str:
             wrong_extension("notes"),
         ),
         pytest.param("sanitize_bibtex", ["refs.txt"], wrong_extension("bib")),
-        pytest.param("sanitize_bibtex", ["refs.bib", "--aux=paper.log"], wrong_extension("--aux")),
+        pytest.param(
+            "sanitize_bibtex", ["refs.bib", "--cites=paper.log"], wrong_extension("--cites")
+        ),
         pytest.param("sanitize_bibtex", ["refs.bib", "clean.txt"], wrong_extension("dest")),
         pytest.param("cat_pdf", ["a.pdf", "b.txt", "out.pdf"], wrong_extension("pdfs")),
         pytest.param("cat_pdf", ["a.pdf", "out.txt"], wrong_extension("dest")),

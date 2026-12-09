@@ -16,7 +16,7 @@ import sys
 import tempfile
 import unicodedata
 import urllib.parse
-from collections.abc import Collection, Sequence
+from collections.abc import Callable, Collection, Sequence
 
 import attrs
 from pyiso4.ltwa import Abbreviate, Pattern
@@ -26,8 +26,16 @@ from stepup.core.api import amend
 from stepup.core.exceptions import PathError, ReportedError
 from stepup.core.extapi import check_input_file, console_script
 from stepup.core.hash import compute_file_digest
-from stepup.core.path import Path, StrPath, check_extension, make_path_out, to_slash
+from stepup.core.path import (
+    Path,
+    StrPath,
+    check_extension,
+    lower_extension,
+    make_path_out,
+    to_slash,
+)
 
+from .arguments import CITATION_EXTENSIONS
 from .bibnames import BibtexNameError, normalize_name, split_name, split_names
 from .bibparser import format_bib, parse_bib
 from .config_file import load_config_file
@@ -348,7 +356,7 @@ class BibsaneConfig:
     )
     """The control citations, which are not checked against the entries.
 
-    A control citation is a citation that a template writes to the aux file
+    A control citation is a citation that a template writes to the aux file of LaTeX
     for an entry in a database that it generates, not in your BibTeX file.
     Without this setting, it would be reported as a missing reference.
     The default list contains the following keys, as of TeX Live 2026:
@@ -366,7 +374,7 @@ class BibsaneConfig:
     | `achemso-control` | `achemso.cls` and `achemso.sty` |
 
     Keys are compared case-sensitively.
-    This setting only matters when the citations are checked with an aux file.
+    This setting only matters when the citations of the document are checked.
     A value in the configuration file replaces the default list,
     so when you add a key, also list the default keys that still apply to your document.
     """
@@ -419,8 +427,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     """
     args = parse_args(argv)
     check_input_file(args.bib, "bib")
-    if args.aux is not None:
-        check_input_file(args.aux, "--aux")
+    if args.cites is not None:
+        check_input_file(args.cites, "--cites")
     if args.config is not None:
         check_input_file(args.config, "--config")
     config = BibsaneConfig.from_file(args.config)
@@ -507,15 +515,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"    {len(entries)} entries left")
 
     # Check the citations only after all steps that may drop entries or their keys.
-    if args.aux is not None:
-        print("📂 Load", args.aux)
+    if args.cites is not None:
+        print("📂 Load", args.cites)
         ignored = set(config.ignored_citations)
-        citations = [citation for citation in parse_aux(args.aux) if citation not in ignored]
+        citations = [citation for citation in read_citations(args.cites) if citation not in ignored]
         print(f"    Found {len(citations)} citations")
         citations = set(citations)
         print(f"    Found {len(citations)} unique citations")
         if len(citations) == 0:
-            print("    ❓ Ignored aux file because it lacks citations.")
+            print("    ❓ Ignored citation file because it lacks citations.")
         else:
             print("🔨 Checking unused and missing citations")
             if not check_citations(entries, citations):
@@ -558,11 +566,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "A file must have the extension .bib.",
     )
     parser.add_argument(
-        "--aux",
+        "--cites",
         metavar="PATH",
         type=Path,
-        help="The aux file of the LaTeX document, used to report unused entries "
+        help="A file with the citations of the document, used to report unused entries "
         "and missing citations, of which the latter are an error. "
+        "Its extension selects the format, and only .aux is supported: "
+        "the aux file of a LaTeX document. "
         "The aux files that it loads, e.g. those of the files included with \\include, "
         "are read too. "
         "The citations written for biblatex are not recognized, so they are not checked. "
@@ -586,8 +596,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             if args.dest is None
             else make_path_out(args.bib, args.dest, ".bib", reject_existing_dir=True)
         )
-        if args.aux is not None:
-            check_extension(args.aux, ".aux", "--aux")
+        if args.cites is not None:
+            check_extension(args.cites, CITATION_EXTENSIONS, "--cites")
         if args.config is not None:
             check_extension(args.config, (".yaml", ".yml"), "--config")
     except PathError as exc:
@@ -685,6 +695,30 @@ def _parse_aux_file(path_aux: Path, root: Path, citations: list[str], seen: set[
                 )
             amend(inp=path_nested)
             _parse_aux_file(path_nested, root, citations, seen)
+
+
+CITATION_READERS: dict[str, Callable[[StrPath], list[str]]] = {".aux": parse_aux}
+"""The function that reads the citation keys from a file, for each extension in lower case.
+
+The keys are the same as in `CITATION_EXTENSIONS`.
+"""
+
+
+def read_citations(fn_cites: StrPath) -> list[str]:
+    """Return the citation keys in a file, in order and with repetitions.
+
+    Parameters
+    ----------
+    fn_cites
+        The file with the citations of a document,
+        in the format selected by its extension, see `CITATION_READERS`.
+
+    Returns
+    -------
+    citations
+        The citation keys.
+    """
+    return CITATION_READERS[lower_extension(fn_cites)](fn_cites)
 
 
 def check_citations(entries: list[dict], citations: Collection[str]) -> bool:

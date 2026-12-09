@@ -11,8 +11,10 @@ from conftest import raises_reported_error
 
 from stepup.core.path import Path
 from stepup.core.pytest import overwrite_expected_requested
+from stepup.report.arguments import CITATION_EXTENSIONS
 from stepup.report.bibparser import BibtexParseError, parse_bib
 from stepup.report.sanitize_bibtex import (
+    CITATION_READERS,
     BibsaneConfig,
     abbreviate_journal_iso,
     brace_words,
@@ -94,7 +96,7 @@ def test_example(path_tmp: Path, name: str):
             args += ["--config", str(path_config)]
         path_aux = Path("document.aux")
         if path_aux.exists():
-            args += ["--aux", str(path_aux)]
+            args += ["--cites", str(path_aux)]
 
         Path("current.bib").remove_p()
         with (
@@ -401,6 +403,11 @@ def test_parse_aux_nested(path_tmp: Path, monkeypatch: pytest.MonkeyPatch):
     assert amended == [path_sub / "chap/one.aux", path_sub / "chap/two.aux"]
 
 
+def test_citation_readers():
+    """Every extension accepted by the API function and the command has a reader."""
+    assert set(CITATION_READERS) == set(CITATION_EXTENSIONS)
+
+
 def test_main_missing_nested_aux(path_tmp: Path, capsys: pytest.CaptureFixture):
     Path("tests/bibsane/minimal/input.bib").copy(path_tmp / "input.bib")
     path_aux = path_tmp / "document.aux"
@@ -408,7 +415,7 @@ def test_main_missing_nested_aux(path_tmp: Path, capsys: pytest.CaptureFixture):
     with raises_reported_error(
         capsys, "sr-sanitize-bibtex", r"loads .*/chapter\.aux, which is missing\."
     ):
-        sanitize_bibtex_main([path_tmp / "input.bib", path_tmp / "out.bib", "--aux", path_aux])
+        sanitize_bibtex_main([path_tmp / "input.bib", path_tmp / "out.bib", "--cites", path_aux])
     assert not (path_tmp / "out.bib").exists()
 
 

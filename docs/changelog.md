@@ -120,7 +120,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   because the macro cannot be expanded.
 - `sanitize_bibtex()` has a setting `ignored_citations`, which lists the citation keys
   that templates write to the aux file for the control entries of their generated database.
-  These keys are not checked with `path_aux`.
+  These keys are not checked with `path_cites`.
   The default contains the keys of REVTeX 4.1 and 4.2 and of achemso,
   and a value in the configuration file replaces it.
 - `compile_latex()` detects the files of `\lstinputlisting`, `\inputminted`,
@@ -166,9 +166,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       the output is a PDF by default, and a PNG when `dest` ends with `.png`.
     - `diff_latex(path_old, path_new, dest)`: `dest` may also be a directory.
     - `flatten_latex(path_tex, dest=None)`: the default output is `{stem}-flat.tex`.
-    - `sanitize_bibtex(path_bib, dest=None, *, path_aux, path_config)`:
+    - `sanitize_bibtex(path_bib, dest=None, *, path_cites, path_config)`:
       `dest` replaces `path_out`, `path_config` replaces `path_cfg`,
       and `overwrite` is removed, because `dest=None` already overwrites the BibTeX file.
+      `path_cites` replaces `path_aux`,
+      a name that does not depend on the format of the file with the citations.
+      Its extension selects the format, and only `.aux` is supported.
     - `compile_latex(path_tex)`: `make_bbl` replaces `run_bibtex`,
       a name that does not depend on the program that writes the `.bbl` file.
 
@@ -195,6 +198,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       and a repeated option adds its values to those of the earlier ones.
     - `sr-compile-latex` runs BibTeX by default, as `compile_latex()` does,
       and the option `--no-make-bbl` replaces `--run-bibtex`.
+    - The option `--cites` of `sr-sanitize-bibtex` replaces `--aux`.
 
 - **Breaking:** The arguments `tectonic_args`, `typst_args` and `inkscape_args`
   of `compile_tectonic()`, `compile_typst()` and `convert_inkscape()`,
@@ -493,9 +497,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       e.g. `\emph{in vitro}` became `\emphin vitro` and `{B}` lost its protection,
       `\#MeToo` became `{\#MeToo}`, which BibTeX styles still print as `{\#metoo}`,
       and `AIChE J.` became `{AIChE} J.`.
-    - With `path_aux`, it accepts `\nocite{*}`, which cites all entries,
+    - With `path_cites`, it accepts `\nocite{*}`, which cites all entries,
       so that no entry is reported as unused.
-    - With `path_aux`, it checks the citations after the steps
+    - With `path_cites`, it checks the citations after the steps
       that may remove entries or their keys, i.e. `drop_entry_types` and merging duplicates,
       so that a cited key that is lost by these steps is reported as a missing reference.
       Like other remaining problems, a missing reference no longer stops the cleanup early,
@@ -504,8 +508,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 
 - The tutorial on sanitizing BibTeX files uses the key `duplicate_key` instead of `duplicate_id`,
   and no longer shows the nonexistent key `preambles_allowed`.
-  It and the `--help` of `sr-sanitize-bibtex` no longer claim that `--aux` drops unused entries,
-  which are only reported.
+  It and the `--help` of `sr-sanitize-bibtex` no longer claim
+  that checking the citations drops unused entries, which are only reported.
 
 - Files included with `\include` are supported throughout:
 
@@ -524,7 +528,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       It fails on `\includeonly` and on a nested `\include`,
       which a flattened file cannot reproduce.
       In 4.2, `\include` was copied unchanged, so the flattened file was silently incomplete.
-    - `sanitize_bibtex()` with `path_aux` also reads the aux files that the main aux file loads,
+    - `sanitize_bibtex()` with `path_cites` also reads the aux files that the main aux file loads,
       and makes them inputs of the step.
       For this, `compile_latex()` declares all aux files written by LaTeX as regular outputs.
       In 4.2, the citations in these files were ignored,

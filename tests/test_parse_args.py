@@ -259,7 +259,7 @@ def test_auxiliary_extension(
 def test_sanitize_bibtex_dest_checked_first(capsys: pytest.CaptureFixture):
     """`dest` is checked right after the BibTeX file, as in the other parsers."""
     with pytest.raises(SystemExit):
-        parse_args("sanitize_bibtex", ["refs.bib", "out.txt", "--aux=p.log", "--config=c.toml"])
+        parse_args("sanitize_bibtex", ["refs.bib", "out.txt", "--cites=p.log", "--config=c.toml"])
     assert "`dest` must have" in capsys.readouterr().err
 
 

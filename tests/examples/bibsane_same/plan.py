@@ -3,4 +3,4 @@ from stepup.core.api import static
 from stepup.report.api import sanitize_bibtex
 
 static("references.bib", "paper.aux", "bibsane.yaml")
-sanitize_bibtex("references.bib", path_aux="paper.aux", path_config="bibsane.yaml")
+sanitize_bibtex("references.bib", path_cites="paper.aux", path_config="bibsane.yaml")
