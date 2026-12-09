@@ -61,6 +61,8 @@ import tempfile
 from collections.abc import Sequence
 from typing import TextIO
 
+import attrs
+
 from stepup.core.api import amend
 from stepup.core.exceptions import PathError, ReportedError
 from stepup.core.extapi import (
@@ -177,31 +179,71 @@ def flatten_latex(path_tex: str, fh_out: TextIO, out_root: str) -> tuple[str | N
         When a LaTeX source is not valid UTF-8.
     """
     path_tex = Path(path_tex)
-    document = scan_latex_document(path_tex)
-    error, inp_paths, _ = _flatten_latex_source(
-        path_tex,
-        fh_out,
-        out_root,
-        path_tex.parent.normpath(),
-        document.bib_root,
-        document.environments,
-    )
+    scan = scan_latex_document(path_tex)
+    document = _FlattenDocument(fh_out, out_root, scan.bib_root, scan.environments)
+    context = _FlattenContext(path_tex.parent.normpath())
+    error, inp_paths, _ = _flatten_latex_source(path_tex, document, context)
     return error, inp_paths
 
 
+@attrs.frozen
+class _FlattenDocument:
+    """The state of a flattening that is the same for all LaTeX sources of the document."""
+
+    fh_out: TextIO = attrs.field()
+    """The file object to write the flattened file to."""
+
+    out_root: str = attrs.field()
+    """The directory of the output file, needed to fix relative paths."""
+
+    bib_root: Path | None = attrs.field()
+    r"""The directory with respect to which the files of `\bibliography` must be interpreted.
+
+    When `None`, they are interpreted with respect to the `tex_root` of the source,
+    see `LatexDocument`.
+    """
+
+    environments: frozenset[str] = attrs.field()
+    """The names of the skipped environments, see `LatexLexer`."""
+
+
+@attrs.frozen
+class _FlattenContext:
+    """The state of a flattening that depends on where a LaTeX source is included."""
+
+    tex_root: Path = attrs.field()
+    """The directory with respect to which paths in the source must be interpreted."""
+
+    included: bool = attrs.field(default=False)
+    r"""When `True`, the source is included in another file, so it ends at `\endinput`."""
+
+    in_include: bool = attrs.field(default=False)
+    r"""When `True`, the source is read by a command with the rules of `\include`.
+
+    This holds directly or through `\input`, so another such command in it is an error.
+    """
+
+    subfile: bool = attrs.field(default=False)
+    r"""When `True`, the source is included with `\subfile` or `\subfileinclude`.
+
+    Only the lines between `\begin{document}` and `\end{document}` are written.
+    """
+
+    in_subfile: bool = attrs.field(default=False)
+    r"""When `True`, the source is included by a subfile, directly or through other files.
+
+    An `\end{document}` in it is then an error.
+    """
+
+    including: tuple[tuple[Path, Path], ...] = attrs.field(default=())
+    """The files being flattened that include the source, from the main file onwards.
+
+    Each file is paired with its `tex_root`.
+    """
+
+
 def _flatten_latex_source(
-    path_tex: Path,
-    fh_out: TextIO,
-    out_root: str,
-    tex_root: Path,
-    bib_root: Path | None,
-    environments: frozenset[str],
-    *,
-    included: bool = False,
-    in_include: bool = False,
-    subfile: bool = False,
-    in_subfile: bool = False,
-    including: tuple[tuple[Path, Path], ...] = (),
+    path_tex: Path, document: _FlattenDocument, context: _FlattenContext
 ) -> tuple[str | None, list[str], bool]:
     r"""Write a flattened LaTeX source, which may be the main file or an included file.
 
@@ -209,31 +251,10 @@ def _flatten_latex_source(
     ----------
     path_tex
         The LaTeX source to be flattened.
-    fh_out
-        The file object to write the flattened file to.
-    out_root
-        The directory of the output file, needed to fix relative paths.
-    tex_root
-        The directory with respect to which paths in the LaTeX source must be interpreted.
-    bib_root
-        The directory with respect to which the files of `\bibliography` must be interpreted,
-        or `None` when they follow `tex_root`, see `LatexDocument`.
-    environments
-        The names of the skipped environments, see `LatexLexer`.
-    included
-        When `True`, `path_tex` is included in another file, so it ends at `\endinput`.
-    in_include
-        When `True`, `path_tex` is read by a command with the rules of `\include`,
-        directly or through `\input`, so another such command in it is an error.
-    subfile
-        When `True`, `path_tex` is included with `\subfile` or `\subfileinclude`,
-        so only the lines between `\begin{document}` and `\end{document}` are written.
-    in_subfile
-        When `True`, `path_tex` is included by a subfile, directly or through other files,
-        so an `\end{document}` in it is an error.
-    including
-        The files being flattened that include `path_tex`, from the main file onwards,
-        each with its `tex_root`.
+    document
+        The state that is the same for all sources of the document.
+    context
+        The state that depends on where `path_tex` is included.
 
     Returns
     -------
@@ -250,19 +271,19 @@ def _flatten_latex_source(
     inp_paths = []
     error = None
     ended = False
-    chain = (*including, (path_tex, tex_root))
-    lexer = LatexLexer(environments)
+    chain = (*context.including, (path_tex, context.tex_root))
+    lexer = LatexLexer(document.environments)
     # The part of a subfile being read: "class" before `\documentclass`,
     # "preamble" up to `\begin{document}`, "body" up to `\end{document}`, and "end" after it.
     # Lines of other files are in the "body", up to `\endinput` in an included file.
-    part = "class" if subfile else "body"
+    part = "class" if context.subfile else "body"
     with io.StringIO(read_text_utf8(path_tex)) as fh:
         for iline, line in enumerate(fh):
             line = line.removesuffix("\n")
             if part == "end":
                 continue
             if ended:
-                fh_out.write(line + "\n")
+                document.fh_out.write(line + "\n")
                 continue
             # Reduce the live code to standard form.
             # The whitespace inside the code is only kept for the inclusion commands,
@@ -290,17 +311,19 @@ def _flatten_latex_source(
                         break
                     part = "body"
                 continue
-            if subfile and lexer.ended:
+            if context.subfile and lexer.ended:
                 # The code after `\end{document}` on the same line is not allowed.
                 rest = line[spans[-1][1] :]
-                rest_code = "".join(rest[a:b] for a, b in LatexLexer(environments).live_spans(rest))
+                rest_code = "".join(
+                    rest[a:b] for a, b in LatexLexer(document.environments).live_spans(rest)
+                )
                 stripped += rest_code.replace(" ", "").replace("\t", "")
                 if stripped != r"\end{document}":
                     error = f"Could not parse '{stripped}' {location}."
                     break
                 part = "end"
                 continue
-            if in_subfile and lexer.ended:
+            if context.in_subfile and lexer.ended:
                 error = (
                     f"Could not flatten '{stripped}' {location}, "
                     r"because the subfiles package may let \end{document} end only this file."
@@ -310,7 +333,7 @@ def _flatten_latex_source(
             # Try to find an inclusion command
             inclusion = None
             try:
-                inclusion = find_latex_inclusion(code, tex_root)
+                inclusion = find_latex_inclusion(code, context.tex_root)
             except LatexMacroError:
                 error = (
                     f"Could not flatten '{stripped}' {location}, "
@@ -322,7 +345,7 @@ def _flatten_latex_source(
                 if len(spans) > 1:
                     # The line also contains `\verb`, which would be lost.
                     error = f"Could not parse '{stripped}' {location}."
-                elif inclusion.include and in_include:
+                elif inclusion.include and context.in_include:
                     error = (
                         f"Could not flatten '{stripped}' {location}, "
                         r"because \include cannot be nested."
@@ -353,33 +376,31 @@ def _flatten_latex_source(
             if inclusion is not None:
                 # A subfile is read in a group, and \include starts and ends with a new page.
                 if inclusion.subfile:
-                    fh_out.write("\\begingroup\n")
+                    document.fh_out.write("\\begingroup\n")
                 if inclusion.include:
-                    fh_out.write("\\clearpage\n")
-                error, sub_inp_paths, ended = _flatten_latex_source(
-                    inclusion.path,
-                    fh_out,
-                    out_root,
+                    document.fh_out.write("\\clearpage\n")
+                sub_context = _FlattenContext(
                     inclusion.root,
-                    bib_root,
-                    environments,
                     included=True,
-                    in_include=in_include or inclusion.include,
+                    in_include=context.in_include or inclusion.include,
                     subfile=inclusion.subfile,
-                    in_subfile=in_subfile or subfile,
+                    in_subfile=context.in_subfile or context.subfile,
                     including=chain,
+                )
+                error, sub_inp_paths, ended = _flatten_latex_source(
+                    inclusion.path, document, sub_context
                 )
                 inp_paths.extend(sub_inp_paths)
                 if error is not None:
                     break
                 if inclusion.include:
-                    fh_out.write("\\clearpage\n")
+                    document.fh_out.write("\\clearpage\n")
                 if inclusion.subfile:
-                    fh_out.write("\\endgroup\n")
+                    document.fh_out.write("\\endgroup\n")
             else:
                 segments = split_live_code(line, spans)
                 if lexer.end_input is not None:
-                    if included:
+                    if context.included:
                         segments = remove_endinput(segments, lexer.end_input)
                         part = "end"
                     else:
@@ -389,11 +410,13 @@ def _flatten_latex_source(
                     # TeX ends every line of a file, also the last one,
                     # so the next text written must start on a new line.
                     fixed_line = "".join(
-                        rewrite_line(text, tex_root, out_root, bib_root) if live else text
+                        rewrite_line(text, context.tex_root, document.out_root, document.bib_root)
+                        if live
+                        else text
                         for text, live in segments
                     )
-                    fh_out.write(fixed_line + "\n")
-    if error is None and part != "end" and subfile and not ended:
+                    document.fh_out.write(fixed_line + "\n")
+    if error is None and part != "end" and context.subfile and not ended:
         missing = {
             "class": r"\documentclass",
             "preamble": r"\begin{document}",
