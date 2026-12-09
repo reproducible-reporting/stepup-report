@@ -10,6 +10,17 @@ from stepup.core.path import Path
 from stepup.report.check_hrefs import main
 
 
+def file_url(path: str) -> str:
+    """Prefix an absolute path with `/` separators to form a `file:` URL, without percent-encoding.
+
+    A Windows drive path (`C:/...`) gets an extra `/`,
+    so the drive does not become the host of the URL.
+    """
+    if not path.startswith("/"):
+        path = "/" + path
+    return f"file://{path}"
+
+
 @pytest.fixture
 def paths(path_tmp: Path) -> tuple[Path, Path]:
     path_md = path_tmp / "doc.md"
@@ -187,7 +198,7 @@ def test_main_pdf_missing_absolute_links(path_tmp: Path, capsys: pytest.CaptureF
         path_pdf,
         [
             {"kind": pymupdf.LINK_LAUNCH, "file": f"{path_tmp}/abs.pdf"},
-            {"kind": pymupdf.LINK_URI, "uri": f"file://{path_tmp}/uri.pdf"},
+            {"kind": pymupdf.LINK_URI, "uri": file_url(f"{path_tmp}/uri.pdf")},
             {"kind": pymupdf.LINK_LAUNCH, "file": "/nonexistent/abs.txt"},
         ],
     )
@@ -196,7 +207,7 @@ def test_main_pdf_missing_absolute_links(path_tmp: Path, capsys: pytest.CaptureF
     assert exc_info.value.code == 1
     err = capsys.readouterr().err
     assert f"FAILED LINK: {path_tmp}/abs.pdf\n" in err
-    assert f"FAILED LINK: file://{path_tmp}/uri.pdf\n" in err
+    assert f"FAILED LINK: {file_url(f'{path_tmp}/uri.pdf')}\n" in err
     assert "FAILED LINK: /nonexistent/abs.txt\n" in err
     assert "Some hyper references were invalid." in err
 
@@ -211,7 +222,7 @@ def test_main_pdf_local_links(path_tmp: Path, capsys: pytest.CaptureFixture):
         path_pdf,
         [
             {"kind": pymupdf.LINK_LAUNCH, "file": f"{path_tmp}/abs.pdf"},
-            {"kind": pymupdf.LINK_URI, "uri": f"file://{path_tmp}/uri%20file.pdf#page=2"},
+            {"kind": pymupdf.LINK_URI, "uri": file_url(f"{path_tmp}/uri%20file.pdf") + "#page=2"},
             {"kind": pymupdf.LINK_GOTOR, "file": "a%20b.pdf", "page": 0},
             {"kind": pymupdf.LINK_LAUNCH, "file": "c#d.txt"},
             {"kind": pymupdf.LINK_URI, "uri": "rel/x%20y.html#frag"},
