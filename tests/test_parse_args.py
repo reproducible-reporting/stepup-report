@@ -123,6 +123,12 @@ def test_compile_latex_args():
     assert parse_args("compile_latex", ["doc.tex"]).latex_args is None
 
 
+def test_compile_latex_args_jobname(capsys: pytest.CaptureFixture):
+    with pytest.raises(SystemExit):
+        parse_args("compile_latex", ["doc.tex", "--latex-args=-jobname=x"])
+    assert "`--latex-args` must not contain '-jobname=x', because" in capsys.readouterr().err
+
+
 def test_convert_weasyprint_args():
     args = parse_args("convert_weasyprint", ["doc.html", "--weasyprint-args=--pdf-variant 'a b'"])
     assert args.path_out == "doc.pdf"

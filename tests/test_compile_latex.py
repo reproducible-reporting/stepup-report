@@ -61,6 +61,13 @@ REJECTED_LATEX_ARGS = [
     "-no-file-line-error-style",
     "-no-file-line",
     "-no-f",
+    "-jobname=x",
+    "--output-directory=x",
+    "-output-format=dvi",
+    "--aux-directory=x",
+    "-draftmode",
+    "-no-pdf",
+    "--no-c-style-errors",
 ]
 
 
@@ -83,6 +90,26 @@ def test_main_rejected_latex_args_env(monkeypatch, capsys, path_tmp: Path, word:
     path_tex = path_tmp / "doc.tex"
     path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
     message = f"^`STEPUP_REPORT_LATEX_ARGS` must not contain '{word}', because"
+    with raises_reported_error(capsys, "sr-compile-latex", message):
+        main([path_tex])
+
+
+@pytest.mark.parametrize("missing", ["aux", "fls"])
+def test_main_missing_output(monkeypatch, capsys, path_tmp: Path, missing: str):
+    """A successful LaTeX run that does not write the aux or fls file is reported."""
+
+    def fake_run_subprocess(command: str, workdir: str, check: bool):
+        for ext in "aux", "fls", "log":
+            if ext != missing:
+                (Path(workdir) / f"doc.{ext}").write_text("", encoding="utf-8")
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
+    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
+    path_tex = path_tmp / "doc.tex"
+    path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
+    message = f"^pdflatex succeeded without writing {path_tmp}/doc\\.{missing}\\."
     with raises_reported_error(capsys, "sr-compile-latex", message):
         main([path_tex])
 

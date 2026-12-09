@@ -74,8 +74,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   They fall back to the new variables `STEPUP_REPORT_LATEX_ARGS`
   and `STEPUP_REPORT_WEASYPRINT_ARGS`.
   The arguments of `compile_latex()` are passed to every run of LaTeX.
-  They cannot contain the options `-interaction` and `-no-file-line-error`,
-  because `sr-compile-latex` sets the interaction mode and the file:line:error style itself.
+  They cannot contain the options `-interaction`, `-no-file-line-error`
+  and `-no-c-style-errors` of MiKTeX,
+  because `sr-compile-latex` sets the interaction mode and the file:line:error style itself,
+  nor the options that change the name, the location or the format of the outputs:
+  `-jobname`, `-output-directory`, `-output-format`, `-draftmode`,
+  `-no-pdf` of XeTeX, and `-aux-directory` and `-job-name` of MiKTeX.
 - The arguments for extra arguments of a program, e.g. `typst_args`, also accept a string,
   which is split like a shell command, e.g. `typst_args="--pages 2 --no-pdf-tags"`.
 - Every API function that detects inputs when its step runs has an optional argument `inp`,

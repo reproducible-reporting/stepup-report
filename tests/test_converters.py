@@ -81,11 +81,23 @@ def test_css_files_invalid(value: str | list[str], path: str):
         ("-shell-escape -synctex=1", ["-shell-escape", "-synctex=1"]),
         ("-file-line-error -file-line-error-style", ["-file-line-error", "-file-line-error-style"]),
         (
-            "-no-shell-escape -ini -in -no-pdf -no-",
-            ["-no-shell-escape", "-ini", "-in", "-no-pdf", "-no-"],
+            "-no-shell-escape -ini -in -no-p -no- -c-style-errors -no-check",
+            ["-no-shell-escape", "-ini", "-in", "-no-p", "-no-", "-c-style-errors", "-no-check"],
         ),
         ("-halt-on-error nonstopmode", ["-halt-on-error", "nonstopmode"]),
-        (["-jobname", "my doc"], ["-jobname", "my doc"]),
+        (["-output-comment", "my doc"], ["-output-comment", "my doc"]),
+        (
+            "-output-comment=x -output-driver=x -output- -debug-format -job- -de -a",
+            [
+                "-output-comment=x",
+                "-output-driver=x",
+                "-output-",
+                "-debug-format",
+                "-job-",
+                "-de",
+                "-a",
+            ],
+        ),
     ],
 )
 def test_latex_args(value: str | list[str], words: list[str]):
@@ -107,6 +119,26 @@ def test_latex_args(value: str | list[str], words: list[str]):
         "-no-file-line",
         "-no-fi",
         "-no-f",
+        "-jobname=x",
+        "--jobname",
+        "-j",
+        "--job-name=x",
+        "-job-n",
+        "-output-directory=x",
+        "--output-directory",
+        "-output-d",
+        "-output-format=dvi",
+        "-output-f",
+        "-aux-directory=x",
+        "--au",
+        "-draftmode",
+        "-d",
+        "-no-pdf",
+        "--no-pdf",
+        "-no-pd",
+        "--no-c-style-errors",
+        "-no-c-style",
+        "-no-c",
     ],
 )
 def test_latex_args_rejected(word: str):
@@ -117,4 +149,4 @@ def test_latex_args_rejected(word: str):
 
 def test_latex_args_unbalanced_quote():
     with pytest.raises(StepUpError, match=r"^cannot be split like a shell command"):
-        latex_args("-jobname='my doc")
+        latex_args("-output-comment='my doc")

@@ -243,7 +243,7 @@ def check_latex_maxrep(value: Any, name: str):
 
 
 def check_latex_args(words: Collection[str], name: str):
-    """Check that extra arguments of LaTeX do not change the options that `sr-compile-latex` sets.
+    """Check that extra arguments of LaTeX contain no options that conflict with `sr-compile-latex`.
 
     Parameters
     ----------
@@ -255,7 +255,7 @@ def check_latex_args(words: Collection[str], name: str):
     Raises
     ------
     StepUpError
-        When `words` sets the interaction mode or disables the file:line:error style,
+        When `words` contains an option that `sr-compile-latex` does not allow,
         see [`latex_args()`][stepup.report.converters.latex_args].
     """
     try:

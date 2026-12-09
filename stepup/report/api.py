@@ -508,12 +508,15 @@ def compile_latex(
         In a collection, each item is one argument.
         When `None`, `sr-compile-latex` uses `${STEPUP_REPORT_LATEX_ARGS}`,
         split like a shell command, or no additional arguments when the variable is not set.
-        Arguments that change the name or the location of the outputs,
-        such as `-jobname` or `-output-directory`, are not supported.
         LaTeX always runs with `-interaction=errorstopmode` and `-file-line-error`,
         and with the variable `max_print_line` set to its largest value,
         so that a failure can be reported with the source file and the line of the error.
-        The options `-interaction` and `-no-file-line-error` are therefore not allowed.
+        The options `-interaction`, `-no-file-line-error`
+        and `-no-c-style-errors` of MiKTeX are therefore not allowed.
+        Options that change the name, the location or the format of the outputs are not allowed
+        either: `-jobname`, `-output-directory`, `-output-format`, `-draftmode`,
+        `-no-pdf` of XeTeX, and `-aux-directory` and `-job-name` of MiKTeX.
+        Abbreviations of these options, e.g. `-int` or `-j`, are rejected as well.
         Files that LaTeX writes with `-shell-escape` and reads afterwards
         must be declared in the LaTeX source, see the notes below.
     path_info
@@ -556,7 +559,7 @@ def compile_latex(
     StepUpError
         When `maxrep` is not an integer of at least 2,
         or when `latex_args` is a string that cannot be split like a shell command,
-        or when it contains the option `-interaction` or `-no-file-line-error`.
+        or when it contains one of the options that are not allowed.
 
     Notes
     -----

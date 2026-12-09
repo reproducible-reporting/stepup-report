@@ -111,7 +111,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         )
         if cp.returncode != 0:
             _report_failure(cp, args.latex, Path(f"{path_stem}.log"), parse_latex_log)
-
+        _check_latex_outputs(args.latex, [path_aux, path_fls])
         aux_digest_hist.append(_digest_aux_files(path_fls, workdir, path_aux))
 
         bibtex = amend_program(args.bibtex, workdir)
@@ -126,6 +126,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         )
         if cp.returncode != 0:
             _report_failure(cp, args.latex, Path(f"{path_stem}.log"), parse_latex_log)
+        _check_latex_outputs(args.latex, [path_aux, path_fls])
         aux_digest_hist.append(_digest_aux_files(path_fls, workdir, path_aux))
         if len(aux_digest_hist) > 1 and aux_digest_hist[-1] == aux_digest_hist[-2]:
             break
@@ -172,6 +173,30 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     if args.info is not None:
         write_step_info(args.info, exclude=[path_fls])
+
+
+def _check_latex_outputs(program: str, paths: list[Path]):
+    """Check that a successful LaTeX run wrote the files that `sr-compile-latex` reads afterwards.
+
+    Parameters
+    ----------
+    program
+        The LaTeX executable that was run.
+    paths
+        The files that the run must have written.
+
+    Raises
+    ------
+    ReportedError
+        When one of the files does not exist.
+    """
+    for path in paths:
+        if not path.is_file():
+            raise ReportedError(
+                f"{program} succeeded without writing {path}. "
+                "Extra arguments of LaTeX or a wrapper script may have changed "
+                "the name or the location of its outputs."
+            )
 
 
 def _read_fls(path_fls: Path, workdir: Path) -> tuple[set[Path], set[Path]]:
@@ -315,9 +340,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Additional arguments for every run of LaTeX, split like a shell command, "
         "e.g. --latex-args=-shell-escape. "
         "A value that starts with a dash must be given as --latex-args=ARGS. "
-        "The options -interaction and -no-file-line-error are not allowed, "
+        "The options -interaction, -no-file-line-error "
+        "and -no-c-style-errors of MiKTeX are not allowed, "
         "because LaTeX always runs with -interaction=errorstopmode and -file-line-error "
         "to locate errors. "
+        "Options that change the name, the location or the format of the outputs "
+        "are not allowed either: -jobname, -output-directory, -output-format, -draftmode, "
+        "-no-pdf of XeTeX, and -aux-directory and -job-name of MiKTeX. "
         "Files that LaTeX writes with -shell-escape and reads afterwards "
         "must be declared in the LaTeX source with %%REPREP vol or %%REPREP out. "
         "The default is ${STEPUP_REPORT_LATEX_ARGS}, "
