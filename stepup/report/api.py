@@ -95,7 +95,7 @@ With the extension, LaTeX reads the name as written,
 with a few exceptions for names that do not end with `.tex`.
 For such a name, the commands in the table first try the name followed by `.tex`,
 e.g. `sub.v2.tex` for `\input{sub.v2}` and `data.txt.tex` for `\input{data.txt}`.
-`\include`, `\includefrom`, `\subincludefrom` and `\subfileinclude` read nothing else,
+`\include`, `\includefrom`, `\subincludefrom` and `\subfileinclude` don't add the extension,
 so their file name must end with `.tex`.
 In the same way, `\verbatiminput{file}` of the `verbatim` package,
 `\lstinputlisting{file}` of the `listings` package
@@ -655,8 +655,12 @@ def compile_latex(
     File names that contain a macro, e.g. `\includegraphics{\figdir/photo.png}`,
     or a macro parameter, e.g. `\includegraphics{figures/#1}` in a macro definition,
     are not scanned, except for `\subfix` of the `subfiles` package.
-    LaTeX still reports the files it opens in the `.fls` file,
-    but a file that another step builds must then be declared with `inp`.
+    The files that LaTeX opens still become inputs of the step through the `.fls` file.
+    This does not work for a file that another step builds,
+    because LaTeX cannot open it before that step has made it.
+    LaTeX then stops with an error or silently leaves the file out, e.g. with `\IfFileExists`,
+    and the `.fls` file does not list it, so nothing makes the step wait for that other step.
+    Declare such a file with `inp`, or with `%REPREP inp` in the LaTeX source.
     Dependencies can be specified by hand in the LaTeX source with the following comments:
 
     -  `%REPREP inp inp_path`
