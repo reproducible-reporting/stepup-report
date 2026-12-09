@@ -328,6 +328,15 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, a key only matched when written with `&`, not with the `\&` of the BibTeX file,
   and a `&` in a value was written to the BibTeX file without escaping it.
 
+- **Breaking:** `sanitize_bibtex()` with `abbreviate_journals` rejects a journal name
+  that looks like an abbreviation without periods, e.g. `J Chem Phys`,
+  because pyiso4 would abbreviate it again and drop words.
+  Write it with periods, e.g. `J. Chem. Phys.`,
+  or add it to `custom_abbreviations` mapped to itself.
+  In 4.2, such names were passed to pyiso4,
+  which kept some unchanged, dropped words from others, e.g. `Angew Chem Int Ed`
+  became `Angew Chem Int`, and failed with a traceback on names such as `J Chem Theory Comput`.
+
 - **Breaking:** A program that contains a `/` and is not an absolute path, e.g. `bin/mylatex`,
   is an input of the step, like the local executable at the start of a command passed to `run()`.
   This holds for the programs of `compile_latex()`, `compile_tectonic()`, `compile_typst()`,
@@ -503,8 +512,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   is kept unchanged with a warning,
   because pyiso4 cannot abbreviate it, unlike the Unicode spelling.
   A journal name that pyiso4 cannot abbreviate is kept with a warning,
-  a custom abbreviation is not abbreviated again,
-  and a name that looks like an abbreviation without periods (e.g. `J Chem Phys`) is an error.
+  and a custom abbreviation is not abbreviated again.
   A warning is printed when pyiso4 drops a single capital letter or `Ed`,
   e.g. the section letter in `Physica A`.
   In 4.2, e.g. `{Journal of Chemical Physics}` became `{Journal Chem. Physics}`,
