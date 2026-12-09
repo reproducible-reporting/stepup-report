@@ -6,6 +6,8 @@ import re
 from urllib.parse import unquote, urlsplit
 from urllib.request import url2pathname
 
+from stepup.core.path import to_slash
+
 __all__ = ("href_to_local_path",)
 
 _WINDOWS_DRIVE = re.compile(r"[A-Za-z]:[/\\]")
@@ -27,7 +29,8 @@ def href_to_local_path(href: str, *, site_root_is_file: bool = False) -> str | N
     Returns
     -------
     path
-        The percent-decoded path, without query and fragment.
+        The percent-decoded path, without query and fragment,
+        with `/` as separator on every platform.
         A relative path is relative to the directory of the file that contains the reference.
         A `file://` URL and a Windows drive path give an absolute path.
         This is `None` when the reference does not point to a local file:
@@ -36,6 +39,12 @@ def href_to_local_path(href: str, *, site_root_is_file: bool = False) -> str | N
         site-root links (`/x`) when `site_root_is_file` is `False`,
         and references to the same document (`#top`).
     """
+    path = _href_to_os_path(href, site_root_is_file)
+    return None if path is None else to_slash(path)
+
+
+def _href_to_os_path(href: str, site_root_is_file: bool) -> str | None:
+    """Convert a hyper reference to a local path, which may contain backslashes on Windows."""
     href = href.strip()
     if href.startswith("//"):
         return None

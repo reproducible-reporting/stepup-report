@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.hrefs."""
 
+import sys
+
 import pytest
 
 from stepup.report.hrefs import href_to_local_path
@@ -21,6 +23,11 @@ from stepup.report.hrefs import href_to_local_path
         ("file:///tmp/my%20fig.png", "/tmp/my fig.png"),
         ("file://localhost/tmp/fig.png", "/tmp/fig.png"),
         ("file://server/tmp/fig.png", None),
+        # On POSIX, a drive letter is an ordinary directory name in the absolute path.
+        (
+            "file:///C:/dir/fig%20a.png",
+            "C:/dir/fig a.png" if sys.platform == "win32" else "/C:/dir/fig a.png",
+        ),
         ("C:/dir/fig%20a.png#x", "C:/dir/fig a.png"),
         ("mailto:spam@example.com", None),
         ("tel:+123", None),
