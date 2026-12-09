@@ -167,6 +167,57 @@ def test_latex_flat_include_nested(path_tmp: Path, nested: str):
     )
 
 
+@pytest.mark.parametrize(
+    ("sub", "expected"),
+    [
+        ("Sub text.\n\\endinput\nIgnored.\n", "Sub text.\n"),
+        ("Sub text.\n  \\endinput  \nIgnored.\n", "Sub text.\n"),
+        ("Sub text. \\endinput\nIgnored.\n", "Sub text. %\n"),
+        ("Sub \\endinput text.\nIgnored.\n", "Sub text.\n"),
+        ("Sub\\endinput text.\nIgnored.\n", "Subtext.\n"),
+        ("Sub text.\n\\endinput % \\endinput\nIgnored.\n", "Sub text.\n% \\endinput\n"),
+        ("Sub text.\n% \\endinput\nKept.\n", "Sub text.\n% \\endinput\nKept.\n"),
+        ("Sub text.\n\\endinputx\nKept.\n", "Sub text.\n\\endinputx\nKept.\n"),
+    ],
+)
+def test_latex_flat_endinput(path_tmp: Path, sub: str, expected: str):
+    r"""An included file ends at the line with `\endinput`, of which LaTeX still reads the rest."""
+    (path_tmp / "main.tex").write_text("Before.\n\\input{sub}\nAfter.\n", encoding="utf-8")
+    (path_tmp / "sub.tex").write_text(sub, encoding="utf-8")
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error is None
+    result = (path_tmp / "flat.tex").read_text(encoding="utf-8")
+    assert result == f"Before.\n{expected}After.\n"
+
+
+def test_latex_flat_endinput_main(path_tmp: Path):
+    r"""An `\endinput` in the main file is copied, because it has the same effect there."""
+    main = "Text.\n\\endinput\nIgnored.\n"
+    (path_tmp / "main.tex").write_text(main, encoding="utf-8")
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error is None
+    assert (path_tmp / "flat.tex").read_text(encoding="utf-8") == main
+
+
+def test_latex_flat_endinput_subfile(path_tmp: Path):
+    r"""A subfile with `\endinput` in its body needs no `\end{document}`."""
+    (path_tmp / "main.tex").write_text(
+        "\\usepackage{subfiles}\n\\subfile{sub}\nAfter.\n", encoding="utf-8"
+    )
+    (path_tmp / "sub.tex").write_text(
+        "\\documentclass[main]{subfiles}\n\\begin{document}\nSub text.\n\\endinput\n",
+        encoding="utf-8",
+    )
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error is None
+    assert (path_tmp / "flat.tex").read_text(encoding="utf-8") == (
+        "\\usepackage{subfiles}\n\\begingroup\nSub text.\n\\endgroup\nAfter.\n"
+    )
+
+
 def test_latex_flat_includeonly(path_tmp: Path):
     r"""An `\includeonly` is an error, because the flattened file contains every chapter."""
     (path_tmp / "main.tex").write_text(

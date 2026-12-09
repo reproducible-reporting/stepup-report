@@ -435,6 +435,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   in the import directory, so the step could wait for a file that does not exist.
 - `flatten_latex()` ends an included file with a newline when it has none.
   In 4.2, the next line of the parent was appended to its last line.
+- `flatten_latex()` stops copying an included file at the line with `\endinput`,
+  as LaTeX stops reading it, and copies the rest of that line without `\endinput`.
+  An `\endinput` inside a conditional is not supported.
+  In 4.2, `\endinput` and the lines after it were copied, which ended the flattened document.
 - `compile_latex()` rejects a `maxrep` below 2 when the plan is made,
   because it detects that the aux files stopped changing by comparing two consecutive LaTeX runs.
   In 4.2, a step with `maxrep=1` failed, claiming that the aux file still changed,

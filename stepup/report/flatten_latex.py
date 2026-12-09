@@ -24,6 +24,13 @@ each on a line of its own, with only comments before `\documentclass`.
 The option `v1` of the `subfiles` package is not supported,
 and a file with the class `subfiles` cannot be flattened on its own.
 
+As in LaTeX, an included file ends at the line with `\endinput`,
+of which the rest is still copied, without `\endinput`.
+Only a bare `\endinput` is supported, not one inside a conditional,
+e.g. `\ifdefined\x\endinput\fi`, which ends the file as if LaTeX always executed it,
+because conditionals cannot be evaluated without running LaTeX.
+In the main file, `\endinput` is copied, because it has the same effect in the flattened file.
+
 The following commands are rewritten to be consistent with the location of the flattened output:
 
 - `\includegraphics`
@@ -164,6 +171,7 @@ def _flatten_latex_source(
     tex_root: Path,
     bib_root: Path | None,
     *,
+    included: bool = False,
     in_include: bool = False,
     subfile: bool = False,
 ) -> tuple[str | None, list[str]]:
@@ -182,6 +190,8 @@ def _flatten_latex_source(
     bib_root
         The directory with respect to which the files of `\bibliography` must be interpreted,
         or `None` when they follow `tex_root`, see `find_latex_bib_root()`.
+    included
+        When `True`, `path_tex` is included in another file, so it ends at `\endinput`.
     in_include
         When `True`, `path_tex` is read by a command with the rules of `\include`,
         directly or through `\input`, so another such command in it is an error.
@@ -200,7 +210,7 @@ def _flatten_latex_source(
     error = None
     # The part of a subfile being read: "class" before `\documentclass`,
     # "preamble" up to `\begin{document}`, "body" up to `\end{document}`, and "end" after it.
-    # Lines of other files are all in the "body".
+    # Lines of other files are in the "body", up to `\endinput` in an included file.
     part = "class" if subfile else "body"
     with open(path_tex, encoding="utf-8") as fh:
         for iline, line in enumerate(fh):
@@ -281,6 +291,7 @@ def _flatten_latex_source(
                     out_root,
                     inclusion.root,
                     bib_root,
+                    included=True,
                     in_include=in_include or inclusion.include,
                     subfile=inclusion.subfile,
                 )
@@ -292,10 +303,24 @@ def _flatten_latex_source(
                 if inclusion.subfile:
                     fh_out.write("\\endgroup\n")
             else:
-                # TeX ends every line of a file, also the last one,
-                # so the next text written must start on a new line.
-                fixed_line = rewrite_line(line.removesuffix("\n"), tex_root, out_root, bib_root)
-                fh_out.write(fixed_line + "\n")
+                # LaTeX still reads the rest of the line with `\endinput`,
+                # except for the spaces and the end of the line after it, as after any control word.
+                # A line left blank is dropped, because it would end the paragraph.
+                match = RE_ENDINPUT.search(strip_latex_comment(line)) if included else None
+                if match is not None:
+                    before, after = line[: match.start()], line[match.end() :]
+                    if after.strip() != "":
+                        line = before + after
+                    elif before.strip() != "":
+                        line = before + "%"
+                    else:
+                        line = ""
+                    part = "end"
+                if line != "":
+                    # TeX ends every line of a file, also the last one,
+                    # so the next text written must start on a new line.
+                    fixed_line = rewrite_line(line.removesuffix("\n"), tex_root, out_root, bib_root)
+                    fh_out.write(fixed_line + "\n")
     if error is None and part != "end" and subfile:
         missing = {
             "class": r"\documentclass",
@@ -304,6 +329,9 @@ def _flatten_latex_source(
         }[part]
         error = f"Could not flatten {str(path_tex)!r}, because it has no {missing}."
     return error, inp_paths
+
+
+RE_ENDINPUT = re.compile(r"\\endinput(?![a-zA-Z@])[ \t]*")
 
 
 def find_unsupported(stripped: str) -> str | None:

@@ -1358,6 +1358,12 @@ def flatten_latex(
     is missing or not on a line of its own,
     on the option `v1` of the `subfiles` package, and on a main file with the class `subfiles`.
 
+    As in LaTeX, an included file ends at the line with `\endinput`,
+    of which the rest is still copied, without `\endinput`.
+    Only a bare `\endinput` is supported, not one inside a conditional,
+    e.g. `\ifdefined\x\endinput\fi`, which ends the file as if LaTeX always executed it,
+    because conditionals cannot be evaluated without running LaTeX.
+
     Parameters
     ----------
     path_tex
