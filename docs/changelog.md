@@ -445,11 +445,13 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, the step waited for a nonexistent input `a,b.bib`.
 - `compile_latex()` and `flatten_latex()` remove quotes from file names, as LaTeX does,
   e.g. `\input{"my chapters/ch"}` reads `my chapters/ch.tex`.
-  `compile_latex()` skips file names that contain a macro, e.g. `\input{\chapdir/intro}`,
+  `compile_latex()` skips file names that contain a macro or a macro parameter,
+  e.g. `\input{\chapdir/intro}` or `\includegraphics{#1}` in a macro definition,
   which cannot be resolved without running TeX,
   and `flatten_latex()` reports them as an error.
   `flatten_latex()` keeps the spaces in the name of an included file.
-  In 4.2, the step waited for a nonexistent input with the quotes or the macro in its name,
+  In 4.2, the step waited for a nonexistent input
+  with the quotes, the macro or the macro parameter in its name,
   e.g. `"my chapters/ch".tex`,
   and `flatten_latex()` removed the spaces, e.g. it looked for `mychapters/ch.tex`.
 - `compile_tectonic()` interprets the path of a missing input file

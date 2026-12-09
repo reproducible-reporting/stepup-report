@@ -76,6 +76,7 @@ Use `\subimport` instead of `\import` in files read with the `import` package to
 
 As in LaTeX, quotes in a file name are removed, e.g. `\input{"my chapters/intro"}`.
 A file name that contains a macro, e.g. `\input{\chapdir/intro}`,
+or a macro parameter, e.g. `\input{chapters/#1}` in a macro definition,
 cannot be resolved without running TeX.
 `compile_latex()` does not scan such a file, and `flatten_latex()` fails on it.
 """
@@ -463,6 +464,7 @@ def compile_latex(
     Write the extension and the path relative to the root directory,
     e.g. `\\includegraphics{figures/photo.png}`, to avoid this.
     File names that contain a macro, e.g. `\\includegraphics{\\figdir/photo.png}`,
+    or a macro parameter, e.g. `\\includegraphics{figures/#1}` in a macro definition,
     are not scanned, except for `\\subfix` of the `subfiles` package.
     LaTeX still reports the files it opens in the `.fls` file,
     but a file that another step builds must then be declared with `inp`.

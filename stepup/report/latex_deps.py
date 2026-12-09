@@ -52,7 +52,10 @@ RE_COMMENT = re.compile(r"(?<!\\)(?:\\\\)*%")
 
 
 class LatexMacroError(ValueError):
-    """A file name in a LaTeX source contains a macro, which cannot be resolved without TeX."""
+    """A file name in a LaTeX source contains a macro or a macro parameter.
+
+    Such a file name cannot be resolved without running TeX.
+    """
 
 
 def strip_latex_comment(line: str) -> str:
@@ -96,11 +99,13 @@ def cleanup_path(path: str, ext: str | None = None) -> Path | None:
     -------
     path_clean
         A cleaned up file name, including the path of the dirname,
-        or `None` when the path contains another macro,
+        or `None` when the path contains another macro or a macro parameter, e.g. `#1`,
         which cannot be resolved without running TeX.
+        A `#` is never part of a scanned file name,
+        even though LaTeX can read such a file outside a macro definition.
     """
     path = RE_SUBFIX.sub(r"\1", path)
-    if "\\" in path:
+    if "\\" in path or "#" in path:
         return None
     path = re.sub(r'[{}"]', "", path)
     path = re.sub(r"\s+", " ", path)
@@ -183,7 +188,7 @@ def parse_latex_inclusion(match: re.Match, tex_root: Path) -> LatexInclusion | N
     -------
     inclusion
         The source that is read and how it is read,
-        or `None` when its path contains a macro, see `cleanup_path()`.
+        or `None` when its path contains a macro or a macro parameter, see `cleanup_path()`.
     """
     command = match.group("command")
     if command is None:
@@ -219,7 +224,8 @@ def parse_latex_inclusion(match: re.Match, tex_root: Path) -> LatexInclusion | N
 def iter_latex_inclusions(tex_no_comments: str, tex_root: Path) -> Iterator[LatexInclusion]:
     r"""Loop over the LaTeX sources read by inclusion commands, e.g. `\input` or `\subimport`.
 
-    Inclusions whose path contains a macro are skipped, see `cleanup_path()`.
+    Inclusions whose path contains a macro or a macro parameter are skipped,
+    see `cleanup_path()`.
 
     Parameters
     ----------
@@ -258,7 +264,8 @@ def find_latex_inclusion(code: str, tex_root: Path) -> LatexInclusion | None:
     Raises
     ------
     LatexMacroError
-        When the path of the included source contains a macro, see `cleanup_path()`.
+        When the path of the included source contains a macro or a macro parameter,
+        see `cleanup_path()`.
     ValueError
         When the line contains an inclusion command together with other code.
     """
@@ -266,7 +273,7 @@ def find_latex_inclusion(code: str, tex_root: Path) -> LatexInclusion | None:
     if match is not None:
         inclusion = parse_latex_inclusion(match, tex_root)
         if inclusion is None:
-            raise LatexMacroError(f"The file name contains a macro: {code!r}")
+            raise LatexMacroError(f"The file name contains a macro or a macro parameter: {code!r}")
         return inclusion
     if RE_INCLUSION_START.search(code) is not None:
         raise ValueError(f"An inclusion command is not alone on its line: {code!r}")

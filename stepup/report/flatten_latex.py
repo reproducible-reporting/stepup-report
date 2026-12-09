@@ -214,7 +214,7 @@ def flatten_latex(
             except LatexMacroError:
                 error = (
                     f"Could not flatten '{stripped}' {location}, "
-                    "because the file name contains a macro."
+                    "because the file name contains a macro or a macro parameter."
                 )
             except ValueError:
                 error = f"Could not parse '{stripped}' {location}."

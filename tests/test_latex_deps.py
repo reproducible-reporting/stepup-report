@@ -390,11 +390,15 @@ def test_scan_latex_deps_quoted(monkeypatch, path_tmp):
         r"\includepdf{\pdfname}",
         r"\verbatiminput{\listing}",
         r"\bibliography{\jobname}",
+        r"\newcommand{\fig}[1]{\includegraphics[width=5cm]{figures/#1}}",
+        r"\newcommand{\chap}[1]{\input{chapters/#1}}",
+        r"\newcommand{\chap}[1]{\subimport{#1/}{intro}}",
+        r"\newcommand{\outer}{\newcommand{\inner}[1]{\input{##1}}}",
         "\\documentclass[\\main]{subfiles}\n\\begin{document}\n\\end{document}",
     ],
 )
 def test_scan_latex_deps_macro(monkeypatch, path_tmp, source: str):
-    """File names that contain a macro are not resolved, instead of being taken literally."""
+    """File names with a macro or a macro parameter are not resolved, nor taken literally."""
     monkeypatch.chdir(path_tmp)
     _write_files({"main.tex": f"{source}\n"})
     inp, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)

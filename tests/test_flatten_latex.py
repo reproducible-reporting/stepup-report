@@ -251,15 +251,23 @@ def test_latex_flat_quoted(path_tmp: Path):
     assert (path_tmp / "flat" / "main.tex").read_text(encoding="utf-8") == expected
 
 
-@pytest.mark.parametrize("line", [r"\input{\chapdir/table}", r"\subimport{\chapdir/}{table}"])
+@pytest.mark.parametrize(
+    "line",
+    [
+        r"\input{\chapdir/table}",
+        r"\subimport{\chapdir/}{table}",
+        r"\input{#1}",
+        r"\subimport{#1/}{table}",
+    ],
+)
 def test_latex_flat_macro(path_tmp: Path, line: str):
-    """An included file whose name contains a macro cannot be flattened."""
+    """An included file whose name contains a macro or a macro parameter cannot be flattened."""
     (path_tmp / "main.tex").write_text(f"{line}\n", encoding="utf-8")
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
         error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
     assert error == (
         f"Could not flatten '{line}' on line 1 of '{path_tmp}/main.tex', "
-        "because the file name contains a macro."
+        "because the file name contains a macro or a macro parameter."
     )
     assert inp_paths == []
 
