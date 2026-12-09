@@ -148,8 +148,12 @@ class HRef:
     is_path: bool = attrs.field(default=False, kw_only=True)
     """When `True`, `url` is a file system path, to which no URL rules apply."""
 
-    translated: str = attrs.field(default=None)
-    ignore: bool = attrs.field(default=False, init=False)
+    translated: str | None = attrs.field(default=None, kw_only=True)
+    """The URL without its fragment, after the substitutions of `CheckHrefsConfig.subs`.
+
+    This is `None` until `make_url_substitutions()` sets it,
+    and it stays `None` when `is_path` is `True`.
+    """
 
 
 def collect_hrefs(path_src: str) -> list[HRef]:
