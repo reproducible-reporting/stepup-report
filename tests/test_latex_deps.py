@@ -130,3 +130,24 @@ def test_scan_latex_deps_no_final_newline(monkeypatch, path_tmp):
         fh.write("Text\n\\includegraphics{gen.pdf}")
     inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
     assert inp == ["gen.pdf"]
+
+
+def test_scan_latex_deps_include(monkeypatch, path_tmp):
+    """Files included with `\\include` are scanned recursively, like `\\input`."""
+    monkeypatch.chdir(path_tmp)
+    with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\\includeonly{ch1}\n\\include{ch1}\n\\include { ch2.tex }\n")
+    with open("ch1.tex", "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\\includegraphics{fig}\n\\bibliography{refs}\n")
+    inp, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["ch1.tex", "ch2.tex", "fig.pdf"]
+    assert bib == ["refs.bib"]
+
+
+def test_scan_latex_deps_include_dot(monkeypatch, path_tmp):
+    """`\\include` appends `.tex` even when the name contains a dot, unlike `\\input`."""
+    monkeypatch.chdir(path_tmp)
+    with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\\include{ch.v2}\n\\input{data.v2}\n")
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["ch.v2.tex", "data.v2"]

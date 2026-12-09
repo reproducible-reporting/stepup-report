@@ -91,6 +91,7 @@ def has_texlive_2026():
         "compile_pdflatex_args",
         "compile_pdflatex_bbl",
         "compile_pdflatex_bibtex",
+        "compile_pdflatex_include",
         "compile_pdflatex_input",
         "compile_pdflatex_subdir",
         "compile_xelatex_input",

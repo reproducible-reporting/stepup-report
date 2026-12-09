@@ -12,6 +12,7 @@ __all__ = ("scan_latex_deps", "strip_latex_comment")
 
 RE_OPTIONS = re.MULTILINE | re.DOTALL
 RE_INPUT = re.compile(r"\\input\s*\{([^}]*)}", RE_OPTIONS)
+RE_INCLUDE = re.compile(r"\\include\s*\{([^}]*)}", RE_OPTIONS)
 RE_VERBATIMINPUT = re.compile(r"\\verbatiminput\s*\{([^}]*)}", RE_OPTIONS)
 RE_INCLUDEGRAPHICS = re.compile(r"\\includegraphics(?:\s*\[[^]]*])?\s*\{([^}]*)}", RE_OPTIONS)
 RE_BIBLIOGRAPHY = re.compile(r"\\bibliography\s*\{([^}]*)}", RE_OPTIONS)
@@ -90,6 +91,10 @@ def iter_latex_references(tex_no_comments):
     """
     for fn_inc in re.findall(RE_INPUT, tex_no_comments):
         yield ".", fn_inc, ".tex"
+    for fn_inc in re.findall(RE_INCLUDE, tex_no_comments):
+        # Unlike \input, \include appends `.tex` even when the name contains a dot.
+        fn_inc = fn_inc.strip()
+        yield ".", fn_inc if fn_inc.endswith(".tex") else f"{fn_inc}.tex", ".tex"
     for fn_inc in re.findall(RE_VERBATIMINPUT, tex_no_comments):
         yield ".", fn_inc, ".txt"
     for fn_inc in re.findall(RE_INCLUDEGRAPHICS, tex_no_comments):

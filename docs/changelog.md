@@ -255,6 +255,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 
 ### Fixed
 
+- `compile_latex()` detects the files included with `\include` and the files they refer to.
+  In 4.2, they were not inputs of the step, although the documentation said so,
+  and LaTeX silently left out a chapter that was not built yet.
 - `compile_latex()` accepts several BibTeX files in `\bibliography`, e.g. `\bibliography{a,b}`.
   In 4.2, the step waited for a nonexistent input `a,b.bib`.
 - `diff_latex()` reads `STEPUP_REPORT_LATEXDIFF_ARGS` when `latexdiff_args` is not given.
