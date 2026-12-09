@@ -8,7 +8,7 @@ from stepup.core.api import amend
 from stepup.core.extapi import filter_dependencies
 from stepup.core.path import Path, lower_extension
 
-__all__ = ("scan_latex_deps",)
+__all__ = ("scan_latex_deps", "strip_latex_comment")
 
 RE_OPTIONS = re.MULTILINE | re.DOTALL
 RE_INPUT = re.compile(r"\\input\s*\{([^}]*)}", RE_OPTIONS)
@@ -17,6 +17,31 @@ RE_INCLUDEGRAPHICS = re.compile(r"\\includegraphics(?:\s*\[[^]]*])?\s*\{([^}]*)}
 RE_BIBLIOGRAPHY = re.compile(r"\\bibliography\s*\{([^}]*)}", RE_OPTIONS)
 RE_IMPORT = re.compile(r"\\import\s*\{([^}]*)}\s*\{([^}]*)}", RE_OPTIONS)
 RE_INCLUDPDF = re.compile(r"\\includepdf(?:\s*\[[^]]*])?\s*\{([^}]*)}", RE_OPTIONS)
+# A percent sign preceded by an even number of backslashes, i.e. not escaped.
+RE_COMMENT = re.compile(r"(?<!\\)(?:\\\\)*%")
+
+
+def strip_latex_comment(line: str) -> str:
+    r"""Remove the comment from a line of LaTeX source code.
+
+    A comment starts at the first percent sign that is not escaped.
+    An escaped percent sign `\%` is a literal percent sign,
+    while `\\%` is a line break followed by a comment.
+    Comments inside verbatim material, e.g. `\verb|%|`, are not recognized.
+
+    Parameters
+    ----------
+    line
+        A single line of LaTeX source code, with or without a trailing newline.
+
+    Returns
+    -------
+    code
+        The line up to the start of the comment,
+        or the unchanged line (including its newline) when it contains no comment.
+    """
+    match = RE_COMMENT.search(line)
+    return line if match is None else line[: match.end() - 1]
 
 
 def cleanup_path(path, ext=None):
@@ -120,7 +145,7 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
                 elif line.startswith("%REPREP vol "):
                     vol.add((tex_root / line[12:].strip()).normpath())
                 else:
-                    line = line[: line.find("%")].rstrip()
+                    line = strip_latex_comment(line).rstrip()
                     if len(line) > 0:
                         stripped.append(line)
 

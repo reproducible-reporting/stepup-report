@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.latex_deps."""
 
-from stepup.report.latex_deps import scan_latex_deps
+import pytest
+
+from stepup.report.latex_deps import scan_latex_deps, strip_latex_comment
 
 SCAN_LATEX_DEPS_EXAMPLE = r"""
 %REPREP vol volatile.txt
@@ -75,3 +77,39 @@ def test_scan_latex_deps_amend_suffix_any_case(monkeypatch, path_tmp):
     inp, _, _, _ = scan_latex_deps("main.tex", "./")
     assert inp == ["Chapter.TEX", "plot.pdf"]
     assert amended[-1] == {"inp": ["Chapter.TEX"]}
+
+
+@pytest.mark.parametrize(
+    ("line", "result"),
+    [
+        ("no comment\n", "no comment\n"),
+        (r"\input{last}", r"\input{last}"),
+        ("text % comment\n", "text "),
+        ("% whole line\n", ""),
+        (r"50\% of \input{esc}", r"50\% of \input{esc}"),
+        (r"50\% of % comment", r"50\% of "),
+        (r"line break\\% comment", r"line break\\"),
+        (r"escaped\\\% percent", r"escaped\\\% percent"),
+        ("", ""),
+    ],
+)
+def test_strip_latex_comment(line: str, result: str):
+    assert strip_latex_comment(line) == result
+
+
+def test_scan_latex_deps_escaped_percent(monkeypatch, path_tmp):
+    """An escaped percent sign does not start a comment."""
+    monkeypatch.chdir(path_tmp)
+    with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("50\\% of the cases \\input{esc}\n")
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["esc.tex"]
+
+
+def test_scan_latex_deps_no_final_newline(monkeypatch, path_tmp):
+    """The last line of a source without a final newline is scanned completely."""
+    monkeypatch.chdir(path_tmp)
+    with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("Text\n\\includegraphics{gen.pdf}")
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["gen.pdf"]

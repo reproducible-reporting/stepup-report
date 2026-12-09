@@ -82,6 +82,26 @@ def test_latex_flat_empty(path_tmp):
     assert result.strip() == ""
 
 
+def test_latex_flat_no_final_newline(path_tmp):
+    r"""An `\input` on the last line without a final newline is flattened."""
+    (path_tmp / "table.tex").write_text(TABLE_TEX, encoding="utf-8")
+    (path_tmp / "main.tex").write_text("First line.\n\\input{table}", encoding="utf-8")
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error is None
+    assert inp_paths == [path_tmp / "table.tex"]
+    assert (path_tmp / "flat.tex").read_text(encoding="utf-8") == "First line.\n" + TABLE_TEX
+
+
+def test_latex_flat_escaped_percent(path_tmp):
+    r"""An escaped percent sign does not hide an `\input` after it."""
+    (path_tmp / "table.tex").write_text(TABLE_TEX, encoding="utf-8")
+    (path_tmp / "main.tex").write_text("50\\% of \\input{table}\n", encoding="utf-8")
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error == rf"Could not parse '50\%of\input{{table}}' on line 1 of '{path_tmp}/main.tex'."
+
+
 ABSOLUTE_PATHS = ["/data/smile.pdf"]
 if sys.platform == "win32":
     ABSOLUTE_PATHS.append("D:/data/smile.pdf")

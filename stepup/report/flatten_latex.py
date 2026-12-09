@@ -38,6 +38,7 @@ from stepup.core.extapi import (
 from stepup.core.path import Path, check_extension, to_slash
 
 from .arguments import make_path_out_flat
+from .latex_deps import strip_latex_comment
 
 __all__ = ("main",)
 
@@ -135,7 +136,7 @@ def flatten_latex(
     with open(path_tex, encoding="utf-8") as fh:
         for iline, line in enumerate(fh):
             # Reduce line to standard form
-            stripped = line[: line.find("%")].strip()
+            stripped = strip_latex_comment(line).strip()
             stripped = stripped.replace(" ", "").replace("\t", "")
 
             # Try to find input or import

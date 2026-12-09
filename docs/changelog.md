@@ -298,6 +298,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and ignore links with a scheme such as `tel:` or `data:`, protocol-relative links and
   site-root links such as `/assets/x`.
   In 4.2, a link to `my file.pdf` was looked up as `my%20file.pdf`.
+- `compile_latex()` and `flatten_latex()` treat `\%` as a percent sign instead of a comment,
+  and read the last line of a LaTeX source that does not end with a newline.
+  In 4.2, such lines could lose their `\input` or `\includegraphics`,
+  e.g. `flatten_latex()` failed on a final `\input{sub}` without a newline.
 - The help of `sr-convert-inkscape` names `STEPUP_REPORT_INKSCAPE_PNG_ARGS`
   for PNG output, instead of the variable for PDF output.
 - `sr-convert-inkscape`, `sr-convert-weasyprint` and `sr-unplot` close the files they parse,
