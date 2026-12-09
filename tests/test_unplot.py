@@ -127,3 +127,27 @@ def test_main_error(path_tmp: Path, capsys: pytest.CaptureFixture, paths: str, m
     with raises_reported_error(capsys, "sr-unplot", message):
         main([path_svg])
     assert not (path_tmp / "plot.json").exists()
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        (
+            '<svg xmlns="http://www.w3.org/2000/svg"><path\n',
+            r"Cannot parse the SVG file '.*plot\.svg': unclosed token: line 1, column 40",
+        ),
+        (
+            '<!DOCTYPE svg [<!ENTITY a "x">]><svg xmlns="http://www.w3.org/2000/svg">&a;</svg>\n',
+            r"Cannot parse the SVG file '.*plot\.svg', which contains a forbidden construct: "
+            r"EntitiesForbidden",
+        ),
+    ],
+)
+def test_main_malformed_svg(
+    path_tmp: Path, capsys: pytest.CaptureFixture, content: str, message: str
+):
+    path_svg = path_tmp / "plot.svg"
+    path_svg.write_text(content, encoding="utf-8")
+    with raises_reported_error(capsys, "sr-unplot", message):
+        main([path_svg])
+    assert not (path_tmp / "plot.json").exists()

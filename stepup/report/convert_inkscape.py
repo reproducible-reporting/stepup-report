@@ -7,8 +7,6 @@ import shlex
 import sys
 from collections.abc import Iterator, Sequence
 
-from defusedxml import ElementTree
-
 from stepup.core.api import amend, getenv
 from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import (
@@ -23,6 +21,7 @@ from stepup.core.path import Path, check_extension, lower_extension, make_path_o
 
 from .arguments import getenv_split_args, split_args
 from .hrefs import href_to_local_path
+from .svg_elements import iter_svg_elements
 
 __all__ = ("main",)
 
@@ -140,6 +139,12 @@ def search_svg_deps(src: str) -> list[Path]:
     paths
         The local files, without duplicates, in the order of their first occurrence.
         A relative reference is resolved against the directory of the SVG file that contains it.
+        An SVG file that does not exist is included, but not scanned.
+
+    Raises
+    ------
+    ReportedError
+        When an SVG file cannot be read or parsed.
     """
     implicit = []
     seen = {Path(src)}
@@ -155,24 +160,39 @@ def search_svg_deps(src: str) -> list[Path]:
                     continue
                 seen.add(path)
                 implicit.append(path)
-                if lower_extension(path) == ".svg":
+                # A missing SVG file is not scanned, but it is still listed,
+                # so that StepUp defers the step until another step has built it.
+                if lower_extension(path) == ".svg" and path.exists():
                     todo.append(path)
         idep += 1
     return implicit
 
 
 def iter_svg_image_hrefs(path_svg: str) -> Iterator[str]:
-    with open(path_svg, "rb") as fh:
-        for event, elem in ElementTree.iterparse(fh, events=("start",)):
-            if event == "start":
-                tag = elem.tag.rpartition("}")[2]
-                if tag == "image":
-                    for key in "href", "{http://www.w3.org/1999/xlink}href":
-                        href = elem.attrib.get(key)
-                        if href is not None:
-                            yield href
-                            break
-            elem.clear()
+    """Iterate over the references of the `<image>` elements in an SVG file.
+
+    Parameters
+    ----------
+    path_svg
+        The SVG file to scan.
+
+    Yields
+    ------
+    href
+        The value of the `href` attribute, or of `xlink:href` when `href` is absent.
+
+    Raises
+    ------
+    ReportedError
+        When the file cannot be read or parsed.
+    """
+    for tag, elem in iter_svg_elements(path_svg):
+        if tag == "image":
+            for key in "href", "{http://www.w3.org/1999/xlink}href":
+                href = elem.attrib.get(key)
+                if href is not None:
+                    yield href
+                    break
 
 
 if __name__ == "__main__":

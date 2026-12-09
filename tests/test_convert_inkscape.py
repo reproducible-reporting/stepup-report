@@ -6,6 +6,7 @@ import os
 import shlex
 
 import pytest
+from conftest import raises_reported_error
 
 from stepup.core.path import Path
 from stepup.report.convert_inkscape import main, search_svg_deps
@@ -68,3 +69,49 @@ def test_search_svg_deps_url_syntax(path_tmp: Path):
         path_tmp / "a.svg", "my%20fig.png", "fig.png#frag", "tel:+123", "https://example.com/x.png"
     )
     assert search_svg_deps(path_tmp / "a.svg") == [path_tmp / "my fig.png", path_tmp / "fig.png"]
+
+
+def test_search_svg_deps_missing_svg(path_tmp: Path):
+    """A missing SVG file is listed but not scanned, so that StepUp can wait for it."""
+    write_svg_with_images(path_tmp / "a.svg", "b.svg", "c.png")
+    assert search_svg_deps(path_tmp / "a.svg") == [path_tmp / "b.svg", path_tmp / "c.png"]
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        (
+            '<svg xmlns="http://www.w3.org/2000/svg"><image href="c.png"\n',
+            r"Cannot parse the SVG file '.*b\.svg': unclosed token: line 1, column 40",
+        ),
+        (
+            '<!DOCTYPE svg [<!ENTITY a "x">]><svg xmlns="http://www.w3.org/2000/svg">&a;</svg>\n',
+            r"Cannot parse the SVG file '.*b\.svg', which contains a forbidden construct: "
+            r"EntitiesForbidden",
+        ),
+    ],
+)
+def test_main_malformed_svg(
+    monkeypatch, path_tmp: Path, capsys: pytest.CaptureFixture, content: str, message: str
+):
+    """A malformed SVG file, also an included one, is reported before Inkscape runs."""
+    commands = []
+    monkeypatch.setattr("stepup.report.convert_inkscape.run_subprocess", commands.append)
+    write_svg_with_images(path_tmp / "a.svg", "b.svg")
+    (path_tmp / "b.svg").write_text(content, encoding="utf-8")
+    with raises_reported_error(capsys, "sr-convert-inkscape", message):
+        main([path_tmp / "a.svg"])
+    assert commands == []
+
+
+def test_main_unreadable_svg(monkeypatch, path_tmp: Path, capsys: pytest.CaptureFixture):
+    """An included SVG file that cannot be read is reported before Inkscape runs."""
+    commands = []
+    monkeypatch.setattr("stepup.report.convert_inkscape.run_subprocess", commands.append)
+    write_svg_with_images(path_tmp / "a.svg", "b.svg")
+    (path_tmp / "b.svg").mkdir()
+    with raises_reported_error(
+        capsys, "sr-convert-inkscape", r"Cannot read the SVG file '.*b\.svg': Is a directory"
+    ):
+        main([path_tmp / "a.svg"])
+    assert commands == []

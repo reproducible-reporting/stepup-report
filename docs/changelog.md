@@ -285,7 +285,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   With `STEPUP_DEBUG=1`, the traceback is shown instead.
   This covers invalid values of variables, missing input files,
   invalid configuration files, invalid hyper references,
-  input files that `sr-unplot`, `sr-flatten-latex` or `sr-sanitize-bibtex` cannot process,
+  input files that `sr-convert-inkscape`, `sr-unplot`, `sr-flatten-latex` or `sr-sanitize-bibtex`
+  cannot process, e.g. a malformed SVG file,
   an external program that fails or is not installed,
   and an aux file of LaTeX that still changes after the last run.
   For a failure of LaTeX or BibTeX, the message contains the error from the log file,
@@ -452,6 +453,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - `convert_inkscape()` no longer hangs on SVG files that refer to each other,
   and lists an image that is referenced more than once only once.
   In 4.2, the scan for the dependencies never finished on a reference cycle.
+- `convert_inkscape()` waits for an SVG file included by its input that another step builds,
+  and scans it once it exists.
+  In 4.2, `sr-convert-inkscape` failed with a `FileNotFoundError` when that file was missing.
 - `sr-convert-markdown` converts an empty Markdown file, instead of failing with an `IndexError`.
   It accepts empty front matter, and reports front matter that is not valid YAML or not a mapping,
   or a `css` that is not a string or a list of strings, without a traceback.

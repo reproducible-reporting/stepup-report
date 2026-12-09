@@ -10,13 +10,14 @@ from xml.etree.ElementTree import Element
 
 import attrs
 import numpy as np
-from defusedxml.ElementTree import iterparse
 from numpy.typing import NDArray
 from svg.path import parse_path
 
 from stepup.core.exceptions import PathError, ReportedError
 from stepup.core.extapi import check_input_file, console_script
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
+
+from .svg_elements import iter_svg_elements
 
 __all__ = ("main",)
 
@@ -104,18 +105,14 @@ def load_pixel_data_svg(filename: str) -> tuple[list[Axis], dict[str, NDArray]]:
     """
     px_curves = {}
     axes = []
-    with open(filename, "rb") as fh:
-        for event, elem in iterparse(fh, events=("start",)):
-            if event == "start":
-                tag = elem.tag.rpartition("}")[2]
-                if tag == "path":
-                    if "axis" in elem.attrib:
-                        axes.append(parse_axis(elem))
-                    elif "data" in elem.attrib:
-                        label = elem.attrib["data"]
-                        px_curve = parse_curve(elem)
-                        px_curves[label] = px_curve
-            elem.clear()
+    for tag, elem in iter_svg_elements(filename):
+        if tag == "path":
+            if "axis" in elem.attrib:
+                axes.append(parse_axis(elem))
+            elif "data" in elem.attrib:
+                label = elem.attrib["data"]
+                px_curve = parse_curve(elem)
+                px_curves[label] = px_curve
 
     if len(axes) != 2:
         raise ReportedError(f"Expecting two axes in {str(filename)!r}, got {len(axes)}.")
