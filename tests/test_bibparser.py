@@ -53,6 +53,8 @@ def test_correct(name: str) -> None:
         ("comment_at", "The @comment block on line 1 contains an @"),
         ("comment_parens", "Unexpected input in BibTeX on line 1, column 9"),
         ("concatenation_macro", "concatenates the BibTeX macro jan"),
+        ("crossref", "Entry child on line 4 has a field CrossRef, which is not supported"),
+        ("crossref_empty", "Entry child on line 3 has a field crossref, which is not supported"),
         ("escaped_brace", "ends inside the entry that starts on line 1"),
         ("escaped_quote", "Unexpected input in BibTeX on line 2, column 23"),
         ("identifier_without_comma", "Unexpected input in BibTeX on line 2, column 2"),

@@ -280,6 +280,13 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, such a field was kept and written to the output,
   unless `citation_policies` discarded it.
 
+- **Breaking:** `sanitize_bibtex()` rejects a `crossref` field, also an empty one,
+  because the other steps assume that every entry is complete on its own.
+  Copy the fields an entry inherits into it, and remove its `crossref` field.
+  In 4.2, sorting could move the referenced entry before the entry that refers to it,
+  so BibTeX ignored the cross reference and printed the entry without the inherited fields.
+  `citation_policies` could also discard the `crossref` field with the same effect.
+
 - **Breaking:** `sanitize_bibtex()` reads field values with the rules of BibTeX:
   it counts every brace, also the escaped `\{` and `\}`,
   and a double quote outside braces ends a quoted value, also the escaped `\"`.

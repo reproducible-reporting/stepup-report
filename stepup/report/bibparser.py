@@ -22,6 +22,8 @@ What cannot be represented is rejected with a `BibtexParseError`:
   Other macros, e.g. `journal = jcp`, and concatenations with any macro are rejected.
 - A field that appears twice in one entry,
   also when the names differ only in case.
+- A `crossref` field, also an empty one,
+  because an entry with a `crossref` field is not complete without the entry it refers to.
 - A field named `__key__` or `__etype__`, in any case,
   because these names look like the keys under which the entry type and key are stored,
   so such a field is most likely a mistake.
@@ -85,6 +87,13 @@ class BibTransformer(Transformer):
                     f"Entry {key} on line {name_token.line} has a field {name_token}, "
                     "whose name is reserved for the entry type and key. "
                     "Remove or rename the field."
+                )
+            if name == "crossref":
+                raise BibtexParseError(
+                    f"Entry {key} on line {name_token.line} has a field {name_token}, "
+                    "which is not supported. "
+                    "Copy the fields it inherits from the entry it refers to, "
+                    "and remove the crossref field."
                 )
             if name in entry:
                 raise BibtexParseError(

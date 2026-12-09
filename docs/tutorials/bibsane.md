@@ -56,6 +56,9 @@ What it cannot represent is reported as an error:
 `@string` and `@preamble` entries, macros other than the months,
 and an `@` in a `%` comment line or an `@comment` block,
 which BibTeX reads as the start of an entry, while biber ignores it.
+A `crossref` field is also rejected,
+because each entry must be complete without the entry it refers to.
+Copy the fields it inherits into the entry instead.
 Field values follow the rules of BibTeX:
 every brace counts, also when it is escaped as `\{` or `\}`,
 and a double quote outside braces ends a quoted value, also when it is escaped as `\"`.
