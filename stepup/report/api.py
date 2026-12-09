@@ -467,7 +467,7 @@ def compile_latex(
     *,
     inp: StrPath | Iterable[StrPath] = (),
     workdir: StrPath = ".",
-    run_bibtex: bool = True,
+    make_bbl: bool = True,
     maxrep: int | None = None,
     latex: StrPath | None = None,
     bibtex: StrPath | None = None,
@@ -496,14 +496,14 @@ def compile_latex(
     workdir
         The working directory of the step.
         Relative paths in the other path arguments are relative to `workdir`.
-    run_bibtex
-        When `True`, BibTeX runs if the document uses bib files.
-        When `False`, BibTeX never runs,
+    make_bbl
+        When `True`, the step makes the bbl file if the document uses bib files.
+        When `False`, no bbl file is made and an existing one is used instead,
         which is useful when recompiling sources with fixed bbl files.
     maxrep
         The maximum number of LaTeX runs until the aux files stop changing,
         including those of the files included with `\include`,
-        not counting the run before BibTeX.
+        not counting the run before the bbl file is made.
         The step fails when the aux files still change after these runs.
         It must be at least `2`, because convergence is detected
         by comparing the aux files of two consecutive runs.
@@ -515,10 +515,11 @@ def compile_latex(
         `pdflatex`, `xelatex` or `lualatex`.
         The default is `${STEPUP_REPORT_LATEX}`, or `pdflatex` when the variable is not set.
     bibtex
-        The BibTeX executable, looked up in `PATH` unless it contains a `/`.
+        The BibTeX executable, looked up in `PATH` unless it contains a `/`,
+        e.g. `bibtex`, `bibtex8`, `bibtexu`, `pbibtex` or `upbibtex`.
         See [Local Executables][stepup.report.api--local-executables].
         The default is `${STEPUP_REPORT_BIBTEX}`, or `bibtex` when the variable is not set.
-        Only used when `run_bibtex` is `True`.
+        Only used when `make_bbl` is `True`.
     latex_args
         Additional arguments for every run of LaTeX, e.g. `-shell-escape`,
         which are placed before the name of the main LaTeX source.
@@ -546,7 +547,7 @@ def compile_latex(
         the files found by scanning the LaTeX sources,
         including those declared with `%REPREP inp` and `%REPREP out`,
         the bibliography files, a local BibTeX style file and the `.bbl` file.
-        The `.bbl` file is an output when BibTeX runs and an input otherwise.
+        The `.bbl` file is an output when the step makes it and an input otherwise.
         It also lists the files that LaTeX reports in the `.fls` file,
         such as local class and style files,
         as far as `${STEPUP_PATH_FILTER}` retains them.
@@ -666,13 +667,13 @@ def compile_latex(
     parts = ["sr-compile-latex", shq(su_path_tex)]
     paths_inp = [su_path_tex, *su_inp]
     paths_out = [path_pdf, f"{stem}.aux", f"{stem}.fls"]
-    if not run_bibtex:
-        parts.append("--no-run-bibtex")
+    if not make_bbl:
+        parts.append("--no-make-bbl")
     if maxrep is not None:
         parts.append(f"--maxrep={maxrep}")
     if latex is not None:
         parts.append(f"--latex={quote_program(latex, 'latex')}")
-    if run_bibtex and bibtex is not None:
+    if make_bbl and bibtex is not None:
         parts.append(f"--bibtex={quote_program(bibtex, 'bibtex')}")
     if latex_args is not None:
         words = split_args(latex_args, "latex_args")

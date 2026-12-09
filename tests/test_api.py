@@ -68,12 +68,12 @@ def test_compile_latex_workdir(run_calls: list[RunCall]):
     assert call.kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls", "paper.json"]
 
 
-def test_compile_latex_no_bibtex(run_calls: list[RunCall]):
-    compile_latex("paper.tex", run_bibtex=False, bibtex="biber")
+def test_compile_latex_no_make_bbl(run_calls: list[RunCall]):
+    compile_latex("paper.tex", make_bbl=False, bibtex="bibtexu")
     (call,) = run_calls
-    assert call.command == "sr-compile-latex paper.tex --no-run-bibtex"
+    assert call.command == "sr-compile-latex paper.tex --no-make-bbl"
     args = parse_command(call)
-    assert not args.run_bibtex
+    assert not args.make_bbl
     assert args.bibtex is None
 
 
@@ -408,7 +408,7 @@ def test_compile_latex_without_step_info(run_calls: list[RunCall]):
     assert call.kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls"]
     args = parse_command(call)
     assert args.tex == "paper.tex"
-    assert args.run_bibtex
+    assert args.make_bbl
     assert args.maxrep is None
     assert args.info is None
 

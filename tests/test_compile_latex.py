@@ -138,12 +138,38 @@ def test_main_bibtex_stem_with_space(monkeypatch, path_tmp: Path):
     assert ["bibtex", "my doc"] in commands
 
 
+@pytest.mark.parametrize("returncode", [0, 1, 2])
+def test_main_bibtex_returncode(monkeypatch, capsys, path_tmp: Path, returncode: int):
+    """BibTeX fails with exit status 2, while exit status 1 only reports warnings."""
+
+    def fake_run_subprocess(command: str, workdir: str, check: bool):
+        for ext in "aux", "fls", "log":
+            (Path(workdir) / f"doc.{ext}").write_text("", encoding="utf-8")
+        if shlex.split(command)[0] == "bibtexu":
+            (Path(workdir) / "doc.bbl").write_text("", encoding="utf-8")
+            return subprocess.CompletedProcess(command, returncode, "", "")
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
+    monkeypatch.setenv("STEPUP_REPORT_BIBTEX", "bibtexu")
+    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
+    monkeypatch.chdir(path_tmp)
+    Path("refs.bib").write_text("", encoding="utf-8")
+    Path("doc.tex").write_text("\\documentclass{article}\n\\bibliography{refs}\n", encoding="utf-8")
+    if returncode == 2:
+        with raises_reported_error(capsys, "sr-compile-latex", "bibtexu failed with exit status 2"):
+            main([Path("doc.tex")])
+    else:
+        main([Path("doc.tex")])
+
+
 @pytest.mark.parametrize(
     ("source", "option", "expected"),
     [
         ("\\input{doc.bbl}\n", [], ["old", "old"]),
-        ("\\input{doc.bbl}\n", ["--no-run-bibtex"], ["old", "old"]),
-        ("\\bibliography{refs}\n", ["--no-run-bibtex"], ["old", "old"]),
+        ("\\input{doc.bbl}\n", ["--no-make-bbl"], ["old", "old"]),
+        ("\\bibliography{refs}\n", ["--no-make-bbl"], ["old", "old"]),
         ("\\bibliography{refs}\n", [], [None, None, "new"]),
     ],
 )

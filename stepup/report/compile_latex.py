@@ -80,12 +80,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     inp, bib, out, vol = scan_latex_deps(args.tex, do_amend=False)
 
     # Without bib files, a bbl file is a source of the document, e.g. a hand-written one.
-    if len(bib) > 0 and args.run_bibtex:
+    if len(bib) > 0 and args.make_bbl:
         path_bbl.remove_p()
 
     if len(bib) == 0:
         amend(inp=inp, out=out, vol=vol)
-    elif args.run_bibtex:
+    elif args.make_bbl:
         amend(inp=inp + bib, out=[path_bbl, *out], vol=vol)
     else:
         amend(inp=[*inp, path_bbl], out=out, vol=vol)
@@ -104,7 +104,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         "-file-line-error",
     ]
     aux_digest_hist = []
-    if len(bib) > 0 and args.run_bibtex:
+    if len(bib) > 0 and args.make_bbl:
         if args.bibtex is None:
             args.bibtex = getenv("STEPUP_REPORT_BIBTEX", "bibtex")
 
@@ -124,7 +124,9 @@ def main(argv: Sequence[str] | None = None) -> None:
         # Also after a failure, so that a fix of a local style file reruns the step.
         if path_blg.is_file():
             _amend_bibtex_inputs(path_blg, path_fls, workdir)
-        if cp.returncode != 0:
+        # Exit status 1 means that BibTeX only printed warnings, e.g. for a missing citation.
+        # (Observed with bibtex8 and bibtexu of TeX Live 2026, while bibtex exits with 0.)
+        if cp.returncode not in (0, 1):
             _report_failure(cp, args.bibtex, path_blg, parse_bibtex_log)
 
     # Keep running LaTeX until the aux files converge.
@@ -384,17 +386,17 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("tex", type=Path, help="The main LaTeX source file.")
     parser.add_argument(
-        "--run-bibtex",
+        "--make-bbl",
         default=True,
         action=argparse.BooleanOptionalAction,
-        help="Run BibTeX if the document uses bib files. "
-        "With --no-run-bibtex, BibTeX never runs and an existing bbl file is used instead.",
+        help="Make the bbl file if the document uses bib files. "
+        "With --no-make-bbl, no bbl file is made and an existing one is used instead.",
     )
     parser.add_argument(
         "--maxrep",
         type=int,
         help="The maximum number of LaTeX runs until the aux files stop changing, "
-        "not counting the run before BibTeX. "
+        "not counting the run before the bbl file is made. "
         "The step fails when the aux files still change after these runs. "
         "At least 2, because the aux files of two consecutive runs are compared. "
         "The default is ${STEPUP_REPORT_LATEX_MAXREP}, or 5 when the variable is not set.",
@@ -410,7 +412,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="The BibTeX executable, looked up in PATH unless it contains a slash. "
         "A relative path with a slash is an input of the step. "
         "The default is ${STEPUP_REPORT_BIBTEX}, or bibtex when the variable is not set. "
-        "Only used with --run-bibtex.",
+        "Only used with --make-bbl.",
     )
     parser.add_argument(
         "--latex-args",

@@ -1,5 +1,5 @@
 {
-  "command": "sr-compile-latex paper.tex --no-run-bibtex --info=current_step_info.json",
+  "command": "sr-compile-latex paper.tex --no-make-bbl --info=current_step_info.json",
   "inp": [
     "paper.bbl",
     "paper.tex"

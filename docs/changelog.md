@@ -169,6 +169,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
     - `sanitize_bibtex(path_bib, dest=None, *, path_aux, path_config)`:
       `dest` replaces `path_out`, `path_config` replaces `path_cfg`,
       and `overwrite` is removed, because `dest=None` already overwrites the BibTeX file.
+    - `compile_latex(path_tex)`: `make_bbl` replaces `run_bibtex`,
+      a name that does not depend on the program that writes the `.bbl` file.
 
 - **Breaking:** The command line of every command resembles its API function:
   the positional arguments come first, named after what they are, e.g. `sr-nup-pdf pdf dest`,
@@ -192,7 +194,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       take several values separated by spaces,
       and a repeated option adds its values to those of the earlier ones.
     - `sr-compile-latex` runs BibTeX by default, as `compile_latex()` does,
-      and the option `--no-run-bibtex` replaces `--run-bibtex`.
+      and the option `--no-make-bbl` replaces `--run-bibtex`.
 
 - **Breaking:** The arguments `tectonic_args`, `typst_args` and `inkscape_args`
   of `compile_tectonic()`, `compile_typst()` and `convert_inkscape()`,
@@ -597,6 +599,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, both failed with a `RecursionError`.
 
 - `compile_latex()` runs BibTeX for a LaTeX source whose name contains a space.
+
+- `compile_latex()` accepts the exit status 1 of BibTeX, which only reports warnings,
+  so that `bibtex8` and `bibtexu` no longer fail the step on a missing citation.
 
 - `compile_latex()` removes an old `.bbl` file only when it runs BibTeX.
   In 4.2, it also removed the `.bbl` file of a document without `\bibliography`,

@@ -86,7 +86,7 @@ The argument `paths_info_inp` adds the sources of the document,
 and `paths_info_out` adds its outputs, here the `.bbl` file and the PDF.
 The argument `exclude` leaves out files that the journal does not need.
 Pass the step info file only to `paths_info_inp` to archive just the sources.
-When the `.bbl` file is a source, i.e. with `run_bibtex=False`,
+When the `.bbl` file is a source, i.e. with `make_bbl=False`,
 it is listed under `inp` instead.
 
 The inventory is made after the compile step,
