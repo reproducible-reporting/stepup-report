@@ -12,7 +12,7 @@ from collections.abc import Collection, Iterable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from typing import Any
 
-from stepup.core.api import amend, getenv
+from stepup.core.api import amend, getenv, subs_env_vars
 from stepup.core.exceptions import ConfigError, PathError, StepUpError
 from stepup.core.extapi import check_positive_int
 from stepup.core.path import (
@@ -42,6 +42,7 @@ __all__ = (
     "getenv_split_args",
     "has_page_placeholder",
     "make_path_out_flat",
+    "quote_program",
     "split_args",
 )
 
@@ -319,12 +320,47 @@ def check_latex_args(words: Sequence[str], name: str):
         raise StepUpError(f"`{name}` {exc}.") from exc
 
 
-def amend_program(program: str, workdir: StrPath = ".") -> str:
-    """Declare a local executable as an input of the step, and spell it for another directory.
+def quote_program(program: StrPath, name: str) -> str:
+    """Shell-quote a program for the command of a step, keeping its spelling.
 
+    Environment variables in `program` are not substituted
+    and its path is not normalized,
+    so that [`amend_program()`][stepup.report.arguments.amend_program]
+    receives the program as it was written when the step runs.
+
+    Parameters
+    ----------
+    program
+        A program name, looked up in `PATH`, an absolute path, or a local executable.
+    name
+        The name of the argument, used in the error message.
+
+    Returns
+    -------
+    program_quoted
+        The program, shell-quoted, ready to be embedded in a command.
+
+    Raises
+    ------
+    StepUpError
+        When `program` is empty.
+    """
+    program = coerce_str(program)
+    if program == "":
+        raise StepUpError(f"`{name}` cannot be empty.")
+    return shlex.quote(program)
+
+
+def amend_program(program: str, workdir: StrPath = ".") -> str:
+    """Substitute and declare the dependencies of a program, and spell it for another directory.
+
+    Environment variables in `program` are substituted first,
+    with `${HERE}` and `${ROOT}` computed for the current working directory,
+    and the variables are amended as environment dependencies of the step.
     A program is a local executable when it contains a `/` and is not an absolute path,
     which is the rule that `run()` in StepUp Core applies to the first word of its command.
-    Such a program is relative to the current working directory.
+    Such a program is relative to the current working directory,
+    and it is amended as an input of the step.
 
     Parameters
     ----------
@@ -339,17 +375,30 @@ def amend_program(program: str, workdir: StrPath = ".") -> str:
     program
         A local executable relative to `workdir`, with a `./` prefix when it has no `/`,
         so that it is not looked up in `PATH`.
-        Other programs are returned unchanged.
+        Other programs are returned after the substitution.
 
     Raises
     ------
+    StepUpError
+        When `program` is empty.
+    EnvVarError
+        When `program` contains invalid shell variable identifiers,
+        or references an environment variable that is not defined.
     InputNotFoundError
         When the local executable is not available yet.
         Let this exception propagate, as explained in `amend()` of StepUp Core.
     """
-    if "/" not in program or Path(program).isabs():
-        return program
-    path_program = Path(program).normpath()
+    if program == "":
+        raise StepUpError("The program cannot be empty.")
+    with subs_env_vars() as subs_env:
+        su_program = subs_env(program)
+    if su_program.isabs():
+        return su_program
+    # The substitution also normalizes the program, which removes every `/` from e.g. `bin/../x`.
+    # A `/` in the program as written still marks it as a local executable.
+    if "/" not in program and "/" not in su_program:
+        return su_program
+    path_program = su_program.normpath()
     amend(inp=path_program)
     rel_program = path_program.relpath(workdir)
     return rel_program if "/" in rel_program else f"./{rel_program}"

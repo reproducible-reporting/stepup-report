@@ -1,8 +1,10 @@
 #!/usr/bin/env -S bash -x
 source ../example.rc
 
-# The wrapper for BibTeX comes from the variable, relative to the working directory of the step.
-export STEPUP_REPORT_BIBTEX=./bin/bibtex-wrapper
+# The variables in the programs are substituted when the step runs,
+# relative to the working directory of the step.
+export WRAPPERS=bin
+export STEPUP_REPORT_BIBTEX='${ROOT}/bin/bibtex-wrapper'
 
 # Run the example
 sb -w -j 1 & # > current_stdout.txt &

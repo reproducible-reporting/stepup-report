@@ -1,5 +1,5 @@
 {
-  "command": "sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json",
+  "command": "sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json",
   "inp": [
     "bin/bibtex-wrapper",
     "bin/latex-wrapper",
@@ -31,6 +31,7 @@
     "TFMFONTS",
     "TTFONTS",
     "VFFONTS",
+    "WRAPPERS",
     "XDG_CONFIG_HOME",
     "XDG_DATA_HOME",
     "shell_escape"

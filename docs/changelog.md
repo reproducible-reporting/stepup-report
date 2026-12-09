@@ -335,6 +335,15 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   Such a program must be declared with `static()` or built by another step,
   and the step runs again when the program changes.
   In 4.2, the program was not an input of the step.
+  Environment variables in the program are substituted when the step runs,
+  relative to `workdir`, also in the value of a variable such as `STEPUP_REPORT_LATEX`,
+  and the step depends on them.
+  The program is embedded in the command as written, without normalizing it,
+  so e.g. `bin/../mylatex` remains a local executable, and an empty program is rejected.
+  In 4.2, environment variables in the program were substituted in `plan.py`,
+  relative to its directory, and not at all in the value of such a variable.
+  The program was also normalized, e.g. `bin/../mylatex` became `mylatex`, looked up in `PATH`,
+  and an empty program became `.`.
 
 - **Breaking:** `sr-compile-tectonic` runs Tectonic in the working directory of the step,
   instead of in the directory of the LaTeX source.

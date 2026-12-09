@@ -40,6 +40,51 @@ def test_amend_program(
     assert amend_program(program, workdir) == expected
 
 
+@pytest.mark.parametrize(
+    ("program", "expected", "inp", "env"),
+    [
+        ("${TOOLS}/prog", "../bin/prog", "bin/prog", {"TOOLS"}),
+        ("${NAME}", "myprog", None, {"NAME"}),
+        ("${ABS}/prog", "/opt/bin/prog", None, {"ABS"}),
+        ("${ROOT}/bin/prog", "../../bin/prog", "../bin/prog", set()),
+        ("${HERE}/bin/prog", "../step/bin/prog", "step/bin/prog", set()),
+        ("bin/../prog", "../prog", "prog", set()),
+        ("./prog", "../prog", "prog", set()),
+    ],
+)
+def test_amend_program_env_vars(
+    monkeypatch: pytest.MonkeyPatch,
+    path_tmp: Path,
+    program: str,
+    expected: str,
+    inp: str | None,
+    env: set[str],
+):
+    """Variables are substituted for the current directory, before the conversion for `workdir`."""
+    calls = []
+
+    def record_amend(**kwargs):
+        calls.append(kwargs)
+
+    monkeypatch.setattr("stepup.core.api.amend", record_amend)
+    monkeypatch.setattr("stepup.report.arguments.amend", record_amend)
+    monkeypatch.setenv("STEPUP_ROOT", str(path_tmp))
+    monkeypatch.setenv("TOOLS", "bin")
+    monkeypatch.setenv("NAME", "myprog")
+    monkeypatch.setenv("ABS", "/opt/bin")
+    (path_tmp / "step").makedirs_p()
+    monkeypatch.chdir(path_tmp / "step")
+    assert amend_program(program, "sub") == expected
+    assert calls == ([] if len(env) == 0 else [{"env": env}]) + (
+        [] if inp is None else [{"inp": inp}]
+    )
+
+
+def test_amend_program_empty():
+    with pytest.raises(StepUpError, match=r"^The program cannot be empty\.$"):
+        amend_program("")
+
+
 def test_split_args():
     assert split_args("-a 'b c'\n-d", "foo_args") == ["-a", "b c", "-d"]
     assert split_args(["-a", "b c"], "foo_args") == ["-a", "b c"]

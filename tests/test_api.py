@@ -1108,3 +1108,38 @@ def test_env_vars(
     if out is not None:
         path_out = getattr(args, "path_out", args.dest)
         assert path_out == (out if isinstance(out, str) else out[0])
+
+
+PROGRAM_PARAMS = [
+    pytest.param(compile_latex, ("paper.tex",), "latex", id="latex"),
+    pytest.param(compile_latex, ("paper.tex",), "bibtex", id="bibtex"),
+    pytest.param(compile_tectonic, ("paper.tex",), "tectonic", id="tectonic"),
+    pytest.param(compile_typst, ("doc.typ",), "typst", id="typst"),
+    pytest.param(convert_inkscape, ("fig.svg", "fig.pdf"), "inkscape", id="inkscape"),
+    pytest.param(diff_latex, ("old.tex", "new.tex", "diff.tex"), "latexdiff", id="latexdiff"),
+]
+
+
+@pytest.mark.parametrize("program", ["${TOOLS}/prog", "${ROOT}/bin/prog", "bin/../prog", "my prog"])
+@pytest.mark.parametrize(("func", "args", "name"), PROGRAM_PARAMS)
+def test_program_as_written(
+    run_calls: list[RunCall],
+    amend_calls: list[dict[str, Any]],
+    func,
+    args: tuple,
+    name: str,
+    program: str,
+):
+    """A program reaches the console script as written, without substitution or normalization."""
+    func(*args, **{name: program})
+    (call,) = run_calls
+    assert f" --{name}={shlex.quote(program)}" in call.command
+    assert getattr(parse_command(call), name) == program
+    assert amend_calls == []
+
+
+@pytest.mark.parametrize(("func", "args", "name"), PROGRAM_PARAMS)
+def test_program_empty(run_calls: list[RunCall], func, args: tuple, name: str):
+    with pytest.raises(StepUpError, match=rf"^`{name}` cannot be empty\.$"):
+        func(*args, **{name: ""})
+    assert run_calls == []

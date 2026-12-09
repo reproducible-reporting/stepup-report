@@ -17,29 +17,29 @@ step:./plan.py
              product   file:bin/latex-wrapper
              product   file:sub/paper.tex
              product   file:sub/references.bib
-             product   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+             product   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
 
 file:bin/bibtex-wrapper
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+                sink   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
 
 file:bin/latex-wrapper
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+                sink   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
 
 file:sub/paper.tex
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+                sink   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
 
 file:sub/references.bib
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+                sink   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
 
-step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = BIBINPUTS [dynamic]
@@ -66,6 +66,7 @@ step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_ste
                      = TFMFONTS [dynamic]
                      = TTFONTS [dynamic]
                      = VFFONTS [dynamic]
+                     = WRAPPERS [dynamic]
                      = XDG_CONFIG_HOME [dynamic]
                      = XDG_DATA_HOME [dynamic]
                      = shell_escape [dynamic]
@@ -91,35 +92,35 @@ step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_ste
 
 file:current_step_info.json
                state = BUILT
-             creator   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
-              source   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+             creator   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
+              source   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
 
 file:sub/paper.aux
                state = BUILT
-             creator   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
-              source   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+             creator   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
+              source   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
 
 file:sub/paper.fls
                state = BUILT
-             creator   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
-              source   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+             creator   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
+              source   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
 
 file:sub/paper.pdf
                state = BUILT
-             creator   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
-              source   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+             creator   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
+              source   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
 
 file:sub/paper.bbl
                state = BUILT
-             creator   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
-              source   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+             creator   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
+              source   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
 
 file:sub/paper.blg
                state = VOLATILE
-             creator   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
-              source   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+             creator   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
+              source   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
 
 file:sub/paper.log
                state = VOLATILE
-             creator   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
-              source   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+             creator   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json
+              source   step:sr-compile-latex sub/paper.tex --latex='${WRAPPERS}/latex-wrapper' --info=current_step_info.json

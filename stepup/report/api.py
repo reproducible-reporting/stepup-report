@@ -17,11 +17,18 @@ The functions that run an external program,
 such as [`compile_latex()`][stepup.report.api.compile_latex],
 take the program from an argument, e.g. `latex`,
 or from an environment variable, e.g. `STEPUP_REPORT_LATEX`.
-They follow the rule that StepUp Core applies to the first word of a command passed to `run()`.
-A program that contains a `/` and is not an absolute path is a local executable,
-e.g. `./bin/mylatex` or `bin/mylatex`.
-It is relative to the working directory of the step,
+Environment variables in the program, e.g. `${TOOLS}/mylatex`, are substituted when the step runs,
+also in the value of the environment variable that provides the program,
+and the step depends on the variables used.
+`${HERE}` and `${ROOT}` are computed for the working directory of the step,
 which is `workdir` when the function has this argument, and the directory of `plan.py` otherwise.
+After the substitution,
+a program that contains a `/` and is not an absolute path is a local executable,
+e.g. `./bin/mylatex` or `bin/mylatex`,
+following the rule that StepUp Core applies to the first word of a command passed to `run()`.
+A `/` written in the program also counts when normalizing the path removes it,
+e.g. `bin/../mylatex` is the local executable `./mylatex`.
+It is relative to the working directory of the step.
 This also holds when the program comes from an environment variable.
 A local executable is an input of the step.
 Like any other input, it must be declared with `static()` or built by another step.
@@ -216,6 +223,7 @@ from .arguments import (
     format_sysinp,
     has_page_placeholder,
     make_path_out_flat,
+    quote_program,
     split_args,
 )
 
@@ -646,9 +654,9 @@ def compile_latex(
     if maxrep is not None:
         parts.append(f"--maxrep={maxrep}")
     if latex is not None:
-        parts.append(f"--latex={shq(latex)}")
+        parts.append(f"--latex={quote_program(latex, 'latex')}")
     if run_bibtex and bibtex is not None:
-        parts.append(f"--bibtex={shq(bibtex)}")
+        parts.append(f"--bibtex={quote_program(bibtex, 'bibtex')}")
     if latex_args is not None:
         words = split_args(latex_args, "latex_args")
         check_latex_args(words, "latex_args")
@@ -805,7 +813,7 @@ def compile_tectonic(
     if su_dest is not None:
         parts.append(shq(su_dest))
     if tectonic is not None:
-        parts.append(f"--tectonic={shq(tectonic)}")
+        parts.append(f"--tectonic={quote_program(tectonic, 'tectonic')}")
     paths_out = [path_out]
     if keep_deps is not None:
         if keep_deps:
@@ -983,7 +991,7 @@ def compile_typst(
     if resolution is not None and lower_extension(path_out) == ".png":
         parts.append(f"--resolution={resolution}")
     if typst is not None:
-        parts.append(f"--typst={shq(typst)}")
+        parts.append(f"--typst={quote_program(typst, 'typst')}")
     if keep_deps is not None:
         if keep_deps:
             parts.append("--keep-deps")
@@ -1109,7 +1117,7 @@ def convert_inkscape(
     parts = ["sr-convert-inkscape", shq(su_path_svg), shq(path_out)]
     paths_out = [path_out]
     if inkscape is not None:
-        parts.append(f"--inkscape={shq(inkscape)}")
+        parts.append(f"--inkscape={quote_program(inkscape, 'inkscape')}")
     if inkscape_args is not None:
         words = split_args(inkscape_args, "inkscape_args")
         parts.append(f"--inkscape-args={shlex.quote(shlex.join(words))}")
@@ -1441,7 +1449,7 @@ def diff_latex(
     check_extension(path_out, extension, "dest")
     parts = ["sr-diff-latex", shq(su_path_old), shq(su_path_new), shq(path_out)]
     if latexdiff is not None:
-        parts.append(f"--latexdiff={shq(latexdiff)}")
+        parts.append(f"--latexdiff={quote_program(latexdiff, 'latexdiff')}")
     if latexdiff_args is not None:
         words = split_args(latexdiff_args, "latexdiff_args")
         parts.append(f"--latexdiff-args={shlex.quote(shlex.join(words))}")
