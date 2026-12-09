@@ -555,7 +555,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - `cat_pdf()`, `add_notes_pdf()` and `nup_pdf()` keep the invisible text of their inputs,
   such as an OCR layer.
   `cat_pdf()` and `add_notes_pdf()` also keep the hyperlinks
-  and the contents of file attachment annotations.
+  and the contents of file attachment annotations,
+  and `add_notes_pdf()` keeps the outline.
   In 4.2, these were silently removed or emptied.
 - `unplot()` reports an axis or a curve that it cannot interpret, naming its path,
   e.g. a path without `d` or with invalid path data, parallel axes,

@@ -9,21 +9,49 @@ from stepup.core.path import Path
 from stepup.report.add_notes_pdf import main
 
 
-def make_notes_pdf(path_pdf: Path):
+def make_notes_pdf(path_pdf: Path, npage: int = 1):
     with pymupdf.open() as doc:
-        page = doc.new_page(width=200, height=200)
-        page.insert_text((20, 40), "Notes")
+        for ipage in range(npage):
+            page = doc.new_page(width=200, height=200)
+            page.insert_text((20, 40), f"Notes {ipage + 1}")
         doc.save(path_pdf)
 
 
-def test_main_keeps_uri_links_and_hidden_text(path_tmp: Path):
+def test_main_keeps_links_and_hidden_text(path_tmp: Path):
     make_linked_pdf(path_tmp / "doc.pdf")
+    make_notes_pdf(path_tmp / "notes.pdf", 2)
+    main([path_tmp / "doc.pdf", path_tmp / "notes.pdf", path_tmp / "out.pdf"])
+    with pymupdf.open(path_tmp / "out.pdf") as dst:
+        assert summarize_links(dst) == [
+            [(pymupdf.LINK_GOTO, 4)],
+            [],
+            [(pymupdf.LINK_URI, URI)],
+            [],
+            [],
+            [],
+        ]
+        assert [page.get_text().split("\n")[0] for page in dst] == [
+            "Page 1",
+            "Notes 1",
+            "Page 2",
+            "Notes 2",
+            "Page 3",
+            "Notes 1",
+        ]
+        assert HIDDEN_TEXT in dst[4].get_text()
+
+
+def test_main_outline_and_page_labels(path_tmp: Path):
+    make_linked_pdf(path_tmp / "doc.pdf")
+    with pymupdf.open(path_tmp / "doc.pdf") as doc:
+        doc.set_toc([[1, "First", 1], [2, "Third", 3]])
+        doc.set_page_labels([{"startpage": 0, "prefix": "P", "style": "D", "firstpagenum": 1}])
+        doc.saveIncr()
     make_notes_pdf(path_tmp / "notes.pdf")
     main([path_tmp / "doc.pdf", path_tmp / "notes.pdf", path_tmp / "out.pdf"])
     with pymupdf.open(path_tmp / "out.pdf") as dst:
-        assert len(dst) == 6
-        assert (pymupdf.LINK_URI, URI) in summarize_links(dst)[2]
-        assert HIDDEN_TEXT in dst[4].get_text()
+        assert dst.get_toc() == [[1, "First", 1], [2, "Third", 5]]
+        assert [page.get_label() for page in dst] == [""] * 6
 
 
 def test_main_reproducible(path_tmp: Path):

@@ -138,6 +138,9 @@ def add_notes_pdf(
 ) -> StepInfo:
     """Insert a notes page after every page of a PDF file.
 
+    The output keeps the links and the outline of `path_pdf`, but not its page labels,
+    because these would no longer match the pages.
+
     Parameters
     ----------
     path_pdf
@@ -146,6 +149,7 @@ def add_notes_pdf(
         A PDF document with one or more notes pages.
         Its pages are inserted in turn, one after every page of `path_pdf`,
         and they are repeated when there are fewer notes pages than original pages.
+        Links from a notes page to other pages and the outline of `path_notes` are not copied.
     dest
         Output destination: a directory with a trailing slash, or a file.
         When `dest` is a directory, the output has the name of `path_pdf`.

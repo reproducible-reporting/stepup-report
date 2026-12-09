@@ -12,7 +12,7 @@ from stepup.core.exceptions import PathError
 from stepup.core.extapi import check_input_file, console_script
 from stepup.core.path import Path, check_dest_not_input, check_extension, make_path_out, to_slash
 
-from .pdf_scrub import save_scrubbed, scrub
+from .pdf_scrub import save_scrubbed
 
 __all__ = ("main",)
 
@@ -80,24 +80,17 @@ def add_notes_pdf(path_src: str, path_notes: str, path_dst: str):
     check_extension(path_src, ".pdf", "path_src")
     check_extension(path_notes, ".pdf", "path_notes")
     check_extension(path_dst, ".pdf", "path_dst")
-    src = pymupdf.open(path_src)
-    # See https://github.com/pymupdf/PyMuPDF/issues/3635
-    scrub(src)
-    notes = pymupdf.open(path_notes)
-
-    # Create the combined PDF
-    dst = pymupdf.open()
-    for isrc in range(len(src)):
-        final = isrc == len(src) - 1
-        dst.insert_pdf(src, from_page=isrc, to_page=isrc, final=final)
-        inotes = isrc % len(notes)
-        dst.insert_pdf(notes, from_page=inotes, to_page=inotes, final=final)
-
-    save_scrubbed(dst, path_dst)
-
-    dst.close()
-    src.close()
-    notes.close()
+    with pymupdf.open(path_src) as doc, pymupdf.open(path_notes) as notes:
+        # Inserting the notes pages into the source keeps its links and outline intact.
+        # From the last page to the first, the index of each source page stays valid.
+        for isrc in reversed(range(len(doc))):
+            inotes = isrc % len(notes)
+            doc.insert_pdf(
+                notes, from_page=inotes, to_page=inotes, start_at=isrc + 1, final=isrc == 0
+            )
+        # The page labels are ranges of page indexes, which no longer match the pages.
+        doc.set_page_labels([])
+        save_scrubbed(doc, path_dst)
 
 
 if __name__ == "__main__":
