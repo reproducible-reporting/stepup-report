@@ -39,21 +39,12 @@ The most important ones are:
 
 The following features moved from StepUp RepRep 4.2 to StepUp Report:
 
-- The PDF tools [`add_notes_pdf()`][stepup.report.api.add_notes_pdf],
-  [`cat_pdf()`][stepup.report.api.cat_pdf],
-  [`nup_pdf()`][stepup.report.api.nup_pdf]
-  and [`raster_pdf()`][stepup.report.api.raster_pdf].
-- The compile steps [`compile_latex()`][stepup.report.api.compile_latex],
-  [`compile_tectonic()`][stepup.report.api.compile_tectonic]
-  and [`compile_typst()`][stepup.report.api.compile_typst],
-  and the LaTeX tools [`flatten_latex()`][stepup.report.api.flatten_latex]
-  and [`diff_latex()`][stepup.report.api.diff_latex].
-- The BibTeX cleanup [`sanitize_bibtex()`][stepup.report.api.sanitize_bibtex].
-- The conversions [`convert_inkscape()`][stepup.report.api.convert_inkscape],
-  [`convert_markdown()`][stepup.report.api.convert_markdown]
-  and [`convert_weasyprint()`][stepup.report.api.convert_weasyprint].
-- The hyperlink check [`check_hrefs()`][stepup.report.api.check_hrefs]
-  and [`unplot()`][stepup.report.api.unplot].
+- The PDF tools `add_notes_pdf()`, `cat_pdf()`, `nup_pdf()` and `raster_pdf()`.
+- The compile steps `compile_latex()`, `compile_tectonic()` and `compile_typst()`,
+  and the LaTeX tools `flatten_latex()` and `diff_latex()`.
+- The BibTeX cleanup `sanitize_bibtex()`.
+- The conversions `convert_inkscape()`, `convert_markdown()` and `convert_weasyprint()`.
+- The hyperlink check `check_hrefs()` and `unplot()`.
 
 ### Added
 
@@ -89,7 +80,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and `convert_weasyprint()` depend on the environment variables of their program
   that can change its output, e.g. those that select fonts or set dates,
   so the step is executed again when one of them changes.
-  They are listed in [`stepup.report.tool_env`](reference/stepup.report.tool_env.md).
+  They are listed in the module `stepup.report.tool_env`.
 - The new variable `STEPUP_REPORT_LATEX_MAXREP` sets the maximum number of LaTeX runs
   of `compile_latex()`, which remains `5` when it is not set.
   An explicit `maxrep` overrides the variable.
@@ -163,7 +154,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   The step info file lists the files of the former inventory, divided over inputs and outputs.
   The step info of `compile_latex()` also lists the files that LaTeX reports in the `.fls` file,
   such as local class and style files, but not the `.fls` file itself.
-  [Archiving the Files of a Compiled Document](tutorials/archive_sources.md)
+  The tutorial "Archiving the Files of a Compiled Document"
   explains how to make an inventory or a ZIP file from it with StepUp Data.
 
 - **Breaking:** All functions take the input paths and the output destination `dest`
@@ -382,7 +373,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   or the output of the program when it wrote no log file.
 
 - StepUp Report reads and writes text files only as UTF-8,
-  as explained in [Text Encoding](text_encoding.md).
+  as explained in the documentation page "Text Encoding".
   A text file written by the user that is not valid UTF-8,
   i.e. a LaTeX source, including the sources of `diff_latex()`,
   a BibTeX database, a configuration file, a Markdown or an HTML file,
@@ -437,7 +428,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   but with the extra `stepup-report[weasyprint]`.
   `sr-convert-weasyprint` runs WeasyPrint through its Python interface,
   so WeasyPrint must be installed in the same Python environment as StepUp Report,
-  as explained in the [installation instructions](installation.md#weasyprint).
+  as explained in the installation instructions.
   A `weasyprint` command in another environment is not used.
 
 ### Removed

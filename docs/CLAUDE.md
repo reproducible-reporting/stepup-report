@@ -17,6 +17,16 @@ and turns that single line into `--8 < --"path"`,
 which Snippets no longer recognizes,
 so the page then shows the mangled line instead of the file, without any build error.
 
+## Changelog
+
+`docs/changelog.md` contains no cross-references of mkdocstrings
+(e.g. `` [`cat_pdf()`][stepup.report.api.cat_pdf] ``)
+and no relative links to other pages (e.g. `[Text Encoding](text_encoding.md)`).
+`.github/scripts/extract-release-notes.py` copies the introduction of a release section
+into the body of the GitHub release, where neither kind of link resolves.
+Write API names as plain inline code and refer to other pages by their title.
+Absolute URLs to external sites are fine.
+
 ## Social Card
 
 `docs/social-card.svg` is the editable source of the link preview image
