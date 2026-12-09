@@ -36,6 +36,8 @@
     "shell_escape"
   ],
   "out": [
+    "generated.aux",
+    "intro.aux",
     "paper.aux",
     "paper.pdf"
   ],

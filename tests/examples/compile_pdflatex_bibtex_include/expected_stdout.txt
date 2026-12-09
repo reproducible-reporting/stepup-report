@@ -1,0 +1,43 @@
+ STARTUP │ (Re)initialized boot script
+   PHASE │ build
+   START │ ./plan.py
+ SUCCESS │ ./plan.py
+   START │ sr-compile-latex paper.tex
+ SUCCESS │ sr-compile-latex paper.tex
+   START │ sr-sanitize-bibtex references.bib --aux=paper.aux
+ SUCCESS │ sr-sanitize-bibtex references.bib --aux=paper.aux
+─────────────────────────────── Standard output ────────────────────────────────
+📂 Load references.bib
+    Found 2 BibTeX entries
+🔨 Check for potential mistakes in BibTeX keys
+📂 Load paper.aux
+    Found 1 citations
+    Found 1 unique citations
+🔨 Checking unused and missing citations
+    🧹 Unused key: dijkstra:1968
+😀 No changes to references.bib
+────────────────────────────────────────────────────────────────────────────────
+DIRECTOR │ Ran 3 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and current_graph_dependency.dot
+ UPDATED │ chapter.tex
+   PHASE │ build
+   START │ sr-compile-latex paper.tex
+ SUCCESS │ sr-compile-latex paper.tex
+   START │ sr-sanitize-bibtex references.bib --aux=paper.aux
+ SUCCESS │ sr-sanitize-bibtex references.bib --aux=paper.aux
+─────────────────────────────── Standard output ────────────────────────────────
+📂 Load references.bib
+    Found 2 BibTeX entries
+🔨 Check for potential mistakes in BibTeX keys
+📂 Load paper.aux
+    Found 2 citations
+    Found 2 unique citations
+🔨 Checking unused and missing citations
+😀 No changes to references.bib
+────────────────────────────────────────────────────────────────────────────────
+DIRECTOR │ Ran 2 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+DIRECTOR │ See you!

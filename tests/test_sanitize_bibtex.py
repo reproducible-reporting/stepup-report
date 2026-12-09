@@ -14,6 +14,7 @@ from stepup.report.sanitize_bibtex import (
     BibsaneConfig,
     brace_words,
     case_consistent_keys,
+    parse_aux,
     sort_entries,
 )
 from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
@@ -25,6 +26,7 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "abbreviate-journals",
         "aux-drop-cited",
         "aux-empty",
+        "aux-include",
         "aux-missing",
         "aux-nocite-star",
         "aux-unused",
@@ -235,6 +237,40 @@ def test_main_parse_error(path_tmp: Path, capsys: pytest.CaptureFixture):
     Path("tests/bibparser/wrong/missing_comma.bib").copy(path_tmp / "input.bib")
     with raises_reported_error(capsys, "sr-sanitize-bibtex", "Unexpected"):
         sanitize_bibtex_main([path_tmp / "input.bib", path_tmp / "out.bib"])
+    assert not (path_tmp / "out.bib").exists()
+
+
+def test_parse_aux_nested(path_tmp: Path, monkeypatch: pytest.MonkeyPatch):
+    amended = []
+    monkeypatch.setattr(
+        "stepup.report.sanitize_bibtex.amend", lambda *, inp: amended.append(Path(inp))
+    )
+    path_sub = path_tmp / "sub"
+    (path_sub / "chap").makedirs()
+    # The paths in all aux files are relative to the directory of the main aux file.
+    (path_sub / "main.aux").write_text(
+        "\\relax\n\\citation{a,b}\n\\@input{chap/one.aux}\n\\citation{c}\n",
+        encoding="utf-8",
+    )
+    # A cycle back to the main aux file is not followed.
+    (path_sub / "chap/one.aux").write_text(
+        "\\citation{d}\n\\@input{chap/two.aux}\n\\@input{main.aux}\n", encoding="utf-8"
+    )
+    (path_sub / "chap/two.aux").write_text(
+        "\\citation{a}\n\\@input{chap/one.aux}\n", encoding="utf-8"
+    )
+    assert parse_aux(path_sub / "main.aux") == ["a", "b", "d", "a", "c"]
+    assert amended == [path_sub / "chap/one.aux", path_sub / "chap/two.aux"]
+
+
+def test_main_missing_nested_aux(path_tmp: Path, capsys: pytest.CaptureFixture):
+    Path("tests/bibsane/minimal/input.bib").copy(path_tmp / "input.bib")
+    path_aux = path_tmp / "document.aux"
+    path_aux.write_text("\\citation{foo}\n\\@input{chapter.aux}\n", encoding="utf-8")
+    with raises_reported_error(
+        capsys, "sr-sanitize-bibtex", r"loads .*/chapter\.aux, which is missing\."
+    ):
+        sanitize_bibtex_main([path_tmp / "input.bib", path_tmp / "out.bib", "--aux", path_aux])
     assert not (path_tmp / "out.bib").exists()
 
 

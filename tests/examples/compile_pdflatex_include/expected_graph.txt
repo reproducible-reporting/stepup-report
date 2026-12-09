@@ -118,12 +118,12 @@ file:generated.tex
                 sink   step:sr-compile-latex paper.tex --info=current_step_info.json
 
 file:generated.aux
-               state = VOLATILE
+               state = BUILT
              creator   step:sr-compile-latex paper.tex --info=current_step_info.json
               source   step:sr-compile-latex paper.tex --info=current_step_info.json
 
 file:intro.aux
-               state = VOLATILE
+               state = BUILT
              creator   step:sr-compile-latex paper.tex --info=current_step_info.json
               source   step:sr-compile-latex paper.tex --info=current_step_info.json
 

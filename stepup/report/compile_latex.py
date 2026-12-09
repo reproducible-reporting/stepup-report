@@ -154,12 +154,19 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.info is not None:
         skip.add(args.info.normpath())
     fls_inp, fls_out = _read_fls(path_fls, workdir)
-    fls_vol = fls_out - skip
-    fls_inp = fls_inp - skip - fls_vol
+    fls_out -= skip
+    fls_inp -= skip | fls_out
     # Both inputs and outputs must be filtered
     # because, strangely, LaTeX sometimes outputs files in the weirdest places,
     # e.g. in the TEXMF tree.
-    amend(inp=filter_dependencies(fls_inp), vol=filter_dependencies(fls_vol))
+    fls_inp = filter_dependencies(fls_inp)
+    fls_out = filter_dependencies(fls_out)
+    # The other aux files, e.g. those of the files included with `\include`,
+    # are regular outputs like the main aux file, so that other steps may use them as inputs,
+    # which StepUp does not allow for volatile outputs.
+    fls_aux = [path for path in fls_out if path.endswith(".aux")]
+    fls_vol = [path for path in fls_out if not path.endswith(".aux")]
+    amend(inp=fls_inp, out=fls_aux, vol=fls_vol)
 
     if args.info is not None:
         write_step_info(args.info, exclude=[path_fls])

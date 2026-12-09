@@ -16,6 +16,8 @@ DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch
 DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and current_graph_dependency.dot
  DELETED │ paper.aux
+ DELETED │ intro.aux
+ DELETED │ generated.aux
  DELETED │ generated.tex
  DELETED │ paper.pdf
    PHASE │ build

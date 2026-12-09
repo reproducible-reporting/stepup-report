@@ -412,6 +412,7 @@ def compile_latex(
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
         It lists the main LaTeX source, the files in `inp`, the `.aux` and `.pdf` outputs,
+        the aux files of the files included with `\\include`,
         the files found by scanning the LaTeX sources,
         including those declared with `%REPREP inp` and `%REPREP out`,
         the bibliography files and the `.bbl` file.
@@ -1640,6 +1641,9 @@ def sanitize_bibtex(
     path_aux
         The aux file of the LaTeX document, used to report unused entries
         and missing citations, of which the latter are an error.
+        The aux files that it loads, e.g. those of the files included with `\\include`,
+        are read too and become inputs of the step when it runs.
+        The citations written for biblatex are not recognized, so they are not checked.
         When `None`, the citations are not checked.
     path_config
         The YAML configuration file for the `sr-sanitize-bibtex` script.

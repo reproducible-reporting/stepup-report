@@ -410,6 +410,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   no longer change, and the error after `maxrep` runs names the aux files that still change.
   In 4.2, only the main aux file was compared,
   so a cross-reference to a label in an included file could remain wrong without an error.
+- `sanitize_bibtex()` with `path_aux` also reads the aux files that the main aux file loads,
+  e.g. those of the files included with `\include`, and makes them inputs of the step.
+  For this, `compile_latex()` declares all aux files written by LaTeX as regular outputs,
+  because StepUp does not accept a volatile output as an input.
+  In 4.2, the citations in these files were ignored,
+  so cited entries were reported as unused and missing citations went unnoticed.
 - `flatten_latex()` substitutes the files included with `\include`,
   between two `\clearpage` commands as LaTeX does, and makes them inputs of the step.
   It fails on `\includeonly` and on a nested `\include`, which a flattened file cannot reproduce.

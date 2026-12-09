@@ -1,0 +1,10 @@
+.stepup/
+current_*
+chapter.tex
+paper.pdf
+paper.log
+paper.aux
+paper.bbl
+paper.blg
+paper.fls
+chapter.aux

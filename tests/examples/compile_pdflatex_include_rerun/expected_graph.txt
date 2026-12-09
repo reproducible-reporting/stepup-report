@@ -87,7 +87,7 @@ file:paper.pdf
               source   step:sr-compile-latex paper.tex
 
 file:chapter.aux
-               state = VOLATILE
+               state = BUILT
              creator   step:sr-compile-latex paper.tex
               source   step:sr-compile-latex paper.tex
 

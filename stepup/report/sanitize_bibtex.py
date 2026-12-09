@@ -22,7 +22,8 @@ import cattrs
 from pyiso4.ltwa import Abbreviate, Pattern
 from pyiso4.prefix_tree import PrefixTree
 
-from stepup.core.exceptions import PathError
+from stepup.core.api import amend
+from stepup.core.exceptions import PathError, ReportedError
 from stepup.core.extapi import check_input_file, console_script
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, StrPath, check_extension, make_path_out, to_slash
@@ -420,6 +421,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=Path,
         help="The aux file of the LaTeX document, used to report unused entries "
         "and missing citations, of which the latter are an error. "
+        "The aux files that it loads, e.g. those of the files included with \\include, "
+        "are read too. "
+        "The citations written for biblatex are not recognized, so they are not checked. "
         "When omitted, the citations are not checked.",
     )
     parser.add_argument(
@@ -478,30 +482,89 @@ def check_duplicate_dois(entries: list[dict]) -> bool:
 IGNORED_CITATIONS = {"REVTEX41Control", "achemso-control"}
 
 
-def parse_aux(fn_aux: str) -> list[str]:
-    """Return the citation keys in a LaTeX aux file, in order and with repetitions.
+def parse_aux(fn_aux: StrPath) -> list[str]:
+    r"""Return the citation keys in a LaTeX aux file, in order and with repetitions.
 
+    As in BibTeX, the aux files loaded with `\@input{...}` are read recursively.
+    LaTeX writes such a line for every file included with `\include`.
+    The loaded aux files are amended as inputs of the step,
+    and their paths are relative to the directory of `fn_aux`,
+    which is where LaTeX and BibTeX run.
     The keys in `IGNORED_CITATIONS` are left out.
+
+    Parameters
+    ----------
+    fn_aux
+        The main aux file.
+
+    Returns
+    -------
+    citations
+        The citation keys in the main aux file and in the aux files it loads.
+
+    Raises
+    ------
+    ReportedError
+        When a loaded aux file does not exist.
     """
+    path_aux = Path(fn_aux)
     citations = []
-    with open(fn_aux, encoding="utf-8") as f:
-        for line in f:
-            parse_aux_line("citation", line, citations)
-    # Filter out bogus citations
+    _parse_aux_file(path_aux, path_aux.parent, citations, {path_aux.normpath()})
     return [citation for citation in citations if citation not in IGNORED_CITATIONS]
 
 
-def parse_aux_line(prefix: str, line: str, words: list[str]):
-    r"""Append the comma-separated words of a line `\prefix{word1,word2,...}` to `words`.
+def _parse_aux_file(path_aux: Path, root: Path, citations: list[str], seen: set[Path]):
+    r"""Append the citation keys in an aux file, and in the aux files it loads, to `citations`.
 
-    Lines with another prefix are ignored.
-    Lines with nested braces are not supported, and they are reported and skipped.
+    Parameters
+    ----------
+    path_aux
+        The aux file to read.
+    root
+        The directory with respect to which the paths in `\@input{...}` are interpreted.
+    citations
+        The list to which the citation keys are appended.
+    seen
+        The normalized paths of the aux files read so far, including `path_aux`.
+        An aux file that is loaded again is skipped, so that a cycle cannot hang the parser.
     """
-    if line.startswith(rf"\{prefix}{{"):
-        if not (line.endswith("}\n") and line.count("{") == 1 and line.count("}") == 1):
-            print("    🤕 Cannot parse aux line:", line.strip())
-            return
-        words.extend(line[line.find("{") + 1 : -2].split(","))
+    with open(path_aux, encoding="utf-8") as f:
+        for line in f:
+            keys = parse_aux_argument("citation", line)
+            if keys is not None:
+                citations.extend(keys.split(","))
+            name = parse_aux_argument("@input", line)
+            if name is None:
+                continue
+            path_nested = (root / name).normpath()
+            if path_nested in seen:
+                continue
+            seen.add(path_nested)
+            if not path_nested.is_file():
+                raise ReportedError(
+                    f"The aux file {path_aux} loads {path_nested}, which is missing."
+                )
+            amend(inp=path_nested)
+            _parse_aux_file(path_nested, root, citations, seen)
+
+
+def parse_aux_argument(command: str, line: str) -> str | None:
+    r"""Return the argument of a line `\command{argument}` in an aux file.
+
+    Lines with nested braces are not supported, and they are reported and skipped.
+
+    Returns
+    -------
+    argument
+        The text between the braces,
+        or `None` when the line does not start with `\command{` or cannot be parsed.
+    """
+    if not line.startswith(rf"\{command}{{"):
+        return None
+    if not (line.endswith("}\n") and line.count("{") == 1 and line.count("}") == 1):
+        print("    🤕 Cannot parse aux line:", line.strip())
+        return None
+    return line[line.find("{") + 1 : -2]
 
 
 def check_citations(entries: list[dict], citations: Collection[str]) -> bool:

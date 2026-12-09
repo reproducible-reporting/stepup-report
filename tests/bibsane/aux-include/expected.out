@@ -1,0 +1,9 @@
+📂 Load input.bib
+    Found 2 BibTeX entries
+🔨 Check for potential mistakes in BibTeX keys
+📂 Load document.aux
+    Found 3 citations
+    Found 3 unique citations
+🔨 Checking unused and missing citations
+    💀 Missing reference: foo3
+💥 Broken bibliography. Not writing: current.bib
