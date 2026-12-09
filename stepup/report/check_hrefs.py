@@ -13,7 +13,7 @@ The following hyper references are checked:
 
 Other references are not checked, e.g. images, style sheets and `<link>` elements.
 A future version may check more kinds of references,
-as explained on the [Stability](../stability.md#detected-inputs) page.
+as explained on the [Stability](../stability.md#changes-that-are-not-breaking) page.
 
 A link in a Markdown or HTML file and the URI of a link in a PDF file are URLs.
 A URL without a scheme or with the `file:` scheme points to a local file.

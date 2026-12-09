@@ -978,7 +978,7 @@ def compile_typst(
 
     The inputs of the step are the files that Typst lists in its dependency file,
     so Typst determines which inputs are detected,
-    see [Stability](../stability.md#not-covered).
+    see [Stability](../stability.md#changes-that-are-not-breaking).
     As of Typst 0.15, an SVG figure that refers to external SVG images
     is rendered without these images, and they are missing from the dependency file,
     see <https://github.com/typst/typst/issues/6858>.
@@ -1287,7 +1287,9 @@ def convert_markdown(
     - footnotes, e.g. `[^1]` with a definition `[^1]: text`.
 
     Unlike on GitHub, all raw HTML is passed through, including e.g. `<script>` and `<style>`.
-    Math between dollar signs is not supported.
+    Math is not supported.
+    New syntax, e.g. math, will only be added as an option,
+    so that the rendering of an existing document does not change.
     Every heading gets an `id` attribute, derived from its text, for links to sections.
 
     The Markdown file may start with front matter,
