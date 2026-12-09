@@ -964,7 +964,7 @@ def compile_typst(
     *,
     inp: StrPath | Iterable[StrPath] = (),
     workdir: StrPath = ".",
-    sys_inputs: Mapping[str, str | int | float | StrPath] | None = None,
+    sys_inputs: Mapping[str, str | int | float] | None = None,
     resolution: int | None = None,
     typst: StrPath | None = None,
     keep_deps: bool | None = None,
@@ -1015,11 +1015,14 @@ def compile_typst(
     sys_inputs
         A mapping with the input arguments passed to `typst` with `--input key=val`.
         The keys must be non-empty strings without `=` that do not start with `-`,
-        and the values must be of type `str`, `int`, `float`, `path.Path` or `os.PathLike`
-        (e.g. `pathlib.Path`).
+        and the values must be of type `str`, `int` or `float`, not a subclass.
         Neither may start or end with whitespace, which Typst would strip.
         These parameters are available in the document as `#sys.inputs.at("key")`,
         or as `#sys.inputs.key` when the key is a Typst identifier.
+        A path is not accepted, because Typst gives it a different meaning than StepUp:
+        relative to the file that reads it, or to the Typst root when it starts with `/`.
+        Convert a path to a string with these semantics in mind, e.g. with `path.as_posix()`,
+        and add the file to `inp` when another step builds it.
     resolution
         The resolution of the bitmap in dots per inch (dpi).
         The default is `144`.

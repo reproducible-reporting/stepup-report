@@ -995,6 +995,9 @@ def test_path_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[st
             compile_typst, ("doc.typ",), {"sys_inputs": types.SimpleNamespace(a=1)}, id="typst_ns"
         ),
         pytest.param(compile_typst, ("doc.typ",), {"sys_inputs": {"a": [1]}}, id="typst_val"),
+        pytest.param(
+            compile_typst, ("doc.typ",), {"sys_inputs": {"a": pathlib.Path("a")}}, id="typst_path"
+        ),
         pytest.param(rasterize_pdf, ("doc.pdf", "out/"), {"resolution": 0}, id="rasterize_pdf_res"),
         pytest.param(
             rasterize_pdf, ("doc.pdf", "out.png"), {"quality": 0}, id="rasterize_pdf_qual"

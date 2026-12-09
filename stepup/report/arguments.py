@@ -158,14 +158,14 @@ def check_sys_input(key: Any, value: str, name: str):
         )
 
 
-def format_sys_inputs(sys_inputs: Mapping[str, str | int | float | StrPath] | None) -> str:
+def format_sys_inputs(sys_inputs: Mapping[str, str | int | float] | None) -> str:
     """Check the inputs of a Typst document and format them as the values of `--sys-input`.
 
     Parameters
     ----------
     sys_inputs
-        A mapping from keys to values of type `str`, `int` (but not `bool`), `float`,
-        `path.Path` or `os.PathLike`, or `None` for no inputs.
+        A mapping from keys to values of type `str`, `int` or `float`, or `None` for no inputs.
+        Subclasses of these types, e.g. `bool` or `path.Path`, are not accepted.
         Each pair must pass `check_sys_input()`.
 
     Returns
@@ -190,12 +190,19 @@ def format_sys_inputs(sys_inputs: Mapping[str, str | int | float | StrPath] | No
         raise StepUpError(f"`sys_inputs` must be a mapping, got {type(sys_inputs).__name__}.")
     words = []
     for key, val in sys_inputs.items():
-        if isinstance(val, bool) or not isinstance(val, str | int | float | os.PathLike):
-            raise StepUpError(
-                "A value of `sys_inputs` must be a str, int, float or path, "
+        # The path classes of StepUp Core subclass `str`, so `isinstance()` cannot exclude them.
+        if type(val) not in (str, int, float):
+            message = (
+                "A value of `sys_inputs` must be a str, int or float, "
                 f"got {type(val).__name__} for {key!r}."
             )
-        val_str = coerce_str(val) if isinstance(val, Path | os.PathLike) else str(val)
+            if isinstance(val, str | os.PathLike):
+                message += (
+                    " A path must be converted to a string,"
+                    " which Typst resolves relative to the file that reads it."
+                )
+            raise StepUpError(message)
+        val_str = str(val)
         check_sys_input(key, val_str, "sys_inputs")
         words.append(f"{shlex.quote(key)}={shlex.quote(val_str)}")
     return " ".join(words)

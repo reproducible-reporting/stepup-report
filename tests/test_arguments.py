@@ -119,19 +119,25 @@ def test_split_args_unbalanced_quote():
 def test_format_sys_inputs():
     assert format_sys_inputs(None) == ""
     assert format_sys_inputs({}) == ""
-    sys_inputs = {"n": 2, "x": 0.5, "title": "A B", "path": Path("sub/a b.txt"), "a-b": "x=y"}
+    sys_inputs = {"n": 2, "x": 0.5, "title": "A B", "path": "sub/a b.txt", "a-b": "x=y"}
     assert format_sys_inputs(sys_inputs) == "n=2 x=0.5 title='A B' path='sub/a b.txt' a-b=x=y"
 
 
 def test_format_sys_inputs_invalid():
     with pytest.raises(StepUpError, match="`sys_inputs` must be a mapping, got list"):
         format_sys_inputs([("a", 1)])
-    with pytest.raises(StepUpError, match="must be a str, int, float or path, got list for 'a'"):
+    with pytest.raises(StepUpError, match=r"must be a str, int or float, got list for 'a'\.$"):
         format_sys_inputs({"a": [1]})
     with pytest.raises(StepUpError, match=r"A value of `sys_inputs` must be .* got bool for 'x'"):
         format_sys_inputs({"x": True})
     with pytest.raises(StepUpError, match="A key of `sys_inputs` cannot contain '='"):
         format_sys_inputs({"a=b": 1})
+
+
+@pytest.mark.parametrize("value", [Path("data.json"), pathlib.Path("data.json")])
+def test_format_sys_inputs_path(value):
+    with pytest.raises(StepUpError, match=r"must be a str, int or float, got .*A path must be"):
+        format_sys_inputs({"data": value})
 
 
 @pytest.mark.parametrize(

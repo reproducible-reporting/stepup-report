@@ -306,6 +306,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       that Typst would split or strip, e.g. an empty key or a key with `=`,
       and keys starting with `-`, which `sr-compile-typst` would read as an option.
       `sys_inputs` must be a `Mapping`.
+    - A value of `sys_inputs` of `compile_typst()` that is not a `str`, `int` or `float`,
+      including a path.
+      Typst resolves a path relative to the file that reads it,
+      or relative to its root when the path starts with `/`,
+      which differs from the paths in the other arguments.
+      Convert a path to a string with these semantics in mind, e.g. with `path.as_posix()`.
     - In the API functions only:
       a set for the extra arguments of a program, `paths_pdf` of `cat_pdf()`
       or `paths_css` of `convert_markdown()`, because the order of a set is not reproducible,
