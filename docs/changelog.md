@@ -105,7 +105,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   the body of the subfile is placed between `\begingroup` and `\endgroup`, as in LaTeX,
   with paths relative to the directory of the subfile, and `\subfix` is resolved.
   It fails on what a flattened file cannot reproduce,
-  e.g. a subfile without `\begin{document}` on a line of its own,
+  e.g. a subfile without `\begin{document}` on a line,
   the option `v1` of the `subfiles` package, or a subfile flattened on its own.
 - `sanitize_bibtex()` has a setting `check_names`,
   which reports names in `author`, `editor` and the name list fields of biblatex,
@@ -154,7 +154,16 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       e.g. `STEPUP_REPORT_LATEX` and `STEPUP_REPORT_TYPST`.
     - The markers `%STEPUP inp`, `out`, `vol` and `ignore` in LaTeX sources
       replace `%REPREP inp`, `out`, `vol` and `ignore`.
-      The old markers are no longer recognized.
+      A line that starts with `%REPREP` is reported as an error.
+      A line that starts with `%STEPUP` but is not a valid marker is also reported as an error,
+      e.g. `%STEPUP input fig.pdf`, a marker without a path, or a path with a `%`.
+      Markers may be indented, and their words may be separated by several spaces or tabs.
+      Markers in skipped code, e.g. in a `verbatim` environment or after `\end{document}`,
+      are neither interpreted nor checked.
+      In 4.2, a marker was recognized only when the line started with, e.g., `%REPREP inp `,
+      other lines were silently ignored, and the rest of the line was taken as the path,
+      including a `%` and the text after it.
+      Markers in skipped code were also interpreted.
     - The key `entry_policies` in the configuration file of `sanitize_bibtex()`
       replaces `citation_policies`,
       because it holds the required and optional fields of each entry type.
@@ -165,8 +174,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - **Breaking:** The argument `path_info` of `compile_latex()`, `compile_tectonic()`
   and `compile_typst()` replaces `inventory`,
   and the option `--info` of their commands replaces `--inventory`.
-  The step writes its dependencies to a step info file in the format of StepUp Core,
-  instead of an inventory file of its own, and only when the step succeeds.
+  If the step succeeds, it writes its dependencies to a step info file in the format of StepUp Core.
   The step info file lists the files of the former inventory, divided over inputs and outputs.
   The step info of `compile_latex()` also lists the files that LaTeX reports in the `.fls` file,
   such as local class and style files, but not the `.fls` file itself.
@@ -538,7 +546,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   Pass `inkscape_args`, `latexdiff_args`, `tectonic_args` or `typst_args` instead,
   and `resolution` of `convert_inkscape()` for the resolution of Inkscape.
   A project whose arguments differ between machines can read them in `plan.py`
-  from a variable of its own with `getenv()` of StepUp Core.
+  from a custom variable with `getenv()` (imported from `stepup.core.api`).
   Settings of the machine, e.g. the search paths of fonts or packages,
   can be given with the program's own variables, e.g. `TYPST_FONT_PATHS`.
   The remaining `STEPUP_REPORT_*` variables only choose a program

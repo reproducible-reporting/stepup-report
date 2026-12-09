@@ -40,8 +40,8 @@ The `STEPUP_REPORT_*` variables configure the machine, not the document.
 They choose a program, e.g. `STEPUP_REPORT_LATEX`,
 or an option for debugging, e.g. `STEPUP_REPORT_TYPST_KEEP_DEPS`.
 Other choices, such as additional arguments of a program, are made in `plan.py`.
-A project whose arguments differ between machines can read them from a variable of its own,
-with `getenv()` of StepUp Core, which makes `plan.py` depend on that variable:
+A project whose arguments differ between machines can read them from a custom variable,
+with `getenv()`, import from `stepup.core.api`, which makes `plan.py` depend on that variable:
 
 ```python
 from stepup.core.api import getenv
@@ -192,7 +192,7 @@ so StepUp Report may end them earlier and scan code that LaTeX skips.
 Apart from the cases of `\end{document}` and `\endinput` below,
 StepUp Report never skips code that LaTeX executes.
 The markers `%STEPUP inp`, `%STEPUP out` and `%STEPUP vol` of `compile_latex()`
-are ignored inside skipped code.
+are neither interpreted nor checked inside skipped code.
 A line with `%STEPUP ignore` outside a skipped environment is hidden from the scanner,
 so a `\begin{name}` on that line does not start a skipped environment.
 `flatten_latex()` copies skipped code unchanged:
@@ -667,10 +667,19 @@ def compile_latex(
     -  `%STEPUP out out_path`
     -  `%STEPUP vol vol_path`
 
-    When any of these paths is a relative path,
-    it is interpreted in the same way as the LaTeX compiler would resolve it.
-    A line is hidden from the dependency scanner
-    by adding `%STEPUP ignore` at the end of the line.
+    Each marker is on a separate line, which may be indented,
+    and the words may be separated by several spaces or tabs.
+    The path is the rest of the line, without surrounding whitespace.
+    It may contain spaces, but no `%`.
+    A relative path is relative to the root directory of the source that contains the marker, see
+    [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources].
+    A line is hidden from the dependency scanner by adding `%STEPUP ignore` anywhere in the line,
+    usually at its end.
+    A line whose first non-blank characters are `%STEPUP` or `%REPREP`
+    and that is neither a valid marker nor contains `%STEPUP ignore` makes the step fail,
+    e.g. `%STEPUP input fig.pdf`, a marker without a path, or a marker of StepUp RepRep.
+    Write a space after the `%`, e.g. `% STEPUP builds this figure`,
+    for a comment that is not a marker.
     The scanner skips comments, verbatim environments, `\verb`, the `comment` environment
     and everything after `\end{document}`, but not the code in `\iffalse`, see
     [Code Skipped in LaTeX Sources][stepup.report.api--code-skipped-in-latex-sources].
@@ -1628,7 +1637,7 @@ def flatten_latex(
     with the body of the subfile between `\begingroup` and `\endgroup`, as in LaTeX.
     Paths in the body are relative to the directory of the subfile, and `\subfix` is resolved.
     The step fails on a subfile in which `\documentclass`, `\begin{document}` or `\end{document}`
-    is missing or not on a line of its own,
+    is missing or not on a separatge line,
     on the option `v1` of the `subfiles` package, and on a main file with the class `subfiles`.
 
     As in LaTeX, an included file ends at the line with `\endinput`,
@@ -1961,7 +1970,7 @@ def sanitize_bibtex(
     The entry type and the field names are written in lowercase, and the key as in `path_bib`.
     The fields are sorted by name, one per line, and indented by one space.
     Every value is written in braces, except for the month macros `jan` to `dec`.
-    The closing brace of an entry is on a line of its own,
+    The closing brace of an entry is on a separate line,
     and the entries are separated by one empty line.
     The file ends with a single newline after the last closing brace,
     or is empty when it has no entries.

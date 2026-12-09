@@ -9,6 +9,7 @@ from collections.abc import Iterator
 import attrs
 
 from stepup.core.api import amend
+from stepup.core.exceptions import ReportedError
 from stepup.core.extapi import filter_dependencies
 from stepup.core.path import Path, StrPath, lower_extension
 
@@ -67,7 +68,15 @@ RE_SUBFILES_CLASS = re.compile(r"\\documentclass\s*\[([^]]*)]\s*\{\s*subfiles\s*
 RE_DOCUMENTCLASS = re.compile(r"\\documentclass(?![a-zA-Z@])")
 RE_BEGIN_DOCUMENT = re.compile(r"\\begin\s*\{document}")
 RE_END_DOCUMENT = re.compile(r"\\end\s*\{document}")
-RE_STEPUP = re.compile(r"^%STEPUP (inp|out|vol) (.*)$", re.MULTILINE)
+# A line that starts with a marker, which must then be valid, see `parse_marker()`.
+RE_MARKER_START = re.compile(r"[ \t]*%(?:STEPUP|REPREP)")
+RE_MARKER = re.compile(r"[ \t]*%STEPUP[ \t]+(inp|out|vol)[ \t]+([^%]*[^%\s])[ \t]*")
+RE_MARKER_WORD = re.compile(r"[ \t]*%STEPUP(?:[ \t]+(\S+))?")
+RE_IGNORE = re.compile(r"%STEPUP[ \t]+ignore")
+# Stands for the marker with the given index in the list of markers of a source,
+# so that selecting the part of the source cannot be confused by the path in a marker.
+# Live code never starts a line with `%`.
+RE_MARKER_PLACEHOLDER = re.compile(r"^%STEPUP (\d+)$", re.MULTILINE)
 # A control sequence, whose name is a word or a single character, or a percent sign.
 # Matching the control sequences first ensures that `\%` is not taken for a comment.
 RE_TOKEN = re.compile(r"\\(?:(?P<word>[a-zA-Z@]+)|.)|%", re.DOTALL)
@@ -490,6 +499,45 @@ def read_until_end(code: str, environments: frozenset[str]) -> tuple[str, bool]:
     return code, False
 
 
+def parse_marker(line: str) -> tuple[str, str]:
+    """Parse a line that starts with `%STEPUP` or `%REPREP` and is not a `%STEPUP ignore` line.
+
+    The syntax of the markers is documented in `compile_latex()` of `stepup.report.api`.
+
+    Parameters
+    ----------
+    line
+        The line, without its newline.
+
+    Returns
+    -------
+    kind
+        The word after `%STEPUP`: `inp`, `out` or `vol`.
+    path
+        The path in the marker, without surrounding whitespace.
+
+    Raises
+    ------
+    ValueError
+        When the line is not a valid marker, with the reason in the message.
+    """
+    match = RE_MARKER.fullmatch(line)
+    if match is not None:
+        return match.group(1), match.group(2)
+    if line.lstrip().startswith("%REPREP"):
+        raise ValueError("Replace `%REPREP` by `%STEPUP`, because the markers are renamed.")
+    match = RE_MARKER_WORD.match(line)
+    word = match.group(1)
+    if word not in ("inp", "out", "vol"):
+        found = "no word" if word is None else f"{word!r}"
+        raise ValueError(
+            f"`%STEPUP` must be followed by `inp`, `out`, `vol` or `ignore`, found {found}."
+        )
+    if "%" in line[match.end() :]:
+        raise ValueError("The path contains a `%`, which is not allowed.")
+    raise ValueError("The marker has no path.")
+
+
 @attrs.frozen
 class LatexDeps:
     """The dependencies of a LaTeX document, found by `scan_latex_deps()`.
@@ -547,11 +595,14 @@ def scan_latex_deps(
     Raises
     ------
     ReportedError
-        When a LaTeX source is not valid UTF-8.
+        When a LaTeX source is not valid UTF-8,
+        or when a line that starts with `%STEPUP` or `%REPREP` is not a valid marker.
     """
     path_tex = Path(path_tex)
     tex_root = path_tex.parent.normpath() if tex_root is None else Path(tex_root)
     scan = _scan_latex(path_tex, tex_root)
+    if len(scan.marker_errors) > 0:
+        raise ReportedError("\n".join(scan.marker_errors.values()))
     bib_root = scan.bib_root(tex_root)
     bib = {((root if bib_root is None else bib_root) / path).normpath() for root, path in scan.bib}
     written = scan.out | scan.vol
@@ -686,6 +737,13 @@ class _LatexScan:
     roots: dict[Path, Path] = attrs.field(factory=dict)
     """The root directory of each source, see `find_latex_roots()`."""
 
+    marker_errors: dict[tuple[Path, int], str] = attrs.field(factory=dict)
+    """The message for each invalid marker, by source and line number.
+
+    A source may be scanned several times, e.g. for different parts,
+    so the same invalid marker is found more than once.
+    """
+
     bib: list[tuple[Path, Path]] = attrs.field(factory=list)
     r"""The files of `\bibliography`, each with the root directory of its source.
 
@@ -788,15 +846,18 @@ class _LatexScan:
         lexer = LatexLexer(self.environments)
         lines = []
         lines_endinput = []
+        # The line number and the line of each marker.
+        markers = []
         with io.StringIO(read_text_utf8(path_tex)) as fh:
-            for line in fh:
+            for lineno, line in enumerate(fh, 1):
                 line = line.removesuffix("\n")
                 if lexer.block is None:
-                    if "%STEPUP ignore" in line:
+                    if RE_IGNORE.search(line):
                         continue
-                    if RE_STEPUP.match(line):
+                    if RE_MARKER_START.match(line):
                         # Kept in place, so that the selection of the part applies to the markers.
-                        lines.append(line.rstrip())
+                        lines.append(f"%STEPUP {len(markers)}")
+                        markers.append((lineno, line))
                         continue
                 spans = lexer.live_spans(line)
                 # Separate the parts, so that removing `\verb` cannot join two commands.
@@ -841,11 +902,19 @@ class _LatexScan:
                 selection = selection[: match.end()]
                 ended = True
                 break
-        # The sets for the words after `%STEPUP` in `RE_STEPUP`.
-        markers = {"inp": self.inp, "out": self.out, "vol": self.vol}
-        for kind, path in RE_STEPUP.findall(selection):
-            markers[kind].add((tex_root / path.strip()).normpath())
-        tex_no_comments = RE_STEPUP.sub("", selection)
+        # The sets for the words after `%STEPUP`, see `parse_marker()`.
+        declared = {"inp": self.inp, "out": self.out, "vol": self.vol}
+        for index in RE_MARKER_PLACEHOLDER.findall(selection):
+            lineno, line = markers[int(index)]
+            try:
+                kind, path = parse_marker(line)
+            except ValueError as exc:
+                self.marker_errors[path_tex, lineno] = (
+                    f"Invalid marker on line {lineno} of {str(path_tex)!r}: {line.strip()!r}. {exc}"
+                )
+            else:
+                declared[kind].add((tex_root / path).normpath())
+        tex_no_comments = RE_MARKER_PLACEHOLDER.sub("", selection)
         packages = find_packages(tex_no_comments)
         if "subfiles" in packages:
             self.subfiles = True

@@ -36,7 +36,8 @@ In Python code, this means that you should import only from `stepup.report.api`.
 The stability guarantee applies to the following parts of your workflow files:
 
 - The comments `%STEPUP inp`, `%STEPUP out`, `%STEPUP vol` and `%STEPUP ignore`
-  in the LaTeX sources of [`compile_latex()`][stepup.report.api.compile_latex].
+  in the LaTeX sources of [`compile_latex()`][stepup.report.api.compile_latex],
+  with the syntax documented there.
 - The YAML configuration files of [`check_hrefs()`][stepup.report.api.check_hrefs]
   and [`sanitize_bibtex()`][stepup.report.api.sanitize_bibtex]:
   their keys, the allowed values, the defaults and their meaning,

@@ -22,7 +22,7 @@ are replaced by the body of the subfile between `\begingroup` and `\endgroup`,
 which is what LaTeX reads in the main document.
 `\subfix{path}` is replaced by the rewritten path.
 A subfile must contain `\documentclass`, `\begin{document}` and `\end{document}`,
-each on a line of its own, with only comments before `\documentclass`.
+each on a separate line, with only comments before `\documentclass`.
 The option `v1` of the `subfiles` package is not supported,
 and a file with the class `subfiles` cannot be flattened on its own.
 

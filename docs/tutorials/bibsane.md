@@ -76,7 +76,7 @@ and with `fix=True`, both steps would rewrite the same file.
 The citations are checked against the entries of the one `.bib` file that is cleaned,
 so `paths_cites` only works for documents
 whose `\bibliography{...}` lists one database of your own.
-A document with several databases of its own, e.g. `\bibliography{references.bib,software.bib}`,
+A document with several databases, e.g. `\bibliography{references.bib,software.bib}`,
 reports the citations of the other databases as missing.
 Either merge the databases into one file,
 or leave out `paths_cites`, which still cleans each file but does not check the citations.

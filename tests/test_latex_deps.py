@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.latex_deps."""
 
+import re
+
 import pytest
 
 from stepup.core.exceptions import ReportedError
@@ -779,6 +781,86 @@ def test_scan_latex_deps_markers_in_skipped_code(monkeypatch, path_tmp):
     assert deps.inp == ("before-end.txt", "live.tex")
     assert deps.out == ()
     assert deps.vol == ()
+
+
+@pytest.mark.parametrize(
+    ("line", "kind", "path"),
+    [
+        ("  %STEPUP inp indented.pdf", "inp", "indented.pdf"),
+        ("\t%STEPUP out indented.pdf", "out", "indented.pdf"),
+        ("%STEPUP  vol \t two spaces.pdf  ", "vol", "two spaces.pdf"),
+        ("%STEPUP inp my figures/a b.pdf", "inp", "my figures/a b.pdf"),
+        ("%STEPUP  ignore \\input{hidden.tex}", None, None),
+        ("% STEPUP builds this figure", None, None),
+    ],
+)
+def test_scan_latex_deps_valid_marker(monkeypatch, path_tmp, line, kind, path):
+    monkeypatch.chdir(path_tmp)
+    _write_files({"main.tex": f"\\input{{a.tex}}\n{line}\n"})
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    declared = {"inp": (), "out": (), "vol": ()}
+    if kind is not None:
+        declared[kind] = (path,)
+    assert deps.inp == tuple(sorted(("a.tex", *declared["inp"])))
+    assert deps.out == declared["out"]
+    assert deps.vol == declared["vol"]
+
+
+INVALID_MARKERS = [
+    ("%STEPUP input x.pdf", "followed by `inp`, `out`, `vol` or `ignore`, found 'input'"),
+    ("%STEPUP inp", "The marker has no path"),
+    ("%STEPUP out   ", "The marker has no path"),
+    ("%STEPUPinp x.pdf", "found no word"),
+    ("%REPREP inp x.pdf", "Replace `%REPREP` by `%STEPUP`"),
+    ("  %REPREP ignore", "Replace `%REPREP` by `%STEPUP`"),
+    ("%STEPUP inp x.pdf % comment", "The path contains a `%`"),
+]
+
+
+@pytest.mark.parametrize(("line", "reason"), INVALID_MARKERS)
+def test_scan_latex_deps_invalid_marker(monkeypatch, path_tmp, line, reason):
+    monkeypatch.chdir(path_tmp)
+    _write_files({"main.tex": "\\input{sub.tex}\n", "sub.tex": f"First line.\n{line}\n"})
+    message = rf"Invalid marker on line 2 of 'sub\.tex': {re.escape(repr(line.strip()))}\. .*"
+    with pytest.raises(ReportedError, match=message) as excinfo:
+        scan_latex_deps("main.tex", "./", do_amend=False)
+    assert reason in str(excinfo.value)
+
+
+def test_scan_latex_deps_invalid_markers_reported_once(monkeypatch, path_tmp):
+    """All invalid markers are reported, each once, also when a source is scanned twice."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            # The comment package makes the scan run twice.
+            "main.tex": "\\usepackage{comment}\n\\input{sub.tex}\n\\input{sub.tex}\n",
+            "sub.tex": "%STEPUP inp\n%STEPUP inp ok.pdf\n%REPREP vol x.pdf\n",
+        }
+    )
+    with pytest.raises(ReportedError) as excinfo:
+        scan_latex_deps("main.tex", "./", do_amend=False)
+    lines = str(excinfo.value).splitlines()
+    assert len(lines) == 2
+    assert lines[0].startswith("Invalid marker on line 1 of 'sub.tex'")
+    assert lines[1].startswith("Invalid marker on line 3 of 'sub.tex'")
+
+
+@pytest.mark.parametrize(("line", "reason"), INVALID_MARKERS)
+def test_scan_latex_deps_invalid_marker_skipped(monkeypatch, path_tmp, line, reason):
+    """Lines in skipped code are not checked."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": (
+                "\\usepackage{comment}\n"
+                f"\\begin{{verbatim}}\n{line}\n\\end{{verbatim}}\n"
+                f"\\begin{{comment}}\n{line}\n\\end{{comment}}\n"
+                f"\\end{{document}}\n{line}\n"
+            )
+        }
+    )
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ()
 
 
 def test_scan_latex_deps_after_end_document(monkeypatch, path_tmp):
