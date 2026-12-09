@@ -45,6 +45,28 @@ def test_raster_png_placeholders(path_tmp: Path):
     assert all(Path(path_png).is_file() for path_png in paths_png)
 
 
+def test_raster_png_placeholders_new_dir(path_tmp: Path):
+    path_pdf = path_tmp / "doc.pdf"
+    make_pdf(path_pdf, 2)
+    paths_png = raster_png(path_pdf, path_tmp / "sub/p-{p}.png", 36)
+    assert paths_png == [path_tmp / "sub/p-1.png", path_tmp / "sub/p-2.png"]
+    assert all(Path(path_png).is_file() for path_png in paths_png)
+
+
+def test_raster_png_write_error(path_tmp: Path):
+    path_pdf = path_tmp / "doc.pdf"
+    make_pdf(path_pdf, 1)
+    with pytest.raises(ReportedError, match=r"Could not write .*missing/doc\.png"):
+        raster_png(path_pdf, path_tmp / "missing/doc.png", 36)
+
+
+def test_raster_pdf_write_error(path_tmp: Path):
+    path_pdf = path_tmp / "doc.pdf"
+    make_pdf(path_pdf, 1)
+    with pytest.raises(ReportedError, match=r"Could not write .*missing/out\.pdf"):
+        raster_pdf(path_pdf, path_tmp / "missing/out.pdf", 36, 50)
+
+
 def test_raster_png_multi_without_placeholder(path_tmp: Path):
     path_pdf = path_tmp / "doc.pdf"
     make_pdf(path_pdf, 2)

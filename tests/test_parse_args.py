@@ -200,6 +200,28 @@ def test_page_placeholder_wrong_extension(
 
 
 @pytest.mark.parametrize(
+    ("module", "inp", "dest"),
+    [
+        ("compile_typst", "doc.typ", "out{p}/x.svg"),
+        ("compile_typst", "doc.typ", "a/{t}/b/x-{p}.png"),
+        ("raster_pdf", "doc.pdf", "out{p}/x.png"),
+        ("raster_pdf", "doc.pdf", "out-{0p}/x-{0p}.png"),
+    ],
+)
+def test_page_placeholder_in_directory(
+    module: str, inp: str, dest: str, capsys: pytest.CaptureFixture
+):
+    with pytest.raises(SystemExit) as excinfo:
+        parse_args(module, [inp, dest])
+    assert excinfo.value.code == 2
+    message = (
+        "`dest` may only contain page placeholders in the name of the file, "
+        f"not in its directory, got {dest}."
+    )
+    assert message in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
     ("module", "argv", "message"),
     [
         ("check_hrefs", ["doc.md", "--config=c.json"], "`--config` must have the extension"),

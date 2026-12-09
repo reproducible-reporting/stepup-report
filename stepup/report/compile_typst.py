@@ -29,7 +29,14 @@ from stepup.core.extapi import (
     run_subprocess,
     write_step_info,
 )
-from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
+from stepup.core.path import (
+    Path,
+    check_extension,
+    lower_extension,
+    make_path_out,
+    parent_dir,
+    to_slash,
+)
 
 from .arguments import (
     amend_program,
@@ -72,6 +79,10 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.typst_args is None:
         args.typst_args = getenv_split_args("STEPUP_REPORT_TYPST_ARGS")
     typst_args.extend(args.typst_args)
+
+    if has_page_placeholder(args.path_out):
+        # No output is declared in advance, so StepUp does not create the directory.
+        Path(parent_dir(args.path_out)).makedirs_p()
 
     do_amend_deps = False
     if args.keep_deps is None:

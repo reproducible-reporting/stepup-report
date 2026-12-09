@@ -21,6 +21,7 @@ from stepup.core.path import (
     coerce_str,
     lower_extension,
     make_path_out,
+    parent_dir,
 )
 
 from .converters import JPEG_QUALITY_MAX, LATEX_MAXREP_MIN, latex_args
@@ -331,7 +332,7 @@ def has_page_placeholder(path_out: str) -> bool:
 
 
 def check_page_placeholders(path_out: str, extensions: Collection[str], name: str):
-    """Raise a `PathError` when page placeholders are used in a file of another format.
+    """Raise a `PathError` when page placeholders are misplaced in an output path.
 
     Parameters
     ----------
@@ -347,8 +348,14 @@ def check_page_placeholders(path_out: str, extensions: Collection[str], name: st
     ------
     PathError
         When `path_out` contains one of the `PAGE_PLACEHOLDERS`
-        but has none of the `extensions`.
+        but has none of the `extensions`,
+        or when the directory part of `path_out` contains one of them.
     """
+    if has_page_placeholder(parent_dir(path_out)):
+        raise PathError(
+            f"`{name}` may only contain page placeholders in the name of the file, "
+            f"not in its directory, got {path_out}."
+        )
     if has_page_placeholder(path_out) and lower_extension(path_out) not in extensions:
         expected = " or ".join(f"`{extension}`" for extension in extensions)
         raise PathError(

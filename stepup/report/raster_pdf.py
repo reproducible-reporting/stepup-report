@@ -6,8 +6,9 @@ A rasterized PDF is mainly intended to impede (the quality of) unauthorized copi
 """
 
 import argparse
+import contextlib
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 
 import pymupdf
 
@@ -22,7 +23,14 @@ from stepup.core.extapi import (
     convert_env_var,
     write_step_info,
 )
-from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
+from stepup.core.path import (
+    Path,
+    check_extension,
+    lower_extension,
+    make_path_out,
+    parent_dir,
+    to_slash,
+)
 
 from .arguments import check_jpeg_quality, check_page_placeholders, has_page_placeholder
 from .converters import jpeg_quality
@@ -128,7 +136,8 @@ def raster_pdf(path_inp: str, path_out: str, resolution: int, quality: int):
             stream = pix.tobytes(output="jpg", jpg_quality=quality)
             dst_page = dst.new_page(-1, src_page.rect.width, src_page.rect.height)
             dst_page.insert_image(dst_page.rect, stream=stream)
-        dst.save(path_out, garbage=4, deflate=True, no_new_id=True)
+        with _report_write_error(path_out):
+            dst.save(path_out, garbage=4, deflate=True, no_new_id=True)
 
 
 def raster_png(path_inp: str, path_out: str, resolution: int) -> list[str]:
@@ -142,6 +151,7 @@ def raster_png(path_inp: str, path_out: str, resolution: int) -> list[str]:
         The output PNG file, whose name may contain the placeholders
         in `PAGE_PLACEHOLDERS` of `stepup.report.arguments`.
         It must contain `{p}` or `{0p}` when the input has more than one page.
+        When `path_out` contains a placeholder, its directory is created if needed.
     resolution
         The resolution of the PNG files in dots per inch.
 
@@ -160,15 +170,28 @@ def raster_png(path_inp: str, path_out: str, resolution: int) -> list[str]:
                 f"The input has {npage} pages, so the output must contain {{p}} or {{0p}}, "
                 f"got {str(path_out)!r}."
             )
+        if has_page_placeholder(path_out):
+            # No output is declared in advance, so StepUp does not create the directory.
+            Path(parent_dir(path_out)).makedirs_p()
         for ipage, page in enumerate(src, 1):
             path_png = (
                 path_out.replace("{p}", str(ipage))
                 .replace("{0p}", str(ipage).zfill(len(str(npage))))
                 .replace("{t}", str(npage))
             )
-            page.get_pixmap(dpi=resolution).save(path_png)
+            with _report_write_error(path_png):
+                page.get_pixmap(dpi=resolution).save(path_png)
             paths_png.append(path_png)
     return paths_png
+
+
+@contextlib.contextmanager
+def _report_write_error(path_out: str) -> Iterator[None]:
+    """Turn an I/O error of PyMuPDF, while writing `path_out`, into a `ReportedError`."""
+    try:
+        yield
+    except pymupdf.mupdf.FzErrorSystem as exc:
+        raise ReportedError(f"Could not write {path_out}: {exc}") from exc
 
 
 if __name__ == "__main__":

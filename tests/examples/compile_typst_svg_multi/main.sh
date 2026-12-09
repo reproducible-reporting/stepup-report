@@ -15,7 +15,7 @@ wait
 # Check files that are expected to be present and/or missing.
 [[ -f plan.py ]] || exit 1
 [[ -f lorem.typ ]] || exit 1
-[[ -f out-1-2.svg ]] || exit 1
-[[ -f out-2-2.svg ]] || exit 1
-grep out-1-2.svg lorem.deps.json
-grep out-2-2.svg lorem.deps.json
+[[ -f svgs/out-1-2.svg ]] || exit 1
+[[ -f svgs/out-2-2.svg ]] || exit 1
+grep svgs/out-1-2.svg lorem.deps.json
+grep svgs/out-2-2.svg lorem.deps.json

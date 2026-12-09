@@ -251,6 +251,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       The keys need not be Python identifiers.
       `sysinp` accepts any `Mapping`,
       but no longer other objects, which were converted with `vars()`.
+    - A page placeholder in the directory of the output of `compile_typst()` and `raster_pdf()`,
+      e.g. `out{p}/page.png`.
 
 - **Breaking:** `sanitize_bibtex()` rejects BibTeX macros in field values,
   e.g. `journal = jcp`, except for the month abbreviations `jan` to `dec`,
@@ -565,6 +567,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   e.g. `doc-{p}.pdf`.
   In 4.2, the step wrote a single file with the braces in its name,
   which StepUp did not track, e.g. `stepup clean` did not remove it.
+- `compile_typst()` and `raster_pdf()` create the directory of outputs with page placeholders.
+  In 4.2, `compile_typst()` failed when that directory did not exist.
 - `compile_typst()` always passes the output to `sr-compile-typst`.
   In 4.2, it omitted the output when it had the same stem as the source,
   e.g. `compile_typst("paper.typ", "paper.svg")`,
