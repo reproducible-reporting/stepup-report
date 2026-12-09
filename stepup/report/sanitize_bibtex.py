@@ -30,6 +30,7 @@ from stepup.core.path import Path, StrPath, check_extension, make_path_out, to_s
 from .bibnames import BibtexNameError, normalize_name, split_name, split_names
 from .bibparser import format_bib, parse_bib
 from .config_file import load_config_file
+from .latex_aux import parse_aux_argument
 from .text_files import read_text_utf8
 
 __all__ = ("BibsaneConfig", "main")
@@ -631,25 +632,6 @@ def _parse_aux_file(path_aux: Path, root: Path, citations: list[str], seen: set[
                 )
             amend(inp=path_nested)
             _parse_aux_file(path_nested, root, citations, seen)
-
-
-def parse_aux_argument(command: str, line: str) -> str | None:
-    r"""Return the argument of a line `\command{argument}` in an aux file.
-
-    Lines with nested braces are not supported, and they are reported and skipped.
-
-    Returns
-    -------
-    argument
-        The text between the braces,
-        or `None` when the line does not start with `\command{` or cannot be parsed.
-    """
-    if not line.startswith(rf"\{command}{{"):
-        return None
-    if not (line.endswith("}\n") and line.count("{") == 1 and line.count("}") == 1):
-        print("    🤕 Cannot parse aux line:", line.strip())
-        return None
-    return line[line.find("{") + 1 : -2]
 
 
 def check_citations(entries: list[dict], citations: Collection[str]) -> bool:

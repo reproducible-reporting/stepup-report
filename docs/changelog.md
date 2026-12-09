@@ -515,6 +515,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   because StepUp does not accept a volatile output as an input.
   In 4.2, the citations in these files were ignored,
   so cited entries were reported as unused and missing citations went unnoticed.
+- `compile_latex()` accepts `\includeonly`, also after a build without it.
+  The aux files of the excluded sources, which LaTeX reads but does not write,
+  are kept from the earlier build as outputs of the step.
+  In 4.2, the step waited for these aux files as inputs that no step builds.
 - `compile_latex()` makes a local BibTeX style file an input of the step,
   e.g. `mystyle.bst` of `\bibliographystyle{mystyle}`,
   and declares the `.blg` file of BibTeX and the `.synctex.gz` file of `-synctex=1`

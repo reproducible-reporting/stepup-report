@@ -627,6 +627,14 @@ def compile_latex(
     A style file that BibTeX finds elsewhere, e.g. in a directory of `BSTINPUTS`,
     is not detected and must be declared with `inp` when it is a local file.
 
+    With `\includeonly`, LaTeX reads the aux files of the excluded sources
+    to restore their labels and counters, but it does not write them.
+    These aux files are kept from an earlier build of the step, and they remain its outputs.
+    Build the document once without `\includeonly` to make them.
+    Otherwise, the labels of the excluded sources are undefined,
+    and BibTeX fails on their missing aux files
+    (observed with BibTeX 0.99e in TeX Live 2026).
+
     Environment variables in all path arguments are substituted immediately,
     and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
     These substitutions are based on the state of `os.environ` in the calling script,

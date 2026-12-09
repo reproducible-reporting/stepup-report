@@ -33,6 +33,7 @@ from .arguments import (
 )
 from .bibtex_log import parse_bibtex_log, read_bibtex_log_files
 from .converters import latex_maxrep
+from .latex_aux import parse_aux_argument
 from .latex_deps import scan_latex_deps
 from .latex_log import ErrorInfo, parse_latex_log
 from .text_files import read_text_generated
@@ -168,6 +169,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     fls_out |= {path for path in [path_blg, path_synctex] if path.is_file()}
     fls_out -= skip
     fls_inp -= skip | fls_out
+    # The aux files of the sources excluded by `\includeonly` are read but not written.
+    # They are kept from an earlier run of this step, so they are outputs, not inputs.
+    # Without declaring them, StepUp would remove them at the end of the build.
+    include_aux = _read_include_aux(path_aux, workdir) - skip
+    fls_inp -= include_aux
+    fls_out |= {path for path in include_aux if path.is_file()}
     # Both inputs and outputs must be filtered
     # because, strangely, LaTeX sometimes outputs files in the weirdest places,
     # e.g. in the TEXMF tree.
@@ -256,6 +263,42 @@ def _read_fls(path_fls: Path, workdir: Path) -> tuple[set[Path], set[Path]]:
             elif line.startswith("OUTPUT "):
                 out.add((workdir / line[7:].strip()).normpath())
     return inp, out
+
+
+def _read_include_aux(path_aux: Path, workdir: Path) -> set[Path]:
+    r"""Read the aux files of the sources included with `\include` from the main aux file.
+
+    LaTeX writes a line `\@input{file.aux}` in the main aux file
+    for every source included with `\include`, also when `\includeonly` excludes it.
+    The same holds for the commands of the `import` and `subfiles` packages
+    that follow the rules of `\include`, e.g. `\includefrom` and `\subfileinclude`.
+    The name in this line is the one that LaTeX uses,
+    which may differ from the path of the source.
+    For example, the `import` package drops the directory of an `\include{file}`
+    in a file read with `\subimport` when `file.tex` exists elsewhere in the search path,
+    e.g. `x.tex` in the TeX distribution
+    (observed with version 6.2 of the `import` package in TeX Live 2026).
+
+    Parameters
+    ----------
+    path_aux
+        The main aux file.
+    workdir
+        The directory in which LaTeX ran.
+        Relative paths in the aux file are relative to this directory.
+
+    Returns
+    -------
+    include_aux
+        The normalized paths of the aux files, which need not exist.
+    """
+    include_aux = set()
+    with io.StringIO(read_text_generated(path_aux)) as fh:
+        for line in fh:
+            name = parse_aux_argument("@input", line)
+            if name is not None:
+                include_aux.add((workdir / name).normpath())
+    return include_aux
 
 
 def _digest_aux_files(path_fls: Path, workdir: Path, path_aux: Path) -> dict[Path, bytes]:

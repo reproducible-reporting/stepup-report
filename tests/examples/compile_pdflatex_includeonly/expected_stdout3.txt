@@ -1,0 +1,11 @@
+ STARTUP │ Watching 2 directories
+ STARTUP │ Checking 12 file(s) for changes
+ UPDATED │ ch2.tex (digest cd0dcced ➜ 7088e1c5, size 81 ➜ 90)
+   PHASE │ build
+   START │ sr-compile-latex paper.tex
+ SUCCESS │ sr-compile-latex paper.tex
+DIRECTOR │ Ran 1 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+DIRECTOR │ Wrote graph to current_graph3.txt, current_graph3_provenance.dot and current_graph3_dependency.dot
+DIRECTOR │ See you!

@@ -1,0 +1,14 @@
+\documentclass{report}
+\usepackage{import}
+\includeonly{ch2}
+
+% Make PDFLaTeX builds reproducible
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\pdftrailerid{}
+
+\begin{document}
+    \include{ch1}
+    \include{ch2}
+    \subimport{sub/}{part}
+\end{document}

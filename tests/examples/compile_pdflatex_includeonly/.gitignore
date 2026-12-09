@@ -1,0 +1,13 @@
+.stepup
+current_*
+paper.tex
+ch2.tex
+paper.pdf
+paper.log
+paper.aux
+paper.fls
+ch1.aux
+ch2.aux
+sub/ch3.aux
+saved_ch1.aux
+saved_ch3.aux

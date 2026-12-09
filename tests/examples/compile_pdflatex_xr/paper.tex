@@ -1,0 +1,12 @@
+\documentclass{article}
+\usepackage{xr}
+\externaldocument{other}
+
+% Make PDFLaTeX builds reproducible
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\pdftrailerid{}
+
+\begin{document}
+    See section \ref{sec:other} of the other document.
+\end{document}
