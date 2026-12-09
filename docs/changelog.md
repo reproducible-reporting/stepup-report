@@ -57,6 +57,15 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   as the compile steps.
   The step info file lists the images, style sheets and other files used by the SVG or HTML file,
   the files included in the LaTeX source, or the PNG files with page placeholders in their names.
+- `convert_markdown()` approximates the Markdown dialect of GitHub.
+  Besides CommonMark, it supports tables, strikethrough, task lists, alerts, footnotes,
+  and bare URLs, `www.` addresses and email addresses that become links.
+  Every heading, not only those of levels 1 and 2, gets an `id` attribute.
+  Raw HTML is still passed through, including the tags that GitHub filters.
+  The docstring of `convert_markdown()` documents the dialect.
+- `convert_markdown()` takes the title of the HTML page from the first level 1 heading
+  when the front matter has no `title`.
+  The title is `Untitled` only when there is no such heading.
 - `compile_latex()` has an argument `latex_args`
   and `convert_weasyprint()` has an argument `weasyprint_args`,
   for extra arguments of LaTeX and WeasyPrint.
@@ -234,6 +243,11 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   They no longer read `check_hrefs.yaml` by default.
   A plan that relies on this must pass `path_config` to `check_hrefs()`,
   e.g. `check_hrefs("doc.md", path_config="check_hrefs.yaml")`.
+
+- **Breaking:** `check_hrefs()` parses a Markdown file in the dialect of `convert_markdown()`,
+  so it also checks the bare URLs and `www.` addresses that become links.
+  A remote URL among them must be accepted in the configuration file.
+  The front matter is no longer scanned for links.
 
 - **Breaking:** The default `resolution` of `rasterize_pdf()` (`--resolution`) is 144 dpi
   instead of 100 dpi, the default of `compile_typst()` and Typst itself,

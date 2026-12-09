@@ -45,8 +45,10 @@ The stability guarantee applies to the following parts of your workflow files:
 - The attributes `axis`, `low`, `high`, `scale` and `units` of the axes,
   and `data` of the curves, in the SVG files of [`unplot()`][stepup.report.api.unplot],
   as explained in the [Unplot](tutorials/unplot.md) tutorial.
-- The keys `title` and `css` in the front matter of the Markdown files of
-  [`convert_markdown()`][stepup.report.api.convert_markdown].
+- The Markdown dialect of [`convert_markdown()`][stepup.report.api.convert_markdown]
+  and [`check_hrefs()`][stepup.report.api.check_hrefs],
+  i.e. the syntax that the docstring of `convert_markdown()` lists,
+  and the keys `title` and `css` in the front matter.
 - The text encoding of the files that StepUp Report reads and writes,
   as described in [Text Encoding](text_encoding.md).
 

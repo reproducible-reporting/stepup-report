@@ -103,6 +103,31 @@ def test_main_encoded_and_suffixed_links(path_tmp: Path, capsys: pytest.CaptureF
     assert capsys.readouterr().err == ""
 
 
+def test_main_md_dialect(path_tmp: Path, capsys: pytest.CaptureFixture):
+    path_md = path_tmp / "doc.md"
+    path_md.write_text(
+        "---\ncss: https://example.com/front.css\n---\n"
+        "| file |\n|---|\n| [a](missing.txt) |\n\n"
+        "See https://example.com/bare and www.example.org.\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit):
+        main([path_md])
+    err = capsys.readouterr().err
+    assert "Some hyper references were invalid." in err
+    assert "FAILED LINK: missing.txt" in err
+    assert "FAILED LINK: https://example.com/bare" in err
+    assert "FAILED LINK: http://www.example.org" in err
+    assert "front.css" not in err
+
+
+def test_main_md_footnotes(path_tmp: Path, capsys: pytest.CaptureFixture):
+    path_md = path_tmp / "doc.md"
+    path_md.write_text("Text[^n].\n\n[^n]: Note.\n", encoding="utf-8")
+    main([path_md])
+    assert capsys.readouterr().err == ""
+
+
 def test_main_missing_encoded_link(path_tmp: Path, capsys: pytest.CaptureFixture):
     path_md = path_tmp / "doc.md"
     path_md.write_text("See [a](<my file.pdf>).\n", encoding="utf-8")

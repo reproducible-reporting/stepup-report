@@ -29,7 +29,6 @@ from collections.abc import Sequence
 import attrs
 import pymupdf
 from bs4 import BeautifulSoup
-from markdown_it import MarkdownIt
 
 from stepup.core.api import amend, get_job_i
 from stepup.core.exceptions import PathError, ReportedError
@@ -38,6 +37,7 @@ from stepup.core.path import Path, StrPath, check_extension
 
 from .config_file import load_config_file
 from .hrefs import href_to_local_path
+from .markdown_parser import make_markdown_parser
 from .pdf_files import open_pdf
 from .text_files import read_text_utf8
 
@@ -169,9 +169,12 @@ def collect_hrefs(path_src: str) -> list[HRef]:
 
 
 def collect_hrefs_md(fn_md: str) -> list[HRef]:
-    """Find all hyper references in a Markdown file."""
-    md = MarkdownIt()
-    html = md.render(read_text_utf8(fn_md))
+    """Find all hyper references in a Markdown file.
+
+    The file is parsed in the dialect of `make_markdown_parser()`,
+    so bare URLs are links, and the front matter is not searched for links.
+    """
+    html = make_markdown_parser().render(read_text_utf8(fn_md))
     soup = BeautifulSoup(html, "html.parser")
     return [HRef(link.attrs["href"]) for link in soup.find_all("a", href=True)]
 

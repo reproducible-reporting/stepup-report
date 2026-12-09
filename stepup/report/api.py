@@ -425,6 +425,10 @@ def check_hrefs(
 ) -> StepInfo:
     """Check hyper references in a Markdown, HTML or PDF file.
 
+    A Markdown file is parsed in the same dialect as in
+    [`convert_markdown()`][stepup.report.api.convert_markdown],
+    so a bare URL is checked as a link, and its front matter is not checked.
+
     Parameters
     ----------
     path_src
@@ -1211,13 +1215,28 @@ def convert_markdown(
 ) -> StepInfo:
     """Convert a Markdown file to HTML.
 
+    The Markdown dialect approximates that of GitHub.
+    It is CommonMark, extended with the following syntax:
+
+    - tables,
+    - strikethrough with one or two tildes, e.g. `~~text~~`,
+    - bare URLs, `www.` addresses and email addresses that become links,
+    - task list items, e.g. `- [ ] todo` and `- [x] done`,
+    - alerts, e.g. a block quote that starts with `> [!NOTE]`,
+    - footnotes, e.g. `[^1]` with a definition `[^1]: text`.
+
+    Unlike on GitHub, all raw HTML is passed through, including e.g. `<script>` and `<style>`.
+    Math between dollar signs is not supported.
+    Every heading gets an `id` attribute, derived from its text, for links to sections.
+
     The Markdown file may start with front matter,
     i.e. a YAML mapping between two lines with `---`.
     Empty front matter is allowed.
     The following keys are used, and other keys are ignored:
 
     - `title`: the title of the HTML page.
-      The default is `Untitled`.
+      The default is the plain text of the first level 1 heading
+      outside block quotes and lists, or `Untitled` when there is no such heading.
     - `css`: one CSS file, or a list of CSS files, to link to in the HTML header,
       after the files of `paths_css`, in the order of the list.
       A value that contains `://` is a URL, which is linked as it is and is not an input.

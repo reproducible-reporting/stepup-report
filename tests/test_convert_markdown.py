@@ -25,8 +25,52 @@ def test_main_css(path_tmp: Path):
 
 def test_convert_empty_front_matter():
     html = convert_markdown("---\n---\n# Hello\n", (), ".")
-    assert "<title>Untitled</title>" in html
+    assert "<title>Hello</title>" in html
     assert "Hello</h1>" in html
+
+
+@pytest.mark.parametrize(
+    ("text_md", "title"),
+    [
+        ("Some text.\n", "Untitled"),
+        ("## Section\n", "Untitled"),
+        ("> # Quoted\n\n# Real\n", "Real"),
+        ("- # Listed\n\n# Real\n", "Real"),
+        ("## Section\n\n# First\n\n# Second\n", "First"),
+        ("# The *`x`* &amp; <b>y</b>\n", "The x &amp; y"),
+        ("Title\n=====\n", "Title"),
+        ("---\ntitle: Meta\n---\n# Heading\n", "Meta"),
+        ("---\ntitle:\n---\n# Heading\n", "Heading"),
+    ],
+)
+def test_convert_title(text_md: str, title: str):
+    html = convert_markdown(text_md, (), ".")
+    assert f"<title>{title}</title>" in html
+
+
+@pytest.mark.parametrize(
+    ("text_md", "snippet"),
+    [
+        ("| a | b |\n|---|---|\n| 1 | 2 |\n", "<td>2</td>"),
+        ("~~gone~~ and ~gone~\n", "<s>gone</s> and <s>gone</s>"),
+        ("See https://example.com/x.\n", '<a href="https://example.com/x">'),
+        ("See www.example.com.\n", '<a href="http://www.example.com">'),
+        ("Mail spam@example.com.\n", '<a href="mailto:spam@example.com">'),
+        ("- [ ] todo\n- [x] done\n", 'type="checkbox" checked'),
+        ("> [!WARNING]\n> Careful.\n", 'class="markdown-alert markdown-alert-warning"'),
+        ("Text[^n].\n\n[^n]: Note.\n", '<li id="fn1" class="footnote-item"><p>Note.'),
+        ("<div><script>x()</script></div>\n", "<div><script>x()</script></div>"),
+        ("Costs $5 or $10.\n", "Costs $5 or $10."),
+        ("# A\n\n###### B\n", '<h6 id="b">B</h6>'),
+    ],
+)
+def test_convert_dialect(text_md: str, snippet: str):
+    assert snippet in convert_markdown(text_md, (), ".")
+
+
+def test_convert_front_matter_not_rendered():
+    html = convert_markdown("---\ncss: https://example.com/a.css\n---\nText\n", (), ".")
+    assert "example.com" not in html.partition("<body>")[2]
 
 
 @pytest.mark.parametrize(
