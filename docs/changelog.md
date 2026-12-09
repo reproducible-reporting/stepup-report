@@ -114,7 +114,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - `sanitize_bibtex()` has a setting `normalize_names`,
   which writes every name in the fields of `check_names` as `von Last, Jr, First`,
   e.g. `Johannes Diderik van der Waals` becomes `van der Waals, Johannes Diderik`.
-  BibTeX splits the normalized names into the same parts as the original ones.
+  The normalized names are split into the same parts as the original ones by biber and Typst,
+  and by BibTeX when every word starts with an ASCII letter.
   The setting implies `check_names`,
   and also reports names without a last name, e.g. `, John`.
   The names are checked and normalized before duplicate entries are merged.

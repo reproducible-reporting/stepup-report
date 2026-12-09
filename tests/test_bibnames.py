@@ -104,9 +104,12 @@ SPLIT_NAME_CASES = [
     ("Ali~de~Smith", "Ali", "de", "Smith", ""),
     # Separators within a part are kept, the ones around it are dropped.
     ("  Johannes\nDiderik  van~der\tWaals ", "Johannes\nDiderik", "van~der", "Waals", ""),
-    # Unlike BibTeX, letters outside ASCII have a case.
+    # Unlike BibTeX 0.99e, letters outside ASCII have a case, as in biber and Typst.
     ("Ali Ödegaard Smith", "Ali Ödegaard", "", "Smith", ""),
     ("Ali ödegaard Smith", "Ali", "ödegaard", "Smith", ""),
+    ("Ángel Martín", "Ángel", "", "Martín", ""),
+    ("Ömer Faruk Yilmaz", "Ömer Faruk", "", "Yilmaz", ""),
+    ("Émile du Châtelet", "Émile", "du", "Châtelet", ""),
 ]
 
 
@@ -152,6 +155,10 @@ def test_split_name_too_many_commas(name: str):
         ("Ludwig van-Beethoven", "van Beethoven, Ludwig"),
         ("Smith, ~John", "Smith, John"),
         ("Smith, J. -P.", "Smith, J.-P."),
+        # Unlike BibTeX 0.99e, letters outside ASCII have a case, as in biber and Typst.
+        ("Ángel Martín", "Martín, Ángel"),
+        ("Ömer Faruk Yilmaz", "Yilmaz, Ömer Faruk"),
+        ("Émile du Châtelet", "du Châtelet, Émile"),
     ],
 )
 def test_normalize_name(name: str, expected: str):

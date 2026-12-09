@@ -204,8 +204,18 @@ class BibsaneConfig:
     The names in a field are separated by ` and `,
     whitespace between words is reduced to a single space,
     and the hyphens and ties (`~`) between words are kept.
-    The normalized names are split into the same parts by BibTeX as the original ones,
-    so the bibliography is formatted in the same way.
+    The normalized names are split into the same parts as the original ones
+    by biber, Typst and `split_name()`,
+    and by BibTeX 0.99e when every word starts with an ASCII letter or a special character,
+    e.g. `{\\'A}ngel`.
+    BibTeX 0.99e takes the case of a word from its first ASCII letter,
+    so it reads `Ángel Martín` as a von part and a Last part without a First part,
+    unlike the normalized form `Martín, Ángel`.
+    With BibTeX 0.99e and a style that abbreviates first names, e.g. `abbrv`,
+    a First part that starts with a letter outside ASCII breaks pdfLaTeX, normalized or not,
+    because BibTeX keeps only the first byte of the initial.
+    This can be avoided by writing the letter as a special character, e.g. `{\\'A}ngel`,
+    by setting `STEPUP_REPORT_BIBTEX=upbibtex`, or by using biblatex with biber.
     A name without a Last part, e.g. `, John`, is reported as a mistake.
     The names are checked as with `check_names`,
     and the names in a field are only normalized when all of them are valid.

@@ -28,7 +28,9 @@ as described in []"Tame the BeaST" by Nicolas Markey](https://ctan.org/tex-archi
 
 There are two deviations from BibTeX 0.99:
 
-- Letters outside ASCII, e.g. `Ö`, have a case, while BibTeX skips them like punctuation.
+- Letters outside ASCII, e.g. `Ö`, have a case, as in biber and Typst.
+  BibTeX 0.99e takes the case of a word from its first ASCII letter instead,
+  e.g. it reads `Ángel` as lowercase and puts it in the von part of `Ángel Martín`.
 - A name with more than two commas outside braces is rejected with a `BibtexNameError`,
   because such a name is usually a mistake.
   BibTeX reports an error but still splits the name.
