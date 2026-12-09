@@ -1,0 +1,125 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:mystyle.bst
+             product   file:paper.tex
+             product   file:references.bib
+             product   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+
+file:mystyle.bst
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+
+file:paper.tex
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+
+file:references.bib
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+
+step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = BIBINPUTS [dynamic]
+                     = BSTINPUTS [dynamic]
+                     = ENCFONTS [dynamic]
+                     = FONTCONFIG_FILE [dynamic]
+                     = FONTCONFIG_PATH [dynamic]
+                     = FONTCONFIG_SYSROOT [dynamic]
+                     = FORCE_SOURCE_DATE [dynamic]
+                     = LUAINPUTS [dynamic]
+                     = OPENTYPEFONTS [dynamic]
+                     = OSFONTDIR [dynamic]
+                     = SOURCE_DATE_EPOCH [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_BIBTEX [dynamic]
+                     = STEPUP_REPORT_LATEX [dynamic]
+                     = STEPUP_REPORT_LATEX_MAXREP [dynamic]
+                     = T1FONTS [dynamic]
+                     = TEXFONTMAPS [dynamic]
+                     = TEXINPUTS [dynamic]
+                     = TEXMF [dynamic]
+                     = TEXMFCNF [dynamic]
+                     = TEXMFHOME [dynamic]
+                     = TFMFONTS [dynamic]
+                     = TTFONTS [dynamic]
+                     = VFFONTS [dynamic]
+                     = XDG_CONFIG_HOME [dynamic]
+                     = XDG_DATA_HOME [dynamic]
+                     = shell_escape [dynamic]
+             creator   step:./plan.py
+              source   file:mystyle.bst [dynamic]
+              source   file:paper.tex
+              source   file:references.bib [dynamic]
+             product   file:current_step_info.json
+             product   file:paper.aux
+             product   file:paper.bbl
+             product   file:paper.blg
+             product   file:paper.fls
+             product   file:paper.log
+             product   file:paper.pdf
+             product   file:paper.synctex.gz
+                sink   file:current_step_info.json
+                sink   file:paper.aux
+                sink   file:paper.bbl [dynamic]
+                sink   file:paper.blg [dynamic]
+                sink   file:paper.fls
+                sink   file:paper.log [dynamic]
+                sink   file:paper.pdf
+                sink   file:paper.synctex.gz [dynamic]
+
+file:current_step_info.json
+               state = BUILT
+             creator   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+
+file:paper.aux
+               state = BUILT
+             creator   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+
+file:paper.fls
+               state = BUILT
+             creator   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+
+file:paper.pdf
+               state = BUILT
+             creator   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+
+file:paper.bbl
+               state = BUILT
+             creator   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+
+file:paper.blg
+               state = VOLATILE
+             creator   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+
+file:paper.log
+               state = VOLATILE
+             creator   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+
+file:paper.synctex.gz
+               state = VOLATILE
+             creator   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --latex-args=-synctex=1 --info=current_step_info.json

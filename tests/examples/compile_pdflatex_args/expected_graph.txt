@@ -62,14 +62,18 @@ step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
               source   file:references.bib [dynamic]
              product   file:paper.aux
              product   file:paper.bbl
+             product   file:paper.blg
              product   file:paper.fls
              product   file:paper.log
              product   file:paper.pdf
+             product   file:paper.synctex.gz
                 sink   file:paper.aux
                 sink   file:paper.bbl [dynamic]
+                sink   file:paper.blg [dynamic]
                 sink   file:paper.fls
                 sink   file:paper.log [dynamic]
                 sink   file:paper.pdf
+                sink   file:paper.synctex.gz [dynamic]
 
 file:paper.aux
                state = BUILT
@@ -91,7 +95,17 @@ file:paper.bbl
              creator   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
               source   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
 
+file:paper.blg
+               state = VOLATILE
+             creator   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+              source   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+
 file:paper.log
+               state = VOLATILE
+             creator   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+              source   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
+
+file:paper.synctex.gz
                state = VOLATILE
              creator   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'
               source   step:sr-compile-latex paper.tex --latex-args='-synctex=1 -halt-on-error'

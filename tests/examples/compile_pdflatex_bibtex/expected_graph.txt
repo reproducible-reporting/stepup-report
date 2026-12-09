@@ -73,12 +73,14 @@ step:sr-compile-latex paper.tex --info=current_step_info.json
              product   file:current_step_info.json
              product   file:paper.aux
              product   file:paper.bbl
+             product   file:paper.blg
              product   file:paper.fls
              product   file:paper.log
              product   file:paper.pdf
                 sink   file:current_step_info.json
                 sink   file:paper.aux
                 sink   file:paper.bbl [dynamic]
+                sink   file:paper.blg [dynamic]
                 sink   file:paper.fls
                 sink   file:paper.log [dynamic]
                 sink   file:paper.pdf
@@ -114,6 +116,11 @@ step:sr-sanitize-bibtex references.bib --aux=paper.aux --config=bibsane.yaml
 
 file:paper.bbl
                state = BUILT
+             creator   step:sr-compile-latex paper.tex --info=current_step_info.json
+              source   step:sr-compile-latex paper.tex --info=current_step_info.json
+
+file:paper.blg
+               state = VOLATILE
              creator   step:sr-compile-latex paper.tex --info=current_step_info.json
               source   step:sr-compile-latex paper.tex --info=current_step_info.json
 

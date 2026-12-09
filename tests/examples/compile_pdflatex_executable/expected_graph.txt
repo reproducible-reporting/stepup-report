@@ -77,12 +77,14 @@ step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_ste
              product   file:current_step_info.json
              product   file:sub/paper.aux
              product   file:sub/paper.bbl
+             product   file:sub/paper.blg
              product   file:sub/paper.fls
              product   file:sub/paper.log
              product   file:sub/paper.pdf
                 sink   file:current_step_info.json
                 sink   file:sub/paper.aux
                 sink   file:sub/paper.bbl [dynamic]
+                sink   file:sub/paper.blg [dynamic]
                 sink   file:sub/paper.fls
                 sink   file:sub/paper.log [dynamic]
                 sink   file:sub/paper.pdf
@@ -109,6 +111,11 @@ file:sub/paper.pdf
 
 file:sub/paper.bbl
                state = BUILT
+             creator   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+              source   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
+
+file:sub/paper.blg
+               state = VOLATILE
              creator   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
               source   step:sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json
 

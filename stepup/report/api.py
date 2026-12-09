@@ -526,7 +526,7 @@ def compile_latex(
         the aux files of the files included with `\include`,
         the files found by scanning the LaTeX sources,
         including those declared with `%REPREP inp` and `%REPREP out`,
-        the bibliography files and the `.bbl` file.
+        the bibliography files, a local BibTeX style file and the `.bbl` file.
         The `.bbl` file is an output when BibTeX runs and an input otherwise.
         It also lists the files that LaTeX reports in the `.fls` file,
         such as local class and style files,
@@ -611,6 +611,13 @@ def compile_latex(
     so an undeclared one becomes an input that no step builds, and the step stays pending.
     A file declared with `%REPREP out` or `%REPREP vol` is never an input of the step,
     also when the scanner finds it, e.g. in `\input`.
+
+    BibTeX does not report its files in the `.fls` file.
+    Instead, the style and database files named in its `.blg` file
+    are inputs of the step when they exist in `workdir`,
+    e.g. `mystyle.bst` of `\bibliographystyle{mystyle}`.
+    A style file that BibTeX finds elsewhere, e.g. in a directory of `BSTINPUTS`,
+    is not detected and must be declared with `inp` when it is a local file.
 
     Environment variables in all path arguments are substituted immediately,
     and the variables referenced are added to the calling step's `env_deps` list with `amend()`.

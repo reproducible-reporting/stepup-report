@@ -73,12 +73,14 @@ step:sr-compile-latex paper.tex
              product   file:chapter.aux
              product   file:paper.aux
              product   file:paper.bbl
+             product   file:paper.blg
              product   file:paper.fls
              product   file:paper.log
              product   file:paper.pdf
                 sink   file:chapter.aux [dynamic]
                 sink   file:paper.aux
                 sink   file:paper.bbl [dynamic]
+                sink   file:paper.blg [dynamic]
                 sink   file:paper.fls
                 sink   file:paper.log [dynamic]
                 sink   file:paper.pdf
@@ -117,6 +119,11 @@ file:chapter.aux
              creator   step:sr-compile-latex paper.tex
               source   step:sr-compile-latex paper.tex
                 sink   step:sr-sanitize-bibtex references.bib --aux=paper.aux
+
+file:paper.blg
+               state = VOLATILE
+             creator   step:sr-compile-latex paper.tex
+              source   step:sr-compile-latex paper.tex
 
 file:paper.log
                state = VOLATILE

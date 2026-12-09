@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.bibtex_log."""
 
+import pytest
 from report_common import local_file
 
-from stepup.report.bibtex_log import DEFAULT_MESSAGE, parse_bibtex_log
+from stepup.report.bibtex_log import DEFAULT_MESSAGE, parse_bibtex_log, read_bibtex_log_files
 
 BIBTEX_BLG1 = """\
 This is BibTeX, Version 0.99d (TeX Live 2022/CVE-2023-32700 patched)
@@ -200,3 +201,28 @@ def test_parse_bibtex_log_no_citation(tmpdir):
     assert error_info.src == "q.aux"
     assert error_info.line is None
     assert error_info.message == r"I found no \citation commands---while reading file q.aux"
+
+
+@pytest.mark.parametrize(
+    ("text", "names"),
+    [
+        (BIBTEX_BLG1, ["achemso.bst", "acs-article.bib", "references.bib"]),
+        (BIBTEX_BLG_NO_STYLE, []),
+        (BIBTEX_BLG_NO_DATABASE, ["plain.bst"]),
+        (BIBTEX_BLG_NO_CITATION, ["plain.bst", "refs.bib"]),
+    ],
+)
+def test_read_bibtex_log_files(tmpdir, text: str, names: list[str]):
+    with local_file(text, "bibtex.blg", tmpdir):
+        assert read_bibtex_log_files("bibtex.blg") == names
+
+
+def test_read_bibtex_log_files_paths(tmpdir):
+    text = (
+        "This is BibTeX, Version 0.99e (TeX Live 2026)\n"
+        "The top-level auxiliary file: paper.aux\n"
+        "The style file: sub/my style.bst\n"
+        "Database file #1: ../refs.v2.bib\n"
+    )
+    with local_file(text, "bibtex.blg", tmpdir):
+        assert read_bibtex_log_files("bibtex.blg") == ["sub/my style.bst", "../refs.v2.bib"]

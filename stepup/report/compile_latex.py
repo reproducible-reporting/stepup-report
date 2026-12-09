@@ -30,7 +30,7 @@ from .arguments import (
     getenv_split_args,
     split_args,
 )
-from .bibtex_log import parse_bibtex_log
+from .bibtex_log import parse_bibtex_log, read_bibtex_log_files
 from .converters import latex_maxrep
 from .latex_deps import scan_latex_deps
 from .latex_log import ErrorInfo, parse_latex_log
@@ -62,13 +62,15 @@ def main(argv: Sequence[str] | None = None) -> None:
     path_stem = (workdir / stem).normpath()
     path_aux = Path(f"{path_stem}.aux")
     path_bbl = Path(f"{path_stem}.bbl")
+    path_blg = Path(f"{path_stem}.blg")
     path_fls = Path(f"{path_stem}.fls")
+    path_synctex = Path(f"{path_stem}.synctex.gz")
 
     # Remove existing outputs from a previous run,
     # which could potentially conflict with the new tex source files.
     # In 99% of the cases, this is not a problem,
     # but sometimes LaTeX chokes on remnants in old outputs.
-    exts_to_remove = ["log", "aux", "blg", "fls", "out", "toc", "nlo", "synctex"]
+    exts_to_remove = ["log", "aux", "blg", "fls", "out", "toc", "nlo", "synctex.gz"]
     for ext in exts_to_remove:
         Path(f"{path_stem}.{ext}").remove_p()
 
@@ -116,8 +118,11 @@ def main(argv: Sequence[str] | None = None) -> None:
 
         bibtex = amend_program(args.bibtex, workdir)
         cp = run_subprocess(shlex.join([bibtex, stem]), workdir=workdir, check=False)
+        # Also after a failure, so that a fix of a local style file reruns the step.
+        if path_blg.is_file():
+            _amend_bibtex_inputs(path_blg, workdir)
         if cp.returncode != 0:
-            _report_failure(cp, args.bibtex, Path(f"{path_stem}.blg"), parse_bibtex_log)
+            _report_failure(cp, args.bibtex, path_blg, parse_bibtex_log)
 
     # Keep running LaTeX until the aux files converge.
     for _ in range(args.maxrep):
@@ -157,6 +162,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.info is not None:
         skip.add(args.info.normpath())
     fls_inp, fls_out = _read_fls(path_fls, workdir)
+    # BibTeX and SyncTeX write files that LaTeX does not list in the fls file.
+    fls_out |= {path for path in [path_blg, path_synctex] if path.is_file()}
     fls_out -= skip
     fls_inp -= skip | fls_out
     # Both inputs and outputs must be filtered
@@ -197,6 +204,27 @@ def _check_latex_outputs(program: str, paths: list[Path]):
                 "Extra arguments of LaTeX or a wrapper script may have changed "
                 "the name or the location of its outputs."
             )
+
+
+def _amend_bibtex_inputs(path_blg: Path, workdir: Path):
+    """Amend the local style and database files that BibTeX read as inputs.
+
+    The fls file of LaTeX does not list the files that BibTeX reads.
+    A file named in the log file that is not found in `workdir` comes from elsewhere,
+    e.g. a style file in the TeX tree,
+    and the files that `${STEPUP_PATH_FILTER}` does not retain are ignored.
+
+    Parameters
+    ----------
+    path_blg
+        The log file written by BibTeX.
+    workdir
+        The directory in which BibTeX ran.
+    """
+    known = set(get_amended_info().inp)
+    paths = {(workdir / name).normpath() for name in read_bibtex_log_files(path_blg)}
+    paths = {path for path in paths if path not in known and path.is_file()}
+    amend(inp=sorted(filter_dependencies(paths)))
 
 
 def _read_fls(path_fls: Path, workdir: Path) -> tuple[set[Path], set[Path]]:

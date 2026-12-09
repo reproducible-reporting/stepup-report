@@ -447,6 +447,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   because StepUp does not accept a volatile output as an input.
   In 4.2, the citations in these files were ignored,
   so cited entries were reported as unused and missing citations went unnoticed.
+- `compile_latex()` makes a local BibTeX style file an input of the step,
+  e.g. `mystyle.bst` of `\bibliographystyle{mystyle}`,
+  and declares the `.blg` file of BibTeX and the `.synctex.gz` file of `-synctex=1`
+  as volatile outputs.
+  In 4.2, a change of the style did not rerun the step,
+  and these two outputs were not declared.
 - `flatten_latex()` substitutes the files included with `\include`,
   between two `\clearpage` commands as LaTeX does, and makes them inputs of the step.
   It fails on `\includeonly` and on a nested `\include`, which a flattened file cannot reproduce.
