@@ -18,7 +18,9 @@ StepUp Report is an extension of the
 for writing reproducible reports.
 It compiles LaTeX, Typst and Markdown sources,
 converts figures with Inkscape,
+extracts data from images of plots,
 post-processes PDF files,
+checks hyperlinks,
 and cleans up BibTeX databases.
 StepUp Core tracks the inputs and outputs of each step,
 so only the steps affected by a change are rerun.

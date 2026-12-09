@@ -1,7 +1,7 @@
 {
   "upload_type": "software",
   "title": "StepUp Report",
-  "description": "StepUp Report is an extension of the StepUp Core build tool for writing reproducible reports. It compiles LaTeX, Typst and Markdown sources, converts figures with Inkscape, post-processes PDF files, and cleans up BibTeX databases. StepUp Core tracks the inputs and outputs of each step, so only the steps affected by a change are rerun. StepUp Report is part of Reproducible Reporting.",
+  "description": "StepUp Report is an extension of the StepUp Core build tool for writing reproducible reports. It compiles LaTeX, Typst and Markdown sources, converts figures with Inkscape, extracts data from images of plots, post-processes PDF files, checks hyperlinks, and cleans up BibTeX databases. StepUp Core tracks the inputs and outputs of each step, so only the steps affected by a change are rerun. StepUp Report is part of Reproducible Reporting.",
   "creators": [
     {
       "name": "Verstraelen, Toon",
