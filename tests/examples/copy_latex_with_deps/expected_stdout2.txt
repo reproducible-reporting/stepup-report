@@ -1,6 +1,6 @@
  STARTUP │ Watching 2 directories
  STARTUP │ Checking 7 file(s) for changes
- UPDATED │ snippet.tex (digest 10071f6a ➜ f2456b05, size 35 ➜ 58)
+ UPDATED │ snippet.tex (digest 10071f6a ➜ 84a2e918, size 35 ➜ 58)
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py

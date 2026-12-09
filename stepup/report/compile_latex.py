@@ -537,7 +537,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "are not allowed either: -jobname, -output-directory, -output-format, -draftmode, "
         "-no-pdf of XeTeX, and -aux-directory and -job-name of MiKTeX. "
         "Files that LaTeX writes with -shell-escape and reads afterwards "
-        "must be declared in the LaTeX source with %%REPREP vol or %%REPREP out.",
+        "must be declared in the LaTeX source with %%STEPUP vol or %%STEPUP out.",
     )
     parser.add_argument(
         "--info",

@@ -191,9 +191,9 @@ The package `comment` ends its environments only at a line that is exactly `\end
 so StepUp Report may end them earlier and scan code that LaTeX skips.
 Apart from the cases of `\end{document}` and `\endinput` below,
 StepUp Report never skips code that LaTeX executes.
-The markers `%REPREP inp`, `%REPREP out` and `%REPREP vol` of `compile_latex()`
+The markers `%STEPUP inp`, `%STEPUP out` and `%STEPUP vol` of `compile_latex()`
 are ignored inside skipped code.
-A line with `%REPREP ignore` outside a skipped environment is hidden from the scanner,
+A line with `%STEPUP ignore` outside a skipped environment is hidden from the scanner,
 so a `\begin{name}` on that line does not start a skipped environment.
 `flatten_latex()` copies skipped code unchanged:
 it does not substitute an inclusion command in it, and it does not rewrite a path in it.
@@ -236,7 +236,7 @@ The code after it is then skipped, so the files it refers to are not detected,
 and `flatten_latex()` copies it unchanged, or leaves it out after `\endinput` in an included file.
 
 To hide such code, put a `%` at the start of each line,
-or, for `compile_latex()` only, add `%REPREP ignore` at the end of each line.
+or, for `compile_latex()` only, add `%STEPUP ignore` at the end of each line.
 """
 
 import shlex
@@ -541,7 +541,7 @@ def compile_latex(
         and from the `.fls` file after the compilation,
         see [Detected Inputs][stepup.report.api--detected-inputs].
         A file that the scanner cannot detect can also be declared
-        with a `%REPREP inp` comment in the LaTeX source.
+        with a `%STEPUP inp` comment in the LaTeX source.
     workdir
         The working directory of the step.
         Relative paths in the other path arguments are relative to `workdir`.
@@ -595,7 +595,7 @@ def compile_latex(
         It lists the main LaTeX source, the files in `inp`, the `.aux` and `.pdf` outputs,
         the aux files of the files included with `\include`,
         the files found by scanning the LaTeX sources,
-        including those declared with `%REPREP inp` and `%REPREP out`,
+        including those declared with `%STEPUP inp` and `%STEPUP out`,
         the bibliography files, a local BibTeX style file and the `.bbl` file.
         The `.bbl` file is an output when the step makes it and an input otherwise.
         It also lists the files that LaTeX reports in the `.fls` file,
@@ -660,28 +660,28 @@ def compile_latex(
     because LaTeX cannot open it before that step has made it.
     LaTeX then stops with an error or silently leaves the file out, e.g. with `\IfFileExists`,
     and the `.fls` file does not list it, so nothing makes the step wait for that other step.
-    Declare such a file with `inp`, or with `%REPREP inp` in the LaTeX source.
+    Declare such a file with `inp`, or with `%STEPUP inp` in the LaTeX source.
     Dependencies can be specified by hand in the LaTeX source with the following comments:
 
-    -  `%REPREP inp inp_path`
-    -  `%REPREP out out_path`
-    -  `%REPREP vol vol_path`
+    -  `%STEPUP inp inp_path`
+    -  `%STEPUP out out_path`
+    -  `%STEPUP vol vol_path`
 
     When any of these paths is a relative path,
     it is interpreted in the same way as the LaTeX compiler would resolve it.
     A line is hidden from the dependency scanner
-    by adding `%REPREP ignore` at the end of the line.
+    by adding `%STEPUP ignore` at the end of the line.
     The scanner skips comments, verbatim environments, `\verb`, the `comment` environment
     and everything after `\end{document}`, but not the code in `\iffalse`, see
     [Code Skipped in LaTeX Sources][stepup.report.api--code-skipped-in-latex-sources].
 
     Files that LaTeX writes with `-shell-escape` and reads afterwards,
     e.g. those of TikZ externalization, `minted` or `\immediate\write18`,
-    must be declared with `%REPREP vol`, or with `%REPREP out` when another step uses them.
+    must be declared with `%STEPUP vol`, or with `%STEPUP out` when another step uses them.
     `sr-compile-latex` does not recognize such files by itself:
     the `.fls` file lists them as files that LaTeX read,
     so an undeclared one becomes an input that no step builds, and the step stays pending.
-    A file declared with `%REPREP out` or `%REPREP vol` is never an input of the step,
+    A file declared with `%STEPUP out` or `%STEPUP vol` is never an input of the step,
     also when the scanner finds it, e.g. in `\input`.
 
     The files that LaTeX reads are inputs of the step also when the step fails,

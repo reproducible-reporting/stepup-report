@@ -9,11 +9,11 @@ from stepup.core.path import Path
 from stepup.report.latex_deps import LatexLexer, find_latex_roots, scan_latex_deps
 
 SCAN_LATEX_DEPS_EXAMPLE = r"""
-%REPREP vol volatile.txt
+%STEPUP vol volatile.txt
 \input{foo.tex}
 %\includegraphics{not.pdf}
 \includegraphics{figure.pdf}
-\includegraphics{\thepage.png} %REPREP ignore
+\includegraphics{\thepage.png} %STEPUP ignore
 \includegraphics
 {plot.pdf}
 \input{
@@ -30,7 +30,7 @@ SCAN_LATEX_DEPS_EXAMPLE = r"""
     works.tex % comment 4
     % comment 5 }
 }
-%REPREP inp implicit.txt
+%STEPUP inp implicit.txt
 %\input{bar.tex}
 \bibliography {references.bib}
 %\bibliography{old.bib}
@@ -41,7 +41,7 @@ SCAN_LATEX_DEPS_EXAMPLE = r"""
 }
 \includepdf[pages=-]{somepages.pdf}
 %import{sub}{ex.tex}
-%REPREP out sideffect.txt
+%STEPUP out sideffect.txt
 """
 
 
@@ -109,11 +109,11 @@ def test_scan_latex_deps_amend_suffix_any_case(monkeypatch, path_tmp):
 
 
 def test_scan_latex_deps_written_files(monkeypatch, path_tmp):
-    """Files declared with `%REPREP out` or `vol` are neither inputs nor BibTeX databases."""
+    """Files declared with `%STEPUP out` or `vol` are neither inputs nor BibTeX databases."""
     monkeypatch.chdir(path_tmp)
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write(
-            "%REPREP vol gen.tex\n%REPREP out gen.bib\n%REPREP out fig.pdf\n"
+            "%STEPUP vol gen.tex\n%STEPUP out gen.bib\n%STEPUP out fig.pdf\n"
             "\\input{gen.tex}\n\\includegraphics{fig.pdf}\n\\includegraphics{photo.png}\n"
             "\\bibliography{gen.bib,refs.bib}\n"
         )
@@ -293,11 +293,11 @@ SUBFILE_PROJECT = {
         "\\documentclass{article}\n"
         "\\input{pre.tex}\n"
         "\\usepackage{subfiles}\n"
-        "%REPREP inp main-preamble.txt\n"
+        "%STEPUP inp main-preamble.txt\n"
         "\\begin{document}\n"
         "\\subfile{chap/ch1.tex}\n"
         "\\subfileinclude { chap/ch2.v2.tex }\n"
-        "%REPREP out main-body.txt\n"
+        "%STEPUP out main-body.txt\n"
         "\\includegraphics{main-fig.pdf}\n"
         "\\end{document}\n"
     ),
@@ -306,12 +306,12 @@ SUBFILE_PROJECT = {
         "% The preamble of a subfile is skipped in the main document.\n"
         "\\documentclass[../main.tex]{subfiles}\n"
         "\\input{ch1-preamble.tex}\n"
-        "%REPREP out ch1-preamble.txt\n"
+        "%STEPUP out ch1-preamble.txt\n"
         "\\begin{document}\n"
         "\\input{sec.tex}\n"
         "\\includegraphics{fig.pdf}\n"
         "\\subfile{sub/deep.tex}\n"
-        "%REPREP inp ch1-body.txt\n"
+        "%STEPUP inp ch1-body.txt\n"
         "\\end{document}\n"
         "\\input{ch1-after.tex}\n"
     ),
@@ -763,15 +763,15 @@ def test_scan_latex_deps_markers_in_skipped_code(monkeypatch, path_tmp):
         {
             "main.tex": (
                 "\\usepackage{comment}\n"
-                "\\begin{comment} %REPREP ignore\n"
+                "\\begin{comment} %STEPUP ignore\n"
                 "\\input{live.tex}\n"
                 "\\begin{verbatim}\n"
-                "%REPREP inp in-block.txt\n%REPREP out in-block.txt\n%REPREP vol in-block.txt\n"
-                "\\input{ignored.tex} %REPREP ignore\n"
+                "%STEPUP inp in-block.txt\n%STEPUP out in-block.txt\n%STEPUP vol in-block.txt\n"
+                "\\input{ignored.tex} %STEPUP ignore\n"
                 "\\end{verbatim}\n"
-                "%REPREP inp before-end.txt\n"
+                "%STEPUP inp before-end.txt\n"
                 "\\end{document}\n"
-                "%REPREP inp after.txt\n%REPREP out after.txt\n%REPREP vol after.txt\n"
+                "%STEPUP inp after.txt\n%STEPUP out after.txt\n%STEPUP vol after.txt\n"
             ),
         }
     )

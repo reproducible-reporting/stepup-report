@@ -472,7 +472,7 @@ def test_main_declared_generated_file(monkeypatch, path_tmp: Path, kind: str):
     monkeypatch.chdir(path_tmp)
     path_tex = Path("doc.tex")
     path_tex.write_text(
-        f"\\documentclass{{article}}\n%REPREP {kind} gen.txt\n\\begin{{document}}\n"
+        f"\\documentclass{{article}}\n%STEPUP {kind} gen.txt\n\\begin{{document}}\n"
         "\\immediate\\write18{echo hello > gen.txt}\n"
         "\\input{gen.txt}\n\\end{document}\n",
         encoding="utf-8",

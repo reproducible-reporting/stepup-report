@@ -152,7 +152,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       and its command `srr-raster-pdf` to `sr-rasterize-pdf`.
     - The environment variables start with `STEPUP_REPORT_` instead of `REPREP_`,
       e.g. `STEPUP_REPORT_LATEX` and `STEPUP_REPORT_TYPST`.
-    - The `%REPREP inp`, `out`, `vol` and `ignore` markers in LaTeX sources keep their names.
+    - The markers `%STEPUP inp`, `out`, `vol` and `ignore` in LaTeX sources
+      replace `%REPREP inp`, `out`, `vol` and `ignore`.
+      The old markers are no longer recognized.
     - The key `entry_policies` in the configuration file of `sanitize_bibtex()`
       replaces `citation_policies`,
       because it holds the required and optional fields of each entry type.
@@ -732,7 +734,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, it also removed the `.bbl` file of a document without `\bibliography`,
   e.g. a hand-written one, after which the step failed on the missing input.
 
-- `compile_latex()` accepts files declared with `%REPREP vol` or `%REPREP out` that LaTeX reads,
+- `compile_latex()` accepts files declared with `%STEPUP vol` or `%STEPUP out` that LaTeX reads,
   e.g. files written with `-shell-escape`, also when the scanner finds them in `\input`.
   In 4.2, a volatile file read by LaTeX failed the step with a traceback,
   and a declared file in `\input` was also amended as an input.

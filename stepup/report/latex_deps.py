@@ -67,7 +67,7 @@ RE_SUBFILES_CLASS = re.compile(r"\\documentclass\s*\[([^]]*)]\s*\{\s*subfiles\s*
 RE_DOCUMENTCLASS = re.compile(r"\\documentclass(?![a-zA-Z@])")
 RE_BEGIN_DOCUMENT = re.compile(r"\\begin\s*\{document}")
 RE_END_DOCUMENT = re.compile(r"\\end\s*\{document}")
-RE_REPREP = re.compile(r"^%REPREP (inp|out|vol) (.*)$", re.MULTILINE)
+RE_STEPUP = re.compile(r"^%STEPUP (inp|out|vol) (.*)$", re.MULTILINE)
 # A control sequence, whose name is a word or a single character, or a percent sign.
 # Matching the control sequences first ensures that `\%` is not taken for a comment.
 RE_TOKEN = re.compile(r"\\(?:(?P<word>[a-zA-Z@]+)|.)|%", re.DOTALL)
@@ -423,7 +423,7 @@ def select_latex_part(tex: str, part: str) -> str:
     ----------
     tex
         The live code of a LaTeX source, see `LatexLexer`,
-        and the lines with `%REPREP` markers, which are then selected in the same way.
+        and the lines with `%STEPUP` markers, which are then selected in the same way.
     part
         One of the following:
 
@@ -507,10 +507,10 @@ class LatexDeps:
     """BibTeX databases referenced by the LaTeX source."""
 
     out: tuple[Path, ...] = attrs.field()
-    """Files declared with a `%REPREP out` comment in the LaTeX source."""
+    """Files declared with a `%STEPUP out` comment in the LaTeX source."""
 
     vol: tuple[Path, ...] = attrs.field()
-    """Files declared with a `%REPREP vol` comment in the LaTeX source."""
+    """Files declared with a `%STEPUP vol` comment in the LaTeX source."""
 
 
 def scan_latex_deps(
@@ -678,10 +678,10 @@ class _LatexScan:
     """The files read by the scanned sources, see `LatexDeps`."""
 
     out: set[Path] = attrs.field(factory=set)
-    """The files declared with a `%REPREP out` comment, see `LatexDeps`."""
+    """The files declared with a `%STEPUP out` comment, see `LatexDeps`."""
 
     vol: set[Path] = attrs.field(factory=set)
-    """The files declared with a `%REPREP vol` comment, see `LatexDeps`."""
+    """The files declared with a `%STEPUP vol` comment, see `LatexDeps`."""
 
     roots: dict[Path, Path] = attrs.field(factory=dict)
     """The root directory of each source, see `find_latex_roots()`."""
@@ -792,9 +792,9 @@ class _LatexScan:
             for line in fh:
                 line = line.removesuffix("\n")
                 if lexer.block is None:
-                    if "%REPREP ignore" in line:
+                    if "%STEPUP ignore" in line:
                         continue
-                    if RE_REPREP.match(line):
+                    if RE_STEPUP.match(line):
                         # Kept in place, so that the selection of the part applies to the markers.
                         lines.append(line.rstrip())
                         continue
@@ -841,11 +841,11 @@ class _LatexScan:
                 selection = selection[: match.end()]
                 ended = True
                 break
-        # The sets for the words after `%REPREP` in `RE_REPREP`.
+        # The sets for the words after `%STEPUP` in `RE_STEPUP`.
         markers = {"inp": self.inp, "out": self.out, "vol": self.vol}
-        for kind, path in RE_REPREP.findall(selection):
+        for kind, path in RE_STEPUP.findall(selection):
             markers[kind].add((tex_root / path.strip()).normpath())
-        tex_no_comments = RE_REPREP.sub("", selection)
+        tex_no_comments = RE_STEPUP.sub("", selection)
         packages = find_packages(tex_no_comments)
         if "subfiles" in packages:
             self.subfiles = True
