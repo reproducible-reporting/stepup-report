@@ -1,7 +1,8 @@
 {
   "command": "sr-compile-tectonic sub/paper.tex out/ --info=current_step_info.json",
   "inp": [
-    "sub/paper.tex"
+    "sub/paper.tex",
+    "sub/part.tex"
   ],
   "env": [
     "STEPUP_PATH_FILTER",

@@ -293,6 +293,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, the step waited for a nonexistent input with the quotes or the macro in its name,
   e.g. `"my chapters/ch".tex`,
   and `flatten_latex()` removed the spaces, e.g. it looked for `mychapters/ch.tex`.
+- `compile_tectonic()` with an output directory detects the files read with `\input`
+  and other files read by Tectonic,
+  although Tectonic writes them in the dependency file as if they were in the output directory.
+  In 4.2, the step waited for these files in the output directory.
 - `diff_latex()` reads `STEPUP_REPORT_LATEXDIFF_ARGS` when `latexdiff_args` is not given.
   In 4.2, `REPREP_LATEXDIFF_ARGS` only had an effect with `latexdiff_args=None`.
 - `compile_typst()` rejects page placeholders in the name of a PDF or HTML file,

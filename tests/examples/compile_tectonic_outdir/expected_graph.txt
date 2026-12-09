@@ -14,9 +14,15 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:sub/paper.tex
+             product   file:sub/part.tex
              product   step:sr-compile-tectonic sub/paper.tex out/ --info=current_step_info.json
 
 file:sub/paper.tex
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-tectonic sub/paper.tex out/ --info=current_step_info.json
+
+file:sub/part.tex
                state = CONFIRMED
              creator   step:./plan.py
                 sink   step:sr-compile-tectonic sub/paper.tex out/ --info=current_step_info.json
@@ -30,6 +36,7 @@ step:sr-compile-tectonic sub/paper.tex out/ --info=current_step_info.json
                      = STEPUP_REPORT_TECTONIC_KEEP_DEPS [dynamic]
              creator   step:./plan.py
               source   file:sub/paper.tex
+              source   file:sub/part.tex [dynamic]
              product   file:current_step_info.json
              product   file:out/paper.pdf
                 sink   file:current_step_info.json
