@@ -140,8 +140,13 @@ tutorials/unplot/plot.json
 --8<--
 ```
 
-Each curve is an item in the dictionary
-and the corresponding value is a list with two lists (x- and y-coordinates).
+The top-level `units` mapping gives the units of each axis, keyed by the `axis` attribute.
+The `curves` mapping has one item per curve, keyed by its `data` attribute.
+Each curve maps the labels of the two axes to the lists of coordinates along those axes,
+in the order in which the axes appear in the SVG file.
+Look up the coordinates by axis label, not by position,
+because the first axis in the file need not be the horizontal one.
+In the example above, the vertical axis `screw movement` comes first.
 
 ## Tips and Tricks
 
