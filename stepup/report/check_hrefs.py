@@ -25,7 +25,6 @@ import sys
 from collections.abc import Sequence
 
 import attrs
-import cattrs.preconf.pyyaml
 import pymupdf
 from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
@@ -116,8 +115,7 @@ class CheckHrefsConfig:
         """
         if path_config is None:
             return cls()
-        converter = cattrs.preconf.pyyaml.PyyamlConverter(forbid_extra_keys=True)
-        return load_config_file(path_config, cls, converter)
+        return load_config_file(path_config, cls)
 
     @subs.validator
     def _check_subs(self, attribute: attrs.Attribute, value: list[tuple[str, str]]):

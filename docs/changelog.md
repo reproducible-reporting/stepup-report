@@ -287,7 +287,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   This includes the key `root`, which had no effect.
   It also rejects two entry types, or two fields of one entry type, in `citation_policies`
   that only differ in case, e.g. `Article` and `article`.
+  The configuration files of `sanitize_bibtex()` and `check_hrefs()`
+  also reject keys that appear twice and values of the wrong type,
+  e.g. `misc` instead of `[misc]`, or `"false"` instead of `false`.
   In 4.2, unknown keys were silently ignored, and so were entry types and fields not in lowercase.
+  A repeated key replaced the earlier one,
+  and values were converted, e.g. `misc` into `[m, i, s, c]` and `"false"` into `true`.
 
 - **Breaking:** `sanitize_bibtex()` with `sort` orders the entries by year,
   then by the last name of the first author (or editor), then by title,

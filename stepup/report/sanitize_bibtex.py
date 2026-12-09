@@ -18,7 +18,6 @@ import urllib.parse
 from collections.abc import Collection, Sequence
 
 import attrs
-import cattrs
 from pyiso4.ltwa import Abbreviate, Pattern
 from pyiso4.prefix_tree import PrefixTree
 
@@ -337,8 +336,7 @@ class BibsaneConfig:
         """
         if fn_yaml is None:
             return cls()
-        converter = cattrs.Converter(forbid_extra_keys=True)
-        return load_config_file(fn_yaml, cls, converter)
+        return load_config_file(fn_yaml, cls)
 
 
 RETURN_CODE_SUCCESS = 0

@@ -32,10 +32,22 @@ def test_main_invalid_href(paths: tuple[Path, Path], capsys: pytest.CaptureFixtu
         main([path_md, "--config", path_config])
 
 
-def test_main_invalid_config(paths: tuple[Path, Path], capsys: pytest.CaptureFixture):
+@pytest.mark.parametrize(
+    ("config", "message"),
+    [
+        ("accept: [https://example.com/spam]\nreject: []\n", r"extra fields found \(reject\)"),
+        ("accept: []\naccept: [https://example.com/spam]\n", "found duplicate key 'accept'"),
+        ("accept: https://example.com/spam\n", r"expected a list, got .*\) @ .*\.accept"),
+        ("subs: [spam]\n", r"expected a list, got 'spam'\) @ .*\.subs\[0\]"),
+        ("subs: [[spam, true]]\n", r"expected a string, got true\) @ .*\.subs\[0\]\[1\]"),
+    ],
+)
+def test_main_invalid_config(
+    paths: tuple[Path, Path], capsys: pytest.CaptureFixture, config: str, message: str
+):
     path_md, path_config = paths
-    path_config.write_text("accept: [https://example.com/spam]\nreject: []\n", encoding="utf-8")
-    with raises_reported_error(capsys, "sr-check-hrefs", r"extra fields found \(reject\)"):
+    path_config.write_text(config, encoding="utf-8")
+    with raises_reported_error(capsys, "sr-check-hrefs", message):
         main([path_md, "--config", path_config])
 
 

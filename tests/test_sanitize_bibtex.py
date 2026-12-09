@@ -310,6 +310,9 @@ def test_case_consistent_keys(keys: list[str], message: str, capsys: pytest.Capt
         ("duplicate_id: merge\n", r"extra fields found \(duplicate_id\)"),
         ("root: .\n", r"extra fields found \(root\)"),
         ("duplicate_key: maybe\n", "invalid value for type, expected DuplicatePolicy"),
+        ("sort: true\nsort: false\n", "found duplicate key 'sort'"),
+        ("drop_entry_types: misc\n", r"expected a list, got 'misc'\) @ .*\.drop_entry_types"),
+        ("normalize_doi: 'false'\n", r"expected true or false, got 'false'\) @ .*\.normalize_doi"),
         (
             "citation_policies:\n  Article: {}\n  article: {}\n",
             r"Citation policy 'article' is given twice, ignoring case",
