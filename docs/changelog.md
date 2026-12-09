@@ -384,6 +384,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 
 - The steps have commands with the positional arguments first,
   followed by long options in the form `--option=value`, in the order of the API arguments.
+  The exceptions are options that take several values, which are separated by spaces,
+  e.g. `--sysinp key=value ...` of `sr-compile-typst`
+  and `--css a.css b.css` of `sr-convert-markdown`.
   An option that has no effect for a step is left out of its command,
   following the guideline of StepUp Core for extensions,
   e.g. `resolution` of `compile_typst()` for an output other than PNG.

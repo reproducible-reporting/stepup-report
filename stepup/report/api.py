@@ -1390,9 +1390,8 @@ def diff_latex(
         When `None`, `sr-diff-latex` uses `${STEPUP_REPORT_LATEXDIFF_ARGS}`,
         split like a shell command, or the following default when the variable is not set:
 
-        ```
-        --append-context2cmd=abstract,supplementary,dataavailability,funding, \
-                             authorcontributions,conflictsofinterest,abbreviations
+        ```text
+        --append-context2cmd=abstract,supplementary,dataavailability,funding,authorcontributions,conflictsofinterest,abbreviations
         ```
 
         The option `--no-label` is always added because it is needed to make the file reproducible.

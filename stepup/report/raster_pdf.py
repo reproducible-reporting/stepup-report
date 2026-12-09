@@ -127,6 +127,17 @@ def raster_pdf(path_inp: str, path_out: str, resolution: int, quality: int):
 
     Each output page has the size of the input page as it is displayed,
     i.e. of its crop box, turned by its rotation.
+
+    Parameters
+    ----------
+    path_inp
+        The input PDF file.
+    path_out
+        The output PDF file, in which each page is a JPEG image.
+    resolution
+        The resolution of the images in dots per inch.
+    quality
+        The JPEG quality of the images, from 1 to 100.
     """
     check_extension(path_inp, ".pdf", "path_inp")
     check_extension(path_out, ".pdf", "path_out")

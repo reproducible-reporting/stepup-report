@@ -234,6 +234,17 @@ def get_file_spec_path(doc: pymupdf.Document, xref: int, key: str) -> str | None
 
 
 def make_url_substitutions(hrefs: list[HRef], subs: list[tuple[str, str]]):
+    """Set the `translated` attribute of each URL to the URL after substitutions.
+
+    Parameters
+    ----------
+    hrefs
+        The hyper references to translate in place.
+        Those whose `is_path` is `True` are left unchanged.
+    subs
+        Pairs of a regular expression and its replacement,
+        applied in order to each URL without its fragment.
+    """
     for href in hrefs:
         if href.is_path:
             continue

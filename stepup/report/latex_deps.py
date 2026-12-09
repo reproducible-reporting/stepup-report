@@ -469,7 +469,7 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
         The directory with respect to which the latex file references should be interpreted.
         When `None`, the directory of `path_tex` is used.
     do_amend
-        When `True`, all opened TeX files are amended as input to the current step.
+        When `True`, the scanned TeX files are amended as inputs of the current step.
 
     Returns
     -------
