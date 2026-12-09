@@ -86,6 +86,7 @@ from .arguments import (
     check_dest_dir,
     check_jpeg_quality,
     check_latex_args,
+    check_latex_maxrep,
     check_page_placeholders,
     format_sysinp,
     has_page_placeholder,
@@ -356,6 +357,8 @@ def compile_latex(
         The maximum number of LaTeX runs until the aux file stops changing,
         not counting the run before BibTeX.
         The step fails when the aux file still changes after these runs.
+        It must be at least `2`, because convergence is detected
+        by comparing the aux files of two consecutive runs.
         The default is `${STEPUP_REPORT_LATEX_MAXREP}`, or `5` when the variable is not set.
     latex
         The LaTeX executable, looked up in `PATH` unless it is a path.
@@ -417,7 +420,7 @@ def compile_latex(
         When `path_tex` does not have the extension `.tex`,
         or when `path_info` does not have the extension `.json`.
     StepUpError
-        When `maxrep` is not a strictly positive integer,
+        When `maxrep` is not an integer of at least 2,
         or when `latex_args` is a string that cannot be split like a shell command,
         or when it contains the option `-interaction` or `-no-file-line-error`.
 
@@ -462,7 +465,7 @@ def compile_latex(
         su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
         su_path_info = subs_env(path_info, su_workdir)
     check_extension(su_path_tex, ".tex", "path_tex")
-    check_positive_int(maxrep, "maxrep")
+    check_latex_maxrep(maxrep, "maxrep")
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
 

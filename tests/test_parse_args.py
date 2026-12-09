@@ -323,7 +323,6 @@ def test_args_unbalanced_quote(capsys: pytest.CaptureFixture, module: str):
 @pytest.mark.parametrize(
     ("module", "inputs", "name"),
     [
-        ("compile_latex", ["doc.tex"], "maxrep"),
         ("compile_typst", ["doc.typ", "doc.png"], "resolution"),
         pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "nrow"),
         pytest.param("nup_pdf", ["doc.pdf", "out.pdf"], "ncol"),
@@ -365,6 +364,13 @@ def test_nup_pdf_page_format_invalid(capsys: pytest.CaptureFixture):
     err = capsys.readouterr().err
     assert "`--page-format` must be a page format known to PyMuPDF, " in err
     assert "got 'bogus'." in err
+
+
+@pytest.mark.parametrize("value", ["1", "0", "-5"])
+def test_compile_latex_maxrep_invalid(capsys: pytest.CaptureFixture, value: str):
+    with pytest.raises(SystemExit):
+        parse_args("compile_latex", ["doc.tex", f"--maxrep={value}"])
+    assert f"`--maxrep` must be an integer of at least 2, got {value}." in capsys.readouterr().err
 
 
 def test_raster_pdf_png_quality():

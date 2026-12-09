@@ -371,6 +371,20 @@ def test_compile_latex_maxrep_explicit_default(run_calls: list[RunCall]):
     assert parse_command(call).maxrep == 5
 
 
+def test_compile_latex_maxrep_minimum(run_calls: list[RunCall]):
+    compile_latex("paper.tex", maxrep=2)
+    (call,) = run_calls
+    assert parse_command(call).maxrep == 2
+
+
+@pytest.mark.parametrize("value", [1, 0, -5, 2.0, True, "5"])
+def test_compile_latex_maxrep_invalid(run_calls: list[RunCall], value: object):
+    message = f"`maxrep` must be an integer of at least 2, got {re.escape(repr(value))}\\."
+    with pytest.raises(StepUpError, match=message):
+        compile_latex("paper.tex", maxrep=value)
+    assert run_calls == []
+
+
 def test_compile_latex_options(run_calls: list[RunCall]):
     compile_latex(
         "paper.tex",
@@ -681,7 +695,6 @@ def test_raster_pdf_step_info(run_calls: list[RunCall], dest: str, paths_out: li
 @pytest.mark.parametrize(
     ("func", "args", "name"),
     [
-        pytest.param(compile_latex, ("paper.tex",), "maxrep", id="latex-maxrep"),
         pytest.param(compile_typst, ("doc.typ", "doc.png"), "resolution", id="typst-resolution"),
         pytest.param(nup_pdf, ("doc.pdf", "nup.pdf"), "nrow", id="nup-nrow"),
         pytest.param(nup_pdf, ("doc.pdf", "nup.pdf"), "ncol", id="nup-ncol"),

@@ -7,7 +7,7 @@ import os
 import pytest
 
 from stepup.core.exceptions import StepUpError
-from stepup.report.converters import css_files, jpeg_quality, latex_args
+from stepup.report.converters import css_files, jpeg_quality, latex_args, latex_maxrep
 
 
 @pytest.mark.parametrize(("value", "quality"), [("1", 1), ("80", 80), (100, 100)])
@@ -27,6 +27,26 @@ def test_jpeg_quality(value: str | int, quality: int):
 def test_jpeg_quality_invalid(value: str | int, message: str):
     with pytest.raises(StepUpError) as excinfo:
         jpeg_quality(value)
+    assert str(excinfo.value) == message
+
+
+@pytest.mark.parametrize(("value", "maxrep"), [("2", 2), ("5", 5), (10, 10)])
+def test_latex_maxrep(value: str | int, maxrep: int):
+    assert latex_maxrep(value) == maxrep
+
+
+@pytest.mark.parametrize(
+    ("value", "message"),
+    [
+        ("0", "must be an integer of at least 2, got '0'"),
+        ("1", "must be an integer of at least 2, got '1'"),
+        (1, "must be an integer of at least 2, got 1"),
+        ("many", "must be an integer of at least 2, got 'many'"),
+    ],
+)
+def test_latex_maxrep_invalid(value: str | int, message: str):
+    with pytest.raises(StepUpError) as excinfo:
+        latex_maxrep(value)
     assert str(excinfo.value) == message
 
 

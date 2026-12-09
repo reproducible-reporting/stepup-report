@@ -10,12 +10,10 @@ from collections.abc import Callable, Sequence
 from typing import NoReturn
 
 from stepup.core.api import amend, get_amended_info, getenv
-from stepup.core.converters import positive_int
 from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
-    check_positive_int,
     console_script,
     convert_env_var,
     filter_dependencies,
@@ -25,8 +23,9 @@ from stepup.core.extapi import (
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, check_extension
 
-from .arguments import check_latex_args, getenv_split_args, split_args
+from .arguments import check_latex_args, check_latex_maxrep, getenv_split_args, split_args
 from .bibtex_log import parse_bibtex_log
+from .converters import latex_maxrep
 from .latex_deps import scan_latex_deps
 from .latex_log import ErrorInfo, parse_latex_log
 
@@ -41,7 +40,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.info is not None:
         check_in_step("--info")
     if args.maxrep is None:
-        args.maxrep = convert_env_var("STEPUP_REPORT_LATEX_MAXREP", "5", positive_int)
+        args.maxrep = convert_env_var("STEPUP_REPORT_LATEX_MAXREP", "5", latex_maxrep)
     if args.latex is None:
         args.latex = getenv("STEPUP_REPORT_LATEX", "pdflatex")
     if args.latex_args is None:
@@ -226,6 +225,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="The maximum number of LaTeX runs until the aux file stops changing, "
         "not counting the run before BibTeX. "
         "The step fails when the aux file still changes after these runs. "
+        "At least 2, because the aux files of two consecutive runs are compared. "
         "The default is ${STEPUP_REPORT_LATEX_MAXREP}, or 5 when the variable is not set.",
     )
     parser.add_argument(
@@ -262,7 +262,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     try:
         check_extension(args.tex, ".tex", "tex")
-        check_positive_int(args.maxrep, "--maxrep")
+        check_latex_maxrep(args.maxrep, "--maxrep")
         if args.latex_args is not None:
             args.latex_args = split_args(args.latex_args, "--latex-args")
             check_latex_args(args.latex_args, "--latex-args")

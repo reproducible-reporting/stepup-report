@@ -15,11 +15,25 @@ from stepup.core.converters import positive_int
 from stepup.core.exceptions import StepUpError
 from stepup.core.path import lower_extension
 
-__all__ = ("JPEG_QUALITY_MAX", "css_files", "jpeg_quality", "latex_args")
+__all__ = (
+    "JPEG_QUALITY_MAX",
+    "LATEX_MAXREP_MIN",
+    "css_files",
+    "jpeg_quality",
+    "latex_args",
+    "latex_maxrep",
+)
 
 
 JPEG_QUALITY_MAX = 100
 """The highest JPEG quality, above which PyMuPDF writes the same bytes."""
+
+LATEX_MAXREP_MIN = 2
+"""The lowest maximum number of LaTeX runs.
+
+`sr-compile-latex` removes the aux file before the first run,
+and detects convergence by comparing the aux files of two consecutive runs.
+"""
 
 
 def jpeg_quality(value: str | int) -> int:
@@ -49,6 +63,39 @@ def jpeg_quality(value: str | int) -> int:
     if quality > JPEG_QUALITY_MAX:
         raise StepUpError(f"must be at most {JPEG_QUALITY_MAX}, got {value!r}")
     return quality
+
+
+def latex_maxrep(value: str | int) -> int:
+    """Convert a value to the maximum number of LaTeX runs, an integer of at least 2.
+
+    Parameters
+    ----------
+    value
+        The value to convert, e.g. `"5"` or `5`.
+
+    Returns
+    -------
+    maxrep
+        The maximum number of LaTeX runs.
+
+    Raises
+    ------
+    StepUpError
+        When the value is not an integer or is less than 2.
+
+    Examples
+    --------
+    >>> latex_maxrep('5')
+    5
+    """
+    message = f"must be an integer of at least {LATEX_MAXREP_MIN}, got {value!r}"
+    try:
+        maxrep = int(value)
+    except ValueError as exc:
+        raise StepUpError(message) from exc
+    if maxrep < LATEX_MAXREP_MIN:
+        raise StepUpError(message)
+    return maxrep
 
 
 def css_files(value: str | Iterable[str]) -> list[str]:

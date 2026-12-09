@@ -23,12 +23,13 @@ from stepup.core.path import (
     make_path_out,
 )
 
-from .converters import JPEG_QUALITY_MAX, latex_args
+from .converters import JPEG_QUALITY_MAX, LATEX_MAXREP_MIN, latex_args
 
 __all__ = (
     "check_dest_dir",
     "check_jpeg_quality",
     "check_latex_args",
+    "check_latex_maxrep",
     "check_page_placeholders",
     "check_sysinp",
     "format_sysinp",
@@ -207,6 +208,32 @@ def check_jpeg_quality(value: Any, name: str):
     check_positive_int(value, name)
     if value is not None and value > JPEG_QUALITY_MAX:
         raise StepUpError(f"`{name}` must be at most {JPEG_QUALITY_MAX}, got {value!r}.")
+
+
+def check_latex_maxrep(value: Any, name: str):
+    """Check that an optional argument is a maximum number of LaTeX runs, an integer of at least 2.
+
+    A `bool` is rejected, for the reason given in `check_positive_int()` of StepUp Core.
+
+    Parameters
+    ----------
+    value
+        The value of the argument, or `None` for the default.
+    name
+        The name of the argument or the option, used in the error message.
+
+    Raises
+    ------
+    StepUpError
+        When `value` is not `None` and not an integer of at least 2,
+        e.g. a float or a boolean.
+    """
+    if value is None:
+        return
+    if isinstance(value, bool) or not isinstance(value, int) or value < LATEX_MAXREP_MIN:
+        raise StepUpError(
+            f"`{name}` must be an integer of at least {LATEX_MAXREP_MIN}, got {value!r}."
+        )
 
 
 def check_latex_args(words: Collection[str], name: str):

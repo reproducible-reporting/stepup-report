@@ -151,6 +151,7 @@ def test_main_failure_with_log(monkeypatch, capsys, path_tmp: Path):
     [
         (None, [], 5),
         ("3", [], 3),
+        ("2", [], 2),
         ("3", ["--maxrep=2"], 2),
     ],
 )
@@ -183,7 +184,7 @@ def test_main_maxrep(
     assert len(commands) == nrun
 
 
-@pytest.mark.parametrize("value", ["0", "-5", "many"])
+@pytest.mark.parametrize("value", ["0", "1", "-5", "many"])
 def test_main_invalid_env_maxrep(monkeypatch, capsys, path_tmp: Path, value: str):
     def fake_run_subprocess(command: str, workdir: str, check: bool):
         raise AssertionError("LaTeX must not run with an invalid variable.")

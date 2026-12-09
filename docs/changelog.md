@@ -222,7 +222,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
     - An output that is also an input of `add_notes_pdf()`, `cat_pdf()` or `diff_latex()`.
       For example, `sr-cat-pdf a.pdf b.pdf a.pdf` no longer silently overwrites `a.pdf`.
     - A `maxrep`, `resolution`, `nrow`, `ncol` or `quality` that is not a strictly positive integer,
-      a `quality` above 100, and a `margin` that is not a finite non-negative number,
+      a `maxrep` below 2, a `quality` above 100,
+      and a `margin` that is not a finite non-negative number,
       also in the matching variables.
     - A page format that PyMuPDF does not know, in `sr-nup-pdf` only.
     - A `margin` that leaves no room for the pages, given the page format, `nrow` and `ncol`,
@@ -382,6 +383,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and they were copied unchanged into a flattened file, where their paths could be invalid.
 - `flatten_latex()` ends an included file with a newline when it has none.
   In 4.2, the next line of the parent was appended to its last line.
+- `compile_latex()` rejects a `maxrep` below 2 when the plan is made,
+  because it detects that the aux file stopped changing by comparing two consecutive LaTeX runs.
+  In 4.2, a step with `maxrep=1` failed, claiming that the aux file still changed,
+  unless BibTeX ran for a document without citations.
 - `compile_latex()` runs BibTeX for a LaTeX source whose name contains a space.
   In 4.2, BibTeX received the name as two arguments.
 - A failure of LaTeX is reported with the full path of the source file in which the error occurred,
