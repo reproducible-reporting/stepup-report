@@ -558,6 +558,13 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   from a custom variable with `getenv()` (imported from `stepup.core.api`).
   Settings of the machine, e.g. the search paths of fonts or packages,
   can be given with the program's own variables, e.g. `TYPST_FONT_PATHS`.
+- **Breaking:** `diff_latex()` has no default for `latexdiff_args`.
+  In 4.2, latexdiff received `--append-context2cmd` with `abstract`, `supplementary`,
+  `dataavailability`, `funding`, `authorcontributions`, `conflictsofinterest` and `abbreviations`
+  when no other arguments were given.
+  These commands come from the front matter of some journal templates,
+  so pass them in `latexdiff_args` when your template needs them.
+  As in the other functions, `None`, `""` and `[]` all mean that there are no extra arguments.
   The remaining `STEPUP_REPORT_*` variables only choose a program
   or an option for debugging.
 - **Breaking:** `convert_inkscape_pdf()`, `convert_inkscape_png()` and `convert_mutool_png()`,

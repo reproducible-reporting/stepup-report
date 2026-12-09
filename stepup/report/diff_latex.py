@@ -17,14 +17,7 @@ from .arguments import amend_program, split_args
 from .output_files import prepare_output, report_write_error
 from .text_files import read_text_utf8
 
-__all__ = ("DEFAULT_LATEXDIFF_ARGS", "main")
-
-
-DEFAULT_LATEXDIFF_ARGS = (
-    "--append-context2cmd=abstract,supplementary,dataavailability,funding,"
-    "authorcontributions,conflictsofinterest,abbreviations",
-)
-"""The extra arguments for latexdiff when no others are given."""
+__all__ = ("main",)
 
 
 @console_script("sr-diff-latex")
@@ -102,10 +95,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--latexdiff-args",
         metavar="ARGS",
+        default="",
         help="Additional arguments for latexdiff, split like a shell command, "
         "e.g. --latexdiff-args=--type=CFONT. "
         "A value that starts with a dash must be given as --latexdiff-args=ARGS. "
-        f"The default is {shlex.join(DEFAULT_LATEXDIFF_ARGS)}. "
         "The options --no-label and --encoding=utf8 are always added, "
         "to make the output reproducible and encoded in UTF-8.",
     )
@@ -116,10 +109,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         args.path_out = make_path_out(args.new, args.dest, None, reject_existing_dir=True)
         check_dest_not_input([args.old], args.path_out)
         check_extension(args.path_out, extension, "dest")
-        if args.latexdiff_args is None:
-            args.latexdiff_args = DEFAULT_LATEXDIFF_ARGS
-        else:
-            args.latexdiff_args = split_args(args.latexdiff_args, "--latexdiff-args")
+        args.latexdiff_args = split_args(args.latexdiff_args, "--latexdiff-args")
     except StepUpError as exc:
         parser.error(str(exc))
     return args

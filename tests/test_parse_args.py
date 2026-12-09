@@ -7,7 +7,6 @@ import importlib
 import pytest
 
 from stepup.core.path import Path
-from stepup.report.diff_latex import DEFAULT_LATEXDIFF_ARGS
 
 
 def parse_args(module: str, argv: list[str]):
@@ -313,7 +312,7 @@ def test_diff_latex_args():
     assert args.latexdiff_args == ["--type=CFONT"]
     args = parse_args("diff_latex", ["old.tex", "new.tex", "diff.tex"])
     assert args.latexdiff is None
-    assert args.latexdiff_args == DEFAULT_LATEXDIFF_ARGS
+    assert args.latexdiff_args == []
 
 
 def test_diff_latex_args_unbalanced_quote(capsys: pytest.CaptureFixture):

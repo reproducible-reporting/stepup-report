@@ -10,7 +10,7 @@ import pytest
 from conftest import raises_reported_error
 
 from stepup.core.path import Path
-from stepup.report.diff_latex import DEFAULT_LATEXDIFF_ARGS, main
+from stepup.report.diff_latex import main
 
 
 def write_inputs(*paths: Path):
@@ -50,7 +50,6 @@ def test_main_default(commands: list[list[str]], path_tmp: Path):
     assert commands == [
         [
             "latexdiff",
-            *DEFAULT_LATEXDIFF_ARGS,
             path_tmp / "old/paper.tex",
             path_tmp / "new/paper.tex",
             "--no-label",

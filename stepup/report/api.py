@@ -1543,12 +1543,9 @@ def diff_latex(
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a sequence of strings, e.g. a list, each item is one argument.
-        When `None`, `sr-diff-latex` uses the following default:
-
-        ```text
-        --append-context2cmd=abstract,supplementary,dataavailability,funding,authorcontributions,conflictsofinterest,abbreviations
-        ```
-
+        For example, `--append-context2cmd=abstract,funding` makes latexdiff mark up the changes
+        in the arguments of `\abstract` and `\funding`,
+        which some journal templates expect in the preamble.
         The options `--no-label` and `--encoding=utf8` are always added,
         to make the output reproducible and encoded in UTF-8.
         Files that latexdiff reads because of these arguments,
@@ -1600,7 +1597,8 @@ def diff_latex(
         parts.append(f"--latexdiff={quote_program(latexdiff, 'latexdiff')}")
     if latexdiff_args is not None:
         words = split_args(latexdiff_args, "latexdiff_args")
-        parts.append(f"--latexdiff-args={shlex.quote(shlex.join(words))}")
+        if len(words) > 0:
+            parts.append(f"--latexdiff-args={shlex.quote(shlex.join(words))}")
     return run(
         " ".join(parts),
         inp=[su_path_old, su_path_new, *su_inp],

@@ -30,7 +30,6 @@ from stepup.report.api import (
     sanitize_bibtex,
     unplot,
 )
-from stepup.report.diff_latex import DEFAULT_LATEXDIFF_ARGS
 
 
 @pytest.mark.parametrize("dest", ["other.pdf", "out"])
@@ -176,23 +175,29 @@ def test_compile_typst_args(run_calls: list[RunCall]):
 
 
 @pytest.mark.parametrize(
-    ("func", "path_src", "kwarg", "expected"),
+    ("func", "paths", "kwarg", "expected"),
     [
-        (compile_latex, "paper.tex", "latex_args", "sr-compile-latex paper.tex"),
-        (compile_tectonic, "paper.tex", "tectonic_args", "sr-compile-tectonic paper.tex"),
-        (compile_typst, "doc.typ", "typst_args", "sr-compile-typst doc.typ doc.pdf"),
-        (convert_inkscape, "fig.svg", "inkscape_args", "sr-convert-inkscape fig.svg fig.pdf"),
+        (compile_latex, ["paper.tex"], "latex_args", "sr-compile-latex paper.tex"),
+        (compile_tectonic, ["paper.tex"], "tectonic_args", "sr-compile-tectonic paper.tex"),
+        (compile_typst, ["doc.typ"], "typst_args", "sr-compile-typst doc.typ doc.pdf"),
+        (convert_inkscape, ["fig.svg"], "inkscape_args", "sr-convert-inkscape fig.svg fig.pdf"),
         (
             convert_weasyprint,
-            "doc.html",
+            ["doc.html"],
             "weasyprint_args",
             "sr-convert-weasyprint doc.html doc.pdf",
         ),
+        (
+            diff_latex,
+            ["old.tex", "new.tex", "diff.tex"],
+            "latexdiff_args",
+            "sr-diff-latex old.tex new.tex diff.tex",
+        ),
     ],
 )
-def test_no_extra_args(run_calls: list[RunCall], func, path_src: str, kwarg: str, expected: str):
-    func(path_src)
-    func(path_src, **{kwarg: ()})
+def test_no_extra_args(run_calls: list[RunCall], func, paths: list[str], kwarg: str, expected: str):
+    func(*paths)
+    func(*paths, **{kwarg: ()})
     call_default, call_empty = run_calls
     assert call_default.command == expected
     assert call_empty.command == expected
@@ -472,7 +477,7 @@ def test_diff_latex_default_args(run_calls: list[RunCall]):
     args = parse_command(call)
     assert [args.old, args.new] == call.kwargs["inp"]
     assert args.path_out == "diff.tex"
-    assert args.latexdiff_args == DEFAULT_LATEXDIFF_ARGS
+    assert args.latexdiff_args == []
 
 
 def test_diff_latex_options(run_calls: list[RunCall]):
@@ -513,12 +518,6 @@ def test_diff_latex_inp(run_calls: list[RunCall]):
         "new/intro.tex",
     ]
     assert "intro" not in call.command
-
-
-def test_diff_latex_no_extra_args(run_calls: list[RunCall]):
-    diff_latex("old.tex", "new.tex", "diff.tex", latexdiff_args=[])
-    (call,) = run_calls
-    assert call.command == "sr-diff-latex old.tex new.tex diff.tex --latexdiff-args=''"
 
 
 def test_diff_latex_dest_dir(run_calls: list[RunCall]):
