@@ -125,6 +125,13 @@ class LatexLexer:
     end_document: int | None = attrs.field(default=None, init=False)
     r"""The position of `\end{document}` in the line that contains it, or `None` before it."""
 
+    end_input: int | None = attrs.field(default=None, init=False)
+    r"""The position of the first `\endinput` in the line that contains it, or `None` before it.
+
+    LaTeX still reads the rest of that line, so `live_spans()` treats it as usual,
+    but LaTeX stops reading the source after it.
+    """
+
     @property
     def ended(self) -> bool:
         r"""Whether an `\end{document}` was found, after which no code follows."""
@@ -184,6 +191,9 @@ class LatexLexer:
             if word is None:
                 if match.group() == "%":
                     return match.start(), None
+            elif word == "endinput":
+                if self.end_input is None:
+                    self.end_input = match.start()
             elif word == "verb":
                 # The delimiter follows the optional star immediately.
                 start = match.end() + (1 if line.startswith("*", match.end()) else 0)
@@ -458,8 +468,9 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
     As in LaTeX, only the body of a file included with `\subfile` is scanned.
     A subfile compiled on its own, i.e. one with the class `subfiles`,
     also depends on the main file and on the files referenced in the preamble of the main file.
-    Comments, skipped environments, `\verb` and the code after `\end{document}` are not scanned,
-    see [Code Skipped in LaTeX Sources][stepup.report.api--code-skipped-in-latex-sources].
+    Comments, skipped environments, `\verb`, the code after `\end{document}`
+    and the lines after `\endinput` are not scanned, see
+    [Code Skipped in LaTeX Sources][stepup.report.api--code-skipped-in-latex-sources].
 
     Parameters
     ----------
@@ -750,6 +761,8 @@ class _LatexScan:
                             + [line[stop + a : stop + b] for a, b in rest_spans]
                         ).rstrip(),
                     ]
+                    break
+                if lexer.end_input is not None:
                     break
         tex = "\n".join(lines)
         if part == "body" and RE_DOCUMENTCLASS.search(tex):

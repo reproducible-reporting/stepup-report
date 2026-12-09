@@ -821,6 +821,50 @@ def test_scan_latex_deps_end_document_subfile(monkeypatch, path_tmp):
     assert inp == ["end.tex", "main.tex"]
 
 
+def test_scan_latex_deps_endinput(monkeypatch, path_tmp):
+    r"""LaTeX stops reading a file after the line with `\endinput`."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": "Before\n\\input{sub}\nAfter.\n",
+            "sub.tex": "Sub text.\n\\endinput\nOld: \\input{old} \\includegraphics{oldfig}\n",
+        }
+    )
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["sub.tex"]
+
+
+def test_scan_latex_deps_endinput_rest_of_line(monkeypatch, path_tmp):
+    r"""LaTeX still reads the rest of the line with `\endinput`, also in the main file."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": "\\input{sub}\n\\endinput \\includegraphics{a}\n\\includegraphics{b}\n",
+            "sub.tex": "\\includegraphics{c}\\endinput\\includegraphics{d}\n\\includegraphics{e}\n",
+        }
+    )
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["a.pdf", "c.pdf", "d.pdf", "sub.tex"]
+
+
+@pytest.mark.parametrize(
+    "sub",
+    [
+        "% \\endinput\n\\input{kept}\n",
+        "\\verb|\\endinput| \\input{kept}\n",
+        "\\\\endinput\n\\input{kept}\n",
+        "\\endinputx\n\\input{kept}\n",
+        "\\begin{verbatim}\n\\endinput\n\\end{verbatim}\n\\input{kept}\n",
+    ],
+)
+def test_scan_latex_deps_endinput_skipped(monkeypatch, path_tmp, sub: str):
+    r"""An `\endinput` that LaTeX does not execute does not stop the scan."""
+    monkeypatch.chdir(path_tmp)
+    _write_files({"main.tex": "\\input{sub}\n", "sub.tex": sub})
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["kept.tex", "sub.tex"]
+
+
 def test_scan_latex_deps_iffalse(monkeypatch, path_tmp):
     r"""Conditionals are not evaluated, so the code in `\iffalse` is still scanned."""
     monkeypatch.chdir(path_tmp)

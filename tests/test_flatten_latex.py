@@ -178,6 +178,8 @@ def test_latex_flat_include_nested(path_tmp: Path, nested: str):
         ("Sub text.\n\\endinput % \\endinput\nIgnored.\n", "Sub text.\n% \\endinput\n"),
         ("Sub text.\n% \\endinput\nKept.\n", "Sub text.\n% \\endinput\nKept.\n"),
         ("Sub text.\n\\endinputx\nKept.\n", "Sub text.\n\\endinputx\nKept.\n"),
+        ("Sub text.\n\\\\endinput\nKept.\n", "Sub text.\n\\\\endinput\nKept.\n"),
+        ("\\verb|\\endinput| \\endinput\nIgnored.\n", "\\verb|\\endinput| %\n"),
     ],
 )
 def test_latex_flat_endinput(path_tmp: Path, sub: str, expected: str):
@@ -199,6 +201,19 @@ def test_latex_flat_endinput_main(path_tmp: Path):
         error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
     assert error is None
     assert (path_tmp / "flat.tex").read_text(encoding="utf-8") == main
+
+
+def test_latex_flat_endinput_main_stale(path_tmp: Path):
+    r"""The lines after `\endinput` in the main file are copied unchanged, as LaTeX ignores them."""
+    main = "\\input{sub}\n\\endinput\n\\input{old}\n"
+    (path_tmp / "main.tex").write_text(main, encoding="utf-8")
+    (path_tmp / "sub.tex").write_text("Sub text.\n", encoding="utf-8")
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error is None
+    assert inp_paths == [path_tmp / "sub.tex"]
+    result = (path_tmp / "flat.tex").read_text(encoding="utf-8")
+    assert result == "Sub text.\n\\endinput\n\\input{old}\n"
 
 
 def test_latex_flat_endinput_subfile(path_tmp: Path):

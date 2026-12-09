@@ -27,14 +27,11 @@ and a file with the class `subfiles` cannot be flattened on its own.
 
 As in LaTeX, an included file ends at the line with `\endinput`,
 of which the rest is still copied, without `\endinput`.
-Only a bare `\endinput` is supported, not one inside a conditional,
-e.g. `\ifdefined\x\endinput\fi`, which ends the file as if LaTeX always executed it,
-because conditionals cannot be evaluated without running LaTeX.
 In the main file, `\endinput` is copied, because it has the same effect in the flattened file.
 
 Comments, verbatim environments, `\verb`, the `comment` environment
-and everything after `\end{document}` are copied unchanged,
-but the code in `\iffalse` is not, see
+and everything after `\end{document}` or after the line with `\endinput` in the main file
+are copied unchanged, but the code in `\iffalse` is not, see
 [Code Skipped in LaTeX Sources][stepup.report.api--code-skipped-in-latex-sources].
 
 The paths in the following commands are rewritten
@@ -243,7 +240,8 @@ def _flatten_latex_source(
         A list of additional inputs used, up to the one that could not be flattened.
     ended
         `True` when the document ends at an `\end{document}` in `path_tex`
-        or in a file it includes, after which the lines are copied unchanged.
+        or in a file it includes, or at `\endinput` in the main file,
+        after which the lines are copied unchanged.
         The `\end{document}` of a subfile only ends the subfile.
     """
     inp_paths = []
@@ -377,10 +375,13 @@ def _flatten_latex_source(
                     fh_out.write("\\endgroup\n")
             else:
                 segments = split_live_code(line, spans)
-                if included:
-                    segments, found = remove_endinput(segments)
-                    if found:
+                if lexer.end_input is not None:
+                    if included:
+                        segments = remove_endinput(segments, lexer.end_input)
                         part = "end"
+                    else:
+                        # LaTeX stops reading the document after this line.
+                        ended = True
                 if segments is not None:
                     # TeX ends every line of a file, also the last one,
                     # so the next text written must start on a new line.
@@ -425,8 +426,8 @@ def split_live_code(line: str, spans: list[tuple[int, int]]) -> list[tuple[str, 
 
 
 def remove_endinput(
-    segments: list[tuple[str, bool]],
-) -> tuple[list[tuple[str, bool]] | None, bool]:
+    segments: list[tuple[str, bool]], position: int
+) -> list[tuple[str, bool]] | None:
     r"""Remove `\endinput` from the live code of a line, as LaTeX reads the line.
 
     LaTeX still reads the rest of the line with `\endinput`,
@@ -436,6 +437,8 @@ def remove_endinput(
     ----------
     segments
         The parts of the line, see `split_live_code()`.
+    position
+        The position of `\endinput` in the line, see `LatexLexer.end_input`.
 
     Returns
     -------
@@ -443,24 +446,24 @@ def remove_endinput(
         The parts of the line without `\endinput`,
         or `None` when the line is left blank, which must be dropped,
         because a blank line would end the paragraph.
-    found
-        `True` when the line contained `\endinput`.
     """
+    offset = 0
     for i, (text, live) in enumerate(segments):
-        match = RE_ENDINPUT.search(text) if live else None
-        if match is None:
-            continue
-        before = [*segments[:i], (text[: match.start()], True)]
-        after = [(text[match.end() :], True), *segments[i + 1 :]]
-        if "".join(chunk for chunk, _ in after).strip() != "":
-            return before + after, True
-        if "".join(chunk for chunk, _ in before).strip() != "":
-            return [*before, ("%", False)], True
-        return None, True
-    return segments, False
+        if live and offset <= position < offset + len(text):
+            start = position - offset
+            stop = RE_ENDINPUT.match(text, start).end()
+            before = [*segments[:i], (text[:start], True)]
+            after = [(text[stop:], True), *segments[i + 1 :]]
+            if "".join(chunk for chunk, _ in after).strip() != "":
+                return before + after
+            if "".join(chunk for chunk, _ in before).strip() != "":
+                return [*before, ("%", False)]
+            return None
+        offset += len(text)
+    raise ValueError(f"No \\endinput at position {position} of the live code.")
 
 
-RE_ENDINPUT = re.compile(r"\\endinput(?![a-zA-Z@])[ \t]*")
+RE_ENDINPUT = re.compile(r"\\endinput[ \t]*")
 
 
 def find_unsupported(stripped: str) -> str | None:

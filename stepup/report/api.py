@@ -142,6 +142,9 @@ They skip the following code:
 - Everything after `\end{document}`, where LaTeX stops reading,
   also in the files that include the file with `\end{document}`.
   See below for subfiles.
+- The lines after the line with `\endinput`, where LaTeX stops reading the file,
+  also in the main file.
+  LaTeX still reads the rest of the line with `\endinput`.
 
 Inside a skipped environment, `%` does not start a comment.
 The environment ends at the first `\end{name}`, written exactly like that,
@@ -149,7 +152,7 @@ also in the middle of a line, and the code after it on that line is not skipped.
 In TeX Live 2026, LaTeX ends most of these environments at the same place.
 The package `comment` ends its environments only at a line that is exactly `\end{name}`,
 so StepUp Report may end them earlier and scan code that LaTeX skips.
-Apart from the case of `\end{document}` below,
+Apart from the cases of `\end{document}` and `\endinput` below,
 StepUp Report never skips code that LaTeX executes.
 The markers `%REPREP inp`, `%REPREP out` and `%REPREP vol` of `compile_latex()`
 are ignored inside skipped code.
@@ -157,6 +160,7 @@ A line with `%REPREP ignore` outside a skipped environment is hidden from the sc
 so a `\begin{name}` on that line does not start a skipped environment.
 `flatten_latex()` copies skipped code unchanged:
 it does not substitute an inclusion command in it, and it does not rewrite a path in it.
+Only the lines after `\endinput` in an included file are left out, with `\endinput` itself.
 
 In the main document, the `subfiles` package turns the first `\end{document}`
 in the body of a subfile that starts with `\documentclass`,
@@ -186,11 +190,13 @@ so `compile_latex()` scans it, and `flatten_latex()` substitutes the files it in
 - Macros that discard their argument, e.g. `\newcommand{\hide}[1]{}`.
 
 Because such code is scanned, an `\end{document}` in it is taken as the end of the document,
+and an `\endinput` as the end of its file,
 also when LaTeX does not execute it there,
 e.g. in a macro definition such as `\newcommand{\finish}{\end{document}}`,
+in a conditional such as `\ifdefined\x\endinput\fi`,
 or in a custom verbatim environment that shows a complete LaTeX document.
 The code after it is then skipped, so the files it refers to are not detected,
-and `flatten_latex()` copies it unchanged.
+and `flatten_latex()` copies it unchanged, or leaves it out after `\endinput` in an included file.
 
 To hide such code, put a `%` at the start of each line,
 or, for `compile_latex()` only, add `%REPREP ignore` at the end of each line.
@@ -1509,13 +1515,11 @@ def flatten_latex(
 
     As in LaTeX, an included file ends at the line with `\endinput`,
     of which the rest is still copied, without `\endinput`.
-    Only a bare `\endinput` is supported, not one inside a conditional,
-    e.g. `\ifdefined\x\endinput\fi`, which ends the file as if LaTeX always executed it,
-    because conditionals cannot be evaluated without running LaTeX.
+    In the main file, `\endinput` is copied, because it has the same effect in the flattened file.
 
     Comments, verbatim environments, `\verb`, the `comment` environment
-    and everything after `\end{document}` are copied unchanged,
-    but the code in `\iffalse` is not, see
+    and everything after `\end{document}` or after the line with `\endinput` in the main file
+    are copied unchanged, but the code in `\iffalse` is not, see
     [Code Skipped in LaTeX Sources][stepup.report.api--code-skipped-in-latex-sources].
 
     Parameters

@@ -564,10 +564,16 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and `convert_markdown()` did not recognize the front matter after it.
 - `flatten_latex()` ends an included file with a newline when it has none.
   In 4.2, the next line of the parent was appended to its last line.
-- `flatten_latex()` stops copying an included file at the line with `\endinput`,
-  as LaTeX stops reading it, and copies the rest of that line without `\endinput`.
+- `compile_latex()` and `flatten_latex()` stop reading an included file
+  at the line with `\endinput`, as LaTeX does.
+  `flatten_latex()` copies the rest of that line without `\endinput`.
+  In the main file, they also stop at `\endinput`,
+  after which `flatten_latex()` copies the lines unchanged.
   An `\endinput` inside a conditional is not supported.
-  In 4.2, `\endinput` and the lines after it were copied, which ended the flattened document.
+  In 4.2, `compile_latex()` scanned the lines after `\endinput` for dependencies,
+  so a reference to a file that no longer exists made the step wait for it,
+  and `flatten_latex()` copied `\endinput` and the lines after it,
+  which ended the flattened document.
 - `compile_latex()` and `flatten_latex()` ignore references in verbatim environments,
   in `\verb`, in the `comment` environment of the packages `comment` and `verbatim`,
   and after `\end{document}`.
