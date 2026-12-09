@@ -26,7 +26,7 @@ The guarantee covers the following interfaces, as far as their documentation des
   [`compile_latex()`][stepup.report.api.compile_latex],
   the YAML configuration files of [`check_hrefs()`][stepup.report.api.check_hrefs]
   and [`sanitize_bibtex()`][stepup.report.api.sanitize_bibtex],
-  the `bibsane` field in BibTeX entries,
+  the `sanitize` field in BibTeX entries,
   the attributes in the SVG files of [`unplot()`][stepup.report.api.unplot],
   and the Markdown dialect and front matter of
   [`convert_markdown()`][stepup.report.api.convert_markdown].

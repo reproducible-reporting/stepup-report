@@ -1,0 +1,42 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:paper.aux
+             product   file:references.bib
+             product   file:sanitize_bibtex.yaml
+             product   step:sr-sanitize-bibtex references.bib --fix --cites paper.aux --config=sanitize_bibtex.yaml
+
+file:paper.aux
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-sanitize-bibtex references.bib --fix --cites paper.aux --config=sanitize_bibtex.yaml
+
+file:references.bib
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-sanitize-bibtex references.bib --fix --cites paper.aux --config=sanitize_bibtex.yaml
+
+file:sanitize_bibtex.yaml
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-sanitize-bibtex references.bib --fix --cites paper.aux --config=sanitize_bibtex.yaml
+
+step:sr-sanitize-bibtex references.bib --fix --cites paper.aux --config=sanitize_bibtex.yaml
+               state = FAILED
+                need = DEFAULT
+             creator   step:./plan.py
+              source   file:paper.aux
+              source   file:references.bib
+              source   file:sanitize_bibtex.yaml

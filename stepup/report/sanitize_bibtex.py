@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Sanitize a BibTeX file.
 
-The checks and cleanups are configured with `BibsaneConfig`,
+The checks and cleanups are configured with `SanitizeBibtexConfig`,
 and the `sr-sanitize-bibtex` console script applies them to a BibTeX file.
 """
 
@@ -43,7 +43,7 @@ from .latex_aux import parse_aux_argument
 from .output_files import prepare_output, report_write_error
 from .text_files import read_text_utf8
 
-__all__ = ("BibsaneConfig", "main")
+__all__ = ("SanitizeBibtexConfig", "main")
 
 
 @enum.unique
@@ -62,7 +62,7 @@ class DuplicatePolicy(enum.Enum):
 
 @enum.unique
 class FieldPolicy(enum.Enum):
-    """The policy for a field of an entry type in `BibsaneConfig.entry_policies`."""
+    """The policy for a field of an entry type in `SanitizeBibtexConfig.entry_policies`."""
 
     MUST = "must"
     """The field is required, and an entry without it is reported as an error."""
@@ -160,7 +160,7 @@ DEFAULT_IGNORED_CITATIONS = (
 
 
 @attrs.define(kw_only=True)
-class BibsaneConfig:
+class SanitizeBibtexConfig:
     """The settings of `sr-sanitize-bibtex`, loaded from a YAML configuration file.
 
     Every setting defaults to the most permissive and least invasive choice.
@@ -211,7 +211,7 @@ class BibsaneConfig:
     and missing required fields and entry types without policies are reported as errors.
     Entry types and field names are compared case-insensitively.
 
-    An entry with a `bibsane` field, e.g. `bibsane = {misc.dataset}`,
+    An entry with a `sanitize` field, e.g. `sanitize = {misc.dataset}`,
     is checked against the policies of the type given in that field,
     which need not be a real BibTeX entry type.
     """
@@ -400,7 +400,7 @@ class BibsaneConfig:
     """
 
     @classmethod
-    def from_file(cls, fn_yaml: StrPath | None) -> "BibsaneConfig":
+    def from_file(cls, fn_yaml: StrPath | None) -> "SanitizeBibtexConfig":
         """Load the configuration from a YAML file.
 
         Parameters
@@ -452,7 +452,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         check_input_file(path_cites, "--cites")
     if args.config is not None:
         check_input_file(args.config, "--config")
-    config = BibsaneConfig.from_file(args.config)
+    config = SanitizeBibtexConfig.from_file(args.config)
 
     print("📂 Load", args.bib)
     entries = parse_bibtex(read_text_utf8(args.bib))
@@ -831,7 +831,7 @@ def clean_entries(
 ) -> bool:
     """Apply the entry policies to the entries in place.
 
-    See `BibsaneConfig.entry_policies` for the rules.
+    See `SanitizeBibtexConfig.entry_policies` for the rules.
 
     Returns
     -------
@@ -844,9 +844,9 @@ def clean_entries(
         where = _locate(entry)
         old_fields = entry.fields
         new_fields = {}
-        if "bibsane" in old_fields:
-            new_fields["bibsane"] = old_fields.pop("bibsane")
-            etype = new_fields["bibsane"].lower()
+        if "sanitize" in old_fields:
+            new_fields["sanitize"] = old_fields.pop("sanitize")
+            etype = new_fields["sanitize"].lower()
         entry_policy = entry_policies.get(etype)
         if entry_policy is None:
             print(f"    🤔 {where}: @{etype} is not configured")
@@ -904,7 +904,7 @@ def get_doi(entry: BibtexEntry) -> str | None:
 def normalize_doi(entries: list[BibtexEntry]) -> bool:
     """Normalize the DOIs in the entries and return `True` when all of them are valid.
 
-    See `BibsaneConfig.normalize_doi` for the rules.
+    See `SanitizeBibtexConfig.normalize_doi` for the rules.
     """
     valid = True
     for entry in entries:
@@ -929,7 +929,7 @@ def normalize_doi(entries: list[BibtexEntry]) -> bool:
 def normalize_whitespace(entries: list[BibtexEntry]):
     """Replace every run of whitespace in the field values by a single space.
 
-    See `BibsaneConfig.normalize_whitespace` for the rules.
+    See `SanitizeBibtexConfig.normalize_whitespace` for the rules.
     """
     for entry in entries:
         for name, value in entry.fields.items():
@@ -949,7 +949,7 @@ PAGE_PAIR = re.compile(rf"([A-Za-z]*)([0-9]+)\s*({HYPFUN_REGEX}+)\s*([A-Za-z]*)(
 def normalize_pages(entries: list[BibtexEntry]):
     """Normalize the `pages` field of the entries.
 
-    See `BibsaneConfig.normalize_pages` for the rules.
+    See `SanitizeBibtexConfig.normalize_pages` for the rules.
     """
     for entry in entries:
         pages = entry.fields.get("pages")
@@ -960,7 +960,7 @@ def normalize_pages(entries: list[BibtexEntry]):
 def normalize_pages_value(pages: str) -> str:
     """Return the normalized value of a `pages` field.
 
-    See `BibsaneConfig.normalize_pages` for the rules.
+    See `SanitizeBibtexConfig.normalize_pages` for the rules.
 
     Parameters
     ----------
@@ -1093,7 +1093,7 @@ def _dropped_words(original: str, abbrev: str) -> list[str]:
 def abbreviate_journal_iso(entries: list[BibtexEntry], custom: dict[str, str]) -> bool:
     """Replace journal names by their ISO 4 abbreviation.
 
-    See `BibsaneConfig.abbreviate_journals` and `BibsaneConfig.custom_abbreviations`
+    See `SanitizeBibtexConfig.abbreviate_journals` and `SanitizeBibtexConfig.custom_abbreviations`
     for the rules.
 
     Parameters
@@ -1490,10 +1490,10 @@ def merge_entries(
     return merge_conflict
 
 
-# The journal fields described in `BibsaneConfig.abbreviate_journals`.
+# The journal fields described in `SanitizeBibtexConfig.abbreviate_journals`.
 JOURNAL_FIELDS = ("journal", "journaltitle")
 
-# The title fields described in `BibsaneConfig.normalize_braces`.
+# The title fields described in `SanitizeBibtexConfig.normalize_braces`.
 TITLE_FIELDS = (
     "title",
     "booktitle",
@@ -1515,7 +1515,7 @@ TITLE_FIELDS = (
     "indextitle",
 )
 
-# The name list fields described in `BibsaneConfig.check_names`.
+# The name list fields described in `SanitizeBibtexConfig.check_names`.
 NAME_FIELDS = (
     "author",
     "editor",
@@ -1545,7 +1545,7 @@ def check_names(entries: list[BibtexEntry], normalize: bool = False) -> bool:
         The BibTeX entries, which are modified in place when `normalize` is `True`.
     normalize
         When `True`, the names are also normalized with `normalize_name()`,
-        as described in `BibsaneConfig.normalize_names`.
+        as described in `SanitizeBibtexConfig.normalize_names`.
         A field is only rewritten when all its names are valid.
 
     Returns
@@ -1572,7 +1572,9 @@ def check_names(entries: list[BibtexEntry], normalize: bool = False) -> bool:
 
 
 def sort_entries(entries: list[BibtexEntry]):
-    """Sort the entries by year, first author and title, as described in `BibsaneConfig.sort`.
+    """Sort the entries by year, first author and title.
+
+    The order is described in `SanitizeBibtexConfig.sort`.
 
     The names must have been validated with `check_names()`.
     """

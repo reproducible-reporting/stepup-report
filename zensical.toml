@@ -25,7 +25,7 @@ nav = [
   "text_encoding.md",
   { "Tutorials" = [
     "tutorials/archive_sources.md",
-    "tutorials/bibsane.md",
+    "tutorials/sanitize_bibtex.md",
     "tutorials/unplot.md",
   ] },
   { "Reference" = [
@@ -79,7 +79,7 @@ toggle.name = "Switch to system preference"
 [project.plugins.search]
 # This is the default separator of Zensical 0.1.1,
 # extended with a split before a camel-case hump,
-# so that a part of a class name such as `BibsaneConfig` can be found.
+# so that a part of a class name such as `SanitizeBibtexConfig` can be found.
 separator = '[\s\-_,:!=\[\]()\\"`/]+|\.(?!\d)|(?!\b)(?=[A-Z][a-z])'
 
 [project.plugins.mkdocstrings.handlers.python]

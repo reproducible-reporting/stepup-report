@@ -3,12 +3,12 @@
     "etype": "misc",
     "key": "Brodtkorb2015",
     "fields": {
-      "bibsane": "misc.url",
+      "sanitize": "misc.url",
       "note": "\\url{https://github.com/pbrod/numdifftools}, last accessed March 24, 2025",
       "title": "numdifftools 0.9.41"
     },
     "lines": {
-      "bibsane": 2,
+      "sanitize": 2,
       "note": 3,
       "title": 4
     },
@@ -18,12 +18,12 @@
     "etype": "misc",
     "key": "ZARR2025",
     "fields": {
-      "bibsane": "misc.url",
+      "sanitize": "misc.url",
       "note": "\\url{https://zarr.dev}, last accessed March 24, 2025",
       "title": "ZARR: chunked, compressed, N-dimensional arrays"
     },
     "lines": {
-      "bibsane": 8,
+      "sanitize": 8,
       "note": 9,
       "title": 10
     },
@@ -34,13 +34,13 @@
     "key": "STACIE",
     "fields": {
       "author": "Toon Verstraelen and G\\\"{o}zdenur Toraman",
-      "bibsane": "misc.url",
+      "sanitize": "misc.url",
       "note": "\\url{https://molmod.github.io/stacie}, last accessed Wednesday, June 25, 2025",
       "title": "STable AutoCorrelation Integral Estimator (STACIE), version 1.0.0"
     },
     "lines": {
       "author": 14,
-      "bibsane": 15,
+      "sanitize": 15,
       "note": 16,
       "title": 17
     },
@@ -51,13 +51,13 @@
     "key": "StepUp",
     "fields": {
       "author": "Toon Verstraelen",
-      "bibsane": "misc.url",
+      "sanitize": "misc.url",
       "note": "\\url{https://reproducible-reporting.github.io/stepup-core}, last accessed Wednesday, June 25, 2025",
       "title": "StepUp: a simple, powerful and universal build tool, version 3.0.3"
     },
     "lines": {
       "author": 21,
-      "bibsane": 22,
+      "sanitize": 22,
       "note": 23,
       "title": 24
     },
@@ -1735,7 +1735,7 @@
     "key": "GullbrekkenZenodo2023",
     "fields": {
       "author": "Gullbrekke, {\\O}ystein and R{\\o}e, Ingeborg Treu and Selbach, Sverre Magnus and Schnell, Sondre Kvalv{\\aa}g",
-      "bibsane": "misc.dataset",
+      "sanitize": "misc.dataset",
       "note": "DOI: \\doi{10.5281/zenodo.7691585} Accessed on Monday, April 14, 2025, Version v1",
       "publisher": "Zenodo",
       "title": "Charge Transport in Water-NaCl Electrolytes with Molecular Dynamics Simulations",
@@ -1743,7 +1743,7 @@
     },
     "lines": {
       "author": 758,
-      "bibsane": 759,
+      "sanitize": 759,
       "note": 760,
       "publisher": 761,
       "title": 762,
@@ -2002,7 +2002,7 @@
     "key": "ACID",
     "fields": {
       "author": "Gozdenur Toraman and Dieter Fauconnier and Toon Verstraelen",
-      "bibsane": "misc.dataset",
+      "sanitize": "misc.dataset",
       "note": "DOI: \\doi{10.5281/zenodo.15722903}, Version 1.0.0, Wednesday, June 25, 2025",
       "publisher": "Zenodo",
       "title": "The AutoCorrelation Integral Drill (ACID) Test Set",
@@ -2010,7 +2010,7 @@
     },
     "lines": {
       "author": 875,
-      "bibsane": 876,
+      "sanitize": 876,
       "note": 877,
       "publisher": 878,
       "title": 879,
@@ -2023,7 +2023,7 @@
     "key": "md-electrolyte",
     "fields": {
       "author": "Gozdenur Toraman and Toon Verstraelen",
-      "bibsane": "misc.dataset",
+      "sanitize": "misc.dataset",
       "note": "DOI: \\doi{10.5281/zenodo.15699684}, Version 1.0.0, Wednesday, June 25, 2025",
       "publisher": "Zenodo",
       "title": "Sodium Chloride Electrolyte Equilibrium Molecular Dynamics Simulations",
@@ -2031,7 +2031,7 @@
     },
     "lines": {
       "author": 884,
-      "bibsane": 885,
+      "sanitize": 885,
       "note": 886,
       "publisher": 887,
       "title": 888,
@@ -2044,7 +2044,7 @@
     "key": "worked-examples",
     "fields": {
       "author": "Gozdenur Toraman and Toon Verstraelen",
-      "bibsane": "misc.dataset",
+      "sanitize": "misc.dataset",
       "note": "DOI: \\doi{10.5281/zenodo.15543903}, Version 1.0.0, Wednesday, June 25, 2025",
       "publisher": "Zenodo",
       "title": "Example Trajectory Data and Jupyter Notebooks Showing How to Compute Various Properties with STACIE",
@@ -2052,7 +2052,7 @@
     },
     "lines": {
       "author": 893,
-      "bibsane": 894,
+      "sanitize": 894,
       "note": 895,
       "publisher": 896,
       "title": 897,

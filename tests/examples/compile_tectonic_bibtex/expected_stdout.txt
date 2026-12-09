@@ -4,8 +4,8 @@
  SUCCESS │ ./plan.py
    START │ sr-compile-tectonic paper.tex --info=current_step_info.json
  SUCCESS │ sr-compile-tectonic paper.tex --info=current_step_info.json
-   START │ sr-sanitize-bibtex references.bib --config=bibsane.yaml
- SUCCESS │ sr-sanitize-bibtex references.bib --config=bibsane.yaml
+   START │ sr-sanitize-bibtex references.bib --config=sanitize_bibtex.yaml
+ SUCCESS │ sr-sanitize-bibtex references.bib --config=sanitize_bibtex.yaml
 ─────────────────────────────── Standard output ────────────────────────────────
 📂 Load references.bib
     Found 1 BibTeX entries

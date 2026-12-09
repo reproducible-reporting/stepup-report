@@ -10,7 +10,7 @@ SPDX-License-Identifier = "LGPL-3.0-or-later"
 [[annotations]]
 path = [
     "tests/bibtex_parser/*/**",
-    "tests/bibsane/*/**",
+    "tests/sanitize_bibtex/*/**",
     "tests/examples/*/**",
 ]
 SPDX-FileCopyrightText = "2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>"

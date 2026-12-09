@@ -1986,7 +1986,8 @@ def sanitize_bibtex(
         are read too and become inputs of the step when it runs.
         The citations written for biblatex are not recognized, so they are not checked.
         The keys of the setting `ignored_citations` in
-        [`BibsaneConfig`][stepup.report.sanitize_bibtex.BibsaneConfig] are not checked either.
+        [`SanitizeBibtexConfig`][stepup.report.sanitize_bibtex.SanitizeBibtexConfig]
+        are not checked either.
         The citations are checked against the entries of `path_bib` only,
         so the `\bibliography{...}` of each document must list one database of your own.
         Merge several databases into one file,
@@ -1997,8 +1998,8 @@ def sanitize_bibtex(
         When empty, the citations are not checked.
     path_config
         The YAML configuration file for the `sr-sanitize-bibtex` script.
-        When `None`, a minimal cleanup is performed,
-        with the defaults of [`BibsaneConfig`][stepup.report.sanitize_bibtex.BibsaneConfig].
+        When `None`, a minimal cleanup is performed, with the defaults of
+        [`SanitizeBibtexConfig`][stepup.report.sanitize_bibtex.SanitizeBibtexConfig].
     optional
         When `True`, the step is only executed when needed by other steps.
         This requires `dest`, because without it the step has no outputs and would never run.

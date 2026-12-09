@@ -147,7 +147,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
     - The commands start with `sr-` instead of `srr-`, e.g. `sr-compile-latex`.
       `srr-bibsane` is renamed to `sr-sanitize-bibtex`, after the API function,
       and its module to `stepup.report.sanitize_bibtex`.
-      The class `BibsaneConfig` and the field `bibsane` in a BibTeX entry keep their names.
+      Its configuration class `BibsaneConfig` is renamed to `SanitizeBibtexConfig`,
+      and the field `bibsane` in a BibTeX entry to `sanitize`.
     - `raster_pdf()` is renamed to `rasterize_pdf()`, so that its name starts with a verb,
       and its command `srr-raster-pdf` to `sr-rasterize-pdf`.
     - The environment variables start with `STEPUP_REPORT_` instead of `REPREP_`,
@@ -621,7 +622,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       In 4.2, every hyphen, `=` and `~` in the field became `--`, a trailing hyphen was dropped,
       and the em dash and the minus sign were left unchanged.
     - It compares the entry types and field names in its configuration
-      and the value of the `bibsane` field in an entry without regard to case,
+      and the value of the `sanitize` field in an entry without regard to case,
       e.g. `drop_entry_types: [Misc]` drops `@misc` entries.
       Two entry types, or two fields of one entry type, in `entry_policies`
       that only differ in case, e.g. `Article` and `article`, are rejected.

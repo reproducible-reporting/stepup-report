@@ -1,0 +1,32 @@
+ STARTUP │ (Re)initialized boot script
+   PHASE │ build
+   START │ ./plan.py
+ SUCCESS │ ./plan.py
+   START │ sr-sanitize-bibtex references.bib cleaned.bib --cites paper.aux --config=sanitize_bibtex.yaml
+ SUCCESS │ sr-sanitize-bibtex references.bib cleaned.bib --cites paper.aux --config=sanitize_bibtex.yaml
+─────────────────────────────── Standard output ────────────────────────────────
+📂 Load references.bib
+    Found 1 BibTeX entries
+🔨 Normalize DOIs
+🔨 Apply and check entry policies
+    💨 skilling2019 (line 10): @article discarding field url
+    💨 skilling2019 (line 11): @article discarding field issn
+    💨 skilling2019 (line 12): @article discarding field abstract
+🔨 Check for potential mistakes in BibTeX keys
+🔨 Normalize whitespace
+🔨 Normalize pages
+🔨 Abbreviate journal names
+    📓 Proceedings -> Proc.
+📂 Load paper.aux
+    Found 1 citations
+    Found 1 unique citations
+🔨 Checking unused and missing citations
+💾 Please check the new or corrected file: cleaned.bib
+────────────────────────────────────────────────────────────────────────────────
+   START │ cp -p cleaned.bib copy.bib
+ SUCCESS │ cp -p cleaned.bib copy.bib
+DIRECTOR │ Ran 3 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and current_graph_dependency.dot
+DIRECTOR │ See you!

@@ -19,8 +19,8 @@ pytestmark = EXAMPLE_TIMEOUT_MARK
     "name",
     [
         "add_notes_pdf",
-        "bibsane_other",
-        "bibsane_same",
+        "sanitize_bibtex_other",
+        "sanitize_bibtex_same",
         "cat_pdf",
         "check_hrefs_html",
         "check_hrefs_md",

@@ -4,8 +4,8 @@
  SUCCESS │ ./plan.py
    START │ sr-compile-latex paper.tex --info=current_step_info.json
  SUCCESS │ sr-compile-latex paper.tex --info=current_step_info.json
-   START │ sr-sanitize-bibtex references.bib --cites paper.aux --config=bibsane.yaml
- SUCCESS │ sr-sanitize-bibtex references.bib --cites paper.aux --config=bibsane.yaml
+   START │ sr-sanitize-bibtex references.bib --cites paper.aux --config=sanitize_bibtex.yaml
+ SUCCESS │ sr-sanitize-bibtex references.bib --cites paper.aux --config=sanitize_bibtex.yaml
 ─────────────────────────────── Standard output ────────────────────────────────
 📂 Load references.bib
     Found 1 BibTeX entries
@@ -38,7 +38,7 @@ DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and 
    PHASE │ build
    START │ sr-compile-latex paper.tex --info=current_step_info.json
  SUCCESS │ sr-compile-latex paper.tex --info=current_step_info.json
-    SKIP │ sr-sanitize-bibtex references.bib --cites paper.aux --config=bibsane.yaml
+    SKIP │ sr-sanitize-bibtex references.bib --cites paper.aux --config=sanitize_bibtex.yaml
 DIRECTOR │ Ran 1 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch

@@ -15,7 +15,7 @@ from stepup.report.arguments import CITATION_EXTENSIONS
 from stepup.report.bibtex_parser import BibtexEntry, BibtexParseError, parse_bibtex
 from stepup.report.sanitize_bibtex import (
     CITATION_READERS,
-    BibsaneConfig,
+    SanitizeBibtexConfig,
     abbreviate_journal_iso,
     brace_words,
     case_consistent_keys,
@@ -95,8 +95,8 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
 )
 def test_example(path_tmp: Path, name: str):
     args = ["input.bib", "current.bib"]
-    with contextlib.chdir(f"tests/bibsane/{name}"):
-        path_config = Path("bibsane.yaml")
+    with contextlib.chdir(f"tests/sanitize_bibtex/{name}"):
+        path_config = Path("sanitize_bibtex.yaml")
         if path_config.exists():
             args += ["--config", str(path_config)]
         paths_aux = sorted(path.name for path in Path(".").glob("document*.aux"))
@@ -408,7 +408,7 @@ def test_merge_entries_by_doi(capsys: pytest.CaptureFixture):
 @pytest.mark.parametrize(
     ("config", "message"),
     [
-        ("- sort\n", "Expecting a mapping at the top level of .*bibsane.yaml', got list."),
+        ("- sort\n", "Expecting a mapping at the top level of .*sanitize_bibtex.yaml', got list."),
         ("duplicate_id: merge\n", r"extra fields found \(duplicate_id\)"),
         ("root: .\n", r"extra fields found \(root\)"),
         ("duplicate_key: maybe\n", "invalid value for type, expected DuplicatePolicy"),
@@ -440,8 +440,8 @@ def test_merge_entries_by_doi(capsys: pytest.CaptureFixture):
 def test_main_invalid_config(
     path_tmp: Path, capsys: pytest.CaptureFixture, config: str, message: str
 ):
-    Path("tests/bibsane/minimal/input.bib").copy(path_tmp / "input.bib")
-    path_config = path_tmp / "bibsane.yaml"
+    Path("tests/sanitize_bibtex/minimal/input.bib").copy(path_tmp / "input.bib")
+    path_config = path_tmp / "sanitize_bibtex.yaml"
     path_config.write_text(config, encoding="utf-8")
     with raises_reported_error(capsys, "sr-sanitize-bibtex", message):
         sanitize_bibtex_main(
@@ -453,9 +453,9 @@ def test_main_invalid_config(
 def test_main_check(path_tmp: Path, capsys: pytest.CaptureFixture):
     """Without `--fix` and `dest`, the BibTeX file is only checked."""
     path_bib = path_tmp / "input.bib"
-    Path("tests/bibsane/minimal/input.bib").copy(path_bib)
+    Path("tests/sanitize_bibtex/minimal/input.bib").copy(path_bib)
     original = path_bib.read_bytes()
-    args = [path_bib, "--config", "tests/bibsane/minimal/bibsane.yaml"]
+    args = [path_bib, "--config", "tests/sanitize_bibtex/minimal/sanitize_bibtex.yaml"]
     assert sanitize_bibtex_main(args) == 1
     assert path_bib.read_bytes() == original
     assert f"🔧 A cleanup is needed: {path_bib}" in capsys.readouterr().out
@@ -463,10 +463,10 @@ def test_main_check(path_tmp: Path, capsys: pytest.CaptureFixture):
 
 def test_main_fix(path_tmp: Path, capsys: pytest.CaptureFixture):
     path_bib = path_tmp / "input.bib"
-    Path("tests/bibsane/minimal/input.bib").copy(path_bib)
-    args = [path_bib, "--config", "tests/bibsane/minimal/bibsane.yaml"]
+    Path("tests/sanitize_bibtex/minimal/input.bib").copy(path_bib)
+    args = [path_bib, "--config", "tests/sanitize_bibtex/minimal/sanitize_bibtex.yaml"]
     assert sanitize_bibtex_main([*args, "--fix"]) == 1
-    expected = Path("tests/bibsane/minimal/expected.bib").read_text(encoding="utf-8")
+    expected = Path("tests/sanitize_bibtex/minimal/expected.bib").read_text(encoding="utf-8")
     assert path_bib.read_text(encoding="utf-8") == expected
     capsys.readouterr()
 
@@ -481,9 +481,9 @@ def test_main_check_line_endings(path_tmp: Path):
     """A file that differs from the cleaned one only in its line endings needs a cleanup."""
     path_bib = path_tmp / "input.bib"
     path_bib.write_bytes(
-        Path("tests/bibsane/minimal/expected.bib").read_bytes().replace(b"\n", b"\r\n")
+        Path("tests/sanitize_bibtex/minimal/expected.bib").read_bytes().replace(b"\n", b"\r\n")
     )
-    args = [path_bib, "--config", "tests/bibsane/minimal/bibsane.yaml"]
+    args = [path_bib, "--config", "tests/sanitize_bibtex/minimal/sanitize_bibtex.yaml"]
     with contextlib.redirect_stdout(io.StringIO()):
         assert sanitize_bibtex_main(args) == 1
         assert sanitize_bibtex_main([*args, "--fix"]) == 1
@@ -500,7 +500,7 @@ def test_main_broken(path_tmp: Path, capsys: pytest.CaptureFixture, fix: bool):
         encoding="utf-8",
     )
     original = path_bib.read_bytes()
-    path_config = path_tmp / "bibsane.yaml"
+    path_config = path_tmp / "sanitize_bibtex.yaml"
     path_config.write_text("abbreviate_journals: true\n", encoding="utf-8")
     args = [path_bib, "--config", path_config]
     if fix:
@@ -546,7 +546,7 @@ def test_citation_readers():
 
 
 def test_main_missing_nested_aux(path_tmp: Path, capsys: pytest.CaptureFixture):
-    Path("tests/bibsane/minimal/input.bib").copy(path_tmp / "input.bib")
+    Path("tests/sanitize_bibtex/minimal/input.bib").copy(path_tmp / "input.bib")
     path_aux = path_tmp / "document.aux"
     path_aux.write_text("\\citation{foo}\n\\@input{chapter.aux}\n", encoding="utf-8")
     with raises_reported_error(
@@ -557,11 +557,11 @@ def test_main_missing_nested_aux(path_tmp: Path, capsys: pytest.CaptureFixture):
 
 
 def test_tutorial_config(path_tmp: Path):
-    text = Path("docs/tutorials/bibsane.md").read_text(encoding="utf-8")
+    text = Path("docs/tutorials/sanitize_bibtex.md").read_text(encoding="utf-8")
     block = re.search(r"```yaml\n(.*?)```", text, re.DOTALL).group(1)
-    path_config = path_tmp / "bibsane.yaml"
+    path_config = path_tmp / "sanitize_bibtex.yaml"
     path_config.write_text(block, encoding="utf-8")
-    config = BibsaneConfig.from_file(path_config)
+    config = SanitizeBibtexConfig.from_file(path_config)
     assert config.duplicate_key.value == "merge"
 
 
@@ -574,10 +574,10 @@ def test_main_not_utf8(path_tmp: Path, capsys: pytest.CaptureFixture):
 
 
 def test_main_config_not_utf8(path_tmp: Path, capsys: pytest.CaptureFixture):
-    Path("tests/bibsane/minimal/input.bib").copy(path_tmp / "input.bib")
-    path_config = path_tmp / "bibsane.yaml"
+    Path("tests/sanitize_bibtex/minimal/input.bib").copy(path_tmp / "input.bib")
+    path_config = path_tmp / "sanitize_bibtex.yaml"
     path_config.write_bytes(b"# Caf\xe9\n")
-    message = r"'.*/bibsane\.yaml' is not valid UTF-8: the byte 0xe9 on line 1, column 6"
+    message = r"'.*/sanitize_bibtex\.yaml' is not valid UTF-8: the byte 0xe9 on line 1, column 6"
     with raises_reported_error(capsys, "sr-sanitize-bibtex", message):
         sanitize_bibtex_main(
             [path_tmp / "input.bib", path_tmp / "out.bib", "--config", path_config]
@@ -686,7 +686,7 @@ def test_main_unperioded_journal(path_tmp: Path, capsys: pytest.CaptureFixture):
         "  journal = {J Chem Theory Comput},\n  year = {2020},\n}\n",
         encoding="utf-8",
     )
-    path_config = path_tmp / "bibsane.yaml"
+    path_config = path_tmp / "sanitize_bibtex.yaml"
     path_config.write_text("abbreviate_journals: true\n", encoding="utf-8")
     args = [path_bib, path_tmp / "out.bib", "--config", path_config]
     assert sanitize_bibtex_main(args) == 2

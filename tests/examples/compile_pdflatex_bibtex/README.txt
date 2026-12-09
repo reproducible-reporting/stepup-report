@@ -1,1 +1,1 @@
-A simple example of a PDFLaTeX document with BibTeX and bibsane to lint the references.
+A simple example of a PDFLaTeX document with BibTeX and `sanitize_bibtex()` to lint the references.

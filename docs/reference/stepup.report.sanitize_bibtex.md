@@ -1,7 +1,7 @@
 ---
 title: stepup.report.sanitize_bibtex
 description: >-
-  Reference for BibsaneConfig,
+  Reference for SanitizeBibtexConfig,
   the configuration that controls how sanitize_bibtex() cleans up a BibTeX file.
 ---
 
@@ -14,4 +14,4 @@ SPDX-License-Identifier: CC-BY-SA-4.0
       options:
         show_root_heading: false
         members:
-          - BibsaneConfig
+          - SanitizeBibtexConfig

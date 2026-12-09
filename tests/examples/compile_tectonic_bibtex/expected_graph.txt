@@ -14,16 +14,11 @@ step:./plan.py
                      = STEPUP_PATH_FILTER [dynamic]
              creator   root:
               source   file:plan.py
-             product   file:bibsane.yaml
              product   file:paper.tex
              product   file:references.bib
+             product   file:sanitize_bibtex.yaml
              product   step:sr-compile-tectonic paper.tex --info=current_step_info.json
-             product   step:sr-sanitize-bibtex references.bib --config=bibsane.yaml
-
-file:bibsane.yaml
-               state = CONFIRMED
-             creator   step:./plan.py
-                sink   step:sr-sanitize-bibtex references.bib --config=bibsane.yaml
+             product   step:sr-sanitize-bibtex references.bib --config=sanitize_bibtex.yaml
 
 file:paper.tex
                state = CONFIRMED
@@ -34,7 +29,12 @@ file:references.bib
                state = CONFIRMED
              creator   step:./plan.py
                 sink   step:sr-compile-tectonic paper.tex --info=current_step_info.json
-                sink   step:sr-sanitize-bibtex references.bib --config=bibsane.yaml
+                sink   step:sr-sanitize-bibtex references.bib --config=sanitize_bibtex.yaml
+
+file:sanitize_bibtex.yaml
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-sanitize-bibtex references.bib --config=sanitize_bibtex.yaml
 
 step:sr-compile-tectonic paper.tex --info=current_step_info.json
                state = SUCCEEDED
@@ -66,9 +66,9 @@ file:paper.pdf
              creator   step:sr-compile-tectonic paper.tex --info=current_step_info.json
               source   step:sr-compile-tectonic paper.tex --info=current_step_info.json
 
-step:sr-sanitize-bibtex references.bib --config=bibsane.yaml
+step:sr-sanitize-bibtex references.bib --config=sanitize_bibtex.yaml
                state = SUCCEEDED
                 need = DEFAULT
              creator   step:./plan.py
-              source   file:bibsane.yaml
               source   file:references.bib
+              source   file:sanitize_bibtex.yaml

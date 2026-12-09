@@ -1021,20 +1021,20 @@ def test_compile_latex_suffix_any_case(run_calls: list[RunCall]):
 
 
 def test_sanitize_bibtex_check(run_calls: list[RunCall]):
-    sanitize_bibtex("refs.bib", path_config="bibsane.yaml")
+    sanitize_bibtex("refs.bib", path_config="sanitize_bibtex.yaml")
     (call,) = run_calls
-    assert call.command == "sr-sanitize-bibtex refs.bib --config=bibsane.yaml"
+    assert call.command == "sr-sanitize-bibtex refs.bib --config=sanitize_bibtex.yaml"
     assert call.kwargs["out"] == []
     args = parse_command(call)
     assert args.path_out is None
     assert not args.fix
-    assert args.config == "bibsane.yaml"
+    assert args.config == "sanitize_bibtex.yaml"
 
 
 def test_sanitize_bibtex_fix(run_calls: list[RunCall]):
-    sanitize_bibtex("refs.bib", fix=True, path_config="bibsane.yaml")
+    sanitize_bibtex("refs.bib", fix=True, path_config="sanitize_bibtex.yaml")
     (call,) = run_calls
-    assert call.command == "sr-sanitize-bibtex refs.bib --fix --config=bibsane.yaml"
+    assert call.command == "sr-sanitize-bibtex refs.bib --fix --config=sanitize_bibtex.yaml"
     assert call.kwargs["out"] == []
     args = parse_command(call)
     assert args.path_out is None

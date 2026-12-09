@@ -1,0 +1,64 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:paper.aux
+             product   file:references.bib
+             product   file:sanitize_bibtex.yaml
+             product   step:cp -p cleaned.bib copy.bib
+             product   step:sr-sanitize-bibtex references.bib cleaned.bib --cites paper.aux --config=sanitize_bibtex.yaml
+
+file:paper.aux
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-sanitize-bibtex references.bib cleaned.bib --cites paper.aux --config=sanitize_bibtex.yaml
+
+file:references.bib
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-sanitize-bibtex references.bib cleaned.bib --cites paper.aux --config=sanitize_bibtex.yaml
+
+file:sanitize_bibtex.yaml
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-sanitize-bibtex references.bib cleaned.bib --cites paper.aux --config=sanitize_bibtex.yaml
+
+step:sr-sanitize-bibtex references.bib cleaned.bib --cites paper.aux --config=sanitize_bibtex.yaml
+               state = SUCCEEDED
+                need = DEFAULT
+             creator   step:./plan.py
+              source   file:paper.aux
+              source   file:references.bib
+              source   file:sanitize_bibtex.yaml
+             product   file:cleaned.bib
+                sink   file:cleaned.bib
+
+file:cleaned.bib
+               state = BUILT
+             creator   step:sr-sanitize-bibtex references.bib cleaned.bib --cites paper.aux --config=sanitize_bibtex.yaml
+              source   step:sr-sanitize-bibtex references.bib cleaned.bib --cites paper.aux --config=sanitize_bibtex.yaml
+                sink   step:cp -p cleaned.bib copy.bib
+
+step:cp -p cleaned.bib copy.bib
+               state = SUCCEEDED
+                need = DEFAULT
+             creator   step:./plan.py
+              source   file:cleaned.bib
+             product   file:copy.bib
+                sink   file:copy.bib
+
+file:copy.bib
+               state = BUILT
+             creator   step:cp -p cleaned.bib copy.bib
+              source   step:cp -p cleaned.bib copy.bib

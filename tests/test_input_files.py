@@ -28,7 +28,12 @@ from stepup.core.path import Path
         ("sanitize_bibtex", ["refs.bib"], "bib", "refs.bib"),
         ("sanitize_bibtex", ["refs.bib", "--cites", "doc.aux"], "--cites", "doc.aux"),
         ("sanitize_bibtex", ["refs.bib", "--cites", "doc.aux", "si.aux"], "--cites", "si.aux"),
-        ("sanitize_bibtex", ["refs.bib", "--config", "bibsane.yaml"], "--config", "bibsane.yaml"),
+        (
+            "sanitize_bibtex",
+            ["refs.bib", "--config", "sanitize_bibtex.yaml"],
+            "--config",
+            "sanitize_bibtex.yaml",
+        ),
         pytest.param("cat_pdf", ["a.pdf", "b.pdf", "out.pdf"], "pdfs", "b.pdf"),
         ("check_hrefs", ["doc.md"], "src", "doc.md"),
         ("check_hrefs", ["doc.md", "--config", "hrefs.yaml"], "--config", "hrefs.yaml"),
