@@ -1,0 +1,6 @@
+📂 Load input.bib
+    Found 2 BibTeX entries
+🔨 Normalize DOIs
+🔨 Checking for duplicate DOIs
+    ‼️ Duplicate DOI: 10.1000/xyz123
+    ❌ Stop early due to duplicate DOIs

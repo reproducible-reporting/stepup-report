@@ -45,7 +45,7 @@ class FieldPolicy(enum.Enum):
     MAY = "may"
 
 
-@attrs.define
+@attrs.define(kw_only=True)
 class BibsaneConfig:
     """The configuration object controlling BibSane behavior.
 
@@ -123,7 +123,7 @@ class BibsaneConfig:
             When the file is invalid, or contains keys that are not settings.
         """
         if fn_yaml is None:
-            return cls(Path.cwd())
+            return cls(root=Path.cwd())
         defaults = {"root": Path(fn_yaml).parent}
         converter = cattrs.Converter(forbid_extra_keys=True)
         return load_config_file(fn_yaml, cls, converter, defaults)
