@@ -36,8 +36,8 @@ from stepup.core.path import (
 )
 
 from .arguments import CITATION_EXTENSIONS
-from .bibnames import BibtexNameError, normalize_name, split_name, split_names
-from .bibparser import BibtexEntry, format_bibtex, parse_bibtex
+from .bibtex_names import BibtexNameError, normalize_name, split_name, split_names
+from .bibtex_parser import BibtexEntry, format_bibtex, parse_bibtex
 from .config_file import load_config_file
 from .latex_aux import parse_aux_argument
 from .output_files import prepare_output, report_write_error

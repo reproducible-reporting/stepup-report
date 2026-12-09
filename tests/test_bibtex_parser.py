@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Unit tests for stepup.report.bibparser."""
+"""Unit tests for stepup.report.bibtex_parser."""
 
 import json
 
@@ -9,7 +9,7 @@ import pytest
 
 from stepup.core.exceptions import ReportedError
 from stepup.core.pytest import overwrite_expected_requested
-from stepup.report.bibparser import BibtexEntry, BibtexParseError, format_bibtex, parse_bibtex
+from stepup.report.bibtex_parser import BibtexEntry, BibtexParseError, format_bibtex, parse_bibtex
 
 
 @pytest.mark.parametrize(
@@ -26,20 +26,20 @@ from stepup.report.bibparser import BibtexEntry, BibtexParseError, format_bibtex
     ],
 )
 def test_correct(name: str) -> None:
-    """Test bibparser on an example."""
-    with open(f"tests/bibparser/correct/{name}.bib", encoding="utf-8") as fp:
+    """Test the BibTeX parser on an example."""
+    with open(f"tests/bibtex_parser/correct/{name}.bib", encoding="utf-8") as fp:
         entries = parse_bibtex(fp.read())
 
     # Compare against expected output, including the line numbers.
     data = [attrs.asdict(entry) for entry in entries]
     if overwrite_expected_requested():
         with open(
-            f"tests/bibparser/correct/{name}.json", "w", encoding="utf-8", newline="\n"
+            f"tests/bibtex_parser/correct/{name}.json", "w", encoding="utf-8", newline="\n"
         ) as fp:
             json.dump(data, fp, indent=2)
             fp.write("\n")
     else:
-        with open(f"tests/bibparser/correct/{name}.json", encoding="utf-8") as fp:
+        with open(f"tests/bibtex_parser/correct/{name}.json", encoding="utf-8") as fp:
             expected = json.load(fp)
         assert data == expected
 
@@ -74,8 +74,8 @@ def test_correct(name: str) -> None:
     ],
 )
 def test_wrong(name: str, message: str) -> None:
-    """Test bibparser on an example that should raise an error."""
-    with open(f"tests/bibparser/wrong/{name}.bib", encoding="utf-8") as fp:
+    """Test the BibTeX parser on an example that should raise an error."""
+    with open(f"tests/bibtex_parser/wrong/{name}.bib", encoding="utf-8") as fp:
         text = fp.read()
     with pytest.raises(BibtexParseError) as exc_info:
         parse_bibtex(text)

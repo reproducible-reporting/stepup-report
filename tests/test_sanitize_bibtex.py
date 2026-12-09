@@ -12,7 +12,7 @@ from conftest import raises_reported_error
 from stepup.core.path import Path
 from stepup.core.pytest import overwrite_expected_requested
 from stepup.report.arguments import CITATION_EXTENSIONS
-from stepup.report.bibparser import BibtexEntry, BibtexParseError, parse_bibtex
+from stepup.report.bibtex_parser import BibtexEntry, BibtexParseError, parse_bibtex
 from stepup.report.sanitize_bibtex import (
     CITATION_READERS,
     BibsaneConfig,
@@ -411,7 +411,7 @@ def test_main_invalid_config(
 
 
 def test_main_parse_error(path_tmp: Path, capsys: pytest.CaptureFixture):
-    Path("tests/bibparser/wrong/missing_comma.bib").copy(path_tmp / "input.bib")
+    Path("tests/bibtex_parser/wrong/missing_comma.bib").copy(path_tmp / "input.bib")
     with raises_reported_error(capsys, "sr-sanitize-bibtex", "Unexpected"):
         sanitize_bibtex_main([path_tmp / "input.bib", path_tmp / "out.bib"])
     assert not (path_tmp / "out.bib").exists()

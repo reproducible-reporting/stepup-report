@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Unit tests for stepup.report.bibnames."""
+"""Unit tests for stepup.report.bibtex_names."""
 
 import re
 
 import attrs
 import pytest
 
-from stepup.report.bibnames import (
+from stepup.report.bibtex_names import (
     BibtexName,
     BibtexNameError,
     normalize_name,
@@ -40,7 +40,7 @@ def test_split_names(names: str, expected: list[str]):
 # These cases were checked with format.name$ in BibTeX 0.99e from TeX Live 2026,
 # apart from the separators between words,
 # which BibTeX replaces by a space or a tie (~) in its output,
-# and the two deviations from BibTeX documented in stepup.report.bibnames.
+# and the two deviations from BibTeX documented in stepup.report.bibtex_names.
 SPLIT_NAME_CASES = [
     # First von Last
     ("John Smith", "John", "", "Smith", ""),

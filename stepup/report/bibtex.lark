@@ -8,7 +8,7 @@
 // text outside entries is ignored, braces are always counted, also after a backslash,
 // and a double quote at brace depth zero ends a quoted value.
 // Comments starting with %, outside entries and between fields, are dropped.
-// The transformer in bibparser.py rejects what cannot be represented,
+// The transformer in bibtex_parser.py rejects what cannot be represented,
 // e.g. @string, @preamble and macros other than the month abbreviations.
 //
 // The grammar is designed to be unambiguous for LALR parsing with the contextual lexer.
