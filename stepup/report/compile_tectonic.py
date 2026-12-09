@@ -60,12 +60,8 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     # Prepare the command to run Tectonic.
     tectonic_args = [args.tectonic, "-c", "minimal", args.tex]
-    outdir = None
     if args.dest is not None:
-        outdir = Path(args.dest).normpath()
-        if not outdir.endswith("/"):
-            outdir += "/"
-        tectonic_args.extend(["--outdir", outdir])
+        tectonic_args.extend(["--outdir", args.dest])
     if args.tectonic_args is None:
         args.tectonic_args = getenv_split_args("STEPUP_REPORT_TECTONIC_ARGS")
     tectonic_args.extend(args.tectonic_args)
@@ -96,8 +92,6 @@ def main(argv: Sequence[str] | None = None) -> None:
         if path_dep.is_file():
             with open(path_dep, encoding="utf-8") as fh:
                 _, dep_inp = parse_makefile_rules(fh.read())
-            if outdir is not None:
-                dep_inp = strip_outdir(dep_inp, outdir, args.tex.parent)
             inp_paths.extend(Path(path) for path in dep_inp)
         else:
             print(f"Dependency file not created: {path_dep}.", file=sys.stderr)
@@ -190,47 +184,6 @@ def parse_makefile_rules(text: str) -> tuple[list[str], list[str]]:
     """
     dep_out, dep_inp = re.split(r":\s", text.replace("\\\n", " "), maxsplit=1)
     return dep_out.split(), dep_inp.split()
-
-
-def strip_outdir(inp_paths: list[str], outdir: str, srcdir: Path) -> list[str]:
-    r"""Remove the output directory from the inputs in the Makefile rules written by Tectonic.
-
-    Without `--outdir`, the inputs are written relative to the working directory of Tectonic.
-    With `--outdir`, Tectonic writes the name of an input
-    relative to the directory of the main file and joined to the output directory,
-    e.g. `out/chapter.tex` for `\input{chapter}` in `sub/main.tex` with `--outdir out/`.
-    The main file itself is written as given on the command line.
-    This was observed with Tectonic 0.17.0,
-    and the code that writes these rules has not changed since Tectonic 0.2.
-    The output directory is only removed when the remainder exists in `srcdir`,
-    so that an input inside the output directory is kept
-    if a later version of Tectonic writes the inputs correctly.
-
-    Parameters
-    ----------
-    inp_paths
-        The inputs as written in the Makefile rules.
-    outdir
-        The output directory exactly as given to Tectonic with `--outdir`.
-        It must end with a slash,
-        so that Tectonic does not insert a native path separator before the name of an input.
-    srcdir
-        The directory of the main file, relative to the working directory of Tectonic.
-
-    Returns
-    -------
-    inp_paths
-        The inputs relative to the working directory of Tectonic,
-        or absolute when Tectonic wrote them so.
-    """
-    result = []
-    for path in inp_paths:
-        if path.startswith(outdir):
-            stripped = (srcdir / path[len(outdir) :]).normpath()
-            if stripped.is_file():
-                path = stripped
-        result.append(path)
-    return result
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:

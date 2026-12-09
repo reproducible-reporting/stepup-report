@@ -12,7 +12,6 @@ from stepup.report.compile_tectonic import (
     find_missing_inputs,
     main,
     parse_makefile_rules,
-    strip_outdir,
 )
 
 
@@ -35,84 +34,6 @@ from stepup.report.compile_tectonic import (
 )
 def test_parse_makefile_rules(text: str, out_paths: list[str], inp_paths: list[str]):
     assert parse_makefile_rules(text) == (out_paths, inp_paths)
-
-
-# Inputs written by Tectonic 0.17.0 with `--makefile-rules` and the given `--outdir`,
-# for a main file `p.tex`, given as such on the command line,
-# that reads `sub1.tex`, `sub/sub2.tex`, `../up.tex`, `img.png` and `/abs/absfile.tex`.
-@pytest.mark.parametrize(
-    ("outdir", "inp_paths"),
-    [
-        (
-            "out/",
-            [
-                "p.tex",
-                "/abs/absfile.tex",
-                "out/img.png",
-                "out/sub/sub2.tex",
-                "out/sub1.tex",
-                "out/../up.tex",
-            ],
-        ),
-        (
-            "../o2/",
-            [
-                "p.tex",
-                "../o2/../up.tex",
-                "/abs/absfile.tex",
-                "../o2/sub1.tex",
-                "../o2/img.png",
-                "../o2/sub/sub2.tex",
-            ],
-        ),
-        (
-            "./",
-            [
-                "p.tex",
-                "./../up.tex",
-                "./img.png",
-                "/abs/absfile.tex",
-                "./sub1.tex",
-                "./sub/sub2.tex",
-            ],
-        ),
-    ],
-)
-def test_strip_outdir(path_tmp: Path, outdir: str, inp_paths: list[str]):
-    srcdir = path_tmp / "a"
-    for name in "p.tex", "sub1.tex", "sub/sub2.tex", "../up.tex", "img.png":
-        path = srcdir / name
-        path.parent.makedirs_p()
-        path.write_text("", encoding="utf-8")
-    expected = [
-        (srcdir / path.removeprefix(outdir)).normpath() if path.startswith(outdir) else path
-        for path in inp_paths
-    ]
-    assert strip_outdir(inp_paths, outdir, srcdir) == expected
-
-
-def test_strip_outdir_absolute(path_tmp: Path):
-    srcdir = path_tmp / "a"
-    srcdir.makedirs_p()
-    (srcdir / "sub1.tex").write_text("", encoding="utf-8")
-    outdir = f"{path_tmp}/o3/"
-    inp_paths = ["p.tex", f"{outdir}sub1.tex", "/abs/absfile.tex"]
-    expected = ["p.tex", srcdir / "sub1.tex", "/abs/absfile.tex"]
-    assert strip_outdir(inp_paths, outdir, srcdir) == expected
-
-
-def test_strip_outdir_input_in_outdir(path_tmp: Path):
-    """An input that lies in the output directory is kept when the remainder does not exist."""
-    srcdir = path_tmp / "a"
-    srcdir.makedirs_p()
-    (path_tmp / "out").makedirs_p()
-    (path_tmp / "out/gen.tex").write_text("", encoding="utf-8")
-    outdir = f"{path_tmp}/out/"
-    # As written by Tectonic 0.17.0 for `\input{../out/gen}` with an absolute `--outdir`.
-    inp_paths = [f"{outdir}../out/gen.tex"]
-    assert strip_outdir(inp_paths, outdir, srcdir) == [path_tmp / "out/gen.tex"]
-    # As a version of Tectonic would write it that does not join the output directory.
-    assert strip_outdir([f"{outdir}gen.tex"], outdir, srcdir) == [f"{outdir}gen.tex"]
 
 
 # Error lines written by Tectonic 0.17.0 for a missing input,

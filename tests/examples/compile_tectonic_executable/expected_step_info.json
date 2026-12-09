@@ -1,0 +1,16 @@
+{
+  "command": "sr-compile-tectonic sub/paper.tex --tectonic=bin/tectonic-wrapper --info=current_step_info.json",
+  "inp": [
+    "sub/paper.tex"
+  ],
+  "env": [
+    "STEPUP_PATH_FILTER",
+    "STEPUP_REPORT_TECTONIC_ARGS",
+    "STEPUP_REPORT_TECTONIC_KEEP_DEPS"
+  ],
+  "out": [
+    "sub/paper.pdf"
+  ],
+  "vol": [],
+  "workdir": "."
+}

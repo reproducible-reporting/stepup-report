@@ -422,10 +422,6 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, the step waited for a nonexistent input with the quotes or the macro in its name,
   e.g. `"my chapters/ch".tex`,
   and `flatten_latex()` removed the spaces, e.g. it looked for `mychapters/ch.tex`.
-- `compile_tectonic()` with an output directory detects the files read with `\input`
-  and other files read by Tectonic,
-  although Tectonic writes them in the dependency file as if they were in the output directory.
-  In 4.2, the step waited for these files in the output directory.
 - `compile_tectonic()` interprets the path of a missing input file
   with the root directory of the source in which it is missing,
   e.g. the import directory in a file read with `\import` or `\subimport`.

@@ -524,6 +524,22 @@ def compile_tectonic(
         Support for Tectonic in StepUp Report is experimental.
         Expect breaking changes in future releases.
 
+        Tectonic has known issues with the dependency file written with `--makefile-rules`,
+        from which the inputs of the step are detected.
+        As of Tectonic 0.17, this makes the step wait for files that no step builds:
+
+        - With `dest`, the included files are listed as if they were in the output directory,
+          see [tectonic#842](https://github.com/tectonic-typesetting/tectonic/issues/842).
+        - Files found through `-Z search-path` are listed
+          as if they were in the output directory,
+          which is the directory of the main file when `dest` is not given,
+          see [tectonic#1419](https://github.com/tectonic-typesetting/tectonic/issues/1419).
+
+        Avoid `-Z search-path` also for another reason:
+        StepUp Report 4.3 does not rerun the step when a file with the same name is added
+        to a directory that comes earlier in the search path,
+        although Tectonic would then read that file instead.
+
     Parameters
     ----------
     path_tex
