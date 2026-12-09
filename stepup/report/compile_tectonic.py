@@ -54,20 +54,15 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.info is not None:
         check_in_step("--info")
 
-    workdir, fn_tex = args.tex.splitpath()
-    workdir = workdir.normpath()
-
     # Get the Tectonic executable
     if args.tectonic is None:
         args.tectonic = getenv("STEPUP_REPORT_TECTONIC", "tectonic")
 
-    # Prepare the command to run Tectonic, which runs in `workdir`.
-    tectonic_args = [args.tectonic, "-c", "minimal", fn_tex]
+    # Prepare the command to run Tectonic.
+    tectonic_args = [args.tectonic, "-c", "minimal", args.tex]
     outdir = None
     if args.dest is not None:
-        outdir = Path(args.dest)
-        # An absolute path is kept, because it may lie on another drive than `workdir` on Windows.
-        outdir = outdir.normpath() if outdir.isabs() else outdir.relpath(workdir)
+        outdir = Path(args.dest).normpath()
         if not outdir.endswith("/"):
             outdir += "/"
         tectonic_args.extend(["--outdir", outdir])
@@ -89,15 +84,12 @@ def main(argv: Sequence[str] | None = None) -> None:
             path_dep.remove_p()
             if do_amend_deps:
                 amend(out=path_dep)
-            arg_dep = Path(fn_tex).with_suffix(".dep")
         else:
             # Use a temporary file for the make-deps output.
             path_dep = Path(stack.enter_context(tempfile.TemporaryDirectory())) / "tectonic.dep"
-            arg_dep = path_dep
-        tectonic_args.extend(["--makefile-rules", arg_dep])
+        tectonic_args.extend(["--makefile-rules", path_dep])
 
-        # Run Tectonic in the directory of the tex file
-        cp = run_subprocess(shlex.join(tectonic_args), workdir=workdir, check=False)
+        cp = run_subprocess(shlex.join(tectonic_args), check=False)
         sys.stdout.write(cp.stdout)
         # Get existing input files from the dependency file and amend.
         inp_paths = []
@@ -105,8 +97,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             with open(path_dep, encoding="utf-8") as fh:
                 _, dep_inp = parse_makefile_rules(fh.read())
             if outdir is not None:
-                dep_inp = strip_outdir(dep_inp, outdir, workdir)
-            inp_paths.extend(workdir / path for path in dep_inp)
+                dep_inp = strip_outdir(dep_inp, outdir, args.tex.parent)
+            inp_paths.extend(Path(path) for path in dep_inp)
         else:
             print(f"Dependency file not created: {path_dep}.", file=sys.stderr)
 
@@ -156,19 +148,19 @@ def find_missing_inputs(stderr: str, path_tex: Path) -> list[Path]:
     matches = list(MISSING_INPUT_PATTERN.finditer(stderr))
     if len(matches) == 0:
         return []
-    workdir = path_tex.parent.normpath()
+    srcdir = path_tex.parent.normpath()
     # Only sources that exist are scanned, and Tectonic has just read all of them.
     roots = find_latex_roots(path_tex)
     inp_paths = []
     for match in matches:
-        root = workdir
+        root = srcdir
         source = match.group("source")
         if source is not None:
-            path_source = (workdir / source).normpath()
-            root = roots.get(path_source, roots.get(Path(f"{path_source}.tex"), workdir))
+            path_source = (srcdir / source).normpath()
+            root = roots.get(path_source, roots.get(Path(f"{path_source}.tex"), srcdir))
         name = match.group("name")
         path_inp = (root / name).normpath()
-        path_main = (workdir / name).normpath()
+        path_main = (srcdir / name).normpath()
         if path_inp not in roots and path_main in roots:
             path_inp = path_main
         inp_paths.append(path_inp)
@@ -200,15 +192,17 @@ def parse_makefile_rules(text: str) -> tuple[list[str], list[str]]:
     return dep_out.split(), dep_inp.split()
 
 
-def strip_outdir(inp_paths: list[str], outdir: str, workdir: Path) -> list[str]:
+def strip_outdir(inp_paths: list[str], outdir: str, srcdir: Path) -> list[str]:
     r"""Remove the output directory from the inputs in the Makefile rules written by Tectonic.
 
-    The name of an input is relative to the directory of the main file,
-    but Tectonic writes it joined to the output directory given with `--outdir`,
-    e.g. `out/chapter.tex` for `\input{chapter}` with `--outdir out/`.
+    Without `--outdir`, the inputs are written relative to the working directory of Tectonic.
+    With `--outdir`, Tectonic writes the name of an input
+    relative to the directory of the main file and joined to the output directory,
+    e.g. `out/chapter.tex` for `\input{chapter}` in `sub/main.tex` with `--outdir out/`.
+    The main file itself is written as given on the command line.
     This was observed with Tectonic 0.17.0,
     and the code that writes these rules has not changed since Tectonic 0.2.
-    The output directory is only removed when the remainder exists,
+    The output directory is only removed when the remainder exists in `srcdir`,
     so that an input inside the output directory is kept
     if a later version of Tectonic writes the inputs correctly.
 
@@ -220,19 +214,20 @@ def strip_outdir(inp_paths: list[str], outdir: str, workdir: Path) -> list[str]:
         The output directory exactly as given to Tectonic with `--outdir`.
         It must end with a slash,
         so that Tectonic does not insert a native path separator before the name of an input.
-    workdir
-        The directory of the main file, in which Tectonic runs.
+    srcdir
+        The directory of the main file, relative to the working directory of Tectonic.
 
     Returns
     -------
     inp_paths
-        The inputs relative to `workdir`, or absolute when Tectonic wrote them so.
+        The inputs relative to the working directory of Tectonic,
+        or absolute when Tectonic wrote them so.
     """
     result = []
     for path in inp_paths:
         if path.startswith(outdir):
-            stripped = path[len(outdir) :]
-            if (workdir / stripped).is_file():
+            stripped = (srcdir / path[len(outdir) :]).normpath()
+            if stripped.is_file():
                 path = stripped
         result.append(path)
     return result

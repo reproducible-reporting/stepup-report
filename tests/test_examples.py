@@ -123,6 +123,11 @@ def has_tectonic_0_17_x():
     [
         "compile_tectonic_bbl",
         "compile_tectonic_bibtex",
+        pytest.param(
+            "compile_tectonic_executable",
+            # The wrapper script for Tectonic only runs as a program with permission bits.
+            marks=pytest.mark.requires_file_modes,
+        ),
         "compile_tectonic_import",
         "compile_tectonic_input",
         "compile_tectonic_outdir",

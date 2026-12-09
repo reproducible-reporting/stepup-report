@@ -279,6 +279,17 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and e.g. `smith2020a` could end up before `smith2020`.
   Sorting implies the new setting `check_names`.
 
+- **Breaking:** `sr-compile-tectonic` runs Tectonic in the working directory of the step,
+  instead of in the directory of the LaTeX source.
+  Tectonic still looks for included files in the directory of the main file.
+  Relative paths in `tectonic_args` of `compile_tectonic()`
+  and in `STEPUP_REPORT_TECTONIC_ARGS`, e.g. `--bundle bundle.tar`,
+  are therefore relative to the working directory of the step, like the other path arguments.
+  The same holds for a relative path to the program in `tectonic`
+  or in `STEPUP_REPORT_TECTONIC`.
+  In 4.2, these paths were relative to the directory of the LaTeX source,
+  and a relative path to the program gave an error when that directory differed.
+
 - The commands report a failure that the user can fix
   as a message of the form `sr-unplot: error: ...` with exit status 1, without a traceback,
   both in a step and when they are run by hand.

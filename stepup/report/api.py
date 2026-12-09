@@ -552,6 +552,7 @@ def compile_tectonic(
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
         In a collection, each item is one argument.
+        Tectonic runs in `workdir`, so relative paths in these arguments are relative to `workdir`.
         When `None`, `sr-compile-tectonic` uses `${STEPUP_REPORT_TECTONIC_ARGS}`,
         split like a shell command, or no additional arguments when the variable is not set.
     path_info

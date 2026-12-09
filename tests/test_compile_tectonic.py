@@ -38,8 +38,8 @@ def test_parse_makefile_rules(text: str, out_paths: list[str], inp_paths: list[s
 
 
 # Inputs written by Tectonic 0.17.0 with `--makefile-rules` and the given `--outdir`,
-# for a main file `p.tex` that reads `sub1.tex`, `sub/sub2.tex`, `../up.tex`, `img.png`
-# and `/abs/absfile.tex`.
+# for a main file `p.tex`, given as such on the command line,
+# that reads `sub1.tex`, `sub/sub2.tex`, `../up.tex`, `img.png` and `/abs/absfile.tex`.
 @pytest.mark.parametrize(
     ("outdir", "inp_paths"),
     [
@@ -79,34 +79,40 @@ def test_parse_makefile_rules(text: str, out_paths: list[str], inp_paths: list[s
     ],
 )
 def test_strip_outdir(path_tmp: Path, outdir: str, inp_paths: list[str]):
-    workdir = path_tmp / "a"
+    srcdir = path_tmp / "a"
     for name in "p.tex", "sub1.tex", "sub/sub2.tex", "../up.tex", "img.png":
-        path = workdir / name
+        path = srcdir / name
         path.parent.makedirs_p()
         path.write_text("", encoding="utf-8")
-    expected = [path.removeprefix(outdir) for path in inp_paths]
-    assert strip_outdir(inp_paths, outdir, workdir) == expected
+    expected = [
+        (srcdir / path.removeprefix(outdir)).normpath() if path.startswith(outdir) else path
+        for path in inp_paths
+    ]
+    assert strip_outdir(inp_paths, outdir, srcdir) == expected
 
 
 def test_strip_outdir_absolute(path_tmp: Path):
-    workdir = path_tmp / "a"
-    workdir.makedirs_p()
-    (workdir / "sub1.tex").write_text("", encoding="utf-8")
+    srcdir = path_tmp / "a"
+    srcdir.makedirs_p()
+    (srcdir / "sub1.tex").write_text("", encoding="utf-8")
     outdir = f"{path_tmp}/o3/"
     inp_paths = ["p.tex", f"{outdir}sub1.tex", "/abs/absfile.tex"]
-    assert strip_outdir(inp_paths, outdir, workdir) == ["p.tex", "sub1.tex", "/abs/absfile.tex"]
+    expected = ["p.tex", srcdir / "sub1.tex", "/abs/absfile.tex"]
+    assert strip_outdir(inp_paths, outdir, srcdir) == expected
 
 
 def test_strip_outdir_input_in_outdir(path_tmp: Path):
     """An input that lies in the output directory is kept when the remainder does not exist."""
-    workdir = path_tmp / "a"
-    workdir.makedirs_p()
+    srcdir = path_tmp / "a"
+    srcdir.makedirs_p()
     (path_tmp / "out").makedirs_p()
     (path_tmp / "out/gen.tex").write_text("", encoding="utf-8")
-    # As written by Tectonic 0.17.0 for `\input{../out/gen}` with `--outdir ../out/`.
-    assert strip_outdir(["../out/../out/gen.tex"], "../out/", workdir) == ["../out/gen.tex"]
+    outdir = f"{path_tmp}/out/"
+    # As written by Tectonic 0.17.0 for `\input{../out/gen}` with an absolute `--outdir`.
+    inp_paths = [f"{outdir}../out/gen.tex"]
+    assert strip_outdir(inp_paths, outdir, srcdir) == [path_tmp / "out/gen.tex"]
     # As a version of Tectonic would write it that does not join the output directory.
-    assert strip_outdir(["../out/gen.tex"], "../out/", workdir) == ["../out/gen.tex"]
+    assert strip_outdir([f"{outdir}gen.tex"], outdir, srcdir) == [f"{outdir}gen.tex"]
 
 
 # Error lines written by Tectonic 0.17.0 for a missing input,
@@ -170,7 +176,7 @@ def test_find_missing_inputs_none(path_tmp: Path):
 def test_main_failure(monkeypatch, capsys, path_tmp: Path):
     """A failing Tectonic is reported with its exit status."""
 
-    def fake_run_subprocess(command: str, workdir: str, check: bool):
+    def fake_run_subprocess(command: str, check: bool):
         return subprocess.CompletedProcess(command, 3, "", "error: something bad happened\n")
 
     monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
