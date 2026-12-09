@@ -8,7 +8,7 @@ from conftest import raises_reported_error
 
 from stepup.core.exceptions import ReportedError
 from stepup.core.path import Path
-from stepup.report.raster_pdf import main, raster_png
+from stepup.report.raster_pdf import main, raster_pdf, raster_png
 
 
 def make_pdf(path_pdf: Path, npage: int):
@@ -80,3 +80,30 @@ def test_main_invalid_env(
     with raises_reported_error(capsys, "sr-raster-pdf", name):
         main([path_pdf, path_out])
     assert not path_out.exists()
+
+
+@pytest.mark.parametrize(("rotation", "width", "height"), [(0, 300, 100), (90, 100, 300)])
+def test_raster_pdf_cropped(path_tmp: Path, rotation: int, width: int, height: int):
+    path_pdf = path_tmp / "doc.pdf"
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=400, height=500)
+        page.insert_text((60, 120), "Cropped")
+        page.set_cropbox(pymupdf.Rect(50, 50, 350, 150))
+        page.set_rotation(rotation)
+        doc.save(path_pdf)
+    path_out = path_tmp / "out.pdf"
+    raster_pdf(path_pdf, path_out, 72, 50)
+    with pymupdf.open(path_out) as out:
+        page = out[0]
+        assert page.rect == pymupdf.Rect(0, 0, width, height)
+        (info,) = page.get_image_info()
+        assert (info["width"], info["height"]) == (width, height)
+        assert pymupdf.Rect(info["bbox"]) == page.rect
+
+
+def test_raster_pdf_reproducible(path_tmp: Path):
+    path_pdf = path_tmp / "doc.pdf"
+    make_pdf(path_pdf, 2)
+    raster_pdf(path_pdf, path_tmp / "out1.pdf", 72, 50)
+    raster_pdf(path_pdf, path_tmp / "out2.pdf", 72, 50)
+    assert (path_tmp / "out1.pdf").read_bytes() == (path_tmp / "out2.pdf").read_bytes()

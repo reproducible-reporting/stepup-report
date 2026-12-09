@@ -114,20 +114,19 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 
 def raster_pdf(path_inp: str, path_out: str, resolution: int, quality: int):
-    """Convert a PDF into a rasterized version."""
+    """Convert a PDF into a rasterized version.
+
+    Each output page has the size of the input page as it is displayed,
+    i.e. of its crop box, turned by its rotation.
+    """
     check_extension(path_inp, ".pdf", "path_inp")
     check_extension(path_out, ".pdf", "path_out")
-    with pymupdf.open(path_inp) as src:
-        dst = pymupdf.open()
+    with pymupdf.open(path_inp) as src, pymupdf.open() as dst:
         for src_page in src:
             src_page.wrap_contents()
-            if src_page.rotation in (90, 270):
-                height, width = src_page.mediabox_size
-            else:
-                width, height = src_page.mediabox_size
             pix = src_page.get_pixmap(dpi=resolution)
             stream = pix.tobytes(output="jpg", jpg_quality=quality)
-            dst_page = dst.new_page(-1, width, height)
+            dst_page = dst.new_page(-1, src_page.rect.width, src_page.rect.height)
             dst_page.insert_image(dst_page.rect, stream=stream)
         dst.save(path_out, garbage=4, deflate=True, no_new_id=True)
 
