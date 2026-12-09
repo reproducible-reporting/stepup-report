@@ -4,6 +4,7 @@
 
 import os
 
+import pytest
 from conftest import raises_reported_error
 
 from stepup.core.path import Path
@@ -49,3 +50,26 @@ def test_main_env_css_substituted(monkeypatch, capsys, path_tmp: Path):
         capsys, "sr-convert-markdown", "Invalid value of STEPUP_REPORT_MARKDOWN_CSS: .*a.txt"
     ):
         main([path_tmp / "doc.md"])
+
+
+def test_convert_empty_front_matter():
+    html = convert_markdown("---\n---\n# Hello\n", (), ".")
+    assert "<title>Untitled</title>" in html
+    assert "Hello</h1>" in html
+
+
+@pytest.mark.parametrize(
+    ("front_matter", "match"),
+    [
+        ("- a\n- b", "The front matter is not a mapping"),
+        ("just a string", "The front matter is not a mapping"),
+        ("title: [unclosed", "The front matter is not valid YAML"),
+        ("css: 5", "css in the front matter must be a string or a list of strings"),
+        ("css: [a.css, 5]", "css in the front matter must be a string or a list of strings"),
+    ],
+)
+def test_main_invalid_front_matter(capsys, path_tmp: Path, front_matter: str, match: str):
+    (path_tmp / "doc.md").write_text(f"---\n{front_matter}\n---\n# Title\n", encoding="utf-8")
+    with raises_reported_error(capsys, "sr-convert-markdown", f"doc.md: .*{match}"):
+        main([path_tmp / "doc.md", "--no-css"])
+    assert not (path_tmp / "doc.html").exists()

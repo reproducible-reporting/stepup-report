@@ -12,7 +12,7 @@ from mdit_py_plugins.anchors import anchors_plugin
 from mdit_py_plugins.front_matter import front_matter_plugin
 
 from stepup.core.api import amend, getenv
-from stepup.core.exceptions import ConfigError, PathError
+from stepup.core.exceptions import ConfigError, PathError, ReportedError
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
@@ -26,6 +26,10 @@ from stepup.core.render_jinja import render_jinja_str
 from .converters import css_files
 
 __all__ = ("main",)
+
+
+class FrontMatterError(ReportedError, ValueError):
+    """The front matter of a Markdown file is not a valid header."""
 
 
 @console_script("sr-convert-markdown")
@@ -45,11 +49,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     else:
         for path_css in args.css:
             check_input_file(path_css, "--css")
-    with (
-        open(args.markdown, encoding="utf-8") as fm,
-        open(args.path_out, "w", encoding="utf-8", newline="\n") as fh,
-    ):
-        fh.write(convert_markdown(fm.read(), args.css, args.path_out.parent))
+    with open(args.markdown, encoding="utf-8") as fm:
+        text_md = fm.read()
+    try:
+        html = convert_markdown(text_md, args.css, args.path_out.parent)
+    except FrontMatterError as exc:
+        raise FrontMatterError(f"{args.markdown}: {exc}") from exc
+    with open(args.path_out, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(html)
     if args.info is not None:
         write_step_info(args.info)
 
@@ -158,6 +165,13 @@ def convert_markdown(
     -------
     html
         The HTML conversion.
+
+    Raises
+    ------
+    FrontMatterError
+        When the front matter is not valid YAML or not a mapping,
+        or when its `css` is not a string or a list of strings.
+        Empty front matter is an empty mapping.
     """
     md = MarkdownIt().use(front_matter_plugin).use(anchors_plugin)
 
@@ -165,12 +179,17 @@ def convert_markdown(
     body = md.renderer.render(tokens, md.options, {})
     meta = {}
     if len(tokens) > 0 and tokens[0].type == "front_matter":
-        meta = yaml.safe_load(tokens[0].content)
+        meta = load_front_matter(tokens[0].content)
 
     parent_html = Path(parent_html)
     paths_doc_css = meta.get("css", [])
     if isinstance(paths_doc_css, str):
         paths_doc_css = [paths_doc_css]
+    elif not (
+        isinstance(paths_doc_css, list)
+        and all(isinstance(path_css, str) for path_css in paths_doc_css)
+    ):
+        raise FrontMatterError("css in the front matter must be a string or a list of strings.")
     amend(
         inp=filter_dependencies(
             parent_html / path_css for path_css in paths_doc_css if "://" not in path_css
@@ -190,6 +209,35 @@ def convert_markdown(
         "css": "\n".join(f'<link rel="stylesheet" href="{path_css}" />' for path_css in paths_css),
     }
     return render_jinja_str(HTML_TEMPLATE, variables, name="HTML_TEMPLATE")
+
+
+def load_front_matter(text_yaml: str) -> dict:
+    """Load the front matter of a Markdown file.
+
+    Parameters
+    ----------
+    text_yaml
+        The YAML source of the front matter, without the `---` delimiters.
+
+    Returns
+    -------
+    meta
+        The mapping of the front matter, which is empty when the YAML source is empty.
+
+    Raises
+    ------
+    FrontMatterError
+        When the front matter is not valid YAML or not a mapping.
+    """
+    try:
+        meta = yaml.safe_load(text_yaml)
+    except yaml.YAMLError as exc:
+        raise FrontMatterError(f"The front matter is not valid YAML: {exc}") from exc
+    if meta is None:
+        return {}
+    if not isinstance(meta, dict):
+        raise FrontMatterError(f"The front matter is not a mapping, but a {type(meta).__name__}.")
+    return meta
 
 
 if __name__ == "__main__":

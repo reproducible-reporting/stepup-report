@@ -450,6 +450,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and lists an image that is referenced more than once only once.
   In 4.2, the scan for the dependencies never finished on a reference cycle.
 - `sr-convert-markdown` converts an empty Markdown file, instead of failing with an `IndexError`.
+  It accepts empty front matter, and reports front matter that is not valid YAML or not a mapping,
+  or a `css` that is not a string or a list of strings, without a traceback.
+  In 4.2, empty front matter or front matter that is not a mapping
+  failed with an `AttributeError`, and invalid YAML with a `ParserError`.
 - `convert_weasyprint()` reads its input as HTML instead of XML,
   so it accepts HTML5, e.g. the output of Typst or a `<br>` in Markdown.
   It only detects the files that WeasyPrint loads:
