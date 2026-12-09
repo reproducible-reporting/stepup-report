@@ -409,7 +409,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="The BibTeX executable, looked up in PATH unless it contains a slash. "
         "A relative path with a slash is an input of the step. "
         "The default is ${STEPUP_REPORT_BIBTEX}, or bibtex when the variable is not set. "
-        "Only used with --make-bbl.",
+        "Not allowed with --no-make-bbl, because BibTeX does not run then.",
     )
     parser.add_argument(
         "--latex-args",
@@ -441,6 +441,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     try:
         check_extension(args.tex, ".tex", "tex")
         check_latex_maxrep(args.maxrep, "--maxrep")
+        if not args.make_bbl and args.bibtex is not None:
+            raise StepUpError("`--bibtex` does not apply with `--no-make-bbl`.")
         if args.latex_args is not None:
             args.latex_args = split_args(args.latex_args, "--latex-args")
             check_latex_args(args.latex_args, "--latex-args")

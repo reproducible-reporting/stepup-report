@@ -39,6 +39,7 @@ from stepup.core.path import (
 
 from .arguments import (
     amend_program,
+    check_format_option,
     check_page_placeholders,
     check_sysinp,
     getenv_split_args,
@@ -172,7 +173,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=int,
         help="The resolution of the bitmap in dots per inch. "
         "The default is 144. "
-        "Only used for PNG output.",
+        "Only allowed for PNG output, because it has no effect on the other formats.",
     )
     parser.add_argument(
         "--typst",
@@ -213,6 +214,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         )
         check_page_placeholders(args.path_out, [".svg", ".png"], "dest")
         check_positive_int(args.resolution, "--resolution")
+        check_format_option(args.resolution, args.path_out, ".png", "--resolution")
         for keyval in args.sysinp:
             key, sep, value = keyval.partition("=")
             if sep == "":

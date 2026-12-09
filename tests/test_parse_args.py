@@ -397,8 +397,49 @@ def test_compile_latex_maxrep_invalid(capsys: pytest.CaptureFixture, value: str)
     assert f"`--maxrep` must be an integer of at least 2, got {value}." in capsys.readouterr().err
 
 
-def test_raster_pdf_png_quality():
-    assert parse_args("raster_pdf", ["doc.pdf", "out.png", "--quality=80"]).quality == 80
+def test_raster_pdf_pdf_quality():
+    assert parse_args("raster_pdf", ["doc.pdf", "out.PDF", "--quality=80"]).quality == 80
+
+
+def test_compile_typst_png_resolution():
+    assert parse_args("compile_typst", ["doc.typ", "doc.PNG", "--resolution=300"]).resolution == 300
+
+
+def test_compile_latex_bibtex():
+    assert parse_args("compile_latex", ["doc.tex", "--bibtex=bibtexu"]).bibtex == "bibtexu"
+
+
+@pytest.mark.parametrize(
+    ("module", "argv", "message"),
+    [
+        (
+            "compile_typst",
+            ["doc.typ", "--resolution=300"],
+            "`--resolution` only applies to PNG output, got doc.pdf.",
+        ),
+        (
+            "compile_typst",
+            ["doc.typ", "doc.svg", "--resolution=300"],
+            "`--resolution` only applies to PNG output, got doc.svg.",
+        ),
+        (
+            "raster_pdf",
+            ["doc.pdf", "out.png", "--quality=80"],
+            "`--quality` only applies to PDF output, got out.png.",
+        ),
+        (
+            "compile_latex",
+            ["doc.tex", "--no-make-bbl", "--bibtex=bibtexu"],
+            "`--bibtex` does not apply with `--no-make-bbl`.",
+        ),
+    ],
+)
+def test_option_without_effect(
+    capsys: pytest.CaptureFixture, module: str, argv: list[str], message: str
+):
+    with pytest.raises(SystemExit):
+        parse_args(module, argv)
+    assert message in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(

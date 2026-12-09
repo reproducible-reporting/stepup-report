@@ -28,7 +28,12 @@ from stepup.core.path import (
     to_slash,
 )
 
-from .arguments import check_jpeg_quality, check_page_placeholders, has_page_placeholder
+from .arguments import (
+    check_format_option,
+    check_jpeg_quality,
+    check_page_placeholders,
+    has_page_placeholder,
+)
 from .output_files import prepare_output, report_write_error
 from .pdf_files import open_pdf
 
@@ -88,7 +93,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=int,
         help="The JPEG quality of the bitmap, from 1 to 100. "
         "The default is 50. "
-        "Only used for PDF output.",
+        "Only allowed for PDF output, because PNG files are not compressed with JPEG.",
     )
     parser.add_argument(
         "--info",
@@ -107,6 +112,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         check_page_placeholders(args.path_out, [".png"], "dest")
         check_positive_int(args.resolution, "--resolution")
         check_jpeg_quality(args.quality, "--quality")
+        check_format_option(args.quality, args.path_out, ".pdf", "--quality")
         if args.info is not None:
             check_extension(args.info, ".json", "--info")
     except StepUpError as exc:

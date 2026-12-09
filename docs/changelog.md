@@ -238,8 +238,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       because `compile_latex()` detects that the aux files stopped changing
       by comparing two consecutive LaTeX runs.
       In 4.2, a step with `maxrep=1` failed, claiming that the aux file still changed.
-    - The value of an option that has no effect for a step,
-      e.g. `resolution=0` of `compile_typst()` for a PDF output.
+    - An argument that has no effect on the step:
+      `resolution` of `compile_typst()` (`--resolution`) for an output other than PNG,
+      `quality` of `raster_pdf()` (`--quality`) for a PNG output,
+      and `bibtex` of `compile_latex()` with `make_bbl=False` (`--bibtex` with `--no-make-bbl`).
+      In 4.2, `compile_typst()` ignored `resolution` for an output other than PNG,
+      and `compile_latex()` ignored `bibtex` with `run_bibtex=False`.
     - A page format that PyMuPDF does not know, in `sr-nup-pdf` only.
     - A `margin` that leaves no room for the pages, given the page format, `nrow` and `ncol`,
       in `sr-nup-pdf` only.

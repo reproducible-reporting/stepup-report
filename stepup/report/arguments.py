@@ -33,6 +33,7 @@ __all__ = (
     "amend_program",
     "check_css_path",
     "check_dest_dir",
+    "check_format_option",
     "check_jpeg_quality",
     "check_latex_args",
     "check_latex_maxrep",
@@ -485,6 +486,33 @@ def check_page_placeholders(path_out: str, extensions: Collection[str], name: st
         raise PathError(
             f"`{name}` may only contain page placeholders "
             f"when it has the extension {expected}, got {path_out}."
+        )
+
+
+def check_format_option(value: Any, path_out: str, extension: str, name: str):
+    """Raise a `StepUpError` when an argument is given that has no effect on the output format.
+
+    Parameters
+    ----------
+    value
+        The value of the argument, or `None` for the default.
+    path_out
+        The output file, whose extension selects the output format.
+    extension
+        The extension in lower case, e.g. `.png`,
+        of the output format to which the argument applies.
+    name
+        The name of the argument or the option, used in the error message.
+
+    Raises
+    ------
+    StepUpError
+        When `value` is not `None` and `path_out` does not have the `extension`,
+        compared case-insensitively.
+    """
+    if value is not None and lower_extension(path_out) != extension:
+        raise StepUpError(
+            f"`{name}` only applies to {extension[1:].upper()} output, got {path_out}."
         )
 
 

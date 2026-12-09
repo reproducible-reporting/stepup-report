@@ -69,12 +69,18 @@ def test_compile_latex_workdir(run_calls: list[RunCall]):
 
 
 def test_compile_latex_no_make_bbl(run_calls: list[RunCall]):
-    compile_latex("paper.tex", make_bbl=False, bibtex="bibtexu")
+    compile_latex("paper.tex", make_bbl=False)
     (call,) = run_calls
     assert call.command == "sr-compile-latex paper.tex --no-make-bbl"
     args = parse_command(call)
     assert not args.make_bbl
     assert args.bibtex is None
+
+
+def test_compile_latex_no_make_bbl_bibtex(run_calls: list[RunCall]):
+    with pytest.raises(StepUpError, match=r"^`bibtex` only applies when `make_bbl` is `True`\.$"):
+        compile_latex("paper.tex", make_bbl=False, bibtex="bibtexu")
+    assert run_calls == []
 
 
 def test_convert_weasyprint_options(run_calls: list[RunCall]):
@@ -317,12 +323,11 @@ def test_compile_typst_options(run_calls: list[RunCall]):
     assert args.info == "doc.json"
 
 
-@pytest.mark.parametrize("dest", ["doc.pdf", "doc.svg", "doc.html"])
+@pytest.mark.parametrize("dest", ["doc.pdf", "doc.svg", "doc.html", "doc-{p}.SVG"])
 def test_compile_typst_resolution_not_png(run_calls: list[RunCall], dest: str):
-    compile_typst("doc.typ", dest, resolution=300)
-    (call,) = run_calls
-    assert call.command == f"sr-compile-typst doc.typ {dest}"
-    assert parse_command(call).resolution is None
+    with pytest.raises(StepUpError, match=r"^`resolution` only applies to PNG output, got "):
+        compile_typst("doc.typ", dest, resolution=300)
+    assert run_calls == []
 
 
 def test_compile_typst_resolution_png_any_case(run_calls: list[RunCall]):
@@ -747,7 +752,7 @@ def test_raster_pdf_png_placeholders(run_calls: list[RunCall]):
     [("out/", ["out/doc.pdf", "doc.json"]), ("doc-{p}.png", ["doc.json"])],
 )
 def test_raster_pdf_step_info(run_calls: list[RunCall], dest: str, paths_out: list[str]):
-    raster_pdf("doc.pdf", dest, quality=80, path_info="doc.json")
+    raster_pdf("doc.pdf", dest, resolution=80, path_info="doc.json")
     (call,) = run_calls
     assert call.command.endswith(" --info=doc.json")
     assert call.kwargs["out"] == paths_out
@@ -792,12 +797,17 @@ def test_nup_pdf_margin_zero(run_calls: list[RunCall]):
     assert parse_command(call).margin == 0.0
 
 
-@pytest.mark.parametrize("dest", ["doc.png", "doc.PNG"])
+@pytest.mark.parametrize("dest", ["doc.png", "doc.PNG", "doc-{p}.png"])
 def test_raster_pdf_png_quality(run_calls: list[RunCall], dest: str):
-    raster_pdf("doc.pdf", dest, quality=80)
+    with pytest.raises(StepUpError, match=rf"^`quality` only applies to PDF output, got {dest}\.$"):
+        raster_pdf("doc.pdf", dest, quality=80)
+    assert run_calls == []
+
+
+def test_raster_pdf_quality_pdf_any_case(run_calls: list[RunCall]):
+    raster_pdf("doc.pdf", "out.PDF", quality=80)
     (call,) = run_calls
-    assert call.command == f"sr-raster-pdf doc.pdf {dest}"
-    assert parse_command(call).quality is None
+    assert parse_command(call).quality == 80
 
 
 def test_raster_pdf_png_quality_invalid(run_calls: list[RunCall]):

@@ -213,7 +213,6 @@ from stepup.core.path import (
     check_dest_not_input,
     check_extension,
     coerce_paths,
-    lower_extension,
     make_path_out,
 )
 from stepup.core.stepinfo import StepInfo
@@ -222,6 +221,7 @@ from .arguments import (
     CITATION_EXTENSIONS,
     check_css_path,
     check_dest_dir,
+    check_format_option,
     check_jpeg_quality,
     check_latex_args,
     check_latex_maxrep,
@@ -522,7 +522,7 @@ def compile_latex(
         e.g. `bibtex`, `bibtex8`, `bibtexu`, `pbibtex` or `upbibtex`.
         See [Local Executables][stepup.report.api--local-executables].
         The default is `${STEPUP_REPORT_BIBTEX}`, or `bibtex` when the variable is not set.
-        Only used when `make_bbl` is `True`.
+        It is not allowed when `make_bbl` is `False`, because BibTeX does not run then.
     latex_args
         Additional arguments for every run of LaTeX, e.g. `-shell-escape`,
         which are placed before the name of the main LaTeX source.
@@ -579,6 +579,7 @@ def compile_latex(
         or when `path_info` does not have the extension `.json`.
     StepUpError
         When `maxrep` is not an integer of at least 2,
+        when `bibtex` is given and `make_bbl` is `False`,
         when `latex_args` is neither a string nor a sequence of strings,
         when it is a string that cannot be split like a shell command,
         or when it contains one of the options that are not allowed.
@@ -661,6 +662,8 @@ def compile_latex(
         su_path_info = subs_env(path_info, su_workdir)
     check_extension(su_path_tex, ".tex", "path_tex")
     check_latex_maxrep(maxrep, "maxrep")
+    if not make_bbl and bibtex is not None:
+        raise StepUpError("`bibtex` only applies when `make_bbl` is `True`.")
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
 
@@ -676,7 +679,7 @@ def compile_latex(
         parts.append(f"--maxrep={maxrep}")
     if latex is not None:
         parts.append(f"--latex={quote_program(latex, 'latex')}")
-    if make_bbl and bibtex is not None:
+    if bibtex is not None:
         parts.append(f"--bibtex={quote_program(bibtex, 'bibtex')}")
     if latex_args is not None:
         words = split_args(latex_args, "latex_args")
@@ -940,7 +943,7 @@ def compile_typst(
     resolution
         The resolution of the bitmap in dots per inch (dpi).
         The default is `144`.
-        Only used for PNG output.
+        It is only allowed for PNG output, because it has no effect on the other formats.
     typst
         The Typst executable, looked up in `PATH` unless it contains a `/`.
         See [Local Executables][stepup.report.api--local-executables].
@@ -986,6 +989,7 @@ def compile_typst(
         or when `path_info` does not have the extension `.json`.
     StepUpError
         When `resolution` is not a strictly positive integer,
+        when `resolution` is given for an output other than PNG,
         when `sysinp` is not a mapping,
         when a key or a value of `sysinp` would not reach Typst unchanged,
         when a value of `sysinp` has an unsupported type,
@@ -1009,6 +1013,7 @@ def compile_typst(
     path_out = make_path_out(su_path_typ, su_dest, ".pdf", [".svg", ".png", ".html"])
     check_page_placeholders(path_out, [".svg", ".png"], "dest")
     check_positive_int(resolution, "resolution")
+    check_format_option(resolution, path_out, ".png", "resolution")
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
 
@@ -1020,7 +1025,7 @@ def compile_typst(
     sysinp_quoted = format_sysinp(sysinp)
     if sysinp_quoted != "":
         parts.append(f"--sysinp {sysinp_quoted}")
-    if resolution is not None and lower_extension(path_out) == ".png":
+    if resolution is not None:
         parts.append(f"--resolution={resolution}")
     if typst is not None:
         parts.append(f"--typst={quote_program(typst, 'typst')}")
@@ -1730,7 +1735,7 @@ def raster_pdf(
     quality
         The JPEG quality of the bitmap, from 1 to 100.
         The default is `50`.
-        Only used for PDF output.
+        It is only allowed for PDF output, because PNG files are not compressed with JPEG.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -1761,7 +1766,8 @@ def raster_pdf(
         or when `path_info` does not have the extension `.json`.
     StepUpError
         When `resolution` is not a strictly positive integer,
-        or when `quality` is not an integer from 1 to 100.
+        when `quality` is not an integer from 1 to 100,
+        or when `quality` is given for a PNG output.
 
     Notes
     -----
@@ -1779,12 +1785,13 @@ def raster_pdf(
     check_page_placeholders(path_out, [".png"], "dest")
     check_positive_int(resolution, "resolution")
     check_jpeg_quality(quality, "quality")
+    check_format_option(quality, path_out, ".pdf", "quality")
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
     parts = ["sr-raster-pdf", shq(su_path_pdf), shq(path_out)]
     if resolution is not None:
         parts.append(f"--resolution={resolution}")
-    if quality is not None and lower_extension(path_out) == ".pdf":
+    if quality is not None:
         parts.append(f"--quality={quality}")
     paths_out = [] if has_page_placeholder(path_out) else [path_out]
     if su_path_info is not None:
