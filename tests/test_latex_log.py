@@ -141,6 +141,34 @@ l.3 \settime{10:30}
 
 """
 
+# An overfull box whose typeset text contains a colon after digits,
+# which looks like an error with a font selector as the source file.
+LOG_BOX = r"""
+LaTeX Font Info:    ... okay on input line 2.
+
+Overfull \hbox (213.5394pt too wide) detected at line 3
+\OT1/cmr/m/n/10 The meeting starts at 10:30: please be on time, everyone of you.
+ []
+
+./main.tex:5: Undefined control sequence.
+l.5 \undefinedmacro
+
+?
+./main.tex:5: Emergency stop.
+l.5
+
+End of file on the terminal!
+"""
+
+# Constructed: text that looks like an error outside a box warning,
+# with a source that is neither a path written by TeX nor an existing file.
+LOG_NOT_SOURCE = r"""
+Some text at 10:30: written by a package.
+./main.tex:6: Undefined control sequence.
+l.6 \foo
+
+"""
+
 LOG_NO_ERROR = r"""
 not so much
 """
@@ -191,6 +219,13 @@ not so much
             "./main.tex:3: Package clock Error: Invalid time 10:30: use 24-hour format.\n\n"
             "l.3 \\settime{10:30}",
         ),
+        (
+            LOG_BOX,
+            "./main.tex",
+            5,
+            "./main.tex:5: Undefined control sequence.\nl.5 \\undefinedmacro",
+        ),
+        (LOG_NOT_SOURCE, "./main.tex", 6, "./main.tex:6: Undefined control sequence.\nl.6 \\foo"),
     ],
 )
 def test_parse_latex_log(tmpdir, log: str, src: str | None, line: int | None, message: str):
@@ -200,6 +235,33 @@ def test_parse_latex_log(tmpdir, log: str, src: str | None, line: int | None, me
     assert error_info.src == src
     assert error_info.line == line
     assert error_info.message == message + "\n" + MESSAGE_SUFFIX.format(path="main.log")
+
+
+# Constructed: a source path without `./`, as found through `TEXINPUTS`.
+LOG_SEARCH_PATH = r"""
+(chapters/ch.tex
+chapters/ch.tex:2: Undefined control sequence.
+l.2 \foo
+
+"""
+
+
+def test_parse_latex_log_existing_source(tmpdir):
+    # The log file is not in the current directory, to test that the source is found relative to it.
+    workdir = tmpdir.mkdir("build")
+    workdir.join("main.log").write_text(LOG_SEARCH_PATH, encoding="utf-8")
+    workdir.mkdir("chapters").join("ch.tex").write_text("", encoding="utf-8")
+    error_info = parse_latex_log(str(workdir.join("main.log")))
+    assert error_info.src == "chapters/ch.tex"
+    assert error_info.line == 2
+
+
+def test_parse_latex_log_missing_source(tmpdir):
+    with local_file(LOG_SEARCH_PATH, "main.log", tmpdir):
+        error_info = parse_latex_log("main.log")
+    assert error_info.src is None
+    assert error_info.line is None
+    assert error_info.message == DEFAULT_MESSAGE.format(path="main.log")
 
 
 def test_parse_latex_log_no_error(tmpdir):

@@ -6,6 +6,8 @@ import re
 
 import attrs
 
+from stepup.core.path import Path
+
 __all__ = ("DEFAULT_MESSAGE", "ErrorInfo", "parse_latex_log")
 
 
@@ -80,6 +82,12 @@ MESSAGE_SUFFIX = """
 # and stops at the first `:<line>: `, even when the message contains such a pattern.
 RE_FILE_LINE_ERROR = re.compile(r"^(?P<src>.+?):(?P<line>\d+): ")
 
+# The path of a file opened by TeX: relative to the current directory, absolute or with a drive.
+RE_OPENED_PATH = re.compile(r"^(\.{0,2}/|[A-Za-z]:[/\\])")
+
+# The first line of a box warning, which TeX follows with the typeset text up to an empty line.
+RE_BOX_WARNING = re.compile(r"^(Overfull|Underfull) \\[hv]box ")
+
 
 def parse_latex_log(path_log: str) -> ErrorInfo:
     """Parse the log file of a LaTeX run with the option `-file-line-error`.
@@ -94,7 +102,7 @@ def parse_latex_log(path_log: str) -> ErrorInfo:
     Parameters
     ----------
     path_log
-        The log file.
+        The log file, in the directory in which LaTeX ran.
 
     Returns
     -------
@@ -109,17 +117,7 @@ def parse_latex_log(path_log: str) -> ErrorInfo:
     with open(path_log, encoding="utf-8", errors="ignore") as fh:
         lines = [line.rstrip() for line in fh]
 
-    first = next(
-        (
-            index
-            for index, line in enumerate(lines)
-            if line.startswith("!") or RE_FILE_LINE_ERROR.match(line) is not None
-        ),
-        None,
-    )
-    if first is None:
-        return ErrorInfo("LaTeX", message=DEFAULT_MESSAGE.format(path=path_log))
-    lines = lines[first:]
+    workdir = Path(path_log).parent
 
     # When the first error starts with `!`, the location is that of the next error.
     # LaTeX writes some errors as plain text with a literal `!`,
@@ -127,17 +125,53 @@ def parse_latex_log(path_log: str) -> ErrorInfo:
     # after which it asks for another file name on the terminal.
     # Without input on the terminal, TeX stops with `Emergency stop.` at the same place,
     # in the form `file:line: ...` when a file is open (observed with TeX Live 2026).
+    # The typeset text in box warnings may look like an error, e.g. `... at 10:30: ...`,
+    # so these warnings are skipped and the source of a `file:line:` error must be plausible.
+    first = None
     src = None
     line_number = None
-    for line in lines:
+    in_box_warning = False
+    for index, line in enumerate(lines):
+        if in_box_warning:
+            in_box_warning = line != ""
+            continue
+        if RE_BOX_WARNING.match(line) is not None:
+            in_box_warning = True
+            continue
         match = RE_FILE_LINE_ERROR.match(line)
+        if match is not None and not _is_source(match["src"], workdir):
+            match = None
+        if first is None and (line.startswith("!") or match is not None):
+            first = index
         if match is not None:
             src = match["src"]
             line_number = int(match["line"])
             break
+    if first is None:
+        return ErrorInfo("LaTeX", message=DEFAULT_MESSAGE.format(path=path_log))
+    lines = lines[first:]
 
     message = "\n".join(_select_message(lines)) + "\n" + MESSAGE_SUFFIX.format(path=path_log)
     return ErrorInfo("LaTeX", src, line_number, message=message)
+
+
+def _is_source(src: str, workdir: Path) -> bool:
+    """Test whether a path in a log file can be a source file opened by TeX.
+
+    Parameters
+    ----------
+    src
+        The path in front of `:<line>: ` in a line of the log file.
+    workdir
+        The directory in which TeX ran.
+
+    Returns
+    -------
+    is_source
+        `True` when `src` has the form of a path written by TeX for an opened file,
+        or when it exists in `workdir`.
+    """
+    return RE_OPENED_PATH.match(src) is not None or (workdir / src).is_file()
 
 
 def _select_message(lines: list[str]) -> list[str]:
