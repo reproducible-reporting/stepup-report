@@ -260,7 +260,9 @@ def flatten_latex(
                 if inclusion.subfile:
                     fh_out.write("\\endgroup\n")
             else:
-                fh_out.write(rewrite_line(line, tex_root, out_root))
+                # TeX ends every line of a file, also the last one,
+                # so the next text written must start on a new line.
+                fh_out.write(rewrite_line(line.removesuffix("\n"), tex_root, out_root) + "\n")
     if error is None and part != "end" and subfile:
         missing = {
             "class": r"\documentclass",

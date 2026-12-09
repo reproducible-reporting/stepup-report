@@ -296,6 +296,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, only `\import` without a star was supported:
   the other commands were not scanned for dependencies,
   and they were copied unchanged into a flattened file, where their paths could be invalid.
+- `flatten_latex()` ends an included file with a newline when it has none.
+  In 4.2, the next line of the parent was appended to its last line.
 - `compile_latex()` accepts several BibTeX files in `\bibliography`, e.g. `\bibliography{a,b}`.
   In 4.2, the step waited for a nonexistent input `a,b.bib`.
 - `compile_latex()` and `flatten_latex()` remove quotes from file names, as LaTeX does,

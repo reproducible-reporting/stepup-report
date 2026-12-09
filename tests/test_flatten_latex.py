@@ -93,6 +93,17 @@ def test_latex_flat_no_final_newline(path_tmp):
     assert (path_tmp / "flat.tex").read_text(encoding="utf-8") == "First line.\n" + TABLE_TEX
 
 
+@pytest.mark.parametrize("sub", ["Hello % end of sub", "Hello"])
+def test_latex_flat_included_no_final_newline(path_tmp: Path, sub: str):
+    """The line after an included file without a final newline stays on its own line."""
+    (path_tmp / "sub.tex").write_text(sub, encoding="utf-8")
+    (path_tmp / "main.tex").write_text("\\input{sub}\n\\section{Important}\n", encoding="utf-8")
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error is None
+    assert (path_tmp / "flat.tex").read_text(encoding="utf-8") == f"{sub}\n\\section{{Important}}\n"
+
+
 def test_latex_flat_escaped_percent(path_tmp):
     r"""An escaped percent sign does not hide an `\input` after it."""
     (path_tmp / "table.tex").write_text(TABLE_TEX, encoding="utf-8")
