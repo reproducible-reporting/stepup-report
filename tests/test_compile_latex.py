@@ -107,6 +107,52 @@ def test_main_bibtex_stem_with_space(monkeypatch, path_tmp: Path):
     assert ["bibtex", "my doc"] in commands
 
 
+@pytest.mark.parametrize(
+    ("latex", "bibtex", "expected_latex", "expected_bibtex"),
+    [
+        ("pdflatex", "bibtex", "pdflatex", "bibtex"),
+        ("bin/mylatex", "./bin/mybibtex", "../bin/mylatex", "../bin/mybibtex"),
+        ("sub/mylatex", "sub/mybibtex", "./mylatex", "./mybibtex"),
+    ],
+)
+def test_main_local_executables(
+    monkeypatch,
+    path_tmp: Path,
+    latex: str,
+    bibtex: str,
+    expected_latex: str,
+    expected_bibtex: str,
+):
+    """Local executables are relative to the step, while LaTeX runs in the source directory."""
+    calls = []
+
+    def fake_run_subprocess(command: str, workdir: str, check: bool):
+        calls.append((shlex.split(command), workdir))
+        for ext in "aux", "fls", "log", "bbl":
+            (Path(workdir) / f"doc.{ext}").write_text("", encoding="utf-8")
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
+    monkeypatch.setenv("STEPUP_REPORT_BIBTEX", bibtex)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX_ARGS", "")
+    monkeypatch.chdir(path_tmp)
+    Path("sub").mkdir()
+    Path("sub/refs.bib").write_text("", encoding="utf-8")
+    # Outside a step, `amend()` requires the local executables to exist.
+    for program in latex, bibtex:
+        if "/" in program:
+            Path(program).parent.makedirs_p()
+            Path(program).touch()
+    Path("sub/doc.tex").write_text(
+        "\\documentclass{article}\n\\bibliography{refs}\n", encoding="utf-8"
+    )
+    main([Path("sub/doc.tex"), f"--latex={latex}"])
+    assert all(workdir == "sub" for _, workdir in calls)
+    assert calls[0][0][1] == expected_latex
+    assert calls[1][0] == [expected_bibtex, "doc"]
+    assert calls[2][0][1] == expected_latex
+
+
 def test_main_failure_without_log(monkeypatch, capsys, path_tmp: Path):
     """The output of LaTeX is shown when it fails before it writes its log file."""
 

@@ -11,7 +11,7 @@ import shlex
 from collections.abc import Collection, Mapping
 from typing import Any
 
-from stepup.core.api import getenv
+from stepup.core.api import amend, getenv
 from stepup.core.exceptions import ConfigError, PathError, StepUpError
 from stepup.core.extapi import check_positive_int
 from stepup.core.path import (
@@ -26,6 +26,7 @@ from stepup.core.path import (
 from .converters import JPEG_QUALITY_MAX, LATEX_MAXREP_MIN, latex_args
 
 __all__ = (
+    "amend_program",
     "check_dest_dir",
     "check_jpeg_quality",
     "check_latex_args",
@@ -256,6 +257,42 @@ def check_latex_args(words: Collection[str], name: str):
         latex_args(words)
     except StepUpError as exc:
         raise StepUpError(f"`{name}` {exc}.") from exc
+
+
+def amend_program(program: str, workdir: StrPath = ".") -> str:
+    """Declare a local executable as an input of the step, and spell it for another directory.
+
+    A program is a local executable when it contains a `/` and is not an absolute path,
+    which is the rule that `run()` in StepUp Core applies to the first word of its command.
+    Such a program is relative to the current working directory.
+
+    Parameters
+    ----------
+    program
+        A program name, looked up in `PATH`, an absolute path, or a local executable.
+    workdir
+        The working directory of the subprocess that runs the program,
+        relative to the current working directory.
+
+    Returns
+    -------
+    program
+        A local executable relative to `workdir`, with a `./` prefix when it has no `/`,
+        so that it is not looked up in `PATH`.
+        Other programs are returned unchanged.
+
+    Raises
+    ------
+    InputNotFoundError
+        When the local executable is not available yet.
+        Let this exception propagate, as explained in `amend()` of StepUp Core.
+    """
+    if "/" not in program or Path(program).isabs():
+        return program
+    path_program = Path(program).normpath()
+    amend(inp=path_program)
+    rel_program = path_program.relpath(workdir)
+    return rel_program if "/" in rel_program else f"./{rel_program}"
 
 
 def check_dest_dir(dest: StrPath | None, name: str = "dest"):

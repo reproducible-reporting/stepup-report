@@ -21,7 +21,7 @@ from stepup.core.extapi import (
 )
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
-from .arguments import getenv_split_args, split_args
+from .arguments import amend_program, getenv_split_args, split_args
 from .hrefs import href_to_local_path
 
 __all__ = ("main",)
@@ -40,7 +40,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         args.weasyprint_args = getenv_split_args("STEPUP_REPORT_WEASYPRINT_ARGS")
     inp_paths = filter_dependencies(search_html_deps(args.html))
     amend(inp=inp_paths)
-    words = [args.weasyprint, *args.weasyprint_args, args.html, args.path_out]
+    words = [amend_program(args.weasyprint), *args.weasyprint_args, args.html, args.path_out]
     run_subprocess(shlex.join(words))
     if args.info is not None:
         write_step_info(args.info)
@@ -72,7 +72,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--weasyprint",
-        help="The WeasyPrint executable, looked up in PATH unless it is a path. "
+        help="The WeasyPrint executable, looked up in PATH unless it contains a slash. "
+        "A relative path with a slash is an input of the step. "
         "The default is ${STEPUP_REPORT_WEASYPRINT}, or weasyprint when the variable is not set.",
     )
     parser.add_argument(

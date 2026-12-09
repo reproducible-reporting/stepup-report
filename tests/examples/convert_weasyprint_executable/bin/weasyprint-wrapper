@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+echo "Running the WeasyPrint wrapper." >&2
+exec weasyprint "$@"

@@ -1,0 +1,53 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:bin/typst-wrapper
+             product   file:document.typ
+             product   step:sr-compile-typst document.typ out.pdf --info=current_step_info.json
+
+file:bin/typst-wrapper
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-typst document.typ out.pdf --info=current_step_info.json
+
+file:document.typ
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-typst document.typ out.pdf --info=current_step_info.json
+
+step:sr-compile-typst document.typ out.pdf --info=current_step_info.json
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_TYPST [dynamic]
+                     = STEPUP_REPORT_TYPST_ARGS [dynamic]
+                     = STEPUP_REPORT_TYPST_KEEP_DEPS [dynamic]
+             creator   step:./plan.py
+              source   file:bin/typst-wrapper [dynamic]
+              source   file:document.typ
+             product   file:current_step_info.json
+             product   file:out.pdf
+                sink   file:current_step_info.json
+                sink   file:out.pdf
+
+file:current_step_info.json
+               state = BUILT
+             creator   step:sr-compile-typst document.typ out.pdf --info=current_step_info.json
+              source   step:sr-compile-typst document.typ out.pdf --info=current_step_info.json
+
+file:out.pdf
+               state = BUILT
+             creator   step:sr-compile-typst document.typ out.pdf --info=current_step_info.json
+              source   step:sr-compile-typst document.typ out.pdf --info=current_step_info.json

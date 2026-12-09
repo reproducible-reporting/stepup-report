@@ -28,7 +28,7 @@ from stepup.core.extapi import (
 )
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
-from .arguments import check_dest_dir, getenv_split_args, split_args
+from .arguments import amend_program, check_dest_dir, getenv_split_args, split_args
 from .latex_deps import find_latex_roots
 
 __all__ = ("main",)
@@ -59,7 +59,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         args.tectonic = getenv("STEPUP_REPORT_TECTONIC", "tectonic")
 
     # Prepare the command to run Tectonic.
-    tectonic_args = [args.tectonic, "-c", "minimal", args.tex]
+    tectonic_args = [amend_program(args.tectonic), "-c", "minimal", args.tex]
     if args.dest is not None:
         tectonic_args.extend(["--outdir", args.dest])
     if args.tectonic_args is None:
@@ -211,7 +211,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--tectonic",
-        help="The Tectonic executable, looked up in PATH unless it is a path. "
+        help="The Tectonic executable, looked up in PATH unless it contains a slash. "
+        "A relative path with a slash is an input of the step. "
         "The default is ${STEPUP_REPORT_TECTONIC}, or tectonic when the variable is not set.",
     )
     parser.add_argument(

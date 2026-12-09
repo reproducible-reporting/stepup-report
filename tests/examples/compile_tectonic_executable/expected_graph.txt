@@ -20,6 +20,7 @@ step:./plan.py
 file:bin/tectonic-wrapper
                state = CONFIRMED
              creator   step:./plan.py
+                sink   step:sr-compile-tectonic sub/paper.tex --tectonic=bin/tectonic-wrapper --info=current_step_info.json
 
 file:sub/paper.tex
                state = CONFIRMED
@@ -33,6 +34,7 @@ step:sr-compile-tectonic sub/paper.tex --tectonic=bin/tectonic-wrapper --info=cu
                      = STEPUP_REPORT_TECTONIC_ARGS [dynamic]
                      = STEPUP_REPORT_TECTONIC_KEEP_DEPS [dynamic]
              creator   step:./plan.py
+              source   file:bin/tectonic-wrapper [dynamic]
               source   file:sub/paper.tex
              product   file:current_step_info.json
              product   file:sub/paper.pdf

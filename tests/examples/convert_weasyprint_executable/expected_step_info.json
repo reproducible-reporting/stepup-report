@@ -1,0 +1,16 @@
+{
+  "command": "sr-convert-weasyprint doc.html doc.pdf --weasyprint=./bin/weasyprint-wrapper --info=current_step_info.json",
+  "inp": [
+    "bin/weasyprint-wrapper",
+    "doc.html"
+  ],
+  "env": [
+    "STEPUP_PATH_FILTER",
+    "STEPUP_REPORT_WEASYPRINT_ARGS"
+  ],
+  "out": [
+    "doc.pdf"
+  ],
+  "vol": [],
+  "workdir": "."
+}

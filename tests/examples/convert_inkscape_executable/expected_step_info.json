@@ -1,0 +1,16 @@
+{
+  "command": "sr-convert-inkscape square.svg square.pdf --inkscape=bin/inkscape-wrapper --info=current_step_info.json",
+  "inp": [
+    "bin/inkscape-wrapper",
+    "square.svg"
+  ],
+  "env": [
+    "STEPUP_PATH_FILTER",
+    "STEPUP_REPORT_INKSCAPE_PDF_ARGS"
+  ],
+  "out": [
+    "square.pdf"
+  ],
+  "vol": [],
+  "workdir": "."
+}

@@ -9,7 +9,33 @@ from conftest import raises_reported_error
 
 from stepup.core.exceptions import ConfigError, StepUpError
 from stepup.core.path import Path
-from stepup.report.arguments import format_sysinp, getenv_split_args, split_args
+from stepup.report.arguments import amend_program, format_sysinp, getenv_split_args, split_args
+
+
+@pytest.mark.parametrize(
+    ("program", "workdir", "expected"),
+    [
+        ("pdflatex", "sub", "pdflatex"),
+        ("/usr/bin/pdflatex", "sub", "/usr/bin/pdflatex"),
+        ("bin/mylatex", ".", "bin/mylatex"),
+        ("./bin/mylatex", ".", "bin/mylatex"),
+        ("./mylatex", ".", "./mylatex"),
+        ("bin/mylatex", "sub", "../bin/mylatex"),
+        ("./bin/mylatex", "sub/deeper", "../../bin/mylatex"),
+        ("sub/mylatex", "sub", "./mylatex"),
+        ("sub/bin/mylatex", "sub", "bin/mylatex"),
+    ],
+)
+def test_amend_program(
+    monkeypatch: pytest.MonkeyPatch, path_tmp: Path, program: str, workdir: str, expected: str
+):
+    """A local executable is spelled for the working directory of the subprocess."""
+    monkeypatch.chdir(path_tmp)
+    if "/" in program and not program.startswith("/"):
+        # Outside a step, `amend()` requires the program to exist.
+        Path(program).parent.makedirs_p()
+        Path(program).touch()
+    assert amend_program(program, workdir) == expected
 
 
 def test_split_args():

@@ -11,6 +11,20 @@ Declaring such an input with `inp` is optional.
 When another step builds the input, declaring it lets the step wait for that input,
 instead of starting too early and being started again once the input is built.
 
+## Local Executables
+
+The functions that run an external program,
+such as [`compile_latex()`][stepup.report.api.compile_latex],
+take the program from an argument, e.g. `latex`,
+or from an environment variable, e.g. `STEPUP_REPORT_LATEX`.
+They follow the rule that StepUp Core applies to the first word of a command passed to `run()`.
+A program that contains a `/` and is not an absolute path is a local executable,
+e.g. `./bin/mylatex` or `bin/mylatex`.
+It is relative to `workdir`, also when it comes from an environment variable,
+and it is an input of the step.
+Like any other input, it must be declared with `static()` or built by another step.
+Any other program is a name looked up in `PATH` or an absolute path.
+
 ## Files Included in LaTeX Sources
 
 [`compile_latex()`][stepup.report.api.compile_latex]
@@ -361,12 +375,14 @@ def compile_latex(
         by comparing the aux files of two consecutive runs.
         The default is `${STEPUP_REPORT_LATEX_MAXREP}`, or `5` when the variable is not set.
     latex
-        The LaTeX executable, looked up in `PATH` unless it is a path.
+        The LaTeX executable, looked up in `PATH` unless it contains a `/`.
+        See [Local Executables][stepup.report.api--local-executables].
         Only PDF-producing LaTeX compilers are supported:
         `pdflatex`, `xelatex` or `lualatex`.
         The default is `${STEPUP_REPORT_LATEX}`, or `pdflatex` when the variable is not set.
     bibtex
-        The BibTeX executable, looked up in `PATH` unless it is a path.
+        The BibTeX executable, looked up in `PATH` unless it contains a `/`.
+        See [Local Executables][stepup.report.api--local-executables].
         The default is `${STEPUP_REPORT_BIBTEX}`, or `bibtex` when the variable is not set.
         Only used when `run_bibtex` is `True`.
     latex_args
@@ -557,7 +573,8 @@ def compile_tectonic(
         The working directory where Tectonic must be executed.
         Relative paths in the other path arguments are relative to `workdir`.
     tectonic
-        The Tectonic executable, looked up in `PATH` unless it is a path.
+        The Tectonic executable, looked up in `PATH` unless it contains a `/`.
+        See [Local Executables][stepup.report.api--local-executables].
         The default is `${STEPUP_REPORT_TECTONIC}`, or `tectonic` when the variable is not set.
     keep_deps
         When `True`, the dependency file is kept after the compilation.
@@ -727,7 +744,8 @@ def compile_typst(
         The default is `${STEPUP_REPORT_TYPST_RESOLUTION}`, or `144` when the variable is not set.
         Only used for PNG output.
     typst
-        The Typst executable, looked up in `PATH` unless it is a path.
+        The Typst executable, looked up in `PATH` unless it contains a `/`.
+        See [Local Executables][stepup.report.api--local-executables].
         The default is `${STEPUP_REPORT_TYPST}`, or `typst` when the variable is not set.
     keep_deps
         When `True`, the dependency file is kept after the compilation.
@@ -865,7 +883,8 @@ def convert_inkscape(
         are detected automatically when the step runs,
         see [Detected Inputs][stepup.report.api--detected-inputs].
     inkscape
-        The Inkscape executable, looked up in `PATH` unless it is a path.
+        The Inkscape executable, looked up in `PATH` unless it contains a `/`.
+        See [Local Executables][stepup.report.api--local-executables].
         The default is `${STEPUP_REPORT_INKSCAPE}`, or `inkscape` when the variable is not set.
     inkscape_args
         Additional arguments for Inkscape,
@@ -1087,7 +1106,8 @@ def convert_weasyprint(
         that WeasyPrint loads from the HTML file are detected automatically when the step runs,
         see [Detected Inputs][stepup.report.api--detected-inputs].
     weasyprint
-        The WeasyPrint executable, looked up in `PATH` unless it is a path.
+        The WeasyPrint executable, looked up in `PATH` unless it contains a `/`.
+        See [Local Executables][stepup.report.api--local-executables].
         The default is `${STEPUP_REPORT_WEASYPRINT}`, or `weasyprint` when the variable is not set.
     weasyprint_args
         Additional arguments for WeasyPrint.
@@ -1193,7 +1213,8 @@ def diff_latex(
         e.g. the files included by `path_old` and `path_new`
         when `latexdiff_args` contains `--flatten`.
     latexdiff
-        The latexdiff executable, looked up in `PATH` unless it is a path.
+        The latexdiff executable, looked up in `PATH` unless it contains a `/`.
+        See [Local Executables][stepup.report.api--local-executables].
         The default is `${STEPUP_REPORT_LATEXDIFF}`, or `latexdiff` when the variable is not set.
     latexdiff_args
         Additional arguments for latexdiff, e.g. `--type=CFONT`.

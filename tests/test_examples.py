@@ -50,7 +50,18 @@ def has_weasyprint_libraries():
 
 
 @pytest.mark.skipif(not has_weasyprint_libraries(), reason="No libraries for WeasyPrint")
-@pytest.mark.parametrize("name", ["convert_weasyprint", "convert_weasyprint_args"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "convert_weasyprint",
+        "convert_weasyprint_args",
+        pytest.param(
+            "convert_weasyprint_executable",
+            # The wrapper script only runs as a program with permission bits.
+            marks=pytest.mark.requires_file_modes,
+        ),
+    ],
+)
 @pytest.mark.asyncio
 async def test_weasyprint_example(path_tmp: Path, name: str):
     await run_example(Path("tests/examples") / name, path_tmp)
@@ -87,10 +98,20 @@ def has_texlive_2026():
     [
         "check_hrefs_pdf",
         "diff_latex",
+        pytest.param(
+            "diff_latex_executable",
+            # The wrapper script only runs as a program with permission bits.
+            marks=pytest.mark.requires_file_modes,
+        ),
         "compile_lualatex_simple",
         "compile_pdflatex_args",
         "compile_pdflatex_bbl",
         "compile_pdflatex_bibtex",
+        pytest.param(
+            "compile_pdflatex_executable",
+            # The wrapper scripts only run as programs with permission bits.
+            marks=pytest.mark.requires_file_modes,
+        ),
         "compile_pdflatex_import",
         "compile_pdflatex_include",
         "compile_pdflatex_input",
@@ -145,6 +166,11 @@ async def test_tectonic_example(path_tmp: Path, name: str):
     [
         "convert_inkscape",
         pytest.param("convert_inkscape_concurrency", marks=pytest.mark.heavy),
+        pytest.param(
+            "convert_inkscape_executable",
+            # The wrapper script only runs as a program with permission bits.
+            marks=pytest.mark.requires_file_modes,
+        ),
     ],
 )
 @pytest.mark.asyncio
@@ -174,6 +200,11 @@ def has_typst_0_15():
         "compile_typst_deps",
         "compile_typst_deps_error",
         "compile_typst_error",
+        pytest.param(
+            "compile_typst_executable",
+            # The wrapper script only runs as a program with permission bits.
+            marks=pytest.mark.requires_file_modes,
+        ),
         "compile_typst_external",
         "compile_typst_html",
         "compile_typst_png",

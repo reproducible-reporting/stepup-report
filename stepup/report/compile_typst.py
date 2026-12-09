@@ -32,6 +32,7 @@ from stepup.core.extapi import (
 from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
 from .arguments import (
+    amend_program,
     check_page_placeholders,
     check_sysinp,
     getenv_split_args,
@@ -54,7 +55,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     if args.typst is None:
         args.typst = getenv("STEPUP_REPORT_TYPST", "typst")
-    typst_args = [args.typst, "compile", args.typ]
+    typst_args = [amend_program(args.typst), "compile", args.typ]
     # Without an output argument, Typst derives the same output file from the source.
     if args.dest is not None:
         typst_args.append(args.path_out)
@@ -163,7 +164,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--typst",
-        help="The Typst executable, looked up in PATH unless it is a path. "
+        help="The Typst executable, looked up in PATH unless it contains a slash. "
+        "A relative path with a slash is an input of the step. "
         "The default is ${STEPUP_REPORT_TYPST}, or typst when the variable is not set.",
     )
     parser.add_argument(

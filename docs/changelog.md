@@ -279,6 +279,15 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and e.g. `smith2020a` could end up before `smith2020`.
   Sorting implies the new setting `check_names`.
 
+- **Breaking:** A program that contains a `/` and is not an absolute path, e.g. `bin/mylatex`,
+  is an input of the step, like the local executable at the start of a command passed to `run()`.
+  This holds for the programs of `compile_latex()`, `compile_tectonic()`, `compile_typst()`,
+  `convert_inkscape()`, `convert_weasyprint()` and `diff_latex()`,
+  also when they come from an environment variable, e.g. `STEPUP_REPORT_LATEX`.
+  Such a program must be declared with `static()` or built by another step,
+  and the step runs again when the program changes.
+  In 4.2, the program was not an input of the step.
+
 - **Breaking:** `sr-compile-tectonic` runs Tectonic in the working directory of the step,
   instead of in the directory of the LaTeX source.
   Tectonic still looks for included files in the directory of the main file.
@@ -401,6 +410,11 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   unless BibTeX ran for a document without citations.
 - `compile_latex()` runs BibTeX for a LaTeX source whose name contains a space.
   In 4.2, BibTeX received the name as two arguments.
+- A relative path to the program in `latex` or `bibtex` of `compile_latex()`,
+  or in `STEPUP_REPORT_LATEX` or `STEPUP_REPORT_BIBTEX`, that contains a `/`,
+  e.g. `bin/mylatex`, is relative to the working directory of the step.
+  In 4.2, it was relative to the directory of the LaTeX source,
+  and it gave an error when that directory differed.
 - A failure of LaTeX is reported with the full path of the source file in which the error occurred,
   also when the path contains spaces or non-ASCII characters,
   or when the file:line:error style is enabled in the configuration of TeX Live.

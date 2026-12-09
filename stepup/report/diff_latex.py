@@ -12,7 +12,7 @@ from stepup.core.exceptions import StepUpError
 from stepup.core.extapi import check_input_file, console_script, run_subprocess
 from stepup.core.path import Path, check_dest_not_input, check_extension, make_path_out, to_slash
 
-from .arguments import getenv_split_args, split_args
+from .arguments import amend_program, getenv_split_args, split_args
 
 __all__ = ("DEFAULT_LATEXDIFF_ARGS", "main")
 
@@ -37,7 +37,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             "STEPUP_REPORT_LATEXDIFF_ARGS", DEFAULT_LATEXDIFF_ARGS
         )
     # Without --no-label, latexdiff writes the modification times of the sources in the output.
-    words = [args.latexdiff, *args.latexdiff_args, args.old, args.new, "--no-label"]
+    words = [amend_program(args.latexdiff), *args.latexdiff_args, args.old, args.new, "--no-label"]
     cp = run_subprocess(shlex.join(words))
     with open(args.path_out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(cp.stdout)
@@ -69,7 +69,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--latexdiff",
-        help="The latexdiff executable, looked up in PATH unless it is a path. "
+        help="The latexdiff executable, looked up in PATH unless it contains a slash. "
+        "A relative path with a slash is an input of the step. "
         "The default is ${STEPUP_REPORT_LATEXDIFF}, or latexdiff when the variable is not set.",
     )
     parser.add_argument(

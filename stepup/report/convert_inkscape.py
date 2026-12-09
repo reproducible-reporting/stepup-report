@@ -19,7 +19,7 @@ from stepup.core.extapi import (
 )
 from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
-from .arguments import getenv_split_args, split_args
+from .arguments import amend_program, getenv_split_args, split_args
 from .hrefs import href_to_local_path
 from .svg_elements import iter_svg_elements
 
@@ -52,7 +52,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     path_export = Path(path_out.stripext() + extension)
     words = [
         "SELF_CALL=x",
-        args.inkscape,
+        amend_program(args.inkscape),
         args.svg,
         *args.inkscape_args,
         f"--export-filename={path_export}",
@@ -90,7 +90,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--inkscape",
-        help="The Inkscape executable, looked up in PATH unless it is a path. "
+        help="The Inkscape executable, looked up in PATH unless it contains a slash. "
+        "A relative path with a slash is an input of the step. "
         "The default is ${STEPUP_REPORT_INKSCAPE}, or inkscape when the variable is not set.",
     )
     parser.add_argument(

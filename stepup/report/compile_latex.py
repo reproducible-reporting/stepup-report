@@ -23,7 +23,13 @@ from stepup.core.extapi import (
 from stepup.core.hash import compute_file_digest
 from stepup.core.path import Path, check_extension
 
-from .arguments import check_latex_args, check_latex_maxrep, getenv_split_args, split_args
+from .arguments import (
+    amend_program,
+    check_latex_args,
+    check_latex_maxrep,
+    getenv_split_args,
+    split_args,
+)
 from .bibtex_log import parse_bibtex_log
 from .converters import latex_maxrep
 from .latex_deps import scan_latex_deps
@@ -81,7 +87,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     # The largest value of `max_print_line` turns off the wrapping of lines in the log file.
     latex_prefix = "max_print_line=2147483647 "
     latex_words = [
-        args.latex,
+        amend_program(args.latex, workdir),
         "-recorder",
         *args.latex_args,
         "-interaction=errorstopmode",
@@ -103,7 +109,8 @@ def main(argv: Sequence[str] | None = None) -> None:
 
         aux_digest_hist.append(compute_file_digest(path_aux))
 
-        cp = run_subprocess(shlex.join([args.bibtex, stem]), workdir=workdir, check=False)
+        bibtex = amend_program(args.bibtex, workdir)
+        cp = run_subprocess(shlex.join([bibtex, stem]), workdir=workdir, check=False)
         if cp.returncode != 0:
             _report_failure(cp, args.bibtex, Path(f"{path_stem}.blg"), parse_bibtex_log)
 
@@ -230,12 +237,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--latex",
-        help="The LaTeX executable, looked up in PATH unless it is a path. "
+        help="The LaTeX executable, looked up in PATH unless it contains a slash. "
+        "A relative path with a slash is an input of the step. "
         "The default is ${STEPUP_REPORT_LATEX}, or pdflatex when the variable is not set.",
     )
     parser.add_argument(
         "--bibtex",
-        help="The BibTeX executable, looked up in PATH unless it is a path. "
+        help="The BibTeX executable, looked up in PATH unless it contains a slash. "
+        "A relative path with a slash is an input of the step. "
         "The default is ${STEPUP_REPORT_BIBTEX}, or bibtex when the variable is not set. "
         "Only used with --run-bibtex.",
     )

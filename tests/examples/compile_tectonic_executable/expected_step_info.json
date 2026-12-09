@@ -1,6 +1,7 @@
 {
   "command": "sr-compile-tectonic sub/paper.tex --tectonic=bin/tectonic-wrapper --info=current_step_info.json",
   "inp": [
+    "bin/tectonic-wrapper",
     "sub/paper.tex"
   ],
   "env": [

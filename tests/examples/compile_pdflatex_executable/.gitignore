@@ -1,0 +1,8 @@
+.stepup/
+current_*
+sub/paper.pdf
+sub/paper.log
+sub/paper.aux
+sub/paper.blg
+sub/paper.bbl
+sub/paper.fls

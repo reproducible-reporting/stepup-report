@@ -1,0 +1,18 @@
+{
+  "command": "sr-compile-typst document.typ out.pdf --info=current_step_info.json",
+  "inp": [
+    "bin/typst-wrapper",
+    "document.typ"
+  ],
+  "env": [
+    "STEPUP_PATH_FILTER",
+    "STEPUP_REPORT_TYPST",
+    "STEPUP_REPORT_TYPST_ARGS",
+    "STEPUP_REPORT_TYPST_KEEP_DEPS"
+  ],
+  "out": [
+    "out.pdf"
+  ],
+  "vol": [],
+  "workdir": "."
+}

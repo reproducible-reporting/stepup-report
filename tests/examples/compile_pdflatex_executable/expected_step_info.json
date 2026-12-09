@@ -1,0 +1,22 @@
+{
+  "command": "sr-compile-latex sub/paper.tex --latex=bin/latex-wrapper --info=current_step_info.json",
+  "inp": [
+    "bin/bibtex-wrapper",
+    "bin/latex-wrapper",
+    "sub/paper.tex",
+    "sub/references.bib"
+  ],
+  "env": [
+    "STEPUP_PATH_FILTER",
+    "STEPUP_REPORT_BIBTEX",
+    "STEPUP_REPORT_LATEX_ARGS",
+    "STEPUP_REPORT_LATEX_MAXREP"
+  ],
+  "out": [
+    "sub/paper.aux",
+    "sub/paper.bbl",
+    "sub/paper.pdf"
+  ],
+  "vol": [],
+  "workdir": "."
+}

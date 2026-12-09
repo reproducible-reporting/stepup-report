@@ -1,0 +1,66 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:latexdiff-wrapper.sh
+             product   file:new.tex
+             product   file:old.tex
+             product   step:cp latexdiff-wrapper.sh latexdiff-wrapper
+             product   step:sr-diff-latex old.tex new.tex diff.tex
+
+file:latexdiff-wrapper.sh
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:cp latexdiff-wrapper.sh latexdiff-wrapper
+
+file:new.tex
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-diff-latex old.tex new.tex diff.tex
+
+file:old.tex
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-diff-latex old.tex new.tex diff.tex
+
+step:sr-diff-latex old.tex new.tex diff.tex
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_REPORT_LATEXDIFF [dynamic]
+                     = STEPUP_REPORT_LATEXDIFF_ARGS [dynamic]
+             creator   step:./plan.py
+              source   file:latexdiff-wrapper [dynamic]
+              source   file:new.tex
+              source   file:old.tex
+             product   file:diff.tex
+                sink   file:diff.tex
+
+file:diff.tex
+               state = BUILT
+             creator   step:sr-diff-latex old.tex new.tex diff.tex
+              source   step:sr-diff-latex old.tex new.tex diff.tex
+
+step:cp latexdiff-wrapper.sh latexdiff-wrapper
+               state = SUCCEEDED
+                need = DEFAULT
+             creator   step:./plan.py
+              source   file:latexdiff-wrapper.sh
+             product   file:latexdiff-wrapper
+                sink   file:latexdiff-wrapper
+
+file:latexdiff-wrapper
+               state = BUILT
+             creator   step:cp latexdiff-wrapper.sh latexdiff-wrapper
+              source   step:cp latexdiff-wrapper.sh latexdiff-wrapper
+                sink   step:sr-diff-latex old.tex new.tex diff.tex
