@@ -1,0 +1,66 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:block.png
+             product   file:doc.html
+             product   step:cp -p block.png built.png
+             product   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+
+file:block.png
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:cp -p block.png built.png
+
+file:doc.html
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+
+step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_WEASYPRINT_ARGS [dynamic]
+             creator   step:./plan.py
+              source   file:built.png [dynamic]
+              source   file:doc.html
+             product   file:current_step_info.json
+             product   file:doc.pdf
+                sink   file:current_step_info.json
+                sink   file:doc.pdf
+
+file:current_step_info.json
+               state = BUILT
+             creator   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+              source   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+
+file:doc.pdf
+               state = BUILT
+             creator   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+              source   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+
+step:cp -p block.png built.png
+               state = SUCCEEDED
+                need = DEFAULT
+             creator   step:./plan.py
+              source   file:block.png
+             product   file:built.png
+                sink   file:built.png
+
+file:built.png
+               state = BUILT
+             creator   step:cp -p block.png built.png
+              source   step:cp -p block.png built.png
+                sink   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json

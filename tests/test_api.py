@@ -73,19 +73,17 @@ def test_convert_weasyprint_options(run_calls: list[RunCall]):
     convert_weasyprint(
         "doc.html",
         "out/",
-        weasyprint="my-weasyprint",
         weasyprint_args="--pdf-variant pdf/a-3b",
         path_info="doc.json",
     )
     (call,) = run_calls
     assert call.command == (
-        "sr-convert-weasyprint doc.html out/doc.pdf --weasyprint=my-weasyprint "
+        "sr-convert-weasyprint doc.html out/doc.pdf "
         "--weasyprint-args='--pdf-variant pdf/a-3b' --info=doc.json"
     )
     assert call.kwargs["out"] == ["out/doc.pdf", "doc.json"]
     args = parse_command(call)
     assert args.path_out == "out/doc.pdf"
-    assert args.weasyprint == "my-weasyprint"
     assert args.weasyprint_args == ["--pdf-variant", "pdf/a-3b"]
     assert args.info == "doc.json"
 

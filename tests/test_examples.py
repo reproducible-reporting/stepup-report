@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Run examples."""
 
-import importlib
 import re
 import shutil
 import subprocess
 
 import pytest
+from conftest import has_weasyprint_libraries
 
 from stepup.core.path import Path
 from stepup.core.pytest import EXAMPLE_TIMEOUT_MARK, run_example
@@ -40,26 +40,14 @@ async def test_example(path_tmp, name: str):
     await run_example(Path("tests/examples") / name, path_tmp)
 
 
-def has_weasyprint_libraries():
-    """Check that WeasyPrint can load the libraries of Pango and GLib, which it does on import."""
-    try:
-        importlib.import_module("weasyprint")
-    except OSError:
-        return False
-    return True
-
-
 @pytest.mark.skipif(not has_weasyprint_libraries(), reason="No libraries for WeasyPrint")
 @pytest.mark.parametrize(
     "name",
     [
         "convert_weasyprint",
         "convert_weasyprint_args",
-        pytest.param(
-            "convert_weasyprint_executable",
-            # The wrapper script only runs as a program with permission bits.
-            marks=pytest.mark.requires_file_modes,
-        ),
+        "convert_weasyprint_built",
+        "convert_weasyprint_indirect",
     ],
 )
 @pytest.mark.asyncio

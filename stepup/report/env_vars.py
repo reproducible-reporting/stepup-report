@@ -24,7 +24,6 @@ _PLAIN = (
     "STEPUP_REPORT_LATEXDIFF",
     "STEPUP_REPORT_TECTONIC",
     "STEPUP_REPORT_TYPST",
-    "STEPUP_REPORT_WEASYPRINT",
 )
 
 # Extra command-line arguments, split like a POSIX shell would.

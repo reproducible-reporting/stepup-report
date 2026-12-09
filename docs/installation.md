@@ -54,17 +54,22 @@ conda install -c conda-forge stepup-report  # in an activated conda environment
 
 ## WeasyPrint
 
-[`convert_weasyprint()`][stepup.report.api.convert_weasyprint] runs the `weasyprint` command,
-which is not installed with StepUp Report.
-Install [WeasyPrint](https://weasyprint.org/) in the same environment,
+[`convert_weasyprint()`][stepup.report.api.convert_weasyprint] runs
+[WeasyPrint](https://weasyprint.org/) through its Python interface,
+so that it can detect every file that WeasyPrint loads.
+WeasyPrint is not installed with StepUp Report by default,
+and it must be installed in the same Python environment as StepUp Report,
 e.g. with one of the following commands:
 
 ```bash
-pip install weasyprint                  # in an activated virtual environment
-uv pip install weasyprint               # same, with uv
-pixi add weasyprint                     # in a pixi workspace
-conda install -c conda-forge weasyprint # in an activated conda environment
+pip install 'stepup-report[weasyprint]'     # in an activated virtual environment
+uv pip install 'stepup-report[weasyprint]'  # same, with uv
+uv add 'stepup-report[weasyprint]'          # in a uv project
+pixi add weasyprint                         # in a pixi workspace
+conda install -c conda-forge weasyprint     # in an activated conda environment
 ```
+
+A `weasyprint` command in another environment, e.g. installed with `pipx`, is not used.
 
 WeasyPrint loads the Pango and GLib libraries of GTK, and the HarfBuzz-Subset library.
 Pip and uv do not install these libraries,

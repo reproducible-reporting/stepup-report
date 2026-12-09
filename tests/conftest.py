@@ -3,6 +3,7 @@
 """Pytest configuration."""
 
 import contextlib
+import importlib
 import re
 import subprocess
 from collections.abc import Iterator
@@ -22,6 +23,15 @@ def _unset_stepup_debug(monkeypatch: pytest.MonkeyPatch):
     The examples are unaffected, because `run_example` sets it in the child environment.
     """
     monkeypatch.delenv("STEPUP_DEBUG", raising=False)
+
+
+def has_weasyprint_libraries() -> bool:
+    """Check that WeasyPrint can load the libraries of Pango and GLib, which it does on import."""
+    try:
+        importlib.import_module("weasyprint")
+    except OSError:
+        return False
+    return True
 
 
 def run_tool(*args: str):

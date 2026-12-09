@@ -1078,7 +1078,6 @@ def convert_weasyprint(
     dest: StrPath | None = None,
     *,
     inp: StrPath | Iterable[StrPath] = (),
-    weasyprint: StrPath | None = None,
     weasyprint_args: str | Collection[str] | None = None,
     path_info: StrPath | None = None,
     optional: bool = False,
@@ -1087,8 +1086,9 @@ def convert_weasyprint(
 ) -> StepInfo:
     """Convert an HTML document to PDF with WeasyPrint.
 
-    WeasyPrint is not installed with StepUp Report.
-    See the installation instructions for how to install it.
+    WeasyPrint is an optional dependency of StepUp Report,
+    which must be installed in the same Python environment,
+    see the [installation instructions](../installation.md#weasyprint).
 
     Parameters
     ----------
@@ -1102,13 +1102,9 @@ def convert_weasyprint(
         A file must have the extension `.pdf`.
     inp
         Additional inputs of the conversion, e.g. a style sheet given in `weasyprint_args`.
-        The local style sheets, images, embedded objects and attachments
-        that WeasyPrint loads from the HTML file are detected automatically when the step runs,
+        Every local file that WeasyPrint loads is detected when the step runs,
+        including style sheets imported in CSS, fonts, and images referenced in CSS or SVG files,
         see [Detected Inputs][stepup.report.api--detected-inputs].
-    weasyprint
-        The WeasyPrint executable, looked up in `PATH` unless it contains a `/`.
-        See [Local Executables][stepup.report.api--local-executables].
-        The default is `${STEPUP_REPORT_WEASYPRINT}`, or `weasyprint` when the variable is not set.
     weasyprint_args
         Additional arguments for WeasyPrint.
         A string is split like a shell command,
@@ -1122,7 +1118,7 @@ def convert_weasyprint(
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
         It lists the HTML file, the files in `inp`, the PDF,
-        and the files loaded from the HTML file, which are detected as described for `inp`.
+        and the files that WeasyPrint loaded, which are detected as described for `inp`.
         The file is an output of the step, but it does not list itself.
         Pass it to `make_inventory()` of StepUp Data to archive these files.
     optional
@@ -1166,8 +1162,6 @@ def convert_weasyprint(
         check_extension(su_path_info, ".json", "path_info")
     parts = ["sr-convert-weasyprint", shq(su_path_html), shq(path_out)]
     paths_out = [path_out]
-    if weasyprint is not None:
-        parts.append(f"--weasyprint={shq(weasyprint)}")
     if weasyprint_args is not None:
         words = split_args(weasyprint_args, "weasyprint_args")
         parts.append(f"--weasyprint-args={shlex.quote(shlex.join(words))}")

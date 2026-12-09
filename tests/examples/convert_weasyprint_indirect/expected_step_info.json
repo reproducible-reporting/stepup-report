@@ -1,0 +1,22 @@
+{
+  "command": "sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json",
+  "inp": [
+    "doc.html",
+    "sub/a.css",
+    "sub/b.css",
+    "sub/bg.png",
+    "sub/blocks.ttf",
+    "sub/inline.png",
+    "sub/insvg.png",
+    "sub/pic.svg"
+  ],
+  "env": [
+    "STEPUP_PATH_FILTER",
+    "STEPUP_REPORT_WEASYPRINT_ARGS"
+  ],
+  "out": [
+    "doc.pdf"
+  ],
+  "vol": [],
+  "workdir": "."
+}

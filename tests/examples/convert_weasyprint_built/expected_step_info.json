@@ -1,7 +1,7 @@
 {
-  "command": "sr-convert-weasyprint doc.html doc.pdf --weasyprint=./bin/weasyprint-wrapper --info=current_step_info.json",
+  "command": "sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json",
   "inp": [
-    "bin/weasyprint-wrapper",
+    "built.png",
     "doc.html"
   ],
   "env": [

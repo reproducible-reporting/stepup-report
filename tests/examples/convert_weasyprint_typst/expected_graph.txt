@@ -44,7 +44,6 @@ step:sr-convert-weasyprint doc.html doc.pdf
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_WEASYPRINT [dynamic]
                      = STEPUP_REPORT_WEASYPRINT_ARGS [dynamic]
              creator   step:./plan.py
               source   file:doc.html

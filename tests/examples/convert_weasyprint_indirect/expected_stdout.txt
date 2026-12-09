@@ -1,0 +1,19 @@
+ STARTUP │ (Re)initialized boot script
+   PHASE │ build
+   START │ ./plan.py
+ SUCCESS │ ./plan.py
+   START │ sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+ SUCCESS │ sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+DIRECTOR │ Ran 2 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+DIRECTOR │ Wrote graph to current_graph1.txt, current_graph1_provenance.dot and current_graph1_dependency.dot
+ UPDATED │ sub/b.css
+   PHASE │ build
+   START │ sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+ SUCCESS │ sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+DIRECTOR │ Ran 1 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+DIRECTOR │ Wrote graph to current_graph2.txt, current_graph2_provenance.dot and current_graph2_dependency.dot
+DIRECTOR │ See you!

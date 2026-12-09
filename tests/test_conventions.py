@@ -18,6 +18,5 @@ class TestConventions(ConventionTests):
         "compile_tectonic.tectonic",
         "compile_typst.typst",
         "convert_inkscape.inkscape",
-        "convert_weasyprint.weasyprint",
         "diff_latex.latexdiff",
     )

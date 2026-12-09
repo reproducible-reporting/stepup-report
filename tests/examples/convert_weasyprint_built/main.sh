@@ -13,5 +13,5 @@ stepup join
 wait
 
 # Check files that are expected to be present and/or missing.
-[[ -f plan.py ]] || exit 1
+[[ -f built.png ]] || exit 1
 [[ -f doc.pdf ]] || exit 1

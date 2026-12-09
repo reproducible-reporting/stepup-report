@@ -118,7 +118,6 @@ def test_main_env_keep_deps_invalid(
         ("compile_typst", "doc.typ", None, "STEPUP_REPORT_TYPST_ARGS"),
         ("convert_inkscape", "fig.svg", "fig.pdf", "STEPUP_REPORT_INKSCAPE_PDF_ARGS"),
         ("convert_inkscape", "fig.svg", "fig.png", "STEPUP_REPORT_INKSCAPE_PNG_ARGS"),
-        ("convert_weasyprint", "doc.html", None, "STEPUP_REPORT_WEASYPRINT_ARGS"),
     ],
 )
 def test_main_env_args_unbalanced_quote(

@@ -283,7 +283,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - **Breaking:** A program that contains a `/` and is not an absolute path, e.g. `bin/mylatex`,
   is an input of the step, like the local executable at the start of a command passed to `run()`.
   This holds for the programs of `compile_latex()`, `compile_tectonic()`, `compile_typst()`,
-  `convert_inkscape()`, `convert_weasyprint()` and `diff_latex()`,
+  `convert_inkscape()` and `diff_latex()`,
   also when they come from an environment variable, e.g. `STEPUP_REPORT_LATEX`.
   Such a program must be declared with `static()` or built by another step,
   and the step runs again when the program changes.
@@ -343,9 +343,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - The `--help` of the commands describes the options as fully as
   the docstrings of the API functions, including defaults taken from variables.
 
-- WeasyPrint is no longer installed with StepUp Report.
-  Install it yourself to use `convert_weasyprint()`,
+- **Breaking:** WeasyPrint is no longer installed with StepUp Report by default,
+  but with the extra `stepup-report[weasyprint]`.
+  `sr-convert-weasyprint` runs WeasyPrint through its Python interface,
+  so WeasyPrint must be installed in the same Python environment as StepUp Report,
   as explained in the [installation instructions](installation.md#weasyprint).
+  A `weasyprint` command in another environment is not used.
 
 ### Removed
 
@@ -357,6 +360,11 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - **Breaking:** `convert_inkscape_pdf()`, `convert_inkscape_png()` and `convert_mutool_png()`,
   which `convert_inkscape()` and `raster_pdf()` replace.
 - **Breaking:** The short options of the commands, e.g. `-r` for `--resolution`.
+- **Breaking:** The argument `weasyprint` of `convert_weasyprint()`,
+  the option `--weasyprint` of `sr-convert-weasyprint`,
+  and the variable `REPREP_WEASYPRINT`, which has no successor.
+  The WeasyPrint executable can no longer be chosen,
+  because `sr-convert-weasyprint` runs WeasyPrint through its Python interface.
 - **Breaking:** The worker functions of `sr-add-notes-pdf`, `sr-cat-pdf`, `sr-nup-pdf`,
   `sr-raster-pdf` and `sr-convert-markdown` are no longer listed in `__all__` of their modules.
   They have the names of the API functions but other signatures,
@@ -485,14 +493,18 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   failed with an `AttributeError`, and invalid YAML with a `ParserError`.
 - `convert_markdown()` escapes the title and the paths of the CSS files in the HTML output.
   In 4.2, a title with `&` or `<`, e.g. `R&D <notes>`, produced invalid HTML.
-- `convert_weasyprint()` reads its input as HTML instead of XML,
-  so it accepts HTML5, e.g. the output of Typst or a `<br>` in Markdown.
-  It only detects the files that WeasyPrint loads:
-  style sheets, images, embedded objects and attachments.
+- `convert_weasyprint()` detects every local file that WeasyPrint loads,
+  by recording them while WeasyPrint runs, instead of scanning the HTML file as XML.
+  This includes style sheets imported in CSS, fonts,
+  background images in CSS and in `style` attributes, and images in SVG files.
+  A file that another step has yet to build makes the step run again once that file is built,
+  and a missing file that no step builds leaves the step pending.
+  It accepts HTML5, e.g. the output of Typst or a `<br>` in Markdown.
   In 4.2, `sr-convert-weasyprint` failed with a `ParseError` on such input,
-  and it made every file in a `<link>` an input, e.g. `<link rel="canonical">`,
+  and it missed the files referenced in CSS and SVG files,
+  while it made every file in a `<link>` an input, e.g. `<link rel="canonical">`,
   and also scanned linked HTML files.
-- `check_hrefs()`, `convert_inkscape()` and `convert_weasyprint()` interpret links as URLs:
+- `check_hrefs()` and `convert_inkscape()` interpret links as URLs:
   they decode percent-encoding, ignore the query and fragment of local links,
   and ignore links with a scheme such as `tel:` or `data:`, protocol-relative links and
   site-root links such as `/assets/x`.
@@ -507,7 +519,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   relative to the old location.
 - The help of `sr-convert-inkscape` names `STEPUP_REPORT_INKSCAPE_PNG_ARGS`
   for PNG output, instead of the variable for PDF output.
-- `sr-convert-inkscape`, `sr-convert-weasyprint` and `sr-unplot` close the files they parse,
+- `sr-convert-inkscape` and `sr-unplot` close the files they parse,
   so that Python 3.15 no longer reports a `ResourceWarning`.
 - The `--help` of `sr-sanitize-bibtex` and the tutorial on sanitizing BibTeX files
   no longer claim that `--aux` drops the unused entries, which are only reported.

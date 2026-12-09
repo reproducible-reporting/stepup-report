@@ -1,0 +1,18 @@
+ STARTUP │ (Re)initialized boot script
+   PHASE │ build
+   START │ ./plan.py
+ SUCCESS │ ./plan.py
+   START │ sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+DEFERRED │ sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+────────────────────────── Unavailable dynamic inputs ──────────────────────────
+built.png
+────────────────────────────────────────────────────────────────────────────────
+   START │ cp -p block.png built.png
+ SUCCESS │ cp -p block.png built.png
+   START │ sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+ SUCCESS │ sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+DIRECTOR │ Ran 4 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and current_graph_dependency.dot
+DIRECTOR │ See you!

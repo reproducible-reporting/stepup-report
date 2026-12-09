@@ -1,0 +1,97 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:doc.html
+             product   st:sub/
+             product   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+
+st:sub/
+             creator   step:./plan.py
+             product   file:sub/a.css
+             product   file:sub/b.css
+             product   file:sub/bg.png
+             product   file:sub/blocks.ttf
+             product   file:sub/inline.png
+             product   file:sub/insvg.png
+             product   file:sub/pic.svg
+
+file:doc.html
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+
+file:sub/a.css
+               state = CONFIRMED
+             creator   st:sub/
+                sink   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+
+file:sub/b.css
+               state = CONFIRMED
+             creator   st:sub/
+                sink   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+
+file:sub/bg.png
+               state = CONFIRMED
+             creator   st:sub/
+                sink   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+
+file:sub/blocks.ttf
+               state = CONFIRMED
+             creator   st:sub/
+                sink   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+
+file:sub/inline.png
+               state = CONFIRMED
+             creator   st:sub/
+                sink   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+
+file:sub/insvg.png
+               state = CONFIRMED
+             creator   st:sub/
+                sink   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+
+file:sub/pic.svg
+               state = CONFIRMED
+             creator   st:sub/
+                sink   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+
+step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_WEASYPRINT_ARGS [dynamic]
+             creator   step:./plan.py
+              source   file:doc.html
+              source   file:sub/a.css [dynamic]
+              source   file:sub/b.css [dynamic]
+              source   file:sub/bg.png [dynamic]
+              source   file:sub/blocks.ttf [dynamic]
+              source   file:sub/inline.png [dynamic]
+              source   file:sub/insvg.png [dynamic]
+              source   file:sub/pic.svg [dynamic]
+             product   file:current_step_info.json
+             product   file:doc.pdf
+                sink   file:current_step_info.json
+                sink   file:doc.pdf
+
+file:current_step_info.json
+               state = BUILT
+             creator   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+              source   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+
+file:doc.pdf
+               state = BUILT
+             creator   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json
+              source   step:sr-convert-weasyprint doc.html doc.pdf --info=current_step_info.json

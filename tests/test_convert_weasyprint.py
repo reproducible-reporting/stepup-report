@@ -2,12 +2,19 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.convert_weasyprint."""
 
-import shlex
+import pathlib
+import sys
 
 import pytest
+from conftest import has_weasyprint_libraries, raises_reported_error
 
+from stepup.core.exceptions import ReportedError
 from stepup.core.path import Path
-from stepup.report.convert_weasyprint import main, search_html_deps
+from stepup.report.convert_weasyprint import file_urls_to_paths, main, run_weasyprint
+
+requires_weasyprint = pytest.mark.skipif(
+    not has_weasyprint_libraries(), reason="No libraries for WeasyPrint"
+)
 
 
 @pytest.mark.parametrize(
@@ -20,86 +27,147 @@ from stepup.report.convert_weasyprint import main, search_html_deps
 )
 def test_main_weasyprint_args(monkeypatch, path_tmp: Path, option: list[str], extra: list[str]):
     """An omitted option falls back to the variable, while an empty one adds nothing."""
-    commands = []
+    calls = []
     monkeypatch.setattr(
-        "stepup.report.convert_weasyprint.run_subprocess",
-        lambda command: commands.append(shlex.split(command)),
+        "stepup.report.convert_weasyprint.run_weasyprint", lambda argv, urls: calls.append(argv)
     )
-    monkeypatch.setenv("STEPUP_REPORT_WEASYPRINT", "weasyprint")
     monkeypatch.setenv("STEPUP_REPORT_WEASYPRINT_ARGS", "--pdf-variant pdf/a-3b")
     path_html = path_tmp / "doc.html"
     path_html.write_text("<html><body></body></html>", encoding="utf-8")
     main([path_html, *option])
-    (argv,) = commands
-    assert argv == ["weasyprint", *extra, path_html, path_tmp / "doc.pdf"]
+    (argv,) = calls
+    assert argv == [*extra, path_html, path_tmp / "doc.pdf"]
 
 
-def test_search_html_deps_html5(path_tmp: Path):
-    """HTML5 that is not well-formed XML is scanned, e.g. void elements and entities."""
-    path_html = path_tmp / "doc.html"
-    path_html.write_text(
-        "<!DOCTYPE html>\n"
-        '<html><head><meta charset="utf-8"><title>A &amp; B&nbsp;&copy;</title>\n'
-        '<LINK REL="Stylesheet" HREF="style.css">\n'
-        "</head><body><p>a<br>b & c<img src=figure.png alt=x></p></body></html>\n",
-        encoding="utf-8",
+def test_main_env_args_unbalanced_quote(monkeypatch, capsys, path_tmp: Path):
+    """An unbalanced quote in the variable is reported before WeasyPrint runs."""
+    calls = []
+    monkeypatch.setattr(
+        "stepup.report.convert_weasyprint.run_weasyprint", lambda argv, urls: calls.append(argv)
     )
-    assert search_html_deps(path_html) == [path_tmp / "style.css", path_tmp / "figure.png"]
-
-
-def test_search_html_deps_loaded_only(path_tmp: Path):
-    """Only the files that WeasyPrint loads are collected."""
+    monkeypatch.setenv("STEPUP_REPORT_WEASYPRINT_ARGS", "--title=Toon's")
     path_html = path_tmp / "doc.html"
-    path_html.write_text(
-        "<!DOCTYPE html>\n<html><head>\n"
-        '<link rel="canonical" href="canonical.html">\n'
-        '<link rel="icon" href="icon.png">\n'
-        '<link rel="alternate stylesheet" href="alternate.css">\n'
-        '<link rel="preload stylesheet" href="sub/main.css">\n'
-        '<link rel="attachment" href="data.csv">\n'
-        "</head><body>\n"
-        '<a href="other.html">other</a>\n'
-        '<a rel="attachment" href="table.xlsx">table</a>\n'
-        '<img src="data:image/png;base64,AAAA">\n'
-        '<img src="https://example.com/remote.png">\n'
-        '<img alt="no source">\n'
-        '<embed src="embedded.svg">\n'
-        '<object data="object.svg"></object>\n'
-        "</body></html>\n",
-        encoding="utf-8",
+    path_html.write_text("", encoding="utf-8")
+    with raises_reported_error(
+        capsys, "sr-convert-weasyprint", "Cannot split STEPUP_REPORT_WEASYPRINT_ARGS"
+    ):
+        main([path_html])
+    assert calls == []
+
+
+def test_main_amend_after_failure(monkeypatch, capsys, path_tmp: Path):
+    """The loaded files are inputs, also when WeasyPrint fails."""
+    monkeypatch.chdir(path_tmp)
+    monkeypatch.setenv("STEPUP_ROOT", str(path_tmp))
+    amended = []
+    monkeypatch.setattr(
+        "stepup.report.convert_weasyprint.amend", lambda inp: amended.append(sorted(inp))
     )
-    assert search_html_deps(path_html) == [
-        path_tmp / "sub/main.css",
-        path_tmp / "data.csv",
-        path_tmp / "table.xlsx",
-        path_tmp / "embedded.svg",
-        path_tmp / "object.svg",
+
+    def fail(argv: list[str], urls: list[str]):
+        urls.append(pathlib.Path(path_tmp, "missing.png").absolute().as_uri())
+        raise ReportedError("WeasyPrint failed: something")
+
+    monkeypatch.setattr("stepup.report.convert_weasyprint.run_weasyprint", fail)
+    Path("doc.html").write_text("<html><body></body></html>", encoding="utf-8")
+    with raises_reported_error(capsys, "sr-convert-weasyprint", "WeasyPrint failed: something"):
+        main(["doc.html"])
+    assert amended == [["missing.png"]]
+
+
+def test_file_urls_to_paths(path_tmp: Path):
+    """Only local `file:` URLs are converted, once each, with percent-encoding decoded."""
+    # A URL made by pathlib holds the drive letter on Windows.
+    url_dir = pathlib.Path(path_tmp).absolute().as_uri()
+    path_dir = path_tmp.absolute()
+    urls = [
+        f"{url_dir}/style.css",
+        f"{url_dir}/my%20fig.png",
+        "data:image/png;base64,AAAA",
+        "https://example.com/remote.png",
+        f"{url_dir}/style.css",
+        url_dir.replace("file://", "file://localhost", 1) + "/font.woff2",
+        url_dir.replace("file://", "file://otherhost", 1) + "/remote.css",
+        url_dir.replace("file:", "FILE:", 1) + "/upper.png",
+        f"{url_dir}/sprite.svg#icon",
+        f"{url_dir}/style.css?v=1",
+    ]
+    assert file_urls_to_paths(urls) == [
+        path_dir / "style.css",
+        path_dir / "my fig.png",
+        path_dir / "font.woff2",
+        path_dir / "upper.png",
+        path_dir / "sprite.svg",
     ]
 
 
-def test_search_html_deps_no_recursion(path_tmp: Path):
-    """A linked HTML file is not scanned, because WeasyPrint does not load it."""
-    path_html = path_tmp / "doc.html"
-    path_html.write_text(
-        '<html><head><link rel="next" href="next.html"></head><body></body></html>',
-        encoding="utf-8",
-    )
-    (path_tmp / "next.html").write_text('<img src="hidden.png">', encoding="utf-8")
-    assert search_html_deps(path_html) == []
+class _FailingFinder:
+    """A meta path finder that fails to import WeasyPrint with a given exception."""
+
+    def __init__(self, exc: Exception):
+        self.exc = exc
+
+    def find_spec(self, fullname, path, target=None):
+        if fullname.split(".")[0] == "weasyprint":
+            raise self.exc
 
 
-def test_search_html_deps_url_syntax(path_tmp: Path):
-    """Percent-encoding, query, fragment, schemes and root links are interpreted as URLs."""
+@pytest.mark.parametrize(
+    "exc",
+    [
+        ModuleNotFoundError("No module named 'weasyprint'"),
+        OSError("cannot load library 'libpango-1.0-0'"),
+    ],
+)
+def test_run_weasyprint_not_installed(monkeypatch, exc: Exception):
+    """A missing package or a missing system library is reported with installation hints."""
+    for name in list(sys.modules):
+        if name.split(".")[0] == "weasyprint":
+            monkeypatch.delitem(sys.modules, name)
+    monkeypatch.setattr(sys, "meta_path", [_FailingFinder(exc), *sys.meta_path])
+    with pytest.raises(ReportedError, match="installation/#weasyprint") as exc_info:
+        run_weasyprint(["doc.html", "doc.pdf"], [])
+    assert str(exc) in str(exc_info.value)
+
+
+@requires_weasyprint
+def test_run_weasyprint_records(path_tmp: Path):
+    """Style sheets imported in CSS and missing images are recorded, but not the HTML file."""
     path_html = path_tmp / "doc.html"
     path_html.write_text(
-        '<html><head><link rel="stylesheet" href="s.css?v=1"></head><body>'
-        '<img src="my%20fig.png"><img src="img.png#frag"><img src="data:,">'
-        '<img src="//fonts.example.com/x"><img src="/assets/x"><img src="tel:+123">'
-        "</body></html>\n",
+        '<html><head><link rel="stylesheet" href="a.css"></head>'
+        '<body><img src="missing.png"></body></html>',
         encoding="utf-8",
     )
-    assert search_html_deps(path_html) == [
-        path_tmp / "s.css",
-        path_tmp / "my fig.png",
-        path_tmp / "img.png",
+    (path_tmp / "a.css").write_text("@import url(b.css);", encoding="utf-8")
+    (path_tmp / "b.css").write_text("body { color: red; }", encoding="utf-8")
+    urls = []
+    run_weasyprint([path_html, path_tmp / "doc.pdf"], urls)
+    assert file_urls_to_paths(urls) == [
+        (path_tmp / "a.css").absolute(),
+        (path_tmp / "b.css").absolute(),
+        (path_tmp / "missing.png").absolute(),
     ]
+    assert (path_tmp / "doc.pdf").is_file()
+
+
+@requires_weasyprint
+@pytest.mark.parametrize("weasyprint_args", [["--no-such-option"], ["--version"]])
+def test_run_weasyprint_exit(path_tmp: Path, weasyprint_args: list[str]):
+    """WeasyPrint exiting from its argument parser is reported as an error."""
+    path_html = path_tmp / "doc.html"
+    path_html.write_text("<html><body></body></html>", encoding="utf-8")
+    with pytest.raises(ReportedError, match="before converting, so check its arguments"):
+        run_weasyprint([*weasyprint_args, path_html, path_tmp / "doc.pdf"], [])
+    assert not (path_tmp / "doc.pdf").exists()
+
+
+@requires_weasyprint
+def test_run_weasyprint_fatal_fetch(path_tmp: Path):
+    """A fatal fetching error is reported, and the URL that caused it is recorded."""
+    path_html = path_tmp / "doc.html"
+    path_html.write_text('<html><body><img src="missing.png"></body></html>', encoding="utf-8")
+    urls = []
+    with pytest.raises(ReportedError, match="WeasyPrint failed: FatalURLFetchingError"):
+        run_weasyprint(["--fail-on-http-errors", path_html, path_tmp / "doc.pdf"], urls)
+    assert file_urls_to_paths(urls) == [(path_tmp / "missing.png").absolute()]
