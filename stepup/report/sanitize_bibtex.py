@@ -145,9 +145,6 @@ class BibsaneConfig:
     so that its effect is a deliberate choice.
     """
 
-    root: Path = attrs.field()
-    """The parent directory of the configuration file."""
-
     duplicate_key: DuplicatePolicy = attrs.field(default=DuplicatePolicy.IGNORE)
     """The policy for entries with the same BibTeX key: fail, merge or ignore."""
 
@@ -326,8 +323,7 @@ class BibsaneConfig:
         ----------
         fn_yaml
             The path of the YAML file.
-            When `None`, the default settings are used,
-            with the current directory as `root`.
+            When `None`, the default settings are used.
 
         Returns
         -------
@@ -340,10 +336,9 @@ class BibsaneConfig:
             When the file is invalid, or contains keys that are not settings.
         """
         if fn_yaml is None:
-            return cls(root=Path.cwd())
-        defaults = {"root": Path(fn_yaml).parent}
+            return cls()
         converter = cattrs.Converter(forbid_extra_keys=True)
-        return load_config_file(fn_yaml, cls, converter, defaults)
+        return load_config_file(fn_yaml, cls, converter)
 
 
 RETURN_CODE_SUCCESS = 0

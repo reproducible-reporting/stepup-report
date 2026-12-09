@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Load the YAML configuration file of a console script."""
 
-from collections.abc import Mapping
-from typing import Any, TypeVar
+from typing import TypeVar
 
 import cattrs
 import yaml
@@ -21,12 +20,7 @@ class ConfigFileError(ReportedError, ValueError):
     """A configuration file is not valid YAML or does not describe a valid configuration."""
 
 
-def load_config_file(
-    path_config: StrPath,
-    cls: type[_T],
-    converter: cattrs.Converter,
-    defaults: Mapping[str, Any] | None = None,
-) -> _T:
+def load_config_file(path_config: StrPath, cls: type[_T], converter: cattrs.Converter) -> _T:
     """Load a configuration from a YAML file that contains a mapping.
 
     Parameters
@@ -38,8 +32,6 @@ def load_config_file(
         The `attrs` class whose fields are the keys of the mapping.
     converter
         The converter that structures the mapping into an instance of `cls`.
-    defaults
-        Values for keys that are missing in the file.
 
     Returns
     -------
@@ -64,8 +56,6 @@ def load_config_file(
             f"Expecting a mapping at the top level of {str(path_config)!r}, "
             f"got {type(data).__name__}."
         )
-    if defaults is not None:
-        data = {**defaults, **data}
     try:
         return converter.structure(data, cls)
     except cattrs.BaseValidationError as exc:

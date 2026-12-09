@@ -284,6 +284,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 
 - **Breaking:** `sanitize_bibtex()` rejects unknown keys in its configuration file,
   as `check_hrefs()` does.
+  This includes the key `root`, which had no effect.
   It also rejects two entry types, or two fields of one entry type, in `citation_policies`
   that only differ in case, e.g. `Article` and `article`.
   In 4.2, unknown keys were silently ignored, and so were entry types and fields not in lowercase.

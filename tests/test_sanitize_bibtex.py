@@ -308,6 +308,7 @@ def test_case_consistent_keys(keys: list[str], message: str, capsys: pytest.Capt
     [
         ("- sort\n", "Expecting a mapping at the top level of .*bibsane.yaml', got list."),
         ("duplicate_id: merge\n", r"extra fields found \(duplicate_id\)"),
+        ("root: .\n", r"extra fields found \(root\)"),
         ("duplicate_key: maybe\n", "invalid value for type, expected DuplicatePolicy"),
         (
             "citation_policies:\n  Article: {}\n  article: {}\n",
