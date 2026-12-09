@@ -34,6 +34,8 @@ def open_pdf(path: StrPath) -> Iterator[pymupdf.Document]:
     ReportedError
         When the file is not a PDF that PyMuPDF can read,
         when it is damaged, when it is protected with a password, or when it has no pages.
+        A file that MuPDF repairs while opening it counts as damaged,
+        including one with only a wrong cross-reference table.
     """
     try:
         doc = pymupdf.open(path, filetype="pdf")
@@ -45,8 +47,14 @@ def open_pdf(path: StrPath) -> Iterator[pymupdf.Document]:
         # MuPDF repairs a damaged file while opening it,
         # but the repaired document may still refer to missing objects,
         # which only fail later and not always with an exception.
+        # A file with only a wrong xref table is also marked as repaired.
+        # It is rejected too, because the flag does not tell the two cases apart.
         if doc.is_repaired:
-            raise ReportedError(f"The PDF file {str(path)!r} is damaged.")
+            raise ReportedError(
+                f"The PDF file {str(path)!r} is damaged. "
+                "Repair it, e.g. with 'mutool clean in.pdf out.pdf' or 'qpdf in.pdf out.pdf',"
+                " and check the result."
+            )
         if doc.needs_pass:
             raise ReportedError(f"The PDF file {str(path)!r} is protected with a password.")
         if doc.page_count == 0:

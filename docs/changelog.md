@@ -431,6 +431,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   as explained in the installation instructions.
   A `weasyprint` command in another environment is not used.
 
+- **Breaking:** `add_notes_pdf()`, `cat_pdf()`, `check_hrefs()`, `nup_pdf()` and `raster_pdf()`
+  reject a PDF file that MuPDF has to repair, e.g. one with a wrong cross-reference table.
+  The message suggests to repair it with `mutool clean` or `qpdf`.
+  In 4.2, such a file was processed as MuPDF repaired it,
+  which silently dropped content from a truncated file.
+
 ### Removed
 
 - **Breaking:** The variables `REPREP_LATEX_INVENTORY`, `REPREP_TECTONIC_INVENTORY`
