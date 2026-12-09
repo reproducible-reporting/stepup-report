@@ -1186,6 +1186,13 @@ def flatten_latex(
     and on an `\include` in a file included with `\include`, which LaTeX rejects too.
     The hooks `include/before`, `include/end` and `include/after` of LaTeX are not executed.
 
+    The commands `\subfile` and `\subfileinclude` of the `subfiles` package are substituted too,
+    with the body of the subfile between `\begingroup` and `\endgroup`, as in LaTeX.
+    Paths in the body are relative to the directory of the subfile, and `\subfix` is resolved.
+    The step fails on a subfile in which `\documentclass`, `\begin{document}` or `\end{document}`
+    is missing or not on a line of its own,
+    on the option `v1` of the `subfiles` package, and on a main file with the class `subfiles`.
+
     Parameters
     ----------
     path_tex
@@ -1197,8 +1204,9 @@ def flatten_latex(
         A file must have the extension `.tex`.
     inp
         Additional inputs of the LaTeX source, e.g. a table that another step generates.
-        The files included with `\input`, `\import` and `\include` are detected automatically
-        when the step runs, see [Detected Inputs][stepup.report.api--detected-inputs].
+        The files included with `\input`, `\import`, `\include`, `\subfile`
+        and `\subfileinclude` are detected automatically when the step runs,
+        see [Detected Inputs][stepup.report.api--detected-inputs].
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.

@@ -204,3 +204,193 @@ def test_main_error(path_tmp: Path, capsys: pytest.CaptureFixture):
     with raises_reported_error(capsys, "sr-flatten-latex", "Could not parse .* on line 2 of"):
         main([path_tmp / "main.tex", path_tmp / "flat.tex"])
     assert not (path_tmp / "flat.tex").exists()
+
+
+SUBFILE_MAIN_TEX = r"""\documentclass{article}
+\usepackage{graphicx}
+\usepackage{subfiles}
+\begin{document}
+\subfile{chap/ch1}
+\subfileinclude { chap/ch2.v2 }
+\end{document}
+"""
+
+SUBFILE_CH1_TEX = r"""% Comments before the class are allowed.
+
+\documentclass[../main.tex]{subfiles}
+\input{ignored-preamble}
+\begin{document}
+Chapter one.
+\input{sec}
+\includegraphics{fig}
+\lstinputlisting{\subfix{code.py}}
+\includegraphics{\subfix{fig2}}
+\subfile{sub/deep}
+\end{document}
+\input{ignored-after}
+"""
+
+SUBFILE_DEEP_TEX = r"""\documentclass[../../main]{subfiles}
+\begin{document}
+Deep \includegraphics{deep}
+\end{document}
+"""
+
+SUBFILE_CH2_TEX = r"""\documentclass[../main]{subfiles}
+\begin {document} % Spaces and comments are allowed.
+Chapter two.
+\end{document}
+"""
+
+SUBFILE_EXPECTED = r"""\documentclass{article}
+\usepackage{graphicx}
+\usepackage{subfiles}
+\begin{document}
+\begingroup
+Chapter one.
+Section.
+\includegraphics{../chap/fig}
+\lstinputlisting{../chap/code.py}
+\includegraphics{../chap/fig2}
+\begingroup
+Deep \includegraphics{../chap/sub/deep}
+\endgroup
+\endgroup
+\begingroup
+\clearpage
+Chapter two.
+\clearpage
+\endgroup
+\end{document}
+"""
+
+
+def _write_files(root: Path, files: dict[str, str]):
+    for filename, contents in files.items():
+        (root / filename).parent.makedirs_p()
+        (root / filename).write_text(contents, encoding="utf-8")
+
+
+def test_latex_flat_subfile(path_tmp: Path):
+    r"""A `\subfile` is replaced by the body of the subfile in a group, as in LaTeX."""
+    _write_files(
+        path_tmp,
+        {
+            "main.tex": SUBFILE_MAIN_TEX,
+            "chap/ch1.tex": SUBFILE_CH1_TEX,
+            "chap/sec.tex": "Section.\n",
+            "chap/sub/deep.tex": SUBFILE_DEEP_TEX,
+            "chap/ch2.v2.tex": SUBFILE_CH2_TEX,
+        },
+    )
+    (path_tmp / "flat").makedirs_p()
+    with open(path_tmp / "flat/main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp / "flat")
+    assert error is None
+    assert inp_paths == [
+        path_tmp / "chap/ch1.tex",
+        path_tmp / "chap/sec.tex",
+        path_tmp / "chap/sub/deep.tex",
+        path_tmp / "chap/ch2.v2.tex",
+    ]
+    assert (path_tmp / "flat/main.tex").read_text(encoding="utf-8") == SUBFILE_EXPECTED
+
+
+@pytest.mark.parametrize(
+    ("subfile", "message"),
+    [
+        (
+            "Text\n\\documentclass[main]{subfiles}\n",
+            r"Could not flatten 'Text' on line 1 of '{sub}', "
+            r"because a subfile must start with \documentclass.",
+        ),
+        ("% Only a comment\n", r"Could not flatten '{sub}', because it has no \documentclass."),
+        (
+            "\\documentclass[main]{subfiles}\nText\n",
+            r"Could not flatten '{sub}', because it has no \begin{{document}}.",
+        ),
+        (
+            "\\documentclass[main]{subfiles}\n\\begin{document}\nText\n",
+            r"Could not flatten '{sub}', because it has no \end{{document}}.",
+        ),
+        (
+            "\\documentclass[main]{subfiles}\\begin{document}\n",
+            r"Could not parse '\documentclass[main]{{subfiles}}\begin{{document}}' "
+            "on line 1 of '{sub}'.",
+        ),
+        (
+            "\\documentclass[main]{subfiles}\n\\begin{document}Text\n",
+            r"Could not parse '\begin{{document}}Text' on line 2 of '{sub}'.",
+        ),
+        (
+            "\\documentclass[main]{subfiles}\n\\begin{document}\n\\end{document} Text\n",
+            r"Could not parse '\end{{document}}Text' on line 3 of '{sub}'.",
+        ),
+        (
+            "\\documentclass[main]{subfiles}\n\\begin{document}\n\\subfileinclude{ch}\n"
+            "\\end{document}\n",
+            r"Could not flatten '\subfileinclude{{ch}}' on line 3 of '{sub}', "
+            r"because \include cannot be nested.",
+        ),
+    ],
+)
+def test_latex_flat_subfile_error(path_tmp: Path, subfile: str, message: str):
+    r"""A subfile that cannot be flattened faithfully is an error."""
+    _write_files(
+        path_tmp,
+        {
+            "main.tex": "\\subfileinclude{sub}\n",
+            "sub.tex": subfile,
+            "ch.tex": "\\documentclass[main]{subfiles}\n\\begin{document}\n\\end{document}\n",
+        },
+    )
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error == message.format(sub=path_tmp / "sub.tex")
+
+
+@pytest.mark.parametrize(
+    ("line", "message"),
+    [
+        (
+            r"\documentclass[../main]{subfiles}",
+            r"Could not flatten '\documentclass[../main]{{subfiles}}' on line 1 of '{main}', "
+            "because a subfile cannot be flattened on its own. Flatten its main file instead.",
+        ),
+        (
+            r"\usepackage[v1]{subfiles}",
+            r"Could not flatten '\usepackage[v1]{{subfiles}}' on line 1 of '{main}', "
+            "because the option v1 of the subfiles package is not supported.",
+        ),
+        (
+            r"\subfile{missing}",
+            "Could not locate the input file '{root}/missing.tex' on line 1 of '{main}'.",
+        ),
+        (r"\subfile{sub} extra", r"Could not parse '\subfile{{sub}}extra' on line 1 of '{main}'."),
+    ],
+)
+def test_latex_flat_subfile_main_error(path_tmp: Path, line: str, message: str):
+    (path_tmp / "main.tex").write_text(f"{line}\n", encoding="utf-8")
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error == message.format(root=path_tmp, main=path_tmp / "main.tex")
+
+
+def test_rewrite_line_subfix():
+    r"""A `\subfix` path is relative to the subfile, also inside a command that is rewritten."""
+    line = r"\includegraphics{\subfix{a.pdf}} \input{\subfix{b}} \includegraphics{c}"
+    expected = r"\includegraphics{../sub/a.pdf} \input{../sub/b} \includegraphics{../sub/c}"
+    assert rewrite_line(line, Path("sub"), "flat") == expected
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        (r"\includegraphics{{fig.v2}.pdf}", r"\includegraphics{../sub/{fig.v2}.pdf}"),
+        (r"\includegraphics{\jobname-fig}", r"\includegraphics{../sub/\jobname-fig}"),
+        (r"\subfix{\jobname.py}", r"../sub/\jobname.py"),
+    ],
+)
+def test_rewrite_line_braces_macros(line: str, expected: str):
+    r"""Braces and macros in a path are kept."""
+    assert rewrite_line(line, Path("sub"), "flat") == expected

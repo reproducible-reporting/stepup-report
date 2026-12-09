@@ -92,6 +92,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   relative to the directory of the subfile and without its preamble.
   A subfile compiled on its own depends on its main file
   and on the files referenced in the preamble of the main file.
+- `flatten_latex()` substitutes the files included with `\subfile` and `\subfileinclude`:
+  the body of the subfile is placed between `\begingroup` and `\endgroup`, as in LaTeX,
+  with paths relative to the directory of the subfile, and `\subfix` is resolved.
+  It fails on what a flattened file cannot reproduce,
+  e.g. a subfile without `\begin{document}` on a line of its own,
+  the option `v1` of the `subfiles` package, or a subfile flattened on its own.
 
 ### Changed
 
