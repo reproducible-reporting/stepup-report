@@ -17,14 +17,12 @@ e.g. your `plan.py`, your LaTeX sources or a configuration file,
 increments the macro or the meso version number.
 This promise covers the interfaces listed on this page, and nothing else.
 
-## Python API and Commands
+## Python API
 
 - The functions in [`stepup.report.api`](reference/stepup.report.api.md):
   their names, parameters and defaults,
   and the behavior described in their docstrings
   and in the sections at the top of the API reference.
-- The `sr-*` commands: their positional arguments and options.
-  They take the same arguments as the corresponding API functions.
 - The `STEPUP_REPORT_*` environment variables
   that the API reference mentions as defaults of arguments,
   e.g. `STEPUP_REPORT_LATEX` and `STEPUP_REPORT_INKSCAPE_ARGS`.
@@ -56,8 +54,14 @@ StepUp Report interprets the following parts of your own files:
 Several steps detect inputs by scanning your files,
 see [Detected Inputs][detected-inputs].
 A release may detect more files at any time, because this only adds dependencies.
-A release that stops detecting a file is treated as a breaking change,
+A release that stops detecting a file that the step uses is treated as a breaking change,
 because a project that relied on it could then build in the wrong order or miss a rebuild.
+A detected file that the step does not use is a bug,
+and a release may replace it by the file that the step uses.
+For example, LaTeX reads `sub.v2.tex` for `\input{sub.v2}` when that file exists,
+while StepUp Report detects `sub.v2`,
+as described with the other known limits in
+[Files Included in LaTeX Sources][files-included-in-latex-sources].
 This applies to:
 
 - The LaTeX commands followed by [`compile_latex()`][stepup.report.api.compile_latex]
@@ -98,6 +102,9 @@ when a new LaTeX template writes another control citation.
 
 The following may change in any release:
 
+- The `sr-*` commands, including their names, positional arguments and options.
+  They connect the steps defined by the API functions to their implementation.
+  Call the API functions in your `plan.py` instead of running these commands yourself.
 - All other modules of the `stepup.report` package,
   including the names listed in their `__all__`.
   These serve the implementation.

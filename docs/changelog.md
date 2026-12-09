@@ -33,7 +33,7 @@ The most important ones are:
 - The package, commands and environment variables have new names.
 - The compile steps write a step info file in the format of StepUp Core
   instead of an inventory file.
-- The commands take the same arguments as their API functions.
+- The command line of every command resembles its API function.
 - Invalid arguments are rejected when the plan is made,
   and the commands report failures without a traceback.
 - Most tools received many small bug fixes and improvements.
