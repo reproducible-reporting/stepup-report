@@ -8,7 +8,7 @@ import sys
 from collections.abc import Iterator, Sequence
 
 from stepup.core.api import amend, getenv
-from stepup.core.exceptions import StepUpError
+from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
@@ -21,6 +21,7 @@ from stepup.core.path import Path, check_extension, lower_extension, make_path_o
 
 from .arguments import amend_program, getenv_split_args, split_args
 from .hrefs import href_to_local_path
+from .output_files import report_write_error
 from .svg_elements import iter_svg_elements
 from .tool_env import INKSCAPE_ENV_VARS
 
@@ -59,7 +60,14 @@ def main(argv: Sequence[str] | None = None) -> None:
         f"--export-filename={path_export}",
         f"--export-type={extension[1:]}",
     ]
+    # Inkscape 1.4.4 exits with 0 without writing when it cannot write the exported file.
+    # Without the removal, an output of an earlier run would pass for a new one.
+    for path in (path_out, path_export):
+        with report_write_error(path):
+            path.remove_p()
     run_subprocess(shlex.join(words))
+    if not path_export.is_file():
+        raise ReportedError(f"{args.inkscape} succeeded without writing {path_out}.")
     if path_export != path_out:
         path_export.replace(path_out)
     if args.info is not None:

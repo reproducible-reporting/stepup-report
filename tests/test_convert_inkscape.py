@@ -39,10 +39,36 @@ def test_main_output_name(monkeypatch, path_tmp: Path, name_out: str):
     assert (path_tmp / name_out).read_text(encoding="utf-8") == "fake"
 
 
+@pytest.mark.parametrize("name_out", ["fig.pdf", "fig.PDF"])
+def test_main_unwritten_output(
+    monkeypatch, path_tmp: Path, capsys: pytest.CaptureFixture, name_out: str
+):
+    """An Inkscape that exits with `0` without writing fails the step, and the old output is gone.
+
+    Inkscape 1.4.4 behaves this way when it cannot write the exported file.
+    """
+    path_inkscape = path_tmp / "fake-inkscape"
+    path_inkscape.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    path_inkscape.chmod(0o755)
+    monkeypatch.delenv("STEPUP_REPORT_INKSCAPE_PDF_ARGS", raising=False)
+    (path_tmp / "fig.svg").write_text(SVG, encoding="utf-8")
+    (path_tmp / name_out).write_text("old", encoding="utf-8")
+    with raises_reported_error(
+        capsys,
+        "sr-convert-inkscape",
+        rf".*fake-inkscape succeeded without writing .*{name_out}\.",
+    ):
+        main([path_tmp / "fig.svg", path_tmp / name_out, f"--inkscape={path_inkscape}"])
+    assert sorted(os.listdir(path_tmp)) == ["fake-inkscape", "fig.svg"]
+
+
 def test_main_env_deps(monkeypatch, path_tmp: Path):
     """The step depends on the variables of Inkscape."""
     amended_env = record_amended_env(monkeypatch, "stepup.report.convert_inkscape")
-    monkeypatch.setattr("stepup.report.convert_inkscape.run_subprocess", lambda command: None)
+    monkeypatch.setattr(
+        "stepup.report.convert_inkscape.run_subprocess",
+        lambda command: (path_tmp / "fig.pdf").write_text("fake", encoding="utf-8"),
+    )
     monkeypatch.delenv("STEPUP_REPORT_INKSCAPE", raising=False)
     monkeypatch.delenv("STEPUP_REPORT_INKSCAPE_PDF_ARGS", raising=False)
     (path_tmp / "fig.svg").write_text(SVG, encoding="utf-8")
@@ -114,7 +140,10 @@ def test_main_absolute_path_filter(monkeypatch, path_tmp: Path):
     monkeypatch.setattr(
         "stepup.report.convert_inkscape.amend", lambda *, inp, env: inputs.extend(inp)
     )
-    monkeypatch.setattr("stepup.report.convert_inkscape.run_subprocess", lambda command: None)
+    monkeypatch.setattr(
+        "stepup.report.convert_inkscape.run_subprocess",
+        lambda command: Path("fig.pdf").write_text("fake", encoding="utf-8"),
+    )
     path_root = (path_tmp / "root").absolute()
     path_root.mkdir()
     monkeypatch.chdir(path_root)
