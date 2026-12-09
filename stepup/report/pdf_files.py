@@ -31,7 +31,7 @@ def open_pdf(path: StrPath) -> Iterator[pymupdf.Document]:
     ------
     ReportedError
         When the file is not a PDF that PyMuPDF can read,
-        when it is protected with a password, or when it has no pages.
+        when it is damaged, when it is protected with a password, or when it has no pages.
     """
     try:
         doc = pymupdf.open(path, filetype="pdf")
@@ -40,6 +40,11 @@ def open_pdf(path: StrPath) -> Iterator[pymupdf.Document]:
     except pymupdf.FileDataError as exc:
         raise ReportedError(f"The file {str(path)!r} is not a PDF file that can be read.") from exc
     with doc:
+        # MuPDF repairs a damaged file while opening it,
+        # but the repaired document may still refer to missing objects,
+        # which only fail later and not always with an exception.
+        if doc.is_repaired:
+            raise ReportedError(f"The PDF file {str(path)!r} is damaged.")
         if doc.needs_pass:
             raise ReportedError(f"The PDF file {str(path)!r} is protected with a password.")
         if doc.page_count == 0:

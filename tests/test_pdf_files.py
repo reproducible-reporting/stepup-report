@@ -51,10 +51,21 @@ def make_truncated_pdf(path_pdf: Path):
     path_pdf.write_bytes(data[: len(data) // 2])
 
 
+def make_repaired_pdf(path_pdf: Path):
+    """Write the first half of a valid PDF file, which MuPDF opens after repairing it."""
+    with pymupdf.open() as doc:
+        for ipage in range(3):
+            doc.new_page().insert_text((50, 50), f"Page {ipage}")
+        doc.save(path_pdf, deflate=False)
+    data = path_pdf.read_bytes()
+    path_pdf.write_bytes(data[: len(data) // 2])
+
+
 BAD_PDFS = {
     "text": (lambda path: path.write_text("hello\n"), "is not a PDF file that can be read"),
     "empty": (lambda path: path.write_bytes(b""), "is empty, expected a PDF file"),
     "truncated": (make_truncated_pdf, "is not a PDF file that can be read"),
+    "repaired": (make_repaired_pdf, "is damaged"),
     "no_pages": (make_pdf_without_pages, "has no pages"),
     "password": (make_pdf_with_password, "is protected with a password"),
 }
@@ -67,6 +78,14 @@ def test_make_pdf_without_pages(path_tmp: Path):
         assert doc.is_pdf
         assert not doc.is_repaired
         assert doc.page_count == 0
+
+
+def test_make_repaired_pdf(path_tmp: Path):
+    path_pdf = path_tmp / "repaired.pdf"
+    make_repaired_pdf(path_pdf)
+    with pymupdf.open(path_pdf) as doc:
+        assert doc.is_repaired
+        assert doc.page_count == 3
 
 
 def test_open_pdf(path_tmp: Path):
