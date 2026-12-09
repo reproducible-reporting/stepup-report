@@ -237,7 +237,7 @@ def test_main_unreadable_svg(monkeypatch, path_tmp: Path, capsys: pytest.Capture
     write_svg_with_images(path_tmp / "a.svg", "b.svg")
     (path_tmp / "b.svg").mkdir()
     with raises_reported_error(
-        capsys, "sr-convert-inkscape", r"Cannot read the SVG file '.*b\.svg': Is a directory"
+        capsys, "sr-convert-inkscape", r"Cannot read the SVG file '.*b\.svg': Is a directory$"
     ):
         main([path_tmp / "a.svg"])
     assert commands == []

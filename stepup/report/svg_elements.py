@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Read the elements of an SVG file, reporting unreadable or malformed files as errors."""
 
+import errno
+import os
 from collections.abc import Iterator
 from xml.etree.ElementTree import Element, ParseError
 
@@ -9,6 +11,7 @@ from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import iterparse
 
 from stepup.core.exceptions import ReportedError
+from stepup.core.path import Path
 
 __all__ = ("iter_svg_elements",)
 
@@ -51,9 +54,10 @@ def iter_svg_elements(path_svg: str) -> Iterator[tuple[str, Element, tuple[Eleme
                     stack.pop()
                     elem.clear()
     except OSError as exc:
-        raise ReportedError(
-            f"Cannot read the SVG file {str(path_svg)!r}: {exc.strerror or exc}"
-        ) from exc
+        # As observed on Windows, opening a directory fails with "Permission denied",
+        # which would mislead the user.
+        reason = os.strerror(errno.EISDIR) if Path(path_svg).is_dir() else exc.strerror or exc
+        raise ReportedError(f"Cannot read the SVG file {str(path_svg)!r}: {reason}") from exc
     except ParseError as exc:
         raise ReportedError(f"Cannot parse the SVG file {str(path_svg)!r}: {exc}") from exc
     except DefusedXmlException as exc:
