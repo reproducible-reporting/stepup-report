@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Split BibTeX name lists and names into their parts, following the rules of BibTeX.
+r"""Split BibTeX name lists and names into their parts, following the rules of BibTeX.
 
 A name list, e.g. the value of an `author` field, is split with `split_names()`,
 and each name is split into its First, von, Last and Jr parts with `split_name()`.
@@ -21,7 +21,7 @@ as described in []"Tame the BeaST" by Nicolas Markey](https://ctan.org/tex-archi
   Without a von part, the Last part also contains the words joined to its first word by `-`,
   e.g. `Smith-Jones` in `John Smith-Jones`.
 - The case of a word is that of its first letter outside braces.
-  A brace group at the start of a special character, e.g. `{\\"O}`,
+  A brace group at the start of a special character, e.g. `{\"O}`,
   takes the case of the letter it represents, or has no case when it contains no letter.
   Other brace groups are skipped.
   A word without a case never belongs to the von part.
@@ -299,7 +299,7 @@ def _word_case(word: str) -> str | None:
 
 
 def _special_case(text: str) -> str | None:
-    """Return the case of the special character at the start of `text`, e.g. `\\"O}`."""
+    r"""Return the case of the special character at the start of `text`, e.g. `\"O}`."""
     match = re.match(r"\\([a-zA-Z]+|.)", text)
     if match is None:
         return None

@@ -323,7 +323,7 @@ def test_read_fls(path_tmp: Path):
 
 
 def test_digest_aux_files(path_tmp: Path):
-    """The aux files of `\\include` are digested, also those in a subdirectory."""
+    r"""The aux files of `\include` are digested, also those in a subdirectory."""
     path_fls = path_tmp / "doc.fls"
     path_fls.write_text(
         "INPUT doc.tex\n"

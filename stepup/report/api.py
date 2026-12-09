@@ -458,7 +458,7 @@ def compile_latex(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    """Compile a LaTeX source to PDF.
+    r"""Compile a LaTeX source to PDF.
 
     The step depends on the environment variables in
     [`LATEX_ENV_VARS`][stepup.report.tool_env.LATEX_ENV_VARS].
@@ -483,7 +483,7 @@ def compile_latex(
         which is useful when recompiling sources with fixed bbl files.
     maxrep
         The maximum number of LaTeX runs until the aux files stop changing,
-        including those of the files included with `\\include`,
+        including those of the files included with `\include`,
         not counting the run before BibTeX.
         The step fails when the aux files still change after these runs.
         It must be at least `2`, because convergence is detected
@@ -520,7 +520,7 @@ def compile_latex(
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
         It lists the main LaTeX source, the files in `inp`, the `.aux` and `.pdf` outputs,
-        the aux files of the files included with `\\include`,
+        the aux files of the files included with `\include`,
         the files found by scanning the LaTeX sources,
         including those declared with `%REPREP inp` and `%REPREP out`,
         the bibliography files and the `.bbl` file.
@@ -562,28 +562,28 @@ def compile_latex(
     -----
     The LaTeX source is compiled with the `sr-compile-latex` command,
     which can detect dependencies on other files
-    by scanning for `\\input`, `\\include`, `\\includegraphics`, etc.
+    by scanning for `\input`, `\include`, `\includegraphics`, etc.
     The files included with the commands of the `import` and `subfiles` packages
     are also detected, see
     [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources],
     and a subfile compiled on its own depends on the preamble of its main file.
-    The other files detected are those of `\\includegraphics`,
+    The other files detected are those of `\includegraphics`,
     also with a star, an overlay of beamer or two optional arguments,
-    `\\includepdf`, `\\bibliography`, `\\verbatiminput`, `\\lstinputlisting`, `\\inputminted`,
-    `\\VerbatimInput`, `\\BVerbatimInput` and `\\LVerbatimInput`, also with a star.
-    The primitive syntax of TeX, `\\input file` without braces, is not detected.
-    biblatex is not supported: the files of `\\addbibresource` are not detected,
+    `\includepdf`, `\bibliography`, `\verbatiminput`, `\lstinputlisting`, `\inputminted`,
+    `\VerbatimInput`, `\BVerbatimInput` and `\LVerbatimInput`, also with a star.
+    The primitive syntax of TeX, `\input file` without braces, is not detected.
+    biblatex is not supported: the files of `\addbibresource` are not detected,
     and `sr-compile-latex` never runs biber, so the bibliography stays empty,
     unless a `.bbl` file made with biber is provided as an input.
     Due to the complexity of LaTeX, the dependency scanning is not perfect.
-    A file name without an extension in `\\includegraphics` is assumed to end with `.pdf`,
-    and `\\graphicspath` is not followed,
+    A file name without an extension in `\includegraphics` is assumed to end with `.pdf`,
+    and `\graphicspath` is not followed,
     so the step may wait for a file that no step makes.
     Write the extension and the path relative to the root directory,
-    e.g. `\\includegraphics{figures/photo.png}`, to avoid this.
-    File names that contain a macro, e.g. `\\includegraphics{\\figdir/photo.png}`,
-    or a macro parameter, e.g. `\\includegraphics{figures/#1}` in a macro definition,
-    are not scanned, except for `\\subfix` of the `subfiles` package.
+    e.g. `\includegraphics{figures/photo.png}`, to avoid this.
+    File names that contain a macro, e.g. `\includegraphics{\figdir/photo.png}`,
+    or a macro parameter, e.g. `\includegraphics{figures/#1}` in a macro definition,
+    are not scanned, except for `\subfix` of the `subfiles` package.
     LaTeX still reports the files it opens in the `.fls` file,
     but a file that another step builds must then be declared with `inp`.
     Dependencies can be specified by hand in the LaTeX source with the following comments:
@@ -596,18 +596,18 @@ def compile_latex(
     it is interpreted in the same way as the LaTeX compiler would resolve it.
     A line is hidden from the dependency scanner
     by adding `%REPREP ignore` at the end of the line.
-    The scanner skips comments, verbatim environments, `\\verb`, the `comment` environment
-    and everything after `\\end{document}`, but not the code in `\\iffalse`, see
+    The scanner skips comments, verbatim environments, `\verb`, the `comment` environment
+    and everything after `\end{document}`, but not the code in `\iffalse`, see
     [Code Skipped in LaTeX Sources][stepup.report.api--code-skipped-in-latex-sources].
 
     Files that LaTeX writes with `-shell-escape` and reads afterwards,
-    e.g. those of TikZ externalization, `minted` or `\\immediate\\write18`,
+    e.g. those of TikZ externalization, `minted` or `\immediate\write18`,
     must be declared with `%REPREP vol`, or with `%REPREP out` when another step uses them.
     `sr-compile-latex` does not recognize such files by itself:
     the `.fls` file lists them as files that LaTeX read,
     so an undeclared one becomes an input that no step builds, and the step stays pending.
     A file declared with `%REPREP out` or `%REPREP vol` is never an input of the step,
-    also when the scanner finds it, e.g. in `\\input`.
+    also when the scanner finds it, e.g. in `\input`.
 
     Environment variables in all path arguments are substituted immediately,
     and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
@@ -1762,7 +1762,7 @@ def sanitize_bibtex(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    """Sanitize a BibTeX file.
+    r"""Sanitize a BibTeX file.
 
     When the cleaned-up file is written to `dest`, the original is left unchanged.
     When the cleanup is approved, the cleaned-up file can be copied back to the original by hand.
@@ -1780,7 +1780,7 @@ def sanitize_bibtex(
     path_aux
         The aux file of the LaTeX document, used to report unused entries
         and missing citations, of which the latter are an error.
-        The aux files that it loads, e.g. those of the files included with `\\include`,
+        The aux files that it loads, e.g. those of the files included with `\include`,
         are read too and become inputs of the step when it runs.
         The citations written for biblatex are not recognized, so they are not checked.
         When `None`, the citations are not checked.

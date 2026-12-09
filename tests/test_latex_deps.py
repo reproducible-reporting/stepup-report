@@ -75,7 +75,7 @@ def test_scan_latex_deps(monkeypatch, path_tmp):
     ],
 )
 def test_scan_latex_deps_bibliography_list(monkeypatch, path_tmp, source):
-    """Several BibTeX databases in one `\\bibliography` are separate dependencies."""
+    r"""Several BibTeX databases in one `\bibliography` are separate dependencies."""
     monkeypatch.chdir(path_tmp)
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write(source + "\n")
@@ -205,7 +205,7 @@ def test_lexer_verb(line: str, result: str):
     ],
 )
 def test_lexer_environments(lines: list[str], result: list[str]):
-    """Skipped environments end at the first exact `\\end{name}`, and no code follows the end."""
+    r"""Skipped environments end at the first exact `\end{name}`, and no code follows the end."""
     assert _live_code(lines) == result
 
 
@@ -237,7 +237,7 @@ def test_scan_latex_deps_no_final_newline(monkeypatch, path_tmp):
 
 
 def test_scan_latex_deps_include(monkeypatch, path_tmp):
-    """Files included with `\\include` are scanned recursively, like `\\input`."""
+    r"""Files included with `\include` are scanned recursively, like `\input`."""
     monkeypatch.chdir(path_tmp)
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\\includeonly{ch1}\n\\include{ch1}\n\\include { ch2.tex }\n")
@@ -249,7 +249,7 @@ def test_scan_latex_deps_include(monkeypatch, path_tmp):
 
 
 def test_scan_latex_deps_include_dot(monkeypatch, path_tmp):
-    """`\\include` appends `.tex` even when the name contains a dot, unlike `\\input`."""
+    r"""`\include` appends `.tex` even when the name contains a dot, unlike `\input`."""
     monkeypatch.chdir(path_tmp)
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\\include{ch.v2}\n\\input{data.v2}\n")
@@ -342,7 +342,7 @@ def test_scan_latex_deps_subfile_standalone(monkeypatch, path_tmp):
 
 
 def test_scan_latex_deps_subfile_without_documentclass(monkeypatch, path_tmp):
-    """A subfile without `\\documentclass` is scanned completely, as LaTeX reads it."""
+    r"""A subfile without `\documentclass` is scanned completely, as LaTeX reads it."""
     monkeypatch.chdir(path_tmp)
     _write_files({"main.tex": "\\subfile{part}\n", "part.tex": "\\input{a}\n\\input{b}\n"})
     inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
@@ -429,7 +429,7 @@ BIBLIOGRAPHY_ROOT_CASES = [
 
 @pytest.mark.parametrize(("main", "expected"), BIBLIOGRAPHY_ROOT_CASES)
 def test_scan_latex_deps_bibliography_root(monkeypatch, path_tmp, main: str, expected: str):
-    """The files of `\\bibliography` follow the import directory only with `subfiles`."""
+    r"""The files of `\bibliography` follow the import directory only with `subfiles`."""
     monkeypatch.chdir(path_tmp)
     _write_files(
         {
@@ -443,7 +443,7 @@ def test_scan_latex_deps_bibliography_root(monkeypatch, path_tmp, main: str, exp
 
 
 def test_scan_latex_deps_bibliography_subfile_standalone(monkeypatch, path_tmp):
-    """In a subfile compiled on its own, the files of `\\bibliography` follow its own directory."""
+    r"""In a subfile compiled on its own, the files of `\bibliography` follow its own directory."""
     monkeypatch.chdir(path_tmp)
     _write_files(
         {
@@ -504,7 +504,7 @@ def test_scan_latex_deps_not_an_inclusion(monkeypatch, path_tmp, source: str):
 
 
 def test_scan_latex_deps_quoted(monkeypatch, path_tmp):
-    """Quotes in file names are removed, as LaTeX does, also before `\\include` appends `.tex`."""
+    r"""Quotes in file names are removed, as LaTeX does, also before `\include` appends `.tex`."""
     monkeypatch.chdir(path_tmp)
     _write_files(
         {
@@ -560,7 +560,7 @@ def test_scan_latex_deps_macro(monkeypatch, path_tmp, source: str):
 
 
 def test_scan_latex_deps_subfix(monkeypatch, path_tmp):
-    """The path in `\\subfix` is relative to the directory of the subfile."""
+    r"""The path in `\subfix` is relative to the directory of the subfile."""
     monkeypatch.chdir(path_tmp)
     _write_files(
         {
@@ -661,7 +661,7 @@ def test_scan_latex_deps_verbatim_environment(monkeypatch, path_tmp, name: str):
     ],
 )
 def test_scan_latex_deps_verb(monkeypatch, path_tmp, line: str, expected: list[str]):
-    """References in `\\verb` are not scanned."""
+    r"""References in `\verb` are not scanned."""
     monkeypatch.chdir(path_tmp)
     _write_files({"main.tex": f"{line}\n"})
     inp, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
@@ -731,7 +731,7 @@ def test_scan_latex_deps_comment_subfile_standalone(monkeypatch, path_tmp):
 
 
 def test_scan_latex_deps_markers_in_skipped_code(monkeypatch, path_tmp):
-    """Markers inside a skipped block or after `\\end{document}` are ignored."""
+    r"""Markers inside a skipped block or after `\end{document}` are ignored."""
     monkeypatch.chdir(path_tmp)
     _write_files(
         {
@@ -756,7 +756,7 @@ def test_scan_latex_deps_markers_in_skipped_code(monkeypatch, path_tmp):
 
 
 def test_scan_latex_deps_after_end_document(monkeypatch, path_tmp):
-    """LaTeX stops reading at `\\end{document}`, also in an included file."""
+    r"""LaTeX stops reading at `\end{document}`, also in an included file."""
     monkeypatch.chdir(path_tmp)
     _write_files(
         {
@@ -774,7 +774,7 @@ def test_scan_latex_deps_after_end_document(monkeypatch, path_tmp):
 
 
 def test_scan_latex_deps_end_document_subfile(monkeypatch, path_tmp):
-    """In a subfile, `\\end{document}` may only end the file that contains it.
+    r"""In a subfile, `\end{document}` may only end the file that contains it.
 
     The results of `pdflatex` with the `subfiles` package in TeX Live 2026 are given per file.
     """
@@ -821,7 +821,7 @@ def test_scan_latex_deps_end_document_subfile(monkeypatch, path_tmp):
 
 
 def test_scan_latex_deps_iffalse(monkeypatch, path_tmp):
-    """Conditionals are not evaluated, so the code in `\\iffalse` is still scanned."""
+    r"""Conditionals are not evaluated, so the code in `\iffalse` is still scanned."""
     monkeypatch.chdir(path_tmp)
     _write_files({"main.tex": "\\iffalse\n\\input{old}\n\\fi\n"})
     inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)

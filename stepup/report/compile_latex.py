@@ -204,9 +204,9 @@ def _read_fls(path_fls: Path, workdir: Path) -> tuple[set[Path], set[Path]]:
 
 
 def _digest_aux_files(path_fls: Path, workdir: Path, path_aux: Path) -> dict[Path, bytes]:
-    """Compute the digests of the aux files written by a LaTeX run.
+    r"""Compute the digests of the aux files written by a LaTeX run.
 
-    Besides the main aux file, LaTeX writes one aux file for every file included with `\\include`,
+    Besides the main aux file, LaTeX writes one aux file for every file included with `\include`,
     which holds the labels and table of contents entries of that file.
 
     Parameters

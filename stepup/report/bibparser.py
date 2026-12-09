@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Minimalistic BibTeX parser, which reads a BibTeX file as a table of entries.
+r"""Minimalistic BibTeX parser, which reads a BibTeX file as a table of entries.
 
 What does not belong to an entry is dropped:
 
@@ -10,8 +10,8 @@ What does not belong to an entry is dropped:
 - `@comment` blocks, e.g. the metadata that JabRef writes.
 
 Values are read with the lexical rules of BibTeX:
-braces are always counted, also when escaped as `\\{` or `\\}`,
-and a double quote outside braces ends a quoted value, also when escaped as `\\"`.
+braces are always counted, also when escaped as `\{` or `\}`,
+and a double quote outside braces ends a quoted value, also when escaped as `\"`.
 A concatenation of literal values with `#` is joined into one value.
 
 What cannot be represented is rejected with a `BibtexParseError`:
