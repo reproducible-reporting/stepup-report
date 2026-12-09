@@ -149,15 +149,17 @@ def search_svg_deps(src: str) -> list[Path]:
         When an SVG file cannot be read or parsed.
     """
     implicit = []
-    seen = {Path(src)}
-    todo = [Path(src)]
+    path_src = Path(src).normpath()
+    seen = {path_src}
+    todo = [path_src]
     idep = 0
     while idep < len(todo):
         path_svg = todo[idep]
         for href in iter_svg_image_hrefs(path_svg):
             local = href_to_local_path(href)
             if local is not None:
-                path = path_svg.parent / local
+                # Without normalization, a cycle would produce ever longer spellings of a path.
+                path = (path_svg.parent / local).normpath()
                 if path in seen:
                     continue
                 seen.add(path)

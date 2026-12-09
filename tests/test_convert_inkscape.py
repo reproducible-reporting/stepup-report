@@ -64,6 +64,22 @@ def test_search_svg_deps_cycle(path_tmp: Path):
     assert search_svg_deps(path_tmp / "a.svg") == [path_tmp / "b.svg", path_tmp / "c.png"]
 
 
+@pytest.mark.timeout(5)
+def test_search_svg_deps_cycle_across_directories(path_tmp: Path):
+    """A cycle through another directory is recognized, however the paths are spelled."""
+    (path_tmp / "sub").mkdir()
+    write_svg_with_images(path_tmp / "a.svg", "sub/b.svg")
+    write_svg_with_images(path_tmp / "sub/b.svg", "../a.svg", "c.png")
+    assert search_svg_deps(path_tmp / "a.svg") == [path_tmp / "sub/b.svg", path_tmp / "sub/c.png"]
+
+
+@pytest.mark.timeout(5)
+def test_search_svg_deps_dotted_self_reference(path_tmp: Path):
+    """A reference to the file itself, with a leading `./`, is not scanned again."""
+    write_svg_with_images(path_tmp / "self.svg", "./self.svg", "./c.png")
+    assert search_svg_deps(path_tmp / "self.svg") == [path_tmp / "c.png"]
+
+
 def test_search_svg_deps_duplicates(path_tmp: Path):
     """An image that is referenced more than once is listed once."""
     write_svg_with_images(path_tmp / "a.svg", "c.png", "b.svg", "c.png")
