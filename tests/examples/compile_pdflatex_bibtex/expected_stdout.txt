@@ -9,10 +9,6 @@
 ─────────────────────────────── Standard output ────────────────────────────────
 📂 Load references.bib
     Found 1 BibTeX entries
-📂 Load paper.aux
-    Found 1 citations
-    Found 1 unique citations
-🔨 Checking unused and missing citations
 🔨 Drop irrelevant entry types
     1 BibTeX entries left
 🔨 Apply and check citation policies
@@ -24,6 +20,10 @@
     1 entries left
 🔨 Merge references by DOI
     1 entries left
+📂 Load paper.aux
+    Found 1 citations
+    Found 1 unique citations
+🔨 Checking unused and missing citations
 🔨 Sort by Year + Author + Title
 😀 No changes to references.bib
 ────────────────────────────────────────────────────────────────────────────────

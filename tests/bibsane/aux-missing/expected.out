@@ -1,5 +1,6 @@
 📂 Load input.bib
     Found 2 BibTeX entries
+🔨 Check for potential mistakes in BibTeX keys
 📂 Load document.aux
     Found 1 citations
     Found 1 unique citations
@@ -7,4 +8,4 @@
     💀 Missing reference: foo3
     🧹 Unused key: foo1
     🧹 Unused key: foo2
-    ❌ Stop early due to missing citations
+💥 Broken bibliography. Not writing: current.bib

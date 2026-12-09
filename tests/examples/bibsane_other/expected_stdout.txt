@@ -7,10 +7,6 @@
 ─────────────────────────────── Standard output ────────────────────────────────
 📂 Load references.bib
     Found 1 BibTeX entries
-📂 Load paper.aux
-    Found 1 citations
-    Found 1 unique citations
-🔨 Checking unused and missing citations
 🔨 Apply and check citation policies
     💨 skilling2019: @article discarding field url
     💨 skilling2019: @article discarding field issn
@@ -21,6 +17,10 @@
 🔨 Fix double hyphen in page ranges
 🔨 Abbreviate journal names
     📓 Proceedings -> Proc.
+📂 Load paper.aux
+    Found 1 citations
+    Found 1 unique citations
+🔨 Checking unused and missing citations
 💾 Please check the new or corrected file: cleaned.bib
 ────────────────────────────────────────────────────────────────────────────────
    START │ cp -p cleaned.bib copy.bib

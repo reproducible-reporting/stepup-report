@@ -162,21 +162,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("    ❌ Stop early due to duplicate DOIs")
             return RETURN_CODE_BROKEN
 
-    if args.aux is not None:
-        print("📂 Load", args.aux)
-        citations = parse_aux(args.aux)
-        print(f"    Found {len(citations)} citations")
-        citations = set(citations)
-        print(f"    Found {len(citations)} unique citations")
-        if len(citations) == 0:
-            print("    ❓ Ignored aux file because it lacks citations.")
-        else:
-            print("🔨 Checking unused and missing citations")
-            bibdata_complete = check_citations(entries, citations)
-            if not bibdata_complete:
-                print("    ❌ Stop early due to missing citations")
-                return RETURN_CODE_BROKEN
-
     if len(config.drop_entry_types) > 0:
         print("🔨 Drop irrelevant entry types")
         drop_entry_types(entries, config.drop_entry_types)
@@ -229,6 +214,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         if merge_entries(entries, "doi"):
             retcode = RETURN_CODE_BROKEN
         print(f"    {len(entries)} entries left")
+
+    # Check the citations only after all steps that may drop entries or their keys.
+    if args.aux is not None:
+        print("📂 Load", args.aux)
+        citations = parse_aux(args.aux)
+        print(f"    Found {len(citations)} citations")
+        citations = set(citations)
+        print(f"    Found {len(citations)} unique citations")
+        if len(citations) == 0:
+            print("    ❓ Ignored aux file because it lacks citations.")
+        else:
+            print("🔨 Checking unused and missing citations")
+            if not check_citations(entries, citations):
+                retcode = RETURN_CODE_BROKEN
 
     if config.sort:
         print("🔨 Sort by Year + Author + Title")

@@ -1,0 +1,13 @@
+📂 Load input.bib
+    Found 2 BibTeX entries
+🔨 Check for potential mistakes in BibTeX keys
+🔨 Merge references by DOI
+    🔗 Merged entries with same doi = 10.1000/xyz123
+    1 entries left
+📂 Load document.aux
+    Found 1 citations
+    Found 1 unique citations
+🔨 Checking unused and missing citations
+    💀 Missing reference: foo1other
+    🧹 Unused key: foo1
+💥 Broken bibliography. Not writing: current.bib

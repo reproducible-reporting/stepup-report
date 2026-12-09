@@ -18,6 +18,7 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
     "name",
     [
         "abbreviate-journals",
+        "aux-drop-cited",
         "aux-empty",
         "aux-missing",
         "aux-nocite-star",
@@ -26,6 +27,7 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "drop-entries",
         "duplicate-doi-ignore",
         "duplicate-doi-fail",
+        "duplicate-doi-merge-cited",
         "duplicate-doi-merge-fail",
         "duplicate-doi-merge-pass",
         "math",

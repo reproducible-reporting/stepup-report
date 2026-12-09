@@ -410,6 +410,13 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - `sanitize_bibtex()` with `path_aux` accepts `\nocite{*}`, which cites all entries,
   so that no entry is reported as unused.
   In 4.2, it reported `*` as a missing reference and failed.
+- `sanitize_bibtex()` with `path_aux` checks the citations after the steps
+  that may remove entries or their keys, i.e. `drop_entry_types` and merging duplicates,
+  so that a cited key that is lost by these steps is reported as a missing reference.
+  Like other remaining problems, a missing reference no longer stops the cleanup early,
+  but the cleaned file is still not written.
+  In 4.2, the citations were checked first,
+  e.g. merging two entries with the same DOI silently removed a cited key.
 
 [Unreleased]: https://github.com/reproducible-reporting/stepup-report
 [4.3.0]: https://github.com/reproducible-reporting/stepup-report/releases/tag/v4.3.0

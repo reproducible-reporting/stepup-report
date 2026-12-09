@@ -1,0 +1,12 @@
+📂 Load input.bib
+    Found 2 BibTeX entries
+🔨 Drop irrelevant entry types
+    🧹 Dropping irrelevant entry type: misc
+    1 BibTeX entries left
+🔨 Check for potential mistakes in BibTeX keys
+📂 Load document.aux
+    Found 2 citations
+    Found 2 unique citations
+🔨 Checking unused and missing citations
+    💀 Missing reference: foo2
+💥 Broken bibliography. Not writing: current.bib
