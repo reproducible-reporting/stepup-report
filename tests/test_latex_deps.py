@@ -244,3 +244,85 @@ def test_scan_latex_deps_subfile_without_documentclass(monkeypatch, path_tmp):
     _write_files({"main.tex": "\\subfile{part}\n", "part.tex": "\\input{a}\n\\input{b}\n"})
     inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
     assert inp == ["a.tex", "b.tex", "part.tex"]
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (r"\import{sub/}{a}", ["sub/a.tex", "sub/fig.pdf"]),
+        (r"\import*{sub/}{a}", ["sub/a.tex", "sub/fig.pdf"]),
+        (r"\subimport{sub}{a.tex}", ["sub/a.tex", "sub/fig.pdf"]),
+        (r"\subimport * { sub/ } { a }", ["sub/a.tex", "sub/fig.pdf"]),
+        (r"\inputfrom{sub/}{a}", ["sub/a.tex", "sub/fig.pdf"]),
+        (r"\subinputfrom{sub/}{a}", ["sub/a.tex", "sub/fig.pdf"]),
+        (r"\includefrom{sub/}{a}", ["sub/a.tex", "sub/fig.pdf"]),
+        (r"\subincludefrom{sub/}{a.v2}", ["sub/a.v2.tex", "sub/fig2.pdf"]),
+        (r"\subinputfrom{sub/}{a.v2}", ["sub/a.v2"]),
+        (r"\import{sub/}{deeper/b}", ["sub/deeper/b.tex", "sub/fig.pdf"]),
+    ],
+)
+def test_scan_latex_deps_import_commands(monkeypatch, path_tmp, source: str, expected: list[str]):
+    """The commands of the `import` package change the root directory of the included file."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": f"{source}\n",
+            "sub/a.tex": "\\includegraphics{fig}\n",
+            "sub/a.v2.tex": "\\includegraphics{fig2}\n",
+            # Paths in a file imported from a subdirectory remain relative to the import directory.
+            "sub/deeper/b.tex": "\\includegraphics{fig}\n",
+        }
+    )
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == expected
+
+
+def test_scan_latex_deps_nested_import(monkeypatch, path_tmp):
+    """Commands of the `import` package in an imported file are relative to its root directory."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": "\\import{a/}{outer}\n",
+            "a/outer.tex": (
+                "\\import{b/}{x}\n\\subimport{c/}{y}\n\\input{z}\n\\subfile{d/s}\n"
+                "\\includegraphics{outer-fig}\n"
+            ),
+            "a/b/x.tex": "\\includegraphics{x-fig}\n",
+            "a/c/y.tex": "\\input{w}\n\\subimport{e/}{v}\n",
+            "a/c/e/v.tex": "\\includegraphics{v-fig}\n",
+            "a/d/s.tex": "\\includegraphics{s-fig}\n",
+        }
+    )
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == [
+        "a/b/x-fig.pdf",
+        "a/b/x.tex",
+        "a/c/e/v-fig.pdf",
+        "a/c/e/v.tex",
+        "a/c/w.tex",
+        "a/c/y.tex",
+        "a/d/s-fig.pdf",
+        "a/d/s.tex",
+        "a/outer-fig.pdf",
+        "a/outer.tex",
+        "a/z.tex",
+    ]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        r"\inputfromx{a}{b}",
+        r"\importfile{a}{b}",
+        r"\import{only-one}",
+        r"\input@path{a}",
+        r"\includeonly{a}",
+        r"\subfiles{a}",
+    ],
+)
+def test_scan_latex_deps_not_an_inclusion(monkeypatch, path_tmp, source: str):
+    """Commands whose name only starts like an inclusion command are not inclusions."""
+    monkeypatch.chdir(path_tmp)
+    _write_files({"main.tex": f"{source}\n"})
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == []

@@ -2,23 +2,23 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 r"""Flatten a LaTeX source by substituting the files it includes.
 
-The files included with `\input`, `\import`, `\include`, `\subfile` and `\subfileinclude`
-are flattened recursively.
-The command `\import{dir}{file}` is like `\input`,
-except that paths in the included file are relative to `dir`.
+The files included with `\input`, `\include` and the commands of the `import` and `subfiles`
+packages are flattened recursively.
+The included files, and the directories with respect to which paths in them are interpreted,
+are described in
+[Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources].
 The command `\include{file}` is replaced by the flattened file between two `\clearpage` commands,
 which gives the same document as LaTeX when all files are included.
+The same holds for `\includefrom`, `\subincludefrom` and `\subfileinclude`.
 Because a flattened file has no separate `.aux` file for each included file,
 `\includeonly` cannot be flattened and is an error,
 and the hooks `include/before`, `include/end` and `include/after` are not executed.
-As in LaTeX, an `\include` in a file included with `\include` is an error.
+As in LaTeX, one of these four commands in a file included with one of them is an error.
 
 The commands `\subfile` and `\subfileinclude` of the `subfiles` package
 are replaced by the body of the subfile between `\begingroup` and `\endgroup`,
 which is what LaTeX reads in the main document.
-As with `\import`, paths in the body are relative to the directory of the subfile,
-and `\subfix{path}` is replaced by the rewritten path.
-`\subfileinclude` also gets the two `\clearpage` commands of `\include`.
+`\subfix{path}` is replaced by the rewritten path.
 A subfile must contain `\documentclass`, `\begin{document}` and `\end{document}`,
 each on a line of its own, with only comments before `\documentclass`.
 The option `v1` of the `subfiles` package is not supported,
@@ -31,8 +31,8 @@ The following commands are rewritten to be consistent with the location of the f
 - `\verbatiminput`
 
 This script is intentionally somewhat limited.
-It expects that `\input`, `\import`, `\include`, `\subfile` and `\subfileinclude` commands
-are the only ones present on their line, to avoid ambiguities.
+It expects that each command that includes a file is the only one present on its line,
+to avoid ambiguities.
 If this is not the case, the script will fail.
 The script also assumes the `\includegraphics`, `\thebibliography` and `\verbatiminput`
 commands are contained within a single line.
@@ -57,7 +57,7 @@ from stepup.core.extapi import (
 from stepup.core.path import Path, check_extension, to_slash
 
 from .arguments import make_path_out_flat
-from .latex_deps import strip_latex_comment
+from .latex_deps import find_latex_inclusion, strip_latex_comment
 
 __all__ = ("main",)
 
@@ -93,8 +93,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="sr-flatten-latex",
         description="Flatten a LaTeX source "
-        r"by substituting the files included with \input, \import, \include, \subfile "
-        r"and \subfileinclude.",
+        r"by substituting the files included with \input, \include "
+        "and the commands of the import and subfiles packages.",
     )
     parser.add_argument("tex", type=Path, help="The main LaTeX source file.")
     parser.add_argument(
@@ -111,8 +111,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         metavar="PATH",
         type=Path,
         help="Write a step info file with the dependencies of the step, "
-        r"including the files included with \input, \import, \include, \subfile "
-        r"and \subfileinclude, "
+        r"including the files included with \input, \include "
+        "and the commands of the import and subfiles packages, "
         "useful for archiving. "
         "Only possible in a step of StepUp.",
     )
@@ -150,8 +150,8 @@ def flatten_latex(
     tex_root
         The directory with respect to which paths in the LaTeX source must be interpreted.
     in_include
-        When `True`, `path_tex` is read by an `\include`, directly or through `\input`,
-        so another `\include` in it is an error.
+        When `True`, `path_tex` is read by a command with the rules of `\include`,
+        directly or through `\input`, so another such command in it is an error.
     subfile
         When `True`, `path_tex` is included with `\subfile` or `\subfileinclude`,
         so only the lines between `\begin{document}` and `\end{document}` are written.
@@ -205,100 +205,52 @@ def flatten_latex(
                 part = "end"
                 continue
 
-            # Try to find input or import
-            sub_path_tex = None
-            new_root = tex_root
-            is_include = False
-            is_subfile = False
-            if r"\input{" in stripped:
-                if stripped.startswith(r"\input{") and stripped.endswith("}"):
-                    sub_path_tex = tex_root / stripped[7:-1]
-                    if sub_path_tex.suffix == "":
-                        sub_path_tex = sub_path_tex.with_suffix(".tex")
-                else:
-                    error = f"Could not parse '{stripped}' {location}."
-            elif r"\include{" in stripped or r"\subfileinclude{" in stripped:
-                command = r"\include{" if r"\include{" in stripped else r"\subfileinclude{"
-                if not (stripped.startswith(command) and stripped.endswith("}")):
-                    error = f"Could not parse '{stripped}' {location}."
-                elif in_include:
+            # Try to find an inclusion command
+            inclusion = None
+            try:
+                inclusion = find_latex_inclusion(stripped, tex_root)
+            except ValueError:
+                error = f"Could not parse '{stripped}' {location}."
+            if inclusion is not None:
+                if inclusion.include and in_include:
                     error = (
                         f"Could not flatten '{stripped}' {location}, "
                         r"because \include cannot be nested."
                     )
                 else:
-                    name = stripped[len(command) : -1]
-                    is_include = True
-                    is_subfile = command == r"\subfileinclude{"
-                    if is_subfile:
-                        # Paths in a subfile are relative to its directory, as with \subimport.
-                        subdir, _, name = name.rpartition("/")
-                        new_root = (tex_root / subdir).normpath()
-                    # Unlike \input, \include appends `.tex` even when the name contains a dot.
-                    sub_path_tex = new_root / (name if name.endswith(".tex") else f"{name}.tex")
-            elif r"\subfile{" in stripped:
-                if stripped.startswith(r"\subfile{") and stripped.endswith("}"):
-                    subdir, _, name = stripped[9:-1].rpartition("/")
-                    new_root = (tex_root / subdir).normpath()
-                    sub_path_tex = new_root / name
-                    if sub_path_tex.suffix == "":
-                        sub_path_tex = sub_path_tex.with_suffix(".tex")
-                    is_subfile = True
-                else:
-                    error = f"Could not parse '{stripped}' {location}."
-            elif r"\includeonly{" in stripped:
-                error = (
-                    f"Could not flatten '{stripped}' {location}, "
-                    r"because a flattened file contains every file included with \include."
-                )
-            elif r"\import{" in stripped:
-                if stripped.startswith(r"\import{") and "}{" in stripped and stripped.endswith("}"):
-                    new_root, sub_path_tex = stripped[8:-1].split("}{")
-                    new_root = (tex_root / new_root).normpath()
-                    sub_path_tex = new_root / sub_path_tex
-                    if sub_path_tex.suffix == "":
-                        sub_path_tex = sub_path_tex.with_suffix(".tex")
-                else:
-                    error = f"Could not parse '{stripped}' {location}."
-            elif stripped.startswith(r"\documentclass") and stripped.endswith("{subfiles}"):
-                error = (
-                    f"Could not flatten '{stripped}' {location}, "
-                    "because a subfile cannot be flattened on its own. "
-                    "Flatten its main file instead."
-                )
-            elif uses_subfiles_v1(stripped):
-                error = (
-                    f"Could not flatten '{stripped}' {location}, "
-                    "because the option v1 of the subfiles package is not supported."
-                )
+                    inp_paths.append(inclusion.path)
+                    if not inclusion.path.is_file():
+                        error = (
+                            f"Could not locate the input file {str(inclusion.path)!r} {location}."
+                        )
+            elif error is None:
+                reason = find_unsupported(stripped)
+                if reason is not None:
+                    error = f"Could not flatten '{stripped}' {location}, because {reason}."
 
             # Handle result
-            if sub_path_tex is not None:
-                inp_paths.append(sub_path_tex)
-                if not sub_path_tex.is_file():
-                    error = f"Could not locate the input file {str(sub_path_tex)!r} {location}."
             if error is not None:
                 break
-            if sub_path_tex is not None:
+            if inclusion is not None:
                 # A subfile is read in a group, and \include starts and ends with a new page.
-                if is_subfile:
+                if inclusion.subfile:
                     fh_out.write("\\begingroup\n")
-                if is_include:
+                if inclusion.include:
                     fh_out.write("\\clearpage\n")
                 error, sub_inp_paths = flatten_latex(
-                    sub_path_tex,
+                    inclusion.path,
                     fh_out,
                     out_root,
-                    new_root,
-                    in_include=in_include or is_include,
-                    subfile=is_subfile,
+                    inclusion.root,
+                    in_include=in_include or inclusion.include,
+                    subfile=inclusion.subfile,
                 )
                 inp_paths.extend(sub_inp_paths)
                 if error is not None:
                     break
-                if is_include:
+                if inclusion.include:
                     fh_out.write("\\clearpage\n")
-                if is_subfile:
+                if inclusion.subfile:
                     fh_out.write("\\endgroup\n")
             else:
                 fh_out.write(rewrite_line(line, tex_root, out_root))
@@ -310,6 +262,28 @@ def flatten_latex(
         }[part]
         error = f"Could not flatten {str(path_tex)!r}, because it has no {missing}."
     return error, inp_paths
+
+
+def find_unsupported(stripped: str) -> str | None:
+    """Find out whether a line without an inclusion command cannot be flattened.
+
+    Parameters
+    ----------
+    stripped
+        A line of LaTeX source code without comments and whitespace.
+
+    Returns
+    -------
+    reason
+        Why the line cannot be flattened, or `None` when it can.
+    """
+    if r"\includeonly{" in stripped:
+        return r"a flattened file contains every file included with \include"
+    if stripped.startswith(r"\documentclass") and stripped.endswith("{subfiles}"):
+        return "a subfile cannot be flattened on its own. Flatten its main file instead"
+    if uses_subfiles_v1(stripped):
+        return "the option v1 of the subfiles package is not supported"
+    return None
 
 
 RE_USEPACKAGE = re.compile(r"\\usepackage\[(?P<options>[^]]*)]\{(?P<packages>[^}]*)}")

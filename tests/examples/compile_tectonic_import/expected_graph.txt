@@ -1,0 +1,88 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:chapter/intro.tex
+             product   file:chapter/section/body.tex
+             product   file:chapter/smile.pdf
+             product   file:paper.tex
+             product   step:echo 'Generated text.' > chapter/section/generated.tex
+             product   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+
+file:chapter/intro.tex
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+
+file:chapter/section/body.tex
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+
+file:chapter/smile.pdf
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+
+file:paper.tex
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+
+step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_TECTONIC [dynamic]
+                     = STEPUP_REPORT_TECTONIC_ARGS [dynamic]
+             creator   step:./plan.py
+              source   file:chapter/intro.tex [dynamic]
+              source   file:chapter/section/body.tex [dynamic]
+              source   file:chapter/section/generated.tex [dynamic]
+              source   file:chapter/smile.pdf [dynamic]
+              source   file:paper.tex
+             product   file:current_step_info.json
+             product   file:paper.dep
+             product   file:paper.pdf
+                sink   file:current_step_info.json
+                sink   file:paper.dep
+                sink   file:paper.pdf
+
+file:current_step_info.json
+               state = BUILT
+             creator   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+              source   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+
+file:paper.dep
+               state = BUILT
+             creator   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+              source   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+
+file:paper.pdf
+               state = BUILT
+             creator   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+              source   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+
+step:echo 'Generated text.' > chapter/section/generated.tex
+               state = SUCCEEDED
+                need = DEFAULT
+             creator   step:./plan.py
+             product   file:chapter/section/generated.tex
+                sink   file:chapter/section/generated.tex
+
+file:chapter/section/generated.tex
+               state = BUILT
+             creator   step:echo 'Generated text.' > chapter/section/generated.tex
+              source   step:echo 'Generated text.' > chapter/section/generated.tex
+                sink   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json

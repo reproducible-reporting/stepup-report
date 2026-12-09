@@ -1,0 +1,18 @@
+ STARTUP │ (Re)initialized boot script
+   PHASE │ build
+   START │ ./plan.py
+ SUCCESS │ ./plan.py
+   START │ sr-compile-latex paper.tex --info=current_step_info.json
+DEFERRED │ sr-compile-latex paper.tex --info=current_step_info.json
+────────────────────────── Unavailable dynamic inputs ──────────────────────────
+chapter/section/generated.tex
+────────────────────────────────────────────────────────────────────────────────
+   START │ echo 'Generated text.' > chapter/section/generated.tex
+ SUCCESS │ echo 'Generated text.' > chapter/section/generated.tex
+   START │ sr-compile-latex paper.tex --info=current_step_info.json
+ SUCCESS │ sr-compile-latex paper.tex --info=current_step_info.json
+DIRECTOR │ Ran 4 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and current_graph_dependency.dot
+DIRECTOR │ See you!

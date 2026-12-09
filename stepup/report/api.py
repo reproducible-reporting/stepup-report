@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Application programming interface for StepUp Report.
+r"""Application programming interface for StepUp Report.
 
 ## Detected Inputs
 
@@ -10,6 +10,55 @@ and amend them as inputs of the step.
 Declaring such an input with `inp` is optional.
 When another step builds the input, declaring it lets the step wait for that input,
 instead of starting too early and being started again once the input is built.
+
+## Files Included in LaTeX Sources
+
+[`compile_latex()`][stepup.report.api.compile_latex]
+and [`flatten_latex()`][stepup.report.api.flatten_latex]
+follow the LaTeX sources included with the commands below,
+including those of the `import` and `subfiles` packages.
+Paths in a LaTeX source are relative to its root directory,
+which is the directory of the main file, unless the table says otherwise.
+
+| Command | File read | Root directory of that file |
+| --- | --- | --- |
+| `\input{file}` | `file` | unchanged |
+| `\include{file}` | `file.tex` | unchanged |
+| `\import{dir}{file}`, `\subimport{dir}{file}` | `dir/file` | `dir` |
+| `\inputfrom{dir}{file}`, `\subinputfrom{dir}{file}` | `dir/file` | `dir` |
+| `\includefrom{dir}{file}`, `\subincludefrom{dir}{file}` | `dir/file.tex` | `dir` |
+| `\subfile{dir/file}` | `dir/file` | `dir` |
+| `\subfileinclude{dir/file}` | `dir/file.tex` | `dir` |
+
+The extension `.tex` is added to a file without an extension.
+The commands in the table that read `file.tex` add it even when the name contains a dot,
+and they follow the rules of `\include`:
+the file starts and ends on a new page, and it may not contain another `\include`.
+The commands of the `import` package also accept a star, e.g. `\import*`,
+which has no effect.
+
+The `import` package documents that the directory of `\import`, `\inputfrom` and `\includefrom`
+is relative to the main file, not to the root directory of the file that contains the command.
+Inside a file read with one of the commands of the `import` package,
+StepUp Report still resolves the directory of these three commands like that of `\subimport`.
+LaTeX finds the file in the same place when it exists there,
+because the `import` package looks for a file in the directories of the enclosing imports
+before it looks in the directory of the main file
+(observed with version 6.2 of the `import` package in TeX Live 2026).
+When the file only exists relative to the main file,
+StepUp Report does not find it, and a path relative to the root directory is needed instead,
+e.g. `\subimport{../other/}{file}`.
+More generally, StepUp Report only looks for a file relative to the root directory,
+while LaTeX also searches the directories of the enclosing imports and of the main file.
+
+Version 6.2 of the `import` package has a quirk that StepUp Report does not reproduce.
+After an `\import`, `\inputfrom` or `\includefrom` in a file read with the `import` package,
+the package forgets the directory of the enclosing import.
+A later `\subimport` (or `\subfile`) in the same file is then resolved
+relative to the main file instead of the root directory.
+LaTeX may still find the file by searching,
+but the paths inside it are then resolved relative to another directory than expected.
+Use `\subimport` instead of `\import` in files read with the `import` package to avoid this.
 """
 
 import shlex
@@ -366,8 +415,10 @@ def compile_latex(
     The LaTeX source is compiled with the `sr-compile-latex` command,
     which can detect dependencies on other files
     by scanning for `\\input`, `\\include`, `\\includegraphics`, etc.
-    The files included with `\\subfile` and `\\subfileinclude` of the `subfiles` package
-    are also detected, and a subfile compiled on its own depends on the preamble of its main file.
+    The files included with the commands of the `import` and `subfiles` packages
+    are also detected, see
+    [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources],
+    and a subfile compiled on its own depends on the preamble of its main file.
     Due to the complexity of LaTeX, the dependency scanning is not perfect.
     Dependencies can be specified by hand in the LaTeX source with the following comments:
 
@@ -1178,12 +1229,17 @@ def flatten_latex(
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
 ) -> StepInfo:
-    r"""Flatten a LaTeX source by substituting its `\input`, `\import` and `\include` commands.
+    r"""Flatten a LaTeX source by substituting the files it includes, e.g. with `\input`.
+
+    The commands that include files, and how paths in the included files are resolved,
+    are described in
+    [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources].
 
     An `\include{file}` is replaced by the flattened file between two `\clearpage` commands,
+    and so are `\includefrom`, `\subincludefrom` and `\subfileinclude`,
     which gives the same document as LaTeX when all files are included.
     The step fails on `\includeonly`, which a flattened file cannot reproduce,
-    and on an `\include` in a file included with `\include`, which LaTeX rejects too.
+    and on one of these commands in a file included with one of them, which LaTeX rejects too.
     The hooks `include/before`, `include/end` and `include/after` of LaTeX are not executed.
 
     The commands `\subfile` and `\subfileinclude` of the `subfiles` package are substituted too,
@@ -1204,8 +1260,8 @@ def flatten_latex(
         A file must have the extension `.tex`.
     inp
         Additional inputs of the LaTeX source, e.g. a table that another step generates.
-        The files included with `\input`, `\import`, `\include`, `\subfile`
-        and `\subfileinclude` are detected automatically when the step runs,
+        The files included with `\input`, `\include` and the commands of the `import`
+        and `subfiles` packages are detected automatically when the step runs,
         see [Detected Inputs][stepup.report.api--detected-inputs].
     path_info
         A JSON file to which the dependencies of the step are written

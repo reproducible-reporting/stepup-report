@@ -1,0 +1,22 @@
+{
+  "command": "sr-compile-latex paper.tex --info=current_step_info.json",
+  "inp": [
+    "chapter/intro.tex",
+    "chapter/section/body.tex",
+    "chapter/section/generated.tex",
+    "chapter/smile.pdf",
+    "paper.tex"
+  ],
+  "env": [
+    "STEPUP_PATH_FILTER",
+    "STEPUP_REPORT_LATEX",
+    "STEPUP_REPORT_LATEX_ARGS",
+    "STEPUP_REPORT_LATEX_MAXREP"
+  ],
+  "out": [
+    "paper.aux",
+    "paper.pdf"
+  ],
+  "vol": [],
+  "workdir": "."
+}

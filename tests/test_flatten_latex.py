@@ -394,3 +394,103 @@ def test_rewrite_line_subfix():
 def test_rewrite_line_braces_macros(line: str, expected: str):
     r"""Braces and macros in a path are kept."""
     assert rewrite_line(line, Path("sub"), "flat") == expected
+
+
+IMPORT_MAIN_TEX = r"""\begin{document}
+\import{a/}{outer}
+\subincludefrom*{a/}{ch.v2}
+\end{document}
+"""
+
+IMPORT_OUTER_TEX = r"""Outer \includegraphics{outer-fig}
+\import{b/}{x}
+\subimport*{c/}{y.tex}
+\inputfrom{b/}{x}
+\subinputfrom{c/}{y}
+\input{z}
+"""
+
+IMPORT_EXPECTED = r"""\begin{document}
+Outer \includegraphics{../a/outer-fig}
+X \includegraphics{../a/b/x-fig}
+Y \includegraphics{../a/c/y-fig}
+Z
+X \includegraphics{../a/b/x-fig}
+Y \includegraphics{../a/c/y-fig}
+Z
+Z in a
+\clearpage
+Chapter \includegraphics{../a/ch-fig}
+\clearpage
+\end{document}
+"""
+
+
+def test_latex_flat_import(path_tmp: Path):
+    r"""The commands of the `import` package change the root directory of the included file."""
+    _write_files(
+        path_tmp,
+        {
+            "main.tex": IMPORT_MAIN_TEX,
+            "a/outer.tex": IMPORT_OUTER_TEX,
+            "a/b/x.tex": "X \\includegraphics{x-fig}\n",
+            "a/c/y.tex": "Y \\includegraphics{y-fig}\n\\input{z}\n",
+            "a/c/z.tex": "Z\n",
+            "a/z.tex": "Z in a\n",
+            "a/ch.v2.tex": "Chapter \\includegraphics{ch-fig}\n",
+        },
+    )
+    (path_tmp / "flat").makedirs_p()
+    with open(path_tmp / "flat/main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp / "flat")
+    assert error is None
+    assert inp_paths == [
+        path_tmp / "a/outer.tex",
+        path_tmp / "a/b/x.tex",
+        path_tmp / "a/c/y.tex",
+        path_tmp / "a/c/z.tex",
+        path_tmp / "a/b/x.tex",
+        path_tmp / "a/c/y.tex",
+        path_tmp / "a/c/z.tex",
+        path_tmp / "a/z.tex",
+        path_tmp / "a/ch.v2.tex",
+    ]
+    assert (path_tmp / "flat/main.tex").read_text(encoding="utf-8") == IMPORT_EXPECTED
+
+
+@pytest.mark.parametrize("command", [r"\includefrom", r"\subincludefrom"])
+def test_latex_flat_includefrom_nested(path_tmp: Path, command: str):
+    r"""An `\includefrom` in a file included with `\include` is an error, as in LaTeX."""
+    _write_files(
+        path_tmp,
+        {
+            "main.tex": "\\include{ch1}\n",
+            "ch1.tex": f"{command}{{sub/}}{{ch2}}\n",
+            "sub/ch2.tex": "Chapter two.\n",
+        },
+    )
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error == (
+        f"Could not flatten '{command}{{sub/}}{{ch2}}' on line 1 of '{path_tmp / 'ch1.tex'}', "
+        r"because \include cannot be nested."
+    )
+
+
+@pytest.mark.parametrize(
+    ("line", "message"),
+    [
+        (
+            r"\subimport{sub/}{missing}",
+            "Could not locate the input file '{root}/sub/missing.tex' on line 1",
+        ),
+        (r"\subimport{sub/}{a} extra", r"Could not parse '\subimport{{sub/}}{{a}}extra' on line 1"),
+        (r"\inputfrom{sub/}", r"Could not parse '\inputfrom{{sub/}}' on line 1"),
+        (r"Text \subimport*{sub/}{a}", r"Could not parse 'Text\subimport*{{sub/}}{{a}}' on line 1"),
+    ],
+)
+def test_latex_flat_import_error(path_tmp: Path, line: str, message: str):
+    _write_files(path_tmp, {"main.tex": f"{line}\n", "sub/a.tex": "A\n"})
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error == f"{message.format(root=path_tmp)} of '{path_tmp}/main.tex'."

@@ -1,0 +1,20 @@
+{
+  "command": "sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json",
+  "inp": [
+    "chapter/intro.tex",
+    "chapter/section/body.tex",
+    "chapter/section/generated.tex",
+    "chapter/smile.pdf",
+    "paper.tex"
+  ],
+  "env": [
+    "STEPUP_PATH_FILTER",
+    "STEPUP_REPORT_TECTONIC",
+    "STEPUP_REPORT_TECTONIC_ARGS"
+  ],
+  "out": [
+    "paper.pdf"
+  ],
+  "vol": [],
+  "workdir": "."
+}

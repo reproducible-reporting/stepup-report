@@ -273,6 +273,14 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   between two `\clearpage` commands as LaTeX does, and makes them inputs of the step.
   It fails on `\includeonly` and on a nested `\include`, which a flattened file cannot reproduce.
   In 4.2, `\include` was copied unchanged, so the flattened file was silently incomplete.
+- `compile_latex()` and `flatten_latex()` support all commands of the `import` package:
+  `\subimport`, `\inputfrom`, `\subinputfrom`, `\includefrom` and `\subincludefrom`,
+  also with a star, e.g. `\import*`.
+  `flatten_latex()` places the file of `\includefrom` and `\subincludefrom`
+  between two `\clearpage` commands, as with `\include`.
+  In 4.2, only `\import` without a star was supported:
+  the other commands were not scanned for dependencies,
+  and they were copied unchanged into a flattened file, where their paths could be invalid.
 - `compile_latex()` accepts several BibTeX files in `\bibliography`, e.g. `\bibliography{a,b}`.
   In 4.2, the step waited for a nonexistent input `a,b.bib`.
 - `diff_latex()` reads `STEPUP_REPORT_LATEXDIFF_ARGS` when `latexdiff_args` is not given.

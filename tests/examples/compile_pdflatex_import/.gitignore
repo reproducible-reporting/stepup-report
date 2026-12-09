@@ -1,0 +1,7 @@
+.stepup
+current_*
+chapter/section/generated.tex
+paper.pdf
+paper.log
+paper.aux
+paper.fls

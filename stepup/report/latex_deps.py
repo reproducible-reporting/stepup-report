@@ -3,22 +3,35 @@
 r"""Identification of dependencies from LaTeX sources."""
 
 import re
+from collections.abc import Iterator
+
+import attrs
 
 from stepup.core.api import amend
 from stepup.core.extapi import filter_dependencies
 from stepup.core.path import Path, lower_extension
 
-__all__ = ("scan_latex_deps", "strip_latex_comment")
+__all__ = ("find_latex_inclusion", "scan_latex_deps", "strip_latex_comment")
 
 RE_OPTIONS = re.MULTILINE | re.DOTALL
-RE_INPUT = re.compile(r"\\input\s*\{([^}]*)}", RE_OPTIONS)
-RE_INCLUDE = re.compile(r"\\include\s*\{([^}]*)}", RE_OPTIONS)
+# Commands that read another LaTeX source, with one argument or,
+# for the commands of the `import` package, an optional star and two arguments.
+INCLUSION_COMMANDS_1 = r"input|include|subfile|subfileinclude"
+INCLUSION_COMMANDS_2 = r"(?:sub)?(?:import|inputfrom|includefrom)"
+RE_INCLUSION = re.compile(
+    rf"\\(?:(?P<command>{INCLUSION_COMMANDS_1})(?![a-zA-Z@])\s*\{{(?P<name>[^}}]*)}}"
+    rf"|(?P<import_command>{INCLUSION_COMMANDS_2})(?![a-zA-Z@])"
+    rf"\s*\*?\s*\{{(?P<dir>[^}}]*)}}\s*\{{(?P<import_name>[^}}]*)}})",
+    RE_OPTIONS,
+)
+# The start of an inclusion command, used to detect commands that are not alone on their line.
+RE_INCLUSION_START = re.compile(
+    rf"\\(?:{INCLUSION_COMMANDS_1}|{INCLUSION_COMMANDS_2})(?![a-zA-Z@])\s*\*?\s*\{{"
+)
 RE_VERBATIMINPUT = re.compile(r"\\verbatiminput\s*\{([^}]*)}", RE_OPTIONS)
 RE_INCLUDEGRAPHICS = re.compile(r"\\includegraphics(?:\s*\[[^]]*])?\s*\{([^}]*)}", RE_OPTIONS)
 RE_BIBLIOGRAPHY = re.compile(r"\\bibliography\s*\{([^}]*)}", RE_OPTIONS)
-RE_IMPORT = re.compile(r"\\import\s*\{([^}]*)}\s*\{([^}]*)}", RE_OPTIONS)
 RE_INCLUDPDF = re.compile(r"\\includepdf(?:\s*\[[^]]*])?\s*\{([^}]*)}", RE_OPTIONS)
-RE_SUBFILE = re.compile(r"\\subfile(include)?\s*\{([^}]*)}", RE_OPTIONS)
 RE_SUBFILES_CLASS = re.compile(r"\\documentclass\s*\[([^]]*)]\s*\{\s*subfiles\s*}", RE_OPTIONS)
 RE_DOCUMENTCLASS = re.compile(r"\\documentclass(?![a-zA-Z@])")
 RE_BEGIN_DOCUMENT = re.compile(r"\\begin\s*\{document}")
@@ -76,7 +89,9 @@ def cleanup_path(path, ext=None):
 
 
 def iter_latex_references(tex_no_comments):
-    r"""Loop over file references in a TeX source without comments.
+    r"""Loop over the references to files that are not LaTeX sources, e.g. figures.
+
+    The LaTeX sources read by inclusion commands are found by `iter_latex_inclusions()`.
 
     Parameters
     ----------
@@ -85,60 +100,133 @@ def iter_latex_references(tex_no_comments):
 
     Yields
     ------
-    relative_path
-        The change in current directory implied by a TeX command.
-        (This is only relevant for \import, no change in directory otherwise.)
     filename
-        The filename of the file included, may include directory.
+        The filename of the file referenced, may include directory.
     ext
         The extension one may add if not given.
         (Approximate guess,
         because the correct extension for figures depends on details of the LaTeX compiler.)
     """
-    for fn_inc in re.findall(RE_INPUT, tex_no_comments):
-        yield ".", fn_inc, ".tex"
-    for fn_inc in re.findall(RE_INCLUDE, tex_no_comments):
-        # Unlike \input, \include appends `.tex` even when the name contains a dot.
-        fn_inc = fn_inc.strip()
-        yield ".", fn_inc if fn_inc.endswith(".tex") else f"{fn_inc}.tex", ".tex"
     for fn_inc in re.findall(RE_VERBATIMINPUT, tex_no_comments):
-        yield ".", fn_inc, ".txt"
+        yield fn_inc, ".txt"
     for fn_inc in re.findall(RE_INCLUDEGRAPHICS, tex_no_comments):
-        yield ".", fn_inc, ".pdf"
+        yield fn_inc, ".pdf"
     for fn_incs in re.findall(RE_BIBLIOGRAPHY, tex_no_comments):
         for fn_inc in fn_incs.split(","):
             if fn_inc.strip():
-                yield ".", fn_inc, ".bib"
-    for new_root, fn_inc in re.findall(RE_IMPORT, tex_no_comments):
-        yield new_root, fn_inc, ".tex"
+                yield fn_inc, ".bib"
     for fn_inc in re.findall(RE_INCLUDPDF, tex_no_comments):
-        yield ".", fn_inc, ".pdf"
+        yield fn_inc, ".pdf"
 
 
-def iter_latex_subfiles(tex_no_comments):
-    r"""Loop over the files included with `\subfile` or `\subfileinclude`.
+@attrs.frozen
+class LatexInclusion:
+    r"""A LaTeX source read by an inclusion command, e.g. `\input` or `\subimport`."""
 
-    These commands come from the `subfiles` package.
+    path: Path = attrs.field()
+    """The LaTeX source that is read."""
+
+    root: Path = attrs.field()
+    """The directory with respect to which relative paths in the included source are interpreted."""
+
+    include: bool = attrs.field()
+    r"""When `True`, the rules of `\include` apply.
+
+    The source is read on a new page and may not contain another `\include`.
+    """
+
+    subfile: bool = attrs.field()
+    r"""When `True`, the source is a subfile of the `subfiles` package.
+
+    Only its body is read, between `\begingroup` and `\endgroup`.
+    """
+
+
+def parse_latex_inclusion(match: re.Match, tex_root: Path) -> LatexInclusion:
+    r"""Interpret a match of `RE_INCLUSION`.
+
+    The rules are explained in the section
+    [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources]
+    of the API documentation.
+
+    Parameters
+    ----------
+    match
+        A match of `RE_INCLUSION`.
+    tex_root
+        The directory with respect to which relative paths in the source containing the command
+        are interpreted.
+
+    Returns
+    -------
+    inclusion
+        The source that is read and how it is read.
+    """
+    command = match.group("command")
+    if command is None:
+        command = match.group("import_command")
+        root = (tex_root / cleanup_path(match.group("dir"))).normpath()
+        name = match.group("import_name").strip()
+    elif command.startswith("subfile"):
+        subdir, _, name = match.group("name").strip().rpartition("/")
+        root = (tex_root / cleanup_path(subdir or ".")).normpath()
+    else:
+        root = tex_root
+        name = match.group("name").strip()
+    include = command.endswith(("include", "includefrom"))
+    # Unlike \input, \include appends `.tex` even when the name contains a dot.
+    if include and not name.endswith(".tex"):
+        name = f"{name}.tex"
+    path = (root / cleanup_path(name, ".tex")).normpath()
+    return LatexInclusion(path, root, include, command.startswith("subfile"))
+
+
+def iter_latex_inclusions(tex_no_comments: str, tex_root: Path) -> Iterator[LatexInclusion]:
+    r"""Loop over the LaTeX sources read by inclusion commands, e.g. `\input` or `\subimport`.
 
     Parameters
     ----------
     tex_no_comments
         The contents of a TeX source file from which comments were stripped.
+    tex_root
+        The directory with respect to which relative paths in the source are interpreted.
 
     Yields
     ------
-    relative_path
-        The directory of the subfile, with respect to which paths in the subfile are interpreted,
-        as with `\subimport`.
-    filename
-        The filename of the subfile in that directory, including the extension `.tex`.
+    inclusion
+        A source that is read and how it is read.
     """
-    for include, name in re.findall(RE_SUBFILE, tex_no_comments):
-        subdir, _, fn_inc = name.strip().rpartition("/")
-        if include:
-            # As with \include, `.tex` is appended even when the name contains a dot.
-            fn_inc = fn_inc if fn_inc.endswith(".tex") else f"{fn_inc}.tex"
-        yield subdir or ".", cleanup_path(fn_inc, ".tex")
+    for match in RE_INCLUSION.finditer(tex_no_comments):
+        yield parse_latex_inclusion(match, tex_root)
+
+
+def find_latex_inclusion(stripped: str, tex_root: Path) -> LatexInclusion | None:
+    r"""Find the inclusion command on a line of LaTeX source code that contains nothing else.
+
+    Parameters
+    ----------
+    stripped
+        A line of LaTeX source code without comments and whitespace.
+    tex_root
+        The directory with respect to which relative paths in the source are interpreted.
+
+    Returns
+    -------
+    inclusion
+        The source that is read and how it is read,
+        or `None` when the line contains no inclusion command.
+
+    Raises
+    ------
+    ValueError
+        When the line contains an inclusion command together with other code.
+    """
+    match = RE_INCLUSION.fullmatch(stripped)
+    if match is not None:
+        return parse_latex_inclusion(match, tex_root)
+    if RE_INCLUSION_START.search(stripped) is not None:
+        raise ValueError(f"An inclusion command is not alone on its line: {stripped!r}")
+    return None
 
 
 def select_latex_part(tex: str, part: str) -> str:
@@ -187,10 +275,11 @@ def select_latex_part(tex: str, part: str) -> str:
 def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
     r"""Scan LaTeX source code for dependencies.
 
-    The files included with `\input`, `\include`, `\import` and the commands
-    `\subfile` and `\subfileinclude` of the `subfiles` package are scanned recursively.
-    As in LaTeX, only the body of a file included with `\subfile` is scanned,
-    and paths in it are relative to its own directory.
+    The files included with `\input`, `\include`, the commands of the `import` package
+    and the commands `\subfile` and `\subfileinclude` of the `subfiles` package
+    are scanned recursively, following the rules in
+    [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources].
+    As in LaTeX, only the body of a file included with `\subfile` is scanned.
     A subfile compiled on its own, i.e. one with the class `subfiles`,
     also depends on the main file and on the files referenced in the preamble of the main file.
 
@@ -264,17 +353,13 @@ def _scan_latex_source(path_tex: Path, tex_root: Path | None, part: str, deps: d
     tex_no_comments = RE_REPREP.sub("", selection)
 
     # Process the file references
-    for new_root, fn_inc, ext in iter_latex_references(tex_no_comments):
-        new_root = (tex_root / cleanup_path(new_root)).normpath()
-        path_inc = (new_root / cleanup_path(fn_inc, ext)).normpath()
+    for inclusion in iter_latex_inclusions(tex_no_comments, tex_root):
+        deps["inp"].add(inclusion.path)
+        part_inc = "body" if inclusion.subfile else "all"
+        _scan_latex_source(inclusion.path, inclusion.root, part_inc, deps)
+    for fn_inc, ext in iter_latex_references(tex_no_comments):
+        path_inc = (tex_root / cleanup_path(fn_inc, ext)).normpath()
         deps["bib" if ext == ".bib" else "inp"].add(path_inc)
-        if ext == ".tex":
-            _scan_latex_source(path_inc, new_root, "all", deps)
-    for subdir, fn_inc in iter_latex_subfiles(tex_no_comments):
-        new_root = (tex_root / cleanup_path(subdir)).normpath()
-        path_inc = (new_root / fn_inc).normpath()
-        deps["inp"].add(path_inc)
-        _scan_latex_source(path_inc, new_root, "body", deps)
 
     # A subfile compiled on its own loads the preamble of the main file.
     # Only the preamble is scanned, because the main file includes the subfile.
