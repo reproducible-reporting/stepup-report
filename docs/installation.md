@@ -130,9 +130,8 @@ The steps of [`compile_tectonic()`][stepup.report.api.compile_tectonic] still su
 
 ### Text Files
 
-All tools of StepUp Report read text files as UTF-8,
-and write them as UTF-8 with `\n` line endings, on every platform.
-Save your sources, e.g. LaTeX, Markdown and BibTeX files, as UTF-8.
+StepUp Report reads and writes text files as UTF-8 with `\n` line endings, on every platform,
+as explained in [Text Encoding](text_encoding.md).
 
 [core-platforms]: https://reproducible-reporting.github.io/stepup-core/platforms/
 [core-windows]: https://reproducible-reporting.github.io/stepup-core/platforms/#windows

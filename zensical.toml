@@ -22,6 +22,7 @@ CLAUDE.md
 nav = [
   { "Home" = "index.md" },
   "installation.md",
+  "text_encoding.md",
   { "Tutorials" = [
     "tutorials/archive_sources.md",
     "tutorials/bibsane.md",

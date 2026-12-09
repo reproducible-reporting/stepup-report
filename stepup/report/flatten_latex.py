@@ -57,6 +57,7 @@ The script also assumes that each of the commands above is contained within a si
 """
 
 import argparse
+import io
 import re
 import sys
 import tempfile
@@ -81,6 +82,7 @@ from .latex_deps import (
     find_latex_inclusion,
     scan_latex_document,
 )
+from .text_files import read_text_utf8
 
 __all__ = ("main",)
 
@@ -168,6 +170,11 @@ def flatten_latex(path_tex: str, fh_out: TextIO, out_root: str) -> tuple[str | N
         A message that explains why the file could not be flattened, or `None` when it could.
     inp_paths
         A list of additional inputs used, up to the one that could not be flattened.
+
+    Raises
+    ------
+    ReportedError
+        When a LaTeX source is not valid UTF-8.
     """
     path_tex = Path(path_tex)
     document = scan_latex_document(path_tex)
@@ -248,7 +255,7 @@ def _flatten_latex_source(
     # "preamble" up to `\begin{document}`, "body" up to `\end{document}`, and "end" after it.
     # Lines of other files are in the "body", up to `\endinput` in an included file.
     part = "class" if subfile else "body"
-    with open(path_tex, encoding="utf-8") as fh:
+    with io.StringIO(read_text_utf8(path_tex)) as fh:
         for iline, line in enumerate(fh):
             line = line.removesuffix("\n")
             if part == "end":

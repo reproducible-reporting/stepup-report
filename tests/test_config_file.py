@@ -92,3 +92,25 @@ def test_load_config_file_error(path_tmp: Path, text: str, message: str):
     with pytest.raises(ConfigFileError, match=message) as exc_info:
         load_config_file(path_config, Config)
     assert isinstance(exc_info.value, ReportedError)
+
+
+def test_load_config_file_not_utf8(path_tmp: Path):
+    path_config = path_tmp / "config.yaml"
+    path_config.write_bytes(b"name: spam\ntags: [caf\xe9]\n")
+    message = r"'.*/config\.yaml' is not valid UTF-8: the byte 0xe9 on line 2, column 11"
+    with pytest.raises(ConfigFileError, match=message):
+        load_config_file(path_config, Config)
+
+
+def test_load_config_file_bom(path_tmp: Path):
+    path_config = path_tmp / "config.yaml"
+    path_config.write_bytes(b"\xef\xbb\xbfname: caf\xc3\xa9\n")
+    assert load_config_file(path_config, Config) == Config(name="caf\u00e9")
+
+
+def test_load_config_file_error_names_file(path_tmp: Path):
+    """The position of a YAML error refers to the file."""
+    path_config = path_tmp / "config.yaml"
+    path_config.write_text("name: [unclosed\n", encoding="utf-8")
+    with pytest.raises(ConfigFileError, match=f'in "{path_config}", line 2'):
+        load_config_file(path_config, Config)

@@ -852,3 +852,32 @@ def test_latex_flat_cycle(path_tmp: Path):
         f"'{path_tmp}/a.tex'."
     )
     assert inp_paths == [path_tmp / "a.tex", path_tmp / "b.tex", path_tmp / "a.tex"]
+
+
+def test_main_not_utf8(path_tmp: Path, capsys: pytest.CaptureFixture):
+    (path_tmp / "main.tex").write_text("First line.\n\\input{table}\n", encoding="utf-8")
+    (path_tmp / "table.tex").write_bytes(b"\\usepackage[latin1]{inputenc}\nCaf\xe9\n")
+    message = r"'.*/table\.tex' is not valid UTF-8: the byte 0xe9 on line 2, column 4"
+    with raises_reported_error(capsys, "sr-flatten-latex", message):
+        main([path_tmp / "main.tex", path_tmp / "flat.tex"])
+    assert not (path_tmp / "flat.tex").exists()
+
+
+def test_latex_flat_bom(path_tmp: Path):
+    """A byte order mark is not copied, also not from a subfile, which still starts with a class."""
+    (path_tmp / "main.tex").write_bytes(
+        b"\xef\xbb\xbf\\documentclass{article}\n\\usepackage{subfiles}\n\\begin{document}\n"
+        b"\\input{inc}\n\\subfile{sub}\n\\end{document}\n"
+    )
+    (path_tmp / "inc.tex").write_bytes(b"\xef\xbb\xbfIncluded.\n")
+    (path_tmp / "sub.tex").write_bytes(
+        b"\xef\xbb\xbf\\documentclass[main]{subfiles}\n\\begin{document}\nSub.\n\\end{document}\n"
+    )
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error is None
+    assert inp_paths == [path_tmp / "inc.tex", path_tmp / "sub.tex"]
+    assert (path_tmp / "flat.tex").read_text(encoding="utf-8") == (
+        "\\documentclass{article}\n\\usepackage{subfiles}\n\\begin{document}\n"
+        "Included.\n\\begingroup\nSub.\n\\endgroup\n\\end{document}\n"
+    )

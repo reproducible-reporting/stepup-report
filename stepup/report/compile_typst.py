@@ -46,6 +46,7 @@ from .arguments import (
     has_page_placeholder,
     split_args,
 )
+from .text_files import read_text_generated
 from .tool_env import TYPST_ENV_VARS
 
 __all__ = ("main",)
@@ -106,8 +107,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         cp = run_subprocess(shlex.join(typst_args), check=False)
         sys.stdout.write(cp.stdout)
         if path_deps.is_file():
-            with open(path_deps, encoding="utf-8") as fh:
-                depinfo = json.load(fh)
+            depinfo = json.loads(read_text_generated(path_deps))
             inp_paths = depinfo["inputs"]
             out_paths = depinfo.get("outputs") or []
         else:

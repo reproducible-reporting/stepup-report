@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.compile_latex."""
 
+import os
 import shlex
 import subprocess
+import sys
 
 import pytest
 from conftest import raises_reported_error, record_amended_env
@@ -450,3 +452,23 @@ def test_main_declared_generated_file(monkeypatch, path_tmp: Path, kind: str):
     path_gen = Path("gen.txt")
     assert path_gen not in tracker.inp
     assert path_gen in getattr(tracker, kind)
+
+
+def test_main_not_utf8(monkeypatch, capsys, path_tmp: Path):
+    """A LaTeX source that is not UTF-8 is reported before LaTeX runs."""
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", None)
+    path_tex = path_tmp / "doc.tex"
+    path_tex.write_bytes(b"\\documentclass{article}\n\\usepackage[latin1]{inputenc}\n\xe9\n")
+    message = r"'.*/doc\.tex' is not valid UTF-8: the byte 0xe9 on line 3, column 1"
+    with raises_reported_error(capsys, "sr-compile-latex", message):
+        main([path_tex])
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="File names are bytes only on Linux.")
+def test_read_fls_not_utf8(path_tmp: Path):
+    """A file name that is not valid UTF-8 is kept as it is in the file system."""
+    path_fls = path_tmp / "doc.fls"
+    path_fls.write_bytes(b"INPUT caf\xe9.tex\nOUTPUT doc.log\n")
+    inp, out = _read_fls(path_fls, path_tmp)
+    assert inp == {path_tmp / os.fsdecode(b"caf\xe9.tex")}
+    assert out == {path_tmp / "doc.log"}

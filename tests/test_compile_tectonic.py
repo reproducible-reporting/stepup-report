@@ -2,7 +2,10 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.compile_tectonic."""
 
+import os
+import shlex
 import subprocess
+import sys
 
 import pytest
 from conftest import raises_reported_error, record_amended_env
@@ -124,3 +127,46 @@ def test_main_env_deps(monkeypatch, capsys, path_tmp: Path):
     with raises_reported_error(capsys, "sr-compile-tectonic", "exit status 3"):
         main([path_tmp / "doc.tex"])
     assert sorted(amended_env) == sorted(TECTONIC_ENV_VARS)
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="File names are bytes only on Linux.")
+def test_main_deps_not_utf8(monkeypatch, path_tmp: Path):
+    """A file name that is not valid UTF-8 in the dependency file is kept as it is."""
+    monkeypatch.chdir(path_tmp)
+    monkeypatch.setenv("STEPUP_ROOT", path_tmp)
+    amended_inp = []
+
+    def fake_amend(*, inp=(), **kwargs):
+        amended_inp.extend(inp)
+
+    def fake_run_subprocess(command: str, check: bool):
+        argv = shlex.split(command)
+        path_dep = Path(argv[argv.index("--makefile-rules") + 1])
+        path_dep.write_bytes(b"doc.pdf: " + os.fsencode(path_tmp) + b"/caf\xe9.tex\n")
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_tectonic.amend", fake_amend)
+    monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
+    for name in "TECTONIC", "TECTONIC_ARGS", "TECTONIC_KEEP_DEPS":
+        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    (path_tmp / "doc.tex").write_text("", encoding="utf-8")
+    (path_tmp / os.fsdecode(b"caf\xe9.tex")).write_text("", encoding="utf-8")
+    main([path_tmp / "doc.tex"])
+    assert amended_inp == [Path(os.fsdecode(b"caf\xe9.tex"))]
+
+
+def test_main_not_utf8(monkeypatch, capsys, path_tmp: Path):
+    """A LaTeX source that is not UTF-8 is reported after the output of a failed run."""
+
+    def fake_run_subprocess(command: str, check: bool):
+        stderr = "error: sub:2: ! LaTeX Error: File `gen.tex' not found.\n"
+        return subprocess.CompletedProcess(command, 1, "", stderr)
+
+    monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
+    for name in "TECTONIC", "TECTONIC_ARGS", "TECTONIC_KEEP_DEPS":
+        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    (path_tmp / "doc.tex").write_bytes(b"\\input{sub}\n")
+    (path_tmp / "sub.tex").write_bytes(b"Caf\xe9\n\\input{gen}\n")
+    message = r"'.*/sub\.tex' is not valid UTF-8: the byte 0xe9 on line 1, column 4"
+    with raises_reported_error(capsys, "sr-compile-tectonic", message):
+        main([path_tmp / "doc.tex"])

@@ -4,6 +4,7 @@
 
 import pytest
 
+from stepup.core.exceptions import ReportedError
 from stepup.core.path import Path
 from stepup.report.latex_deps import LatexLexer, find_latex_roots, scan_latex_deps
 
@@ -843,3 +844,28 @@ def test_scan_latex_deps_cycle(monkeypatch, path_tmp):
     )
     inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
     assert inp == ["a.tex", "b.tex", "fig.pdf"]
+
+
+def test_scan_latex_deps_not_utf8(monkeypatch, path_tmp):
+    monkeypatch.chdir(path_tmp)
+    Path("main.tex").write_text("\\input{sub}\n", encoding="utf-8")
+    Path("sub.tex").write_bytes(b"First line.\nCaf\xe9\n")
+    message = r"'sub\.tex' is not valid UTF-8: .* on line 2, column 4"
+    with pytest.raises(ReportedError, match=message):
+        scan_latex_deps("main.tex", "./", do_amend=False)
+
+
+def test_scan_latex_deps_bom(monkeypatch, path_tmp):
+    r"""A byte order mark is ignored, also before the `\documentclass` of a subfile."""
+    monkeypatch.chdir(path_tmp)
+    Path("main.tex").write_bytes(
+        b"\xef\xbb\xbf\\documentclass{article}\n\\usepackage{subfiles}\n\\begin{document}\n"
+        b"\\input{inc}\n\\subfile{sub}\n\\end{document}\n"
+    )
+    Path("inc.tex").write_bytes(b"\xef\xbb\xbf\\includegraphics{inc-fig}\n")
+    Path("sub.tex").write_bytes(
+        b"\xef\xbb\xbf\\documentclass[main]{subfiles}\n\\input{sub-preamble}\n"
+        b"\\begin{document}\n\\includegraphics{sub-fig}\n\\end{document}\n"
+    )
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["inc-fig.pdf", "inc.tex", "sub-fig.pdf", "sub.tex"]

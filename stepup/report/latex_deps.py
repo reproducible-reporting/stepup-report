@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 r"""Identification of dependencies from LaTeX sources."""
 
+import io
 import re
 
 import attrs
@@ -9,6 +10,8 @@ import attrs
 from stepup.core.api import amend
 from stepup.core.extapi import filter_dependencies
 from stepup.core.path import Path, lower_extension
+
+from .text_files import read_text_utf8
 
 __all__ = (
     "LatexDocument",
@@ -481,6 +484,11 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
         Files declared with a `%REPREP out` comment in the LaTeX source.
     vol
         Files declared with a `%REPREP vol` comment in the LaTeX source.
+
+    Raises
+    ------
+    ReportedError
+        When a LaTeX source is not valid UTF-8.
     """
     path_tex = Path(path_tex)
     tex_root = path_tex.parent.normpath() if tex_root is None else Path(tex_root)
@@ -516,6 +524,11 @@ def find_latex_roots(path_tex: Path) -> dict[Path, Path]:
         i.e. the directory with respect to which relative paths in that source are interpreted.
         When a source is read in several ways, the root directory of the first is given.
         All paths are normalized and start like `path_tex`.
+
+    Raises
+    ------
+    ReportedError
+        When a LaTeX source is not valid UTF-8.
     """
     return _scan_latex(Path(path_tex).normpath(), None).roots
 
@@ -552,6 +565,11 @@ def scan_latex_document(path_tex: Path) -> LatexDocument:
     -------
     document
         The properties of the document.
+
+    Raises
+    ------
+    ReportedError
+        When a LaTeX source is not valid UTF-8.
     """
     path_tex = Path(path_tex)
     tex_root = path_tex.parent.normpath()
@@ -705,7 +723,7 @@ class _LatexScan:
         lexer = LatexLexer(self.environments)
         lines = []
         lines_endinput = []
-        with open(path_tex, encoding="utf-8") as fh:
+        with io.StringIO(read_text_utf8(path_tex)) as fh:
             for line in fh:
                 line = line.removesuffix("\n")
                 if lexer.block is None:

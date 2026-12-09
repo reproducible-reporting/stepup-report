@@ -3,6 +3,7 @@
 """Compile a LaTeX source to PDF."""
 
 import argparse
+import io
 import shlex
 import subprocess
 import sys
@@ -34,6 +35,7 @@ from .bibtex_log import parse_bibtex_log, read_bibtex_log_files
 from .converters import latex_maxrep
 from .latex_deps import scan_latex_deps
 from .latex_log import ErrorInfo, parse_latex_log
+from .text_files import read_text_generated
 from .tool_env import LATEX_ENV_VARS
 
 __all__ = ("main",)
@@ -247,7 +249,7 @@ def _read_fls(path_fls: Path, workdir: Path) -> tuple[set[Path], set[Path]]:
     """
     inp = set()
     out = set()
-    with open(path_fls, encoding="utf-8") as fh:
+    with io.StringIO(read_text_generated(path_fls)) as fh:
         for line in fh:
             if line.startswith("INPUT "):
                 inp.add((workdir / line[6:].strip()).normpath())

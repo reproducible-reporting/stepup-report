@@ -235,3 +235,28 @@ def test_main_missing_local_links(
     assert "FAILED LINK: missing2.md\n" in err
     assert "FAILED LINK: sub/\n" in err
     assert "Some hyper references were invalid." in err
+
+
+@pytest.mark.parametrize("ext", [".md", ".html"])
+def test_main_not_utf8(path_tmp: Path, capsys: pytest.CaptureFixture, ext: str):
+    path_src = path_tmp / f"doc{ext}"
+    path_src.write_bytes(b"First line.\nCaf\xe9\n")
+    message = rf"'.*/doc\{ext}' is not valid UTF-8: the byte 0xe9 on line 2, column 4"
+    with raises_reported_error(capsys, "sr-check-hrefs", message):
+        main([path_src])
+
+
+def test_main_config_not_utf8(paths: tuple[Path, Path], capsys: pytest.CaptureFixture):
+    path_md, path_config = paths
+    path_config.write_bytes(b"accept: [https://example.com/caf\xe9]\n")
+    message = r"'.*/check_hrefs\.yaml' is not valid UTF-8: the byte 0xe9 on line 1, column 33"
+    with raises_reported_error(capsys, "sr-check-hrefs", message):
+        main([path_md, "--config", path_config])
+
+
+def test_main_bom(paths: tuple[Path, Path]):
+    """A byte order mark is accepted in the source and in the configuration file."""
+    path_md, path_config = paths
+    path_md.write_bytes(b"\xef\xbb\xbf" + path_md.read_bytes())
+    path_config.write_bytes(b"\xef\xbb\xbf" + path_config.read_bytes())
+    main([path_md, "--config", path_config])

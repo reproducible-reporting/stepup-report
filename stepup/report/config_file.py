@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Load the YAML configuration file of a console script."""
 
+import io
 from collections.abc import Callable
 from typing import Any, TypeVar
 
@@ -12,6 +13,8 @@ from cattrs.errors import IterableValidationError, IterableValidationNote
 
 from stepup.core.exceptions import ReportedError
 from stepup.core.path import StrPath
+
+from .text_files import read_text_utf8
 
 __all__ = ("ConfigFileError", "load_config_file")
 
@@ -50,14 +53,16 @@ def load_config_file(path_config: StrPath, cls: type[_T]) -> _T:
     Raises
     ------
     ConfigFileError
-        When the file is not valid YAML, contains a key twice in a mapping,
+        When the file is not valid UTF-8 or YAML, contains a key twice in a mapping,
         does not contain a mapping, or contains values that do not fit the fields of `cls`.
     """
-    with open(path_config, encoding="utf-8") as fh:
-        try:
-            data = yaml.load(fh, Loader=_UniqueKeyLoader)
-        except yaml.YAMLError as exc:
-            raise ConfigFileError(f"Cannot parse {str(path_config)!r}: {exc}") from exc
+    stream = io.StringIO(read_text_utf8(path_config, ConfigFileError))
+    # The name is shown in the position of a YAML error.
+    stream.name = str(path_config)
+    try:
+        data = yaml.load(stream, Loader=_UniqueKeyLoader)
+    except yaml.YAMLError as exc:
+        raise ConfigFileError(f"Cannot parse {str(path_config)!r}: {exc}") from exc
     if data is None:
         data = {}
     elif not isinstance(data, dict):

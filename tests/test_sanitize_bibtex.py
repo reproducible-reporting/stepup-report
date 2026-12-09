@@ -396,3 +396,33 @@ def test_tutorial_config(path_tmp: Path):
     path_config.write_text(block, encoding="utf-8")
     config = BibsaneConfig.from_file(path_config)
     assert config.duplicate_key.value == "merge"
+
+
+def test_main_not_utf8(path_tmp: Path, capsys: pytest.CaptureFixture):
+    (path_tmp / "input.bib").write_bytes(b"@misc{key,\n  title = {Caf\xe9},\n}\n")
+    message = r"'.*/input\.bib' is not valid UTF-8: the byte 0xe9 on line 2, column 15"
+    with raises_reported_error(capsys, "sr-sanitize-bibtex", message):
+        sanitize_bibtex_main([path_tmp / "input.bib", path_tmp / "out.bib"])
+    assert not (path_tmp / "out.bib").exists()
+
+
+def test_main_config_not_utf8(path_tmp: Path, capsys: pytest.CaptureFixture):
+    Path("tests/bibsane/minimal/input.bib").copy(path_tmp / "input.bib")
+    path_config = path_tmp / "bibsane.yaml"
+    path_config.write_bytes(b"# Caf\xe9\n")
+    message = r"'.*/bibsane\.yaml' is not valid UTF-8: the byte 0xe9 on line 1, column 6"
+    with raises_reported_error(capsys, "sr-sanitize-bibtex", message):
+        sanitize_bibtex_main(
+            [path_tmp / "input.bib", path_tmp / "out.bib", "--config", path_config]
+        )
+    assert not (path_tmp / "out.bib").exists()
+
+
+def test_parse_aux_not_utf8(path_tmp: Path):
+    """Only the citations matter, so invalid bytes elsewhere in an aux file are ignored."""
+    path_aux = path_tmp / "main.aux"
+    path_aux.write_bytes(
+        b"\\relax\n\\citation{a}\n\\@writefile{toc}{\\contentsline{section}{Caf\xe9}{1}}\n"
+        b"\\citation{b}\n"
+    )
+    assert parse_aux(path_aux) == ["a", "b"]

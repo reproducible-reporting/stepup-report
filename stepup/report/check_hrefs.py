@@ -36,6 +36,7 @@ from stepup.core.path import Path, StrPath, check_extension
 
 from .config_file import load_config_file
 from .hrefs import href_to_local_path
+from .text_files import read_text_utf8
 
 __all__ = ("CheckHrefsConfig", "main")
 
@@ -163,16 +164,14 @@ def collect_hrefs(path_src: str) -> list[HRef]:
 def collect_hrefs_md(fn_md: str) -> list[HRef]:
     """Find all hyper references in a Markdown file."""
     md = MarkdownIt()
-    with open(fn_md, encoding="utf-8") as fh:
-        html = md.render(fh.read())
+    html = md.render(read_text_utf8(fn_md))
     soup = BeautifulSoup(html, "html.parser")
     return [HRef(link.attrs["href"]) for link in soup.find_all("a", href=True)]
 
 
 def collect_hrefs_html(fn_html: str) -> list[HRef]:
     """Find all hyper references in a HTML file."""
-    with open(fn_html, encoding="utf-8") as fh:
-        soup = BeautifulSoup(fh.read(), "html.parser")
+    soup = BeautifulSoup(read_text_utf8(fn_html), "html.parser")
     return [HRef(link.attrs["href"]) for link in soup.find_all("a", href=True)]
 
 

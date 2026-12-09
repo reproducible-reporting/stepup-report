@@ -93,3 +93,22 @@ def test_convert_escape_css():
     assert (
         '<link rel="stylesheet" href="https://example.com/a.css?x=1&amp;y=&quot;2&quot;" />' in html
     )
+
+
+def test_main_not_utf8(monkeypatch, capsys, path_tmp: Path):
+    monkeypatch.delenv("STEPUP_REPORT_MARKDOWN_CSS", raising=False)
+    (path_tmp / "doc.md").write_bytes(b"# Caf\xe9\n")
+    message = r"'.*/doc\.md' is not valid UTF-8: the byte 0xe9 on line 1, column 6"
+    with raises_reported_error(capsys, "sr-convert-markdown", message):
+        main([path_tmp / "doc.md"])
+    assert not (path_tmp / "doc.html").exists()
+
+
+def test_main_bom(monkeypatch, path_tmp: Path):
+    """A byte order mark is not copied, so that the front matter is still recognized."""
+    monkeypatch.delenv("STEPUP_REPORT_MARKDOWN_CSS", raising=False)
+    (path_tmp / "doc.md").write_bytes(b"\xef\xbb\xbf---\ntitle: Spam\n---\n# Eggs\n")
+    main([path_tmp / "doc.md"])
+    html = (path_tmp / "doc.html").read_text(encoding="utf-8")
+    assert "\ufeff" not in html
+    assert "<title>Spam</title>" in html

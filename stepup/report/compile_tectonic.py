@@ -30,6 +30,7 @@ from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .arguments import amend_program, check_dest_dir, getenv_split_args, split_args
 from .latex_deps import find_latex_roots
+from .text_files import read_text_generated
 from .tool_env import TECTONIC_ENV_VARS
 
 __all__ = ("main",)
@@ -92,16 +93,15 @@ def main(argv: Sequence[str] | None = None) -> None:
         # Get existing input files from the dependency file and amend.
         inp_paths = []
         if path_dep.is_file():
-            with open(path_dep, encoding="utf-8") as fh:
-                _, dep_inp = parse_makefile_rules(fh.read())
+            _, dep_inp = parse_makefile_rules(read_text_generated(path_dep))
             inp_paths.extend(Path(path) for path in dep_inp)
         else:
             print(f"Dependency file not created: {path_dep}.", file=sys.stderr)
 
+    sys.stderr.write(cp.stderr)
     # Look for missing input files in the standard error stream and amend them.
     if cp.returncode != 0:
         inp_paths.extend(find_missing_inputs(cp.stderr, args.tex))
-    sys.stderr.write(cp.stderr)
     inp_paths = filter_dependencies(inp_paths)
     amend(inp=inp_paths)
 
@@ -140,6 +140,11 @@ def find_missing_inputs(stderr: str, path_tex: Path) -> list[Path]:
     -------
     inp_paths
         The missing input files, with paths that start like `path_tex`.
+
+    Raises
+    ------
+    ReportedError
+        When a LaTeX source is not valid UTF-8.
     """
     matches = list(MISSING_INPUT_PATTERN.finditer(stderr))
     if len(matches) == 0:

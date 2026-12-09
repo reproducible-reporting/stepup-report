@@ -25,6 +25,7 @@ from stepup.core.path import Path, check_extension, make_path_out, to_slash
 from stepup.core.render_jinja import render_jinja_str
 
 from .converters import css_files
+from .text_files import read_text_utf8
 
 __all__ = ("main",)
 
@@ -50,8 +51,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     else:
         for path_css in args.css:
             check_input_file(path_css, "--css")
-    with open(args.markdown, encoding="utf-8") as fm:
-        text_md = fm.read()
+    text_md = read_text_utf8(args.markdown)
     try:
         text_html = convert_markdown(text_md, args.css, args.path_out.parent)
     except FrontMatterError as exc:

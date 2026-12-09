@@ -30,6 +30,7 @@ from stepup.core.path import Path, StrPath, check_extension, make_path_out, to_s
 from .bibnames import BibtexNameError, normalize_name, split_name, split_names
 from .bibparser import format_bib, parse_bib
 from .config_file import load_config_file
+from .text_files import read_text_utf8
 
 __all__ = ("BibsaneConfig", "main")
 
@@ -369,8 +370,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     config = BibsaneConfig.from_file(args.config)
 
     print("📂 Load", args.bib)
-    with open(args.bib, encoding="utf-8") as f:
-        entries = parse_bib(f.read())
+    entries = parse_bib(read_text_utf8(args.bib))
     print(f"    Found {len(entries)} BibTeX entries")
 
     if config.duplicate_key == DuplicatePolicy.FAIL:
@@ -612,7 +612,8 @@ def _parse_aux_file(path_aux: Path, root: Path, citations: list[str], seen: set[
         The normalized paths of the aux files read so far, including `path_aux`.
         An aux file that is loaded again is skipped, so that a cycle cannot hang the parser.
     """
-    with open(path_aux, encoding="utf-8") as f:
+    # Only the citations matter, so text in another encoding elsewhere is harmless.
+    with open(path_aux, encoding="utf-8", errors="replace") as f:
         for line in f:
             keys = parse_aux_argument("citation", line)
             if keys is not None:
