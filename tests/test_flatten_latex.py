@@ -185,6 +185,7 @@ def test_latex_flat_includeonly(path_tmp: Path):
     ("line", "expected"),
     [
         (r"\bibliography{refs}", r"\bibliography{../refs}"),
+        (r"\bibliography{refs.v2}", r"\bibliography{../refs.v2}"),
         (r"\bibliography {a, b}", r"\bibliography {../a,../b}"),
         (r"\bibliography{a,/abs/b}", r"\bibliography{../a,/abs/b}"),
         (r"\bibliographystyle{plain}", r"\bibliographystyle{plain}"),

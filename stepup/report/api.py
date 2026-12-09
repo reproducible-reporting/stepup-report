@@ -45,6 +45,13 @@ which is the directory of the main file, unless the table says otherwise.
 | `\subfileinclude{dir/file}` | `dir/file.tex` | `dir` |
 
 The extension `.tex` is added to a file without an extension.
+For a name that contains a dot, LaTeX first tries `file.tex` and only then `file`,
+so the file it reads depends on which files exist.
+StepUp Report does not look for these files, because one of them may still have to be built,
+and it always expects `file`.
+For example, `\input{sub.v2}` reads `sub.v2.tex` when it exists,
+while StepUp Report waits for `sub.v2`, which no step may make.
+Write the extension, e.g. `\input{sub.v2.tex}`, to avoid this.
 The commands in the table that read `file.tex` add it even when the name contains a dot,
 and they follow the rules of `\include`:
 the file starts and ends on a new page, and it may not contain another `\include`.
@@ -74,6 +81,8 @@ LaTeX may still find the file by searching,
 but the paths inside it are then resolved relative to another directory than expected.
 Use `\subimport` instead of `\import` in files read with the `import` package to avoid this.
 
+BibTeX appends `.bib` to every file of `\bibliography` that does not end with `.bib`,
+also when the name contains a dot, e.g. `\bibliography{refs.v2}` reads `refs.v2.bib`.
 The files of `\bibliography` do not follow the root directory by default,
 because BibTeX looks for them relative to the main file,
 i.e. the directory in which `compile_latex()` runs LaTeX and BibTeX.

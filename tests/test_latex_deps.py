@@ -83,6 +83,25 @@ def test_scan_latex_deps_bibliography_list(monkeypatch, path_tmp, source):
     assert bib == ["a.bib", "b.bib"]
 
 
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("refs", "refs.bib"),
+        ("refs.v2", "refs.v2.bib"),
+        ("refs.bib", "refs.bib"),
+        ("refs.BIB", "refs.BIB.bib"),
+        ("sub.d/refs", "sub.d/refs.bib"),
+    ],
+)
+def test_scan_latex_deps_bibliography_extension(monkeypatch, path_tmp, name, expected):
+    """As in BibTeX, `.bib` is appended unless the name already ends with it."""
+    monkeypatch.chdir(path_tmp)
+    with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(f"\\bibliography{{{name}}}\n")
+    _, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert bib == [expected]
+
+
 def test_scan_latex_deps_amend_suffix_any_case(monkeypatch, path_tmp):
     """A LaTeX source with the extension `.tex` in any case is amended as an input."""
     monkeypatch.chdir(path_tmp)

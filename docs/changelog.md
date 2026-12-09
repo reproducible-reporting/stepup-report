@@ -461,6 +461,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and a document without citations gave a message that the error could not be isolated.
 - `compile_latex()` accepts several BibTeX files in `\bibliography`, e.g. `\bibliography{a,b}`.
   In 4.2, the step waited for a nonexistent input `a,b.bib`.
+- `compile_latex()` appends `.bib` to every file of `\bibliography` that does not end with `.bib`,
+  as BibTeX does, e.g. `\bibliography{refs.v2}` reads `refs.v2.bib`.
+  In 4.2, the step waited for a nonexistent input `refs.v2`.
 - `compile_latex()` and `flatten_latex()` remove quotes from file names, as LaTeX does,
   e.g. `\input{"my chapters/ch"}` reads `my chapters/ch.tex`.
   `compile_latex()` skips file names that contain a macro or a macro parameter,

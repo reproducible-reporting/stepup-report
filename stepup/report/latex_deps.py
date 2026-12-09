@@ -156,6 +156,8 @@ def iter_latex_references(tex_no_comments):
         The extension one may add if not given.
         (Approximate guess,
         because the correct extension for figures depends on details of the LaTeX compiler.)
+        For the files of `\bibliography`, it is `.bib`,
+        which BibTeX appends to every name that does not end with `.bib`.
     """
     for fn_inc in re.findall(RE_VERBATIMINPUT, tex_no_comments):
         yield fn_inc, ".txt"
@@ -527,10 +529,15 @@ class _LatexScan:
             part_inc = "body" if inclusion.subfile else "all"
             self.scan_source(inclusion.path, inclusion.root, part_inc)
         for fn_inc, ext in iter_latex_references(tex_no_comments):
-            path_clean = cleanup_path(fn_inc, ext)
+            path_clean = cleanup_path(fn_inc, None if ext == ".bib" else ext)
             if path_clean is None:
                 continue
             if ext == ".bib":
+                # BibTeX appends `.bib` even when the name contains a dot,
+                # and it does not fall back to the name without `.bib`,
+                # so the file name does not depend on which files exist.
+                if not path_clean.endswith(".bib"):
+                    path_clean = Path(f"{path_clean}.bib")
                 self.bib.append((tex_root, path_clean))
             else:
                 self.deps["inp"].add((tex_root / path_clean).normpath())
