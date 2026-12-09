@@ -49,7 +49,7 @@ def test_scan_latex_deps(monkeypatch, path_tmp):
     monkeypatch.chdir(path_tmp)
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write(SCAN_LATEX_DEPS_EXAMPLE)
-    inp, bib, out, vol = scan_latex_deps("main.tex", "./", do_amend=False)
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
     inp_ref = {
         "foo.tex",
         "results/info.tex",
@@ -60,11 +60,11 @@ def test_scan_latex_deps(monkeypatch, path_tmp):
         "sub/inc.tex",
         "somepages.pdf",
     }
-    assert set(inp) == inp_ref
+    assert set(deps.inp) == inp_ref
     bib_ref = {"references.bib", "extra.bib"}
-    assert set(bib) == bib_ref
-    assert out == ["sideffect.txt"]
-    assert vol == ["volatile.txt"]
+    assert set(deps.bib) == bib_ref
+    assert deps.out == ("sideffect.txt",)
+    assert deps.vol == ("volatile.txt",)
 
 
 @pytest.mark.parametrize(
@@ -80,8 +80,8 @@ def test_scan_latex_deps_bibliography_list(monkeypatch, path_tmp, source):
     monkeypatch.chdir(path_tmp)
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write(source + "\n")
-    _, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert bib == ["a.bib", "b.bib"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.bib == ("a.bib", "b.bib")
 
 
 @pytest.mark.parametrize(
@@ -99,8 +99,8 @@ def test_scan_latex_deps_bibliography_extension(monkeypatch, path_tmp, name, exp
     monkeypatch.chdir(path_tmp)
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write(f"\\bibliography{{{name}}}\n")
-    _, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert bib == [expected]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.bib == (expected,)
 
 
 def test_scan_latex_deps_amend_suffix_any_case(monkeypatch, path_tmp):
@@ -112,8 +112,8 @@ def test_scan_latex_deps_amend_suffix_any_case(monkeypatch, path_tmp):
         fh.write("Text\n")
     amended = []
     monkeypatch.setattr("stepup.report.latex_deps.amend", lambda **kwargs: amended.append(kwargs))
-    inp, _, _, _ = scan_latex_deps("main.tex", "./")
-    assert inp == ["Chapter.TEX", "plot.pdf"]
+    deps = scan_latex_deps("main.tex", "./")
+    assert deps.inp == ("Chapter.TEX", "plot.pdf")
     assert amended[-1] == {"inp": ["Chapter.TEX"]}
 
 
@@ -128,11 +128,11 @@ def test_scan_latex_deps_written_files(monkeypatch, path_tmp):
         )
     amended = []
     monkeypatch.setattr("stepup.report.latex_deps.amend", lambda **kwargs: amended.append(kwargs))
-    inp, bib, out, vol = scan_latex_deps("main.tex", "./")
-    assert inp == ["photo.png"]
-    assert bib == ["refs.bib"]
-    assert out == ["fig.pdf", "gen.bib"]
-    assert vol == ["gen.tex"]
+    deps = scan_latex_deps("main.tex", "./")
+    assert deps.inp == ("photo.png",)
+    assert deps.bib == ("refs.bib",)
+    assert deps.out == ("fig.pdf", "gen.bib")
+    assert deps.vol == ("gen.tex",)
     assert amended[-1] == {"inp": []}
 
 
@@ -224,8 +224,8 @@ def test_scan_latex_deps_escaped_percent(monkeypatch, path_tmp):
     monkeypatch.chdir(path_tmp)
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("50\\% of the cases \\input{esc}\n")
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["esc.tex"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("esc.tex",)
 
 
 def test_scan_latex_deps_no_final_newline(monkeypatch, path_tmp):
@@ -233,8 +233,8 @@ def test_scan_latex_deps_no_final_newline(monkeypatch, path_tmp):
     monkeypatch.chdir(path_tmp)
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("Text\n\\includegraphics{gen.pdf}")
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["gen.pdf"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("gen.pdf",)
 
 
 def test_scan_latex_deps_include(monkeypatch, path_tmp):
@@ -244,9 +244,9 @@ def test_scan_latex_deps_include(monkeypatch, path_tmp):
         fh.write("\\includeonly{ch1}\n\\include{ch1}\n\\include { ch2.tex }\n")
     with open("ch1.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\\includegraphics{fig}\n\\bibliography{refs}\n")
-    inp, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["ch1.tex", "ch2.tex", "fig.pdf"]
-    assert bib == ["refs.bib"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("ch1.tex", "ch2.tex", "fig.pdf")
+    assert deps.bib == ("refs.bib",)
 
 
 def test_scan_latex_deps_include_dot(monkeypatch, path_tmp):
@@ -254,8 +254,8 @@ def test_scan_latex_deps_include_dot(monkeypatch, path_tmp):
     monkeypatch.chdir(path_tmp)
     with open("main.tex", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\\include{ch.v2}\n\\input{data.v2}\n")
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["ch.v2.tex", "data.v2"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("ch.v2.tex", "data.v2")
 
 
 def _write_files(files: dict[str, str]):
@@ -304,8 +304,8 @@ def test_scan_latex_deps_subfile(monkeypatch, path_tmp):
     """Subfiles are scanned relative to their own directory, without their preamble."""
     monkeypatch.chdir(path_tmp)
     _write_files(SUBFILE_PROJECT)
-    inp, _, out, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == [
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == (
         "chap/ch1-body.txt",
         "chap/ch1.tex",
         "chap/ch2.v2.tex",
@@ -317,17 +317,17 @@ def test_scan_latex_deps_subfile(monkeypatch, path_tmp):
         "main-fig.pdf",
         "main-preamble.txt",
         "pre.tex",
-    ]
-    assert out == ["main-body.txt"]
+    )
+    assert deps.out == ("main-body.txt",)
 
 
 def test_scan_latex_deps_subfile_standalone(monkeypatch, path_tmp):
     """A subfile compiled on its own depends on the preamble of the main file."""
     monkeypatch.chdir(path_tmp)
     _write_files(SUBFILE_PROJECT)
-    inp, _, out, _ = scan_latex_deps("chap/ch1.tex", do_amend=False)
+    deps = scan_latex_deps("chap/ch1.tex", do_amend=False)
     # The `\\input` after `\\end{document}` is not read.
-    assert inp == [
+    assert deps.inp == (
         "chap/ch1-body.txt",
         "chap/ch1-preamble.tex",
         "chap/fig.pdf",
@@ -338,16 +338,16 @@ def test_scan_latex_deps_subfile_standalone(monkeypatch, path_tmp):
         "main-preamble.txt",
         "main.tex",
         "pre.tex",
-    ]
-    assert out == ["chap/ch1-preamble.txt"]
+    )
+    assert deps.out == ("chap/ch1-preamble.txt",)
 
 
 def test_scan_latex_deps_subfile_without_documentclass(monkeypatch, path_tmp):
     r"""A subfile without `\documentclass` is scanned completely, as LaTeX reads it."""
     monkeypatch.chdir(path_tmp)
     _write_files({"main.tex": "\\subfile{part}\n", "part.tex": "\\input{a}\n\\input{b}\n"})
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["a.tex", "b.tex", "part.tex"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("a.tex", "b.tex", "part.tex")
 
 
 @pytest.mark.parametrize(
@@ -377,8 +377,8 @@ def test_scan_latex_deps_import_commands(monkeypatch, path_tmp, source: str, exp
             "sub/deeper/b.tex": "\\includegraphics{fig}\n",
         }
     )
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == expected
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == tuple(expected)
 
 
 def test_scan_latex_deps_nested_import(monkeypatch, path_tmp):
@@ -397,8 +397,8 @@ def test_scan_latex_deps_nested_import(monkeypatch, path_tmp):
             "a/d/s.tex": "\\includegraphics{s-fig}\n",
         }
     )
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == [
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == (
         "a/b/x-fig.pdf",
         "a/b/x.tex",
         "a/c/e/v-fig.pdf",
@@ -410,7 +410,7 @@ def test_scan_latex_deps_nested_import(monkeypatch, path_tmp):
         "a/outer-fig.pdf",
         "a/outer.tex",
         "a/z.tex",
-    ]
+    )
 
 
 BIBLIOGRAPHY_ROOT_CASES = [
@@ -439,8 +439,8 @@ def test_scan_latex_deps_bibliography_root(monkeypatch, path_tmp, main: str, exp
             "chap/ch.tex": "\\bibliography{refs}\n",
         }
     )
-    _, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert bib == [expected]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.bib == (expected,)
 
 
 def test_scan_latex_deps_bibliography_subfile_standalone(monkeypatch, path_tmp):
@@ -459,8 +459,8 @@ def test_scan_latex_deps_bibliography_subfile_standalone(monkeypatch, path_tmp):
             "chap/sec/s.tex": "\\bibliography{other}\n",
         }
     )
-    _, bib, _, _ = scan_latex_deps("chap/ch.tex", do_amend=False)
-    assert bib == ["chap/refs.bib", "chap/sec/other.bib"]
+    deps = scan_latex_deps("chap/ch.tex", do_amend=False)
+    assert deps.bib == ("chap/refs.bib", "chap/sec/other.bib")
 
 
 def test_find_latex_roots(monkeypatch, path_tmp):
@@ -500,8 +500,8 @@ def test_scan_latex_deps_not_an_inclusion(monkeypatch, path_tmp, source: str):
     """Commands whose name only starts like an inclusion command are not inclusions."""
     monkeypatch.chdir(path_tmp)
     _write_files({"main.tex": f"{source}\n"})
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == []
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ()
 
 
 def test_scan_latex_deps_quoted(monkeypatch, path_tmp):
@@ -520,16 +520,16 @@ def test_scan_latex_deps_quoted(monkeypatch, path_tmp):
             "sub dir/a b.tex": "\\input{inner}\n",
         }
     )
-    inp, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == [
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == (
         "ch two.tex",
         "fig one.png",
         "my chapters/ch.tex",
         "my photo.png",
         "sub dir/a b.tex",
         "sub dir/inner.tex",
-    ]
-    assert bib == ["my refs.bib"]
+    )
+    assert deps.bib == ("my refs.bib",)
 
 
 @pytest.mark.parametrize(
@@ -555,9 +555,9 @@ def test_scan_latex_deps_macro(monkeypatch, path_tmp, source: str):
     """File names with a macro or a macro parameter are not resolved, nor taken literally."""
     monkeypatch.chdir(path_tmp)
     _write_files({"main.tex": f"{source}\n"})
-    inp, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == []
-    assert bib == []
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ()
+    assert deps.bib == ()
 
 
 def test_scan_latex_deps_subfix(monkeypatch, path_tmp):
@@ -576,8 +576,8 @@ def test_scan_latex_deps_subfix(monkeypatch, path_tmp):
             ),
         }
     )
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["chap/ch1.tex", "chap/code.py", "chap/fig.pdf", "chap/fig.png"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("chap/ch1.tex", "chap/code.py", "chap/fig.pdf", "chap/fig.png")
 
 
 @pytest.mark.parametrize(
@@ -605,16 +605,16 @@ def test_scan_latex_deps_file_commands(monkeypatch, path_tmp, line: str, expecte
     """The optional arguments of the commands that read a file are skipped."""
     monkeypatch.chdir(path_tmp)
     _write_files({"main.tex": f"{line}\n"})
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == [expected]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == (expected,)
 
 
 def test_scan_latex_deps_braces_in_argument(monkeypatch, path_tmp):
     """Braces that protect a dot in a file name are removed after the extension is known."""
     monkeypatch.chdir(path_tmp)
     _write_files({"main.tex": "\\includegraphics{{fig.v2}.png}\n\\includepdf{{doc.v1}.pdf}\n"})
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["doc.v1.pdf", "fig.v2.png"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("doc.v1.pdf", "fig.v2.png")
 
 
 @pytest.mark.parametrize(
@@ -646,9 +646,9 @@ def test_scan_latex_deps_verbatim_environment(monkeypatch, path_tmp, name: str):
             ),
         }
     )
-    inp, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["after.pdf", "after.tex"]
-    assert bib == []
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("after.pdf", "after.tex")
+    assert deps.bib == ()
 
 
 @pytest.mark.parametrize(
@@ -665,9 +665,9 @@ def test_scan_latex_deps_verb(monkeypatch, path_tmp, line: str, expected: list[s
     r"""References in `\verb` are not scanned."""
     monkeypatch.chdir(path_tmp)
     _write_files({"main.tex": f"{line}\n"})
-    inp, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == expected
-    assert bib == []
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == tuple(expected)
+    assert deps.bib == ()
 
 
 @pytest.mark.parametrize(
@@ -701,11 +701,11 @@ def test_scan_latex_deps_comment(monkeypatch, path_tmp, preamble: str, skipped: 
             "pre.tex": "\\usepackage{comment}\n",
         }
     )
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
     expected = {"after.tex", "comment.tex", "hide.tex"} - {f"{name}.tex" for name in skipped}
     if "pre" in preamble:
         expected.add("pre.tex")
-    assert inp == sorted(expected)
+    assert deps.inp == tuple(sorted(expected))
 
 
 def test_scan_latex_deps_comment_subfile_standalone(monkeypatch, path_tmp):
@@ -725,10 +725,10 @@ def test_scan_latex_deps_comment_subfile_standalone(monkeypatch, path_tmp):
             ),
         }
     )
-    inp, _, _, _ = scan_latex_deps("chap/ch.tex", do_amend=False)
-    assert inp == ["chap/new.tex", "main.tex"]
-    inp, _, _, _ = scan_latex_deps("main.tex", do_amend=False)
-    assert inp == ["chap/ch.tex", "chap/new.tex"]
+    deps = scan_latex_deps("chap/ch.tex", do_amend=False)
+    assert deps.inp == ("chap/new.tex", "main.tex")
+    deps = scan_latex_deps("main.tex", do_amend=False)
+    assert deps.inp == ("chap/ch.tex", "chap/new.tex")
 
 
 def test_scan_latex_deps_markers_in_skipped_code(monkeypatch, path_tmp):
@@ -750,10 +750,10 @@ def test_scan_latex_deps_markers_in_skipped_code(monkeypatch, path_tmp):
             ),
         }
     )
-    inp, _, out, vol = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["before-end.txt", "live.tex"]
-    assert out == []
-    assert vol == []
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("before-end.txt", "live.tex")
+    assert deps.out == ()
+    assert deps.vol == ()
 
 
 def test_scan_latex_deps_after_end_document(monkeypatch, path_tmp):
@@ -769,9 +769,9 @@ def test_scan_latex_deps_after_end_document(monkeypatch, path_tmp):
             "body.tex": "\\includegraphics{c} \\end{document} \\includegraphics{d}\n\\input{e}\n",
         }
     )
-    inp, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["a.tex", "body.tex", "c.pdf"]
-    assert bib == []
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("a.tex", "body.tex", "c.pdf")
+    assert deps.bib == ()
 
 
 def test_scan_latex_deps_end_document_subfile(monkeypatch, path_tmp):
@@ -803,8 +803,8 @@ def test_scan_latex_deps_end_document_subfile(monkeypatch, path_tmp):
             "noclass.tex": "\\end{document}\n",
         }
     )
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == [
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == (
         "after-end.tex",
         "after-ends.tex",
         "after-sub.tex",
@@ -815,10 +815,10 @@ def test_scan_latex_deps_end_document_subfile(monkeypatch, path_tmp):
         "rest-end.tex",
         "rest-sub.tex",
         "sub.tex",
-    ]
+    )
     # Compiled on its own, the subfile ends at the first `\end{document}`.
-    inp, _, _, _ = scan_latex_deps("ends.tex", "./", do_amend=False)
-    assert inp == ["end.tex", "main.tex"]
+    deps = scan_latex_deps("ends.tex", "./", do_amend=False)
+    assert deps.inp == ("end.tex", "main.tex")
 
 
 def test_scan_latex_deps_endinput(monkeypatch, path_tmp):
@@ -830,8 +830,8 @@ def test_scan_latex_deps_endinput(monkeypatch, path_tmp):
             "sub.tex": "Sub text.\n\\endinput\nOld: \\input{old} \\includegraphics{oldfig}\n",
         }
     )
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["sub.tex"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("sub.tex",)
 
 
 def test_scan_latex_deps_endinput_rest_of_line(monkeypatch, path_tmp):
@@ -843,8 +843,8 @@ def test_scan_latex_deps_endinput_rest_of_line(monkeypatch, path_tmp):
             "sub.tex": "\\includegraphics{c}\\endinput\\includegraphics{d}\n\\includegraphics{e}\n",
         }
     )
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["a.pdf", "c.pdf", "d.pdf", "sub.tex"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("a.pdf", "c.pdf", "d.pdf", "sub.tex")
 
 
 def test_scan_latex_deps_endinput_subfile_preamble(monkeypatch, path_tmp):
@@ -866,8 +866,8 @@ def test_scan_latex_deps_endinput_subfile_preamble(monkeypatch, path_tmp):
             ),
         }
     )
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["sub/fig.pdf", "sub/s.tex"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("sub/fig.pdf", "sub/s.tex")
 
 
 def test_scan_latex_deps_endinput_subfile_body(monkeypatch, path_tmp):
@@ -882,8 +882,8 @@ def test_scan_latex_deps_endinput_subfile_body(monkeypatch, path_tmp):
             ),
         }
     )
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["a.pdf", "after.tex", "sub.tex"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("a.pdf", "after.tex", "sub.tex")
 
 
 @pytest.mark.parametrize(
@@ -902,8 +902,8 @@ def test_scan_latex_deps_endinput_end_document(monkeypatch, path_tmp, sub: str, 
     r"""Only an `\end{document}` up to the line with `\endinput` ends the document."""
     monkeypatch.chdir(path_tmp)
     _write_files({"main.tex": "\\input{sub}\n\\input{after}\n", "sub.tex": sub})
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == result
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == tuple(result)
 
 
 def test_lexer_endinput_per_line():
@@ -929,16 +929,16 @@ def test_scan_latex_deps_endinput_skipped(monkeypatch, path_tmp, sub: str):
     r"""An `\endinput` that LaTeX does not execute does not stop the scan."""
     monkeypatch.chdir(path_tmp)
     _write_files({"main.tex": "\\input{sub}\n", "sub.tex": sub})
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["kept.tex", "sub.tex"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("kept.tex", "sub.tex")
 
 
 def test_scan_latex_deps_iffalse(monkeypatch, path_tmp):
     r"""Conditionals are not evaluated, so the code in `\iffalse` is still scanned."""
     monkeypatch.chdir(path_tmp)
     _write_files({"main.tex": "\\iffalse\n\\input{old}\n\\fi\n"})
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["old.tex"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("old.tex",)
 
 
 def test_scan_latex_deps_cycle(monkeypatch, path_tmp):
@@ -954,8 +954,8 @@ def test_scan_latex_deps_cycle(monkeypatch, path_tmp):
             "b.tex": "B\\input{a}\\includegraphics{fig}\n",
         }
     )
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["a.tex", "b.tex", "fig.pdf"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("a.tex", "b.tex", "fig.pdf")
 
 
 def test_scan_latex_deps_not_utf8(monkeypatch, path_tmp):
@@ -979,5 +979,5 @@ def test_scan_latex_deps_bom(monkeypatch, path_tmp):
         b"\xef\xbb\xbf\\documentclass[main]{subfiles}\n\\input{sub-preamble}\n"
         b"\\begin{document}\n\\includegraphics{sub-fig}\n\\end{document}\n"
     )
-    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
-    assert inp == ["inc-fig.pdf", "inc.tex", "sub-fig.pdf", "sub.tex"]
+    deps = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert deps.inp == ("inc-fig.pdf", "inc.tex", "sub-fig.pdf", "sub.tex")

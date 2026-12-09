@@ -354,6 +354,13 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, such a file was processed as MuPDF repaired it,
   which silently dropped content from a truncated file.
 
+- **Breaking:** `scan_latex_deps()` in `stepup.report.latex_deps` returns a frozen `LatexDeps`
+  with the fields `inp`, `bib`, `out` and `vol`, each a sorted tuple of paths,
+  instead of a tuple of four sorted lists.
+  Replace `inp, bib, out, vol = scan_latex_deps(...)` by `deps = scan_latex_deps(...)`
+  and use `deps.inp`, `deps.bib`, `deps.out` and `deps.vol`.
+  Unlike a tuple, the result can gain fields without breaking code that uses it.
+
 - The commands report a failure that the user can fix
   as a message of the form `sr-unplot: error: ...` with exit status 1, without a traceback,
   both in a step and when they are run by hand.

@@ -9,11 +9,12 @@ import attrs
 
 from stepup.core.api import amend
 from stepup.core.extapi import filter_dependencies
-from stepup.core.path import Path, lower_extension
+from stepup.core.path import Path, StrPath, lower_extension
 
 from .text_files import read_text_utf8
 
 __all__ = (
+    "LatexDeps",
     "LatexDocument",
     "LatexLexer",
     "LatexMacroError",
@@ -490,7 +491,32 @@ def read_until_end(code: str, environments: frozenset[str]) -> tuple[str, bool]:
     return code, False
 
 
-def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
+@attrs.frozen
+class LatexDeps:
+    """The dependencies of a LaTeX document, found by `scan_latex_deps()`.
+
+    Each field is sorted.
+    Neither `inp` nor `bib` contains the files in `out` or `vol`,
+    because the compilation itself writes these files before reading them,
+    e.g. with shell escape.
+    """
+
+    inp: tuple[Path, ...] = attrs.field()
+    """Files read by the LaTeX source, excluding BibTeX databases."""
+
+    bib: tuple[Path, ...] = attrs.field()
+    """BibTeX databases referenced by the LaTeX source."""
+
+    out: tuple[Path, ...] = attrs.field()
+    """Files declared with a `%REPREP out` comment in the LaTeX source."""
+
+    vol: tuple[Path, ...] = attrs.field()
+    """Files declared with a `%REPREP vol` comment in the LaTeX source."""
+
+
+def scan_latex_deps(
+    path_tex: StrPath, tex_root: StrPath | None = None, do_amend: bool = True
+) -> LatexDeps:
     r"""Scan LaTeX source code for dependencies.
 
     The files included with `\input`, `\include`, the commands of the `import` package
@@ -516,17 +542,8 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
 
     Returns
     -------
-    inp
-        Files read by the LaTeX source, excluding BibTeX databases.
-    bib
-        BibTeX databases referenced by the LaTeX source.
-        Neither `inp` nor `bib` contains the files in `out` or `vol`,
-        because the compilation itself writes these files before reading them,
-        e.g. with shell escape.
-    out
-        Files declared with a `%REPREP out` comment in the LaTeX source.
-    vol
-        Files declared with a `%REPREP vol` comment in the LaTeX source.
+    deps
+        The files read and written by the LaTeX document.
 
     Raises
     ------
@@ -538,15 +555,17 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
     scan = _scan_latex(path_tex, tex_root)
     bib_root = scan.bib_root(tex_root)
     bib = {((root if bib_root is None else bib_root) / path).normpath() for root, path in scan.bib}
-    written = scan.deps["out"] | scan.deps["vol"]
+    written = scan.out | scan.vol
 
     # Filter dependencies to exclude global files
-    inp = filter_dependencies(scan.deps["inp"] - written)
+    inp = filter_dependencies(scan.inp - written)
     bib = filter_dependencies(bib - written)
     if do_amend:
         amend(inp=[path for path in inp if lower_extension(path) == ".tex"])
 
-    return sorted(inp), sorted(bib), sorted(scan.deps["out"]), sorted(scan.deps["vol"])
+    return LatexDeps(
+        tuple(sorted(inp)), tuple(sorted(bib)), tuple(sorted(scan.out)), tuple(sorted(scan.vol))
+    )
 
 
 def find_latex_roots(path_tex: Path) -> dict[Path, Path]:
@@ -656,10 +675,14 @@ class _LatexScan:
     environments: frozenset[str] = attrs.field()
     """The names of the skipped environments, see `LatexLexer`."""
 
-    deps: dict[str, set[Path]] = attrs.field(
-        factory=lambda: {"inp": set(), "out": set(), "vol": set()}
-    )
-    """The sets `inp`, `out` and `vol`, see `scan_latex_deps()`."""
+    inp: set[Path] = attrs.field(factory=set)
+    """The files read by the scanned sources, see `LatexDeps`."""
+
+    out: set[Path] = attrs.field(factory=set)
+    """The files declared with a `%REPREP out` comment, see `LatexDeps`."""
+
+    vol: set[Path] = attrs.field(factory=set)
+    """The files declared with a `%REPREP vol` comment, see `LatexDeps`."""
 
     roots: dict[Path, Path] = attrs.field(factory=dict)
     """The root directory of each source, see `find_latex_roots()`."""
@@ -810,7 +833,7 @@ class _LatexScan:
             inclusion = parse_latex_inclusion(match, tex_root)
             if inclusion is None:
                 continue
-            self.deps["inp"].add(inclusion.path)
+            self.inp.add(inclusion.path)
             if inclusion.subfile:
                 self.subfiles = True
             part_inc = "body" if inclusion.subfile else "all"
@@ -819,8 +842,10 @@ class _LatexScan:
                 selection = selection[: match.end()]
                 ended = True
                 break
+        # The sets for the words after `%REPREP` in `RE_REPREP`.
+        markers = {"inp": self.inp, "out": self.out, "vol": self.vol}
         for kind, path in RE_REPREP.findall(selection):
-            self.deps[kind].add((tex_root / path.strip()).normpath())
+            markers[kind].add((tex_root / path.strip()).normpath())
         tex_no_comments = RE_REPREP.sub("", selection)
         packages = find_packages(tex_no_comments)
         if "subfiles" in packages:
@@ -840,7 +865,7 @@ class _LatexScan:
                     path_clean = Path(f"{path_clean}.bib")
                 self.bib.append((tex_root, path_clean))
             else:
-                self.deps["inp"].add((tex_root / path_clean).normpath())
+                self.inp.add((tex_root / path_clean).normpath())
 
         # A subfile compiled on its own loads the preamble of the main file.
         # Only the preamble is scanned, because the main file includes the subfile.
@@ -852,6 +877,6 @@ class _LatexScan:
             if path_clean is not None:
                 self.subfiles = True
                 path_main = (tex_root / path_clean).normpath()
-                self.deps["inp"].add(path_main)
+                self.inp.add(path_main)
                 self.scan_source(path_main, path_main.parent.normpath(), "preamble")
         return ended

@@ -77,18 +77,18 @@ def main(argv: Sequence[str] | None = None) -> None:
     for ext in exts_to_remove:
         Path(f"{path_stem}.{ext}").remove_p()
 
-    inp, bib, out, vol = scan_latex_deps(args.tex, do_amend=False)
+    deps = scan_latex_deps(args.tex, do_amend=False)
 
     # Without bib files, a bbl file is a source of the document, e.g. a hand-written one.
-    if len(bib) > 0 and args.make_bbl:
+    if len(deps.bib) > 0 and args.make_bbl:
         path_bbl.remove_p()
 
-    if len(bib) == 0:
-        amend(inp=inp, out=out, vol=vol)
+    if len(deps.bib) == 0:
+        amend(inp=deps.inp, out=deps.out, vol=deps.vol)
     elif args.make_bbl:
-        amend(inp=inp + bib, out=[path_bbl, *out], vol=vol)
+        amend(inp=deps.inp + deps.bib, out=[path_bbl, *deps.out], vol=deps.vol)
     else:
-        amend(inp=[*inp, path_bbl], out=out, vol=vol)
+        amend(inp=[*deps.inp, path_bbl], out=deps.out, vol=deps.vol)
     amend(env=LATEX_ENV_VARS)
 
     # `parse_latex_log()` relies on the options after the extra arguments,
@@ -104,7 +104,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         "-file-line-error",
     ]
     aux_digest_hist = []
-    if len(bib) > 0 and args.make_bbl:
+    if len(deps.bib) > 0 and args.make_bbl:
         if args.bibtex is None:
             args.bibtex = getenv("STEPUP_REPORT_BIBTEX", "bibtex")
 
