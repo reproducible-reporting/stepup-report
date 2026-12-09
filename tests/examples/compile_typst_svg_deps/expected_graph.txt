@@ -45,9 +45,18 @@ file:random.png
 step:sr-compile-typst demo.typ demo.pdf --keep-deps
                state = SUCCEEDED
                 need = DEFAULT
-           using_env = STEPUP_PATH_FILTER [dynamic]
+           using_env = FONTCONFIG_FILE [dynamic]
+                     = SOURCE_DATE_EPOCH [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_TYPST [dynamic]
                      = STEPUP_REPORT_TYPST_ARGS [dynamic]
+                     = TYPST_FEATURES [dynamic]
+                     = TYPST_FONT_PATHS [dynamic]
+                     = TYPST_IGNORE_EMBEDDED_FONTS [dynamic]
+                     = TYPST_IGNORE_SYSTEM_FONTS [dynamic]
+                     = TYPST_PACKAGE_PATH [dynamic]
+                     = TYPST_ROOT [dynamic]
+                     = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py
               source   file:demo.typ
               source   file:embedded.svg [dynamic]

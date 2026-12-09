@@ -34,6 +34,7 @@ from .bibtex_log import parse_bibtex_log
 from .converters import latex_maxrep
 from .latex_deps import scan_latex_deps
 from .latex_log import ErrorInfo, parse_latex_log
+from .tool_env import LATEX_ENV_VARS
 
 __all__ = ("main",)
 
@@ -80,6 +81,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         amend(inp=inp + bib, out=[path_bbl, *out], vol=vol)
     else:
         amend(inp=[*inp, path_bbl], out=out, vol=vol)
+    amend(env=LATEX_ENV_VARS)
 
     # `parse_latex_log()` relies on the options after the extra arguments,
     # which come last because the last occurrence of an option wins

@@ -21,6 +21,7 @@ from stepup.core.extapi import (
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .arguments import getenv_split_args, split_args
+from .tool_env import WEASYPRINT_ENV_VARS
 
 __all__ = ("main",)
 
@@ -37,6 +38,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         check_in_step("--info")
     if args.weasyprint_args is None:
         args.weasyprint_args = getenv_split_args("STEPUP_REPORT_WEASYPRINT_ARGS")
+    amend(env=WEASYPRINT_ENV_VARS)
     urls = []
     error = None
     try:

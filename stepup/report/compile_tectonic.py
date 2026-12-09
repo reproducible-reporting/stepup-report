@@ -30,6 +30,7 @@ from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .arguments import amend_program, check_dest_dir, getenv_split_args, split_args
 from .latex_deps import find_latex_roots
+from .tool_env import TECTONIC_ENV_VARS
 
 __all__ = ("main",)
 
@@ -85,6 +86,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             path_dep = Path(stack.enter_context(tempfile.TemporaryDirectory())) / "tectonic.dep"
         tectonic_args.extend(["--makefile-rules", path_dep])
 
+        amend(env=TECTONIC_ENV_VARS)
         cp = run_subprocess(shlex.join(tectonic_args), check=False)
         sys.stdout.write(cp.stdout)
         # Get existing input files from the dependency file and amend.

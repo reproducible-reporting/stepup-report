@@ -31,9 +31,17 @@ file:smile.svg
 step:sr-convert-inkscape glasses.svg glasses.png
                state = SUCCEEDED
                 need = DEFAULT (implied by sinks > OPTIONAL)
-           using_env = STEPUP_PATH_FILTER [dynamic]
+           using_env = FONTCONFIG_FILE [dynamic]
+                     = FONTCONFIG_PATH [dynamic]
+                     = FONTCONFIG_SYSROOT [dynamic]
+                     = INKSCAPE_DATADIR [dynamic]
+                     = INKSCAPE_PROFILE_DIR [dynamic]
+                     = SOURCE_DATE_EPOCH [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_INKSCAPE [dynamic]
                      = STEPUP_REPORT_INKSCAPE_PNG_ARGS [dynamic]
+                     = XDG_CONFIG_HOME [dynamic]
+                     = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py
               source   file:glasses.svg
              product   file:glasses.png
@@ -48,9 +56,17 @@ file:glasses.png
 step:sr-convert-inkscape smile.svg final.pdf --info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
-           using_env = STEPUP_PATH_FILTER [dynamic]
+           using_env = FONTCONFIG_FILE [dynamic]
+                     = FONTCONFIG_PATH [dynamic]
+                     = FONTCONFIG_SYSROOT [dynamic]
+                     = INKSCAPE_DATADIR [dynamic]
+                     = INKSCAPE_PROFILE_DIR [dynamic]
+                     = SOURCE_DATE_EPOCH [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_INKSCAPE [dynamic]
                      = STEPUP_REPORT_INKSCAPE_PDF_ARGS [dynamic]
+                     = XDG_CONFIG_HOME [dynamic]
+                     = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py
               source   file:glasses.png [dynamic]
               source   file:smile.svg

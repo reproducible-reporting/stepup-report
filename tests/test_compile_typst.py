@@ -6,10 +6,11 @@ import shlex
 import subprocess
 
 import pytest
-from conftest import raises_reported_error
+from conftest import raises_reported_error, record_amended_env
 
 from stepup.core.path import Path
 from stepup.report.compile_typst import main
+from stepup.report.tool_env import TYPST_ENV_VARS
 
 
 @pytest.mark.parametrize(
@@ -53,6 +54,22 @@ def test_main_typst_args(monkeypatch, path_tmp: Path, option: list[str], extra: 
     main([path_tmp / "doc.typ", *option])
     (argv,) = commands
     assert argv[3 : argv.index("--deps")] == extra
+
+
+def test_main_env_deps(monkeypatch, capsys, path_tmp: Path):
+    """The step depends on the variables of Typst, also when Typst fails."""
+    amended_env = record_amended_env(monkeypatch, "stepup.report.compile_typst")
+
+    def fake_run_subprocess(command: str, check: bool):
+        return subprocess.CompletedProcess(command, 1, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
+    for name in "TYPST", "TYPST_ARGS", "TYPST_KEEP_DEPS":
+        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    (path_tmp / "doc.typ").write_text("", encoding="utf-8")
+    with raises_reported_error(capsys, "sr-compile-typst", "exit status 1"):
+        main([path_tmp / "doc.typ"])
+    assert sorted(amended_env) == sorted(TYPST_ENV_VARS)
 
 
 @pytest.mark.parametrize("value", ["0", "-5", "high"])

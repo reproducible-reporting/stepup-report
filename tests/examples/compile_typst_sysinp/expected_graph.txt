@@ -28,10 +28,19 @@ file:template.typ
 step:sr-compile-typst template.typ alice.pdf --sysinp name=Alic age=29
                state = SUCCEEDED
                 need = DEFAULT
-           using_env = STEPUP_PATH_FILTER [dynamic]
+           using_env = FONTCONFIG_FILE [dynamic]
+                     = SOURCE_DATE_EPOCH [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_TYPST [dynamic]
                      = STEPUP_REPORT_TYPST_ARGS [dynamic]
                      = STEPUP_REPORT_TYPST_KEEP_DEPS [dynamic]
+                     = TYPST_FEATURES [dynamic]
+                     = TYPST_FONT_PATHS [dynamic]
+                     = TYPST_IGNORE_EMBEDDED_FONTS [dynamic]
+                     = TYPST_IGNORE_SYSTEM_FONTS [dynamic]
+                     = TYPST_PACKAGE_PATH [dynamic]
+                     = TYPST_ROOT [dynamic]
+                     = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py
               source   file:template.typ
              product   file:alice.pdf
@@ -45,10 +54,19 @@ file:alice.pdf
 step:sr-compile-typst template.typ bob.pdf --sysinp name=Bob age=31
                state = SUCCEEDED
                 need = DEFAULT
-           using_env = STEPUP_PATH_FILTER [dynamic]
+           using_env = FONTCONFIG_FILE [dynamic]
+                     = SOURCE_DATE_EPOCH [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_TYPST [dynamic]
                      = STEPUP_REPORT_TYPST_ARGS [dynamic]
                      = STEPUP_REPORT_TYPST_KEEP_DEPS [dynamic]
+                     = TYPST_FEATURES [dynamic]
+                     = TYPST_FONT_PATHS [dynamic]
+                     = TYPST_IGNORE_EMBEDDED_FONTS [dynamic]
+                     = TYPST_IGNORE_SYSTEM_FONTS [dynamic]
+                     = TYPST_PACKAGE_PATH [dynamic]
+                     = TYPST_ROOT [dynamic]
+                     = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py
               source   file:template.typ
              product   file:bob.pdf
@@ -62,10 +80,19 @@ file:bob.pdf
 step:sr-compile-typst template.typ charlie.pdf --sysinp name=Charlie age=27
                state = SUCCEEDED
                 need = DEFAULT
-           using_env = STEPUP_PATH_FILTER [dynamic]
+           using_env = FONTCONFIG_FILE [dynamic]
+                     = SOURCE_DATE_EPOCH [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_TYPST [dynamic]
                      = STEPUP_REPORT_TYPST_ARGS [dynamic]
                      = STEPUP_REPORT_TYPST_KEEP_DEPS [dynamic]
+                     = TYPST_FEATURES [dynamic]
+                     = TYPST_FONT_PATHS [dynamic]
+                     = TYPST_IGNORE_EMBEDDED_FONTS [dynamic]
+                     = TYPST_IGNORE_SYSTEM_FONTS [dynamic]
+                     = TYPST_PACKAGE_PATH [dynamic]
+                     = TYPST_ROOT [dynamic]
+                     = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py
               source   file:template.typ
              product   file:charlie.pdf

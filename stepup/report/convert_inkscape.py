@@ -22,6 +22,7 @@ from stepup.core.path import Path, check_extension, lower_extension, make_path_o
 from .arguments import amend_program, getenv_split_args, split_args
 from .hrefs import href_to_local_path
 from .svg_elements import iter_svg_elements
+from .tool_env import INKSCAPE_ENV_VARS
 
 __all__ = ("main",)
 
@@ -42,7 +43,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         name = f"STEPUP_REPORT_INKSCAPE_{extension[1:].upper()}_ARGS"
         args.inkscape_args = getenv_split_args(name)
     inp_paths = filter_dependencies(search_svg_deps(args.svg))
-    amend(inp=inp_paths)
+    amend(inp=inp_paths, env=INKSCAPE_ENV_VARS)
     # SELF_CALL=x works around an Inkscape bug that was observed up to Inkscape 1.4.4,
     # when multiple Inkscape processes are running in parallel.
     # See https://gitlab.com/inkscape/inkscape/-/work_items/4716

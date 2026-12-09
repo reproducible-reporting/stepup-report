@@ -349,6 +349,9 @@ def compile_latex(
 ) -> StepInfo:
     """Compile a LaTeX source to PDF.
 
+    The step depends on the environment variables in
+    [`LATEX_ENV_VARS`][stepup.report.tool_env.LATEX_ENV_VARS].
+
     Parameters
     ----------
     path_tex
@@ -556,6 +559,9 @@ def compile_tectonic(
         to a directory that comes earlier in the search path,
         although Tectonic would then read that file instead.
 
+    The step depends on the environment variables in
+    [`TECTONIC_ENV_VARS`][stepup.report.tool_env.TECTONIC_ENV_VARS].
+
     Parameters
     ----------
     path_tex
@@ -707,6 +713,9 @@ def compile_typst(
         - SVG figures with references to external SVG images are not processed correctly.
           These images are not rendered, neither are they included in the dep file.
           Tracked upstream in <https://github.com/typst/typst/issues/6858>.
+
+    The step depends on the environment variables in
+    [`TYPST_ENV_VARS`][stepup.report.tool_env.TYPST_ENV_VARS].
 
     Parameters
     ----------
@@ -864,6 +873,9 @@ def convert_inkscape(
     duration: float | None = None,
 ) -> StepInfo:
     """Convert an SVG figure to PDF or PNG with Inkscape.
+
+    The step depends on the environment variables in
+    [`INKSCAPE_ENV_VARS`][stepup.report.tool_env.INKSCAPE_ENV_VARS].
 
     Parameters
     ----------
@@ -1089,6 +1101,9 @@ def convert_weasyprint(
     WeasyPrint is an optional dependency of StepUp Report,
     which must be installed in the same Python environment,
     see the [installation instructions](../installation.md#weasyprint).
+
+    The step depends on the environment variables in
+    [`WEASYPRINT_ENV_VARS`][stepup.report.tool_env.WEASYPRINT_ENV_VARS].
 
     Parameters
     ----------

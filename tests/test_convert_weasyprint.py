@@ -6,11 +6,12 @@ import pathlib
 import sys
 
 import pytest
-from conftest import has_weasyprint_libraries, raises_reported_error
+from conftest import has_weasyprint_libraries, raises_reported_error, record_amended_env
 
 from stepup.core.exceptions import ReportedError
 from stepup.core.path import Path
 from stepup.report.convert_weasyprint import file_urls_to_paths, main, run_weasyprint
+from stepup.report.tool_env import WEASYPRINT_ENV_VARS
 
 requires_weasyprint = pytest.mark.skipif(
     not has_weasyprint_libraries(), reason="No libraries for WeasyPrint"
@@ -60,9 +61,12 @@ def test_main_amend_after_failure(monkeypatch, capsys, path_tmp: Path):
     monkeypatch.chdir(path_tmp)
     monkeypatch.setenv("STEPUP_ROOT", str(path_tmp))
     amended = []
-    monkeypatch.setattr(
-        "stepup.report.convert_weasyprint.amend", lambda inp: amended.append(sorted(inp))
-    )
+
+    def fake_amend(*, inp=None, env=()):
+        if inp is not None:
+            amended.append(sorted(inp))
+
+    monkeypatch.setattr("stepup.report.convert_weasyprint.amend", fake_amend)
 
     def fail(argv: list[str], urls: list[str]):
         urls.append(pathlib.Path(path_tmp, "missing.png").absolute().as_uri())
@@ -73,6 +77,17 @@ def test_main_amend_after_failure(monkeypatch, capsys, path_tmp: Path):
     with raises_reported_error(capsys, "sr-convert-weasyprint", "WeasyPrint failed: something"):
         main(["doc.html"])
     assert amended == [["missing.png"]]
+
+
+def test_main_env_deps(monkeypatch, path_tmp: Path):
+    """The step depends on the variables of WeasyPrint."""
+    amended_env = record_amended_env(monkeypatch, "stepup.report.convert_weasyprint")
+    monkeypatch.setattr("stepup.report.convert_weasyprint.run_weasyprint", lambda argv, urls: None)
+    monkeypatch.delenv("STEPUP_REPORT_WEASYPRINT_ARGS", raising=False)
+    path_html = path_tmp / "doc.html"
+    path_html.write_text("<html><body></body></html>", encoding="utf-8")
+    main([path_html])
+    assert sorted(amended_env) == sorted(WEASYPRINT_ENV_VARS)
 
 
 def test_file_urls_to_paths(path_tmp: Path):

@@ -6,9 +6,18 @@
     "source/tada.svg"
   ],
   "env": [
+    "FONTCONFIG_FILE",
+    "SOURCE_DATE_EPOCH",
     "STEPUP_PATH_FILTER",
     "STEPUP_REPORT_TYPST",
-    "STEPUP_REPORT_TYPST_ARGS"
+    "STEPUP_REPORT_TYPST_ARGS",
+    "TYPST_FEATURES",
+    "TYPST_FONT_PATHS",
+    "TYPST_IGNORE_EMBEDDED_FONTS",
+    "TYPST_IGNORE_SYSTEM_FONTS",
+    "TYPST_PACKAGE_PATH",
+    "TYPST_ROOT",
+    "XDG_DATA_HOME"
   ],
   "out": [
     "out.pdf"

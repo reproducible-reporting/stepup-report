@@ -5,7 +5,7 @@
 import subprocess
 
 import pytest
-from conftest import raises_reported_error
+from conftest import raises_reported_error, record_amended_env
 
 from stepup.core.path import Path
 from stepup.report.compile_tectonic import (
@@ -13,6 +13,7 @@ from stepup.report.compile_tectonic import (
     main,
     parse_makefile_rules,
 )
+from stepup.report.tool_env import TECTONIC_ENV_VARS
 
 
 @pytest.mark.parametrize(
@@ -107,3 +108,19 @@ def test_main_failure(monkeypatch, capsys, path_tmp: Path):
     message = r"^tectonic failed with exit status 3\.$"
     with raises_reported_error(capsys, "sr-compile-tectonic", message):
         main([path_tmp / "doc.tex"])
+
+
+def test_main_env_deps(monkeypatch, capsys, path_tmp: Path):
+    """The step depends on the variables of Tectonic, also when Tectonic fails."""
+    amended_env = record_amended_env(monkeypatch, "stepup.report.compile_tectonic")
+
+    def fake_run_subprocess(command: str, check: bool):
+        return subprocess.CompletedProcess(command, 3, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
+    for name in "TECTONIC", "TECTONIC_ARGS", "TECTONIC_KEEP_DEPS":
+        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    (path_tmp / "doc.tex").write_text("", encoding="utf-8")
+    with raises_reported_error(capsys, "sr-compile-tectonic", "exit status 3"):
+        main([path_tmp / "doc.tex"])
+    assert sorted(amended_env) == sorted(TECTONIC_ENV_VARS)

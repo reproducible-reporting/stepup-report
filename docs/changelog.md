@@ -83,6 +83,11 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   It declares inputs built by other steps in advance, which improves scheduling,
   and files that the program reads because of its extra arguments, which are not detected,
   e.g. a style sheet given to WeasyPrint with `--stylesheet`.
+- `compile_latex()`, `compile_tectonic()`, `compile_typst()`, `convert_inkscape()`
+  and `convert_weasyprint()` depend on the environment variables of their program
+  that can change its output, e.g. those that select fonts or set dates,
+  so the step is executed again when one of them changes.
+  They are listed in [`stepup.report.tool_env`](reference/stepup.report.tool_env.md).
 - The new variable `STEPUP_REPORT_LATEX_MAXREP` sets the maximum number of LaTeX runs
   of `compile_latex()`, which remains `5` when it is not set.
   An explicit `maxrep` overrides the variable.

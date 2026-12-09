@@ -31,6 +31,7 @@ nav = [
     "reference/stepup.report.api.md",
     "reference/stepup.report.check_hrefs.md",
     "reference/stepup.report.sanitize_bibtex.md",
+    "reference/stepup.report.tool_env.md",
   ] },
   { "Development" = [
     "development.md",

@@ -6,10 +6,11 @@ import os
 import shlex
 
 import pytest
-from conftest import raises_reported_error
+from conftest import raises_reported_error, record_amended_env
 
 from stepup.core.path import Path
 from stepup.report.convert_inkscape import main, search_svg_deps
+from stepup.report.tool_env import INKSCAPE_ENV_VARS
 
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>\n'
 
@@ -36,6 +37,17 @@ def test_main_output_name(monkeypatch, path_tmp: Path, name_out: str):
     assert argv[-1] == "--export-type=png"
     assert sorted(os.listdir(path_tmp)) == sorted(["fig.svg", name_out])
     assert (path_tmp / name_out).read_text(encoding="utf-8") == "fake"
+
+
+def test_main_env_deps(monkeypatch, path_tmp: Path):
+    """The step depends on the variables of Inkscape."""
+    amended_env = record_amended_env(monkeypatch, "stepup.report.convert_inkscape")
+    monkeypatch.setattr("stepup.report.convert_inkscape.run_subprocess", lambda command: None)
+    monkeypatch.delenv("STEPUP_REPORT_INKSCAPE", raising=False)
+    monkeypatch.delenv("STEPUP_REPORT_INKSCAPE_PDF_ARGS", raising=False)
+    (path_tmp / "fig.svg").write_text(SVG, encoding="utf-8")
+    main([path_tmp / "fig.svg"])
+    assert sorted(amended_env) == sorted(INKSCAPE_ENV_VARS)
 
 
 def write_svg_with_images(path: Path, *hrefs: str):

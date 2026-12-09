@@ -45,7 +45,12 @@ file:extra.css
 step:sr-convert-weasyprint doc.html doc.pdf --weasyprint-args='--stylesheet extra.css' --info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
-           using_env = STEPUP_PATH_FILTER [dynamic]
+           using_env = FONTCONFIG_FILE [dynamic]
+                     = FONTCONFIG_PATH [dynamic]
+                     = FONTCONFIG_SYSROOT [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
+                     = XDG_CONFIG_HOME [dynamic]
+                     = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py
               source   file:doc.html
               source   file:extra.css

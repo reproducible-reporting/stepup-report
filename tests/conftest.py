@@ -61,3 +61,27 @@ def raises_reported_error(capsys: pytest.CaptureFixture, prog: str, match: str) 
     prefix = re.search(f"^{re.escape(prog)}: error: ", err, re.MULTILINE)
     assert prefix is not None
     assert re.search(match, err[prefix.end() :]) is not None
+
+
+def record_amended_env(monkeypatch: pytest.MonkeyPatch, module: str) -> list[str]:
+    """Replace `amend()` in a module with a fake that records the amended variables.
+
+    Parameters
+    ----------
+    monkeypatch
+        The fixture that replaces `amend()`.
+    module
+        The dotted name of the module, e.g. `stepup.report.compile_typst`.
+
+    Returns
+    -------
+    amended_env
+        The list to which the variables of every call are appended.
+    """
+    amended_env = []
+
+    def fake_amend(*, env=(), **kwargs):
+        amended_env.extend(env)
+
+    monkeypatch.setattr(f"{module}.amend", fake_amend)
+    return amended_env

@@ -39,6 +39,7 @@ from .arguments import (
     has_page_placeholder,
     split_args,
 )
+from .tool_env import TYPST_ENV_VARS
 
 __all__ = ("main",)
 
@@ -90,6 +91,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             path_deps = Path(stack.enter_context(tempfile.TemporaryDirectory())) / "typst.deps.json"
         typst_args.extend(["--deps", path_deps, "--deps-format", "json"])
 
+        amend(env=TYPST_ENV_VARS)
         cp = run_subprocess(shlex.join(typst_args), check=False)
         sys.stdout.write(cp.stdout)
         if path_deps.is_file():

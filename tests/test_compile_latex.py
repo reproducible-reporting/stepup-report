@@ -6,10 +6,11 @@ import shlex
 import subprocess
 
 import pytest
-from conftest import raises_reported_error
+from conftest import raises_reported_error, record_amended_env
 
 from stepup.core.path import Path
 from stepup.report.compile_latex import main
+from stepup.report.tool_env import LATEX_ENV_VARS
 
 
 @pytest.mark.parametrize(
@@ -169,6 +170,23 @@ def test_main_failure_without_log(monkeypatch, capsys, path_tmp: Path):
     )
     with raises_reported_error(capsys, "sr-compile-latex", message):
         main([path_tex])
+
+
+def test_main_env_deps(monkeypatch, capsys, path_tmp: Path):
+    """The step depends on the variables of LaTeX, also when LaTeX fails."""
+    amended_env = record_amended_env(monkeypatch, "stepup.report.compile_latex")
+
+    def fake_run_subprocess(command: str, workdir: str, check: bool):
+        return subprocess.CompletedProcess(command, 1, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
+    monkeypatch.delenv("STEPUP_REPORT_LATEX_ARGS", raising=False)
+    path_tex = path_tmp / "doc.tex"
+    path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
+    with raises_reported_error(capsys, "sr-compile-latex", "exit status 1"):
+        main([path_tex])
+    assert sorted(amended_env) == sorted(LATEX_ENV_VARS)
 
 
 def test_main_failure_with_log(monkeypatch, capsys, path_tmp: Path):

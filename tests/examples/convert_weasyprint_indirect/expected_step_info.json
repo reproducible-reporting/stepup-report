@@ -11,8 +11,13 @@
     "sub/pic.svg"
   ],
   "env": [
+    "FONTCONFIG_FILE",
+    "FONTCONFIG_PATH",
+    "FONTCONFIG_SYSROOT",
     "STEPUP_PATH_FILTER",
-    "STEPUP_REPORT_WEASYPRINT_ARGS"
+    "STEPUP_REPORT_WEASYPRINT_ARGS",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME"
   ],
   "out": [
     "doc.pdf"

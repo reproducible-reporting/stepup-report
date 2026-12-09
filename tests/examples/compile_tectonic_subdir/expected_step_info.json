@@ -7,9 +7,16 @@
     "sub/smile.pdf"
   ],
   "env": [
+    "FONTCONFIG_FILE",
+    "FONTCONFIG_PATH",
+    "FONTCONFIG_SYSROOT",
+    "SOURCE_DATE_EPOCH",
     "STEPUP_PATH_FILTER",
     "STEPUP_REPORT_TECTONIC",
-    "STEPUP_REPORT_TECTONIC_ARGS"
+    "STEPUP_REPORT_TECTONIC_ARGS",
+    "TECTONIC_UNTRUSTED_MODE",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME"
   ],
   "out": [
     "sub/paper.pdf"

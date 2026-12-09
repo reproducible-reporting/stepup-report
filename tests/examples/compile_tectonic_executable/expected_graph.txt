@@ -30,9 +30,16 @@ file:sub/paper.tex
 step:sr-compile-tectonic sub/paper.tex --tectonic=bin/tectonic-wrapper --info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
-           using_env = STEPUP_PATH_FILTER [dynamic]
+           using_env = FONTCONFIG_FILE [dynamic]
+                     = FONTCONFIG_PATH [dynamic]
+                     = FONTCONFIG_SYSROOT [dynamic]
+                     = SOURCE_DATE_EPOCH [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_TECTONIC_ARGS [dynamic]
                      = STEPUP_REPORT_TECTONIC_KEEP_DEPS [dynamic]
+                     = TECTONIC_UNTRUSTED_MODE [dynamic]
+                     = XDG_CONFIG_HOME [dynamic]
+                     = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py
               source   file:bin/tectonic-wrapper [dynamic]
               source   file:sub/paper.tex

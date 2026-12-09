@@ -5,8 +5,16 @@
     "square.svg"
   ],
   "env": [
+    "FONTCONFIG_FILE",
+    "FONTCONFIG_PATH",
+    "FONTCONFIG_SYSROOT",
+    "INKSCAPE_DATADIR",
+    "INKSCAPE_PROFILE_DIR",
+    "SOURCE_DATE_EPOCH",
     "STEPUP_PATH_FILTER",
-    "STEPUP_REPORT_INKSCAPE_PDF_ARGS"
+    "STEPUP_REPORT_INKSCAPE_PDF_ARGS",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME"
   ],
   "out": [
     "square.pdf"
