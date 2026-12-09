@@ -19,7 +19,7 @@ from stepup.core.extapi import (
 )
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
-from .pdf_scrub import save_scrubbed, scrub
+from .pdf_files import open_pdf, save_scrubbed, scrub
 
 __all__ = ("main",)
 
@@ -163,7 +163,8 @@ def nup_pdf(
     Raises
     ------
     ReportedError
-        When the margins leave no room for the pages.
+        When the margins leave no room for the pages,
+        or when `path_src` is not a PDF file with pages that can be read.
     """
     check_extension(path_src, ".pdf", "path_src")
     check_extension(path_dst, ".pdf", "path_dst")
@@ -184,40 +185,35 @@ def nup_pdf(
         )
     margin *= unit
 
-    src = pymupdf.open(path_src)
-    # See https://github.com/pymupdf/PyMuPDF/issues/3635
-    scrub(src)
-    dst = pymupdf.open()
+    with open_pdf(path_src) as src, pymupdf.open() as dst:
+        # See https://github.com/pymupdf/PyMuPDF/issues/3635
+        scrub(src)
+        for icoarse in range(0, len(src), nup):
+            dst_page = dst.new_page(width=width, height=height)
+            for ifine in range(icoarse, min(icoarse + nup, len(src))):
+                ioffset = ifine - icoarse
+                irow = ioffset // ncol
+                icol = ioffset % ncol
+                # As of pymupdf-lite 2.1, show_pdf_page() places a page with a /Rotate entry
+                # at the wrong size and offset, even with a clip and a rotate argument.
+                # An unrotated page is placed correctly, also with a crop box,
+                # so the rotation is moved from the (unsaved) source page to the placement.
+                src_page = src[ifine]
+                rotation = src_page.rotation
+                src_page.set_rotation(0)
+                dst_page.show_pdf_page(
+                    pymupdf.Rect(
+                        margin + xshift * icol,
+                        margin + yshift * irow,
+                        xshift * (icol + 1),
+                        yshift * (irow + 1),
+                    ),
+                    src,
+                    ifine,
+                    rotate=-rotation,
+                )
 
-    for icoarse in range(0, len(src), nup):
-        dst_page = dst.new_page(width=width, height=height)
-        for ifine in range(icoarse, min(icoarse + nup, len(src))):
-            ioffset = ifine - icoarse
-            irow = ioffset // ncol
-            icol = ioffset % ncol
-            # As of pymupdf-lite 2.1, show_pdf_page() places a page with a /Rotate entry
-            # at the wrong size and offset, even with a clip and a rotate argument.
-            # An unrotated page is placed correctly, also with a crop box,
-            # so the rotation is moved from the (unsaved) source page to the placement.
-            src_page = src[ifine]
-            rotation = src_page.rotation
-            src_page.set_rotation(0)
-            dst_page.show_pdf_page(
-                pymupdf.Rect(
-                    margin + xshift * icol,
-                    margin + yshift * irow,
-                    xshift * (icol + 1),
-                    yshift * (irow + 1),
-                ),
-                src,
-                ifine,
-                rotate=-rotation,
-            )
-
-    save_scrubbed(dst, path_dst)
-
-    dst.close()
-    src.close()
+        save_scrubbed(dst, path_dst)
 
 
 if __name__ == "__main__":

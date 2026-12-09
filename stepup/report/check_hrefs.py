@@ -36,6 +36,7 @@ from stepup.core.path import Path, StrPath, check_extension
 
 from .config_file import load_config_file
 from .hrefs import href_to_local_path
+from .pdf_files import open_pdf
 from .text_files import read_text_utf8
 
 __all__ = ("CheckHrefsConfig", "main")
@@ -183,7 +184,7 @@ def collect_hrefs_pdf(fn_pdf: str) -> list[HRef]:
     # e.g. `rel%20missing.pdf` or `named.pdf#nameddest=dest`,
     # and `Link.uri` turns a relative URI `rel/x.html` into `file://rel/x.html`.
     hrefs = []
-    with pymupdf.open(fn_pdf) as doc:
+    with open_pdf(fn_pdf) as doc:
         for page in doc:
             for xref, annot_type, _ in page.annot_xrefs():
                 if annot_type != pymupdf.PDF_ANNOT_LINK:

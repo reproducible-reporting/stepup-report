@@ -338,6 +338,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   With `STEPUP_DEBUG=1`, the traceback is shown instead.
   This covers invalid values of variables, missing input files,
   invalid configuration files, invalid hyper references, a text file that is not UTF-8,
+  a PDF file that cannot be read, is protected with a password or has no pages,
   input files that `sr-convert-inkscape`, `sr-unplot`, `sr-flatten-latex` or `sr-sanitize-bibtex`
   cannot process, e.g. a malformed SVG file,
   an external program that fails or is not installed,

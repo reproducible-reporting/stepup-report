@@ -1,10 +1,50 @@
 # SPDX-FileCopyrightText: 2026 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Remove the parts of a PDF that make the output of the PDF tools irreproducible."""
+"""Open PDF files and save them reproducibly."""
+
+import contextlib
+from collections.abc import Iterator
 
 import pymupdf
 
-__all__ = ("save_scrubbed", "scrub")
+from stepup.core.exceptions import ReportedError
+from stepup.core.path import StrPath
+
+__all__ = ("open_pdf", "save_scrubbed", "scrub")
+
+
+@contextlib.contextmanager
+def open_pdf(path: StrPath) -> Iterator[pymupdf.Document]:
+    """Open a PDF file with at least one page, and close it when the context exits.
+
+    Parameters
+    ----------
+    path
+        The PDF file to open.
+
+    Yields
+    ------
+    doc
+        The opened document.
+
+    Raises
+    ------
+    ReportedError
+        When the file is not a PDF that PyMuPDF can read,
+        when it is protected with a password, or when it has no pages.
+    """
+    try:
+        doc = pymupdf.open(path, filetype="pdf")
+    except pymupdf.EmptyFileError as exc:
+        raise ReportedError(f"The file {str(path)!r} is empty, expected a PDF file.") from exc
+    except pymupdf.FileDataError as exc:
+        raise ReportedError(f"The file {str(path)!r} is not a PDF file that can be read.") from exc
+    with doc:
+        if doc.needs_pass:
+            raise ReportedError(f"The PDF file {str(path)!r} is protected with a password.")
+        if doc.page_count == 0:
+            raise ReportedError(f"The PDF file {str(path)!r} has no pages.")
+        yield doc
 
 
 def scrub(doc: pymupdf.Document):

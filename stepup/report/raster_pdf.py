@@ -34,6 +34,7 @@ from stepup.core.path import (
 
 from .arguments import check_jpeg_quality, check_page_placeholders, has_page_placeholder
 from .converters import jpeg_quality
+from .pdf_files import open_pdf
 
 __all__ = ("main",)
 
@@ -129,7 +130,7 @@ def raster_pdf(path_inp: str, path_out: str, resolution: int, quality: int):
     """
     check_extension(path_inp, ".pdf", "path_inp")
     check_extension(path_out, ".pdf", "path_out")
-    with pymupdf.open(path_inp) as src, pymupdf.open() as dst:
+    with open_pdf(path_inp) as src, pymupdf.open() as dst:
         for src_page in src:
             src_page.wrap_contents()
             pix = src_page.get_pixmap(dpi=resolution)
@@ -163,7 +164,7 @@ def raster_png(path_inp: str, path_out: str, resolution: int) -> list[str]:
     check_extension(path_inp, ".pdf", "path_inp")
     check_extension(path_out, ".png", "path_out")
     paths_png = []
-    with pymupdf.open(path_inp) as src:
+    with open_pdf(path_inp) as src:
         npage = len(src)
         if npage > 1 and not ("{p}" in path_out or "{0p}" in path_out):
             raise ReportedError(

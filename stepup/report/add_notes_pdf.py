@@ -6,13 +6,11 @@ import argparse
 import sys
 from collections.abc import Sequence
 
-import pymupdf
-
 from stepup.core.exceptions import PathError
 from stepup.core.extapi import check_input_file, console_script
 from stepup.core.path import Path, check_dest_not_input, check_extension, make_path_out, to_slash
 
-from .pdf_scrub import save_scrubbed
+from .pdf_files import open_pdf, save_scrubbed
 
 __all__ = ("main",)
 
@@ -80,7 +78,7 @@ def add_notes_pdf(path_src: str, path_notes: str, path_dst: str):
     check_extension(path_src, ".pdf", "path_src")
     check_extension(path_notes, ".pdf", "path_notes")
     check_extension(path_dst, ".pdf", "path_dst")
-    with pymupdf.open(path_src) as doc, pymupdf.open(path_notes) as notes:
+    with open_pdf(path_src) as doc, open_pdf(path_notes) as notes:
         # Inserting the notes pages into the source keeps its links and outline intact.
         # From the last page to the first, the index of each source page stays valid.
         for isrc in reversed(range(len(doc))):
