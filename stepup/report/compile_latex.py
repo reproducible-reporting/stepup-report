@@ -504,7 +504,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=int,
         default=5,
         help="The maximum number of LaTeX runs until the aux files stop changing, "
-        "not counting the run before the bbl file is made. "
+        "not counting the draft-mode run that precedes the auxiliary programs, "
+        "such as BibTeX, when any of them run. "
         "The step fails when the aux files still change after these runs. "
         "At least 2, because the aux files of two consecutive runs are compared. "
         "The default is 5.",

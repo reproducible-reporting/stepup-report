@@ -555,7 +555,8 @@ def compile_latex(
     max_runs
         The maximum number of LaTeX runs until the aux files stop changing,
         including those of the files included with `\include`,
-        not counting the run before the bbl file is made.
+        not counting the draft-mode run that precedes the auxiliary programs,
+        such as BibTeX, when any of them run.
         The step fails when the aux files still change after these runs.
         It must be at least `2`, because convergence is detected
         by comparing the aux files of two consecutive runs.
