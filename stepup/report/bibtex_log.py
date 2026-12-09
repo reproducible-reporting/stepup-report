@@ -2,13 +2,24 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 r"""Identification of errors in BibTeX logs."""
 
+import re
+
 from .latex_log import DEFAULT_MESSAGE, ErrorInfo
 
 __all__ = ("parse_bibtex_log",)
 
 
+# BibTeX locates most errors with this suffix, either on the line of the message
+# or on the next line, when the message ends with a newline.
+RE_LOCATION = re.compile(r"---line \d+ of file (?P<src>.+)$")
+# Errors found after reading the entire aux file, e.g. a missing `\citation` or `\bibstyle`.
+RE_AUX_END = re.compile(r"^I found no .*---while reading file (?P<src>.+)$")
+
+
 def parse_bibtex_log(path_blg: str) -> ErrorInfo:
     """Parse a BibTeX log file.
+
+    Only the first error in the log file is reported.
 
     Parameters
     ----------
@@ -24,20 +35,26 @@ def parse_bibtex_log(path_blg: str) -> ErrorInfo:
     last_src = None
     error = False
     recorded = []
+    previous = ""
     with open(path_blg, encoding="utf-8", errors="ignore") as fh:
-        for line in fh.readlines():
-            if "---" in line and "file " in line:
-                last_src = line.rsplit(maxsplit=1)[-1]
-                recorded = []
-            recorded.append(line[:-1])
+        for line in fh:
+            line = line.rstrip("\n")
+            match = RE_AUX_END.match(line)
+            if match is not None:
+                last_src = match["src"]
+                recorded = [line]
+                error = True
+                break
+            match = RE_LOCATION.search(line)
+            if match is not None:
+                last_src = match["src"]
+                recorded = [previous, line] if line.startswith("---") else [line]
+            else:
+                recorded.append(line)
             if line.startswith("I'm skipping whatever remains"):
                 error = True
                 break
-            if line.startswith(r"I found no \bibstyle command"):
-                last_src = line.split()[-1]
-                recorded = [line[:-1]]
-                error = True
-                break
+            previous = line
 
     message = "\n".join(recorded) if error else DEFAULT_MESSAGE.format(path=path_blg)
     return ErrorInfo("BibTeX", last_src, message=message)

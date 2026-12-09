@@ -300,6 +300,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, the next line of the parent was appended to its last line.
 - `compile_latex()` runs BibTeX for a LaTeX source whose name contains a space.
   In 4.2, BibTeX received the name as two arguments.
+- A failure of BibTeX is reported with its cause, e.g. a missing style or database file,
+  and a document without citations is reported as such.
+  In 4.2, the cause was left out of the message,
+  and a document without citations gave a message that the error could not be isolated.
 - `compile_latex()` accepts several BibTeX files in `\bibliography`, e.g. `\bibliography{a,b}`.
   In 4.2, the step waited for a nonexistent input `a,b.bib`.
 - `compile_latex()` and `flatten_latex()` remove quotes from file names, as LaTeX does,
