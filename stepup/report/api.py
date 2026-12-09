@@ -59,6 +59,11 @@ relative to the main file instead of the root directory.
 LaTeX may still find the file by searching,
 but the paths inside it are then resolved relative to another directory than expected.
 Use `\subimport` instead of `\import` in files read with the `import` package to avoid this.
+
+As in LaTeX, quotes in a file name are removed, e.g. `\input{"my chapters/intro"}`.
+A file name that contains a macro, e.g. `\input{\chapdir/intro}`,
+cannot be resolved without running TeX.
+`compile_latex()` does not scan such a file, and `flatten_latex()` fails on it.
 """
 
 import shlex
@@ -420,6 +425,15 @@ def compile_latex(
     [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources],
     and a subfile compiled on its own depends on the preamble of its main file.
     Due to the complexity of LaTeX, the dependency scanning is not perfect.
+    A file name without an extension in `\\includegraphics` is assumed to end with `.pdf`,
+    and `\\graphicspath` is not followed,
+    so the step may wait for a file that no step makes.
+    Write the extension and the path relative to the root directory,
+    e.g. `\\includegraphics{figures/photo.png}`, to avoid this.
+    File names that contain a macro, e.g. `\\includegraphics{\\figdir/photo.png}`,
+    are not scanned, except for `\\subfix` of the `subfiles` package.
+    LaTeX still reports the files it opens in the `.fls` file,
+    but a file that another step builds must then be declared with `inp`.
     Dependencies can be specified by hand in the LaTeX source with the following comments:
 
     -  `%REPREP inp inp_path`

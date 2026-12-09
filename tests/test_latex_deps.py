@@ -326,3 +326,83 @@ def test_scan_latex_deps_not_an_inclusion(monkeypatch, path_tmp, source: str):
     _write_files({"main.tex": f"{source}\n"})
     inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
     assert inp == []
+
+
+def test_scan_latex_deps_quoted(monkeypatch, path_tmp):
+    """Quotes in file names are removed, as LaTeX does, also before `\\include` appends `.tex`."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": (
+                '\\input{"my chapters/ch"}\n'
+                '\\include{"ch two.tex"}\n'
+                '\\subimport{"sub dir/"}{"a b"}\n'
+                '\\includegraphics{"my photo".png}\n'
+                '\\bibliography{"my refs"}\n'
+            ),
+            "my chapters/ch.tex": '\\includegraphics{"fig one.png"}\n',
+            "sub dir/a b.tex": "\\input{inner}\n",
+        }
+    )
+    inp, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == [
+        "ch two.tex",
+        "fig one.png",
+        "my chapters/ch.tex",
+        "my photo.png",
+        "sub dir/a b.tex",
+        "sub dir/inner.tex",
+    ]
+    assert bib == ["my refs.bib"]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        r"\input{\chapdir/intro}",
+        r"\include{\jobname-appendix}",
+        r"\subimport{\chapdir/}{intro}",
+        r"\subfile{\chapdir/intro}",
+        r"\includegraphics{\figdir/photo.png}",
+        r"\includegraphics[width=1cm]{\thepage}",
+        r"\includepdf{\pdfname}",
+        r"\verbatiminput{\listing}",
+        r"\bibliography{\jobname}",
+        "\\documentclass[\\main]{subfiles}\n\\begin{document}\n\\end{document}",
+    ],
+)
+def test_scan_latex_deps_macro(monkeypatch, path_tmp, source: str):
+    """File names that contain a macro are not resolved, instead of being taken literally."""
+    monkeypatch.chdir(path_tmp)
+    _write_files({"main.tex": f"{source}\n"})
+    inp, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == []
+    assert bib == []
+
+
+def test_scan_latex_deps_subfix(monkeypatch, path_tmp):
+    """The path in `\\subfix` is relative to the directory of the subfile."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": "\\begin{document}\n\\subfile{chap/ch1}\n\\end{document}\n",
+            "chap/ch1.tex": (
+                "\\documentclass[../main]{subfiles}\n"
+                "\\begin{document}\n"
+                "\\includegraphics{\\subfix{fig}}\n"
+                "\\includegraphics[width=1cm]{\\subfix {fig.png}}\n"
+                "\\verbatiminput{\\subfix{code.py}}\n"
+                "\\end{document}\n"
+            ),
+        }
+    )
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["chap/ch1.tex", "chap/code.py", "chap/fig.pdf", "chap/fig.png"]
+
+
+def test_scan_latex_deps_braces_in_argument(monkeypatch, path_tmp):
+    """Braces that protect a dot in a file name are removed after the extension is known."""
+    monkeypatch.chdir(path_tmp)
+    _write_files({"main.tex": "\\includegraphics{{fig.v2}.png}\n\\includepdf{{doc.v1}.pdf}\n"})
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["doc.v1.pdf", "fig.v2.png"]

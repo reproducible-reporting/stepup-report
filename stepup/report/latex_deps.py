@@ -11,7 +11,7 @@ from stepup.core.api import amend
 from stepup.core.extapi import filter_dependencies
 from stepup.core.path import Path, lower_extension
 
-__all__ = ("find_latex_inclusion", "scan_latex_deps", "strip_latex_comment")
+__all__ = ("LatexMacroError", "find_latex_inclusion", "scan_latex_deps", "strip_latex_comment")
 
 RE_OPTIONS = re.MULTILINE | re.DOTALL
 # Commands that read another LaTeX source, with one argument or,
@@ -28,10 +28,14 @@ RE_INCLUSION = re.compile(
 RE_INCLUSION_START = re.compile(
     rf"\\(?:{INCLUSION_COMMANDS_1}|{INCLUSION_COMMANDS_2})(?![a-zA-Z@])\s*\*?\s*\{{"
 )
-RE_VERBATIMINPUT = re.compile(r"\\verbatiminput\s*\{([^}]*)}", RE_OPTIONS)
-RE_INCLUDEGRAPHICS = re.compile(r"\\includegraphics(?:\s*\[[^]]*])?\s*\{([^}]*)}", RE_OPTIONS)
-RE_BIBLIOGRAPHY = re.compile(r"\\bibliography\s*\{([^}]*)}", RE_OPTIONS)
-RE_INCLUDPDF = re.compile(r"\\includepdf(?:\s*\[[^]]*])?\s*\{([^}]*)}", RE_OPTIONS)
+# The argument of a command that refers to a file, which may contain one level of braces,
+# e.g. `{fig.v2}.png` or `\subfix{fig.png}`.
+ARGUMENT = r"\{((?:[^{}]|\{[^{}]*})*)}"
+RE_VERBATIMINPUT = re.compile(rf"\\verbatiminput\s*{ARGUMENT}", RE_OPTIONS)
+RE_INCLUDEGRAPHICS = re.compile(rf"\\includegraphics(?:\s*\[[^]]*])?\s*{ARGUMENT}", RE_OPTIONS)
+RE_BIBLIOGRAPHY = re.compile(rf"\\bibliography\s*{ARGUMENT}", RE_OPTIONS)
+RE_INCLUDPDF = re.compile(rf"\\includepdf(?:\s*\[[^]]*])?\s*{ARGUMENT}", RE_OPTIONS)
+RE_SUBFIX = re.compile(r"\\subfix\s*\{([^{}]*)}")
 RE_SUBFILES_CLASS = re.compile(r"\\documentclass\s*\[([^]]*)]\s*\{\s*subfiles\s*}", RE_OPTIONS)
 RE_DOCUMENTCLASS = re.compile(r"\\documentclass(?![a-zA-Z@])")
 RE_BEGIN_DOCUMENT = re.compile(r"\\begin\s*\{document}")
@@ -39,6 +43,10 @@ RE_END_DOCUMENT = re.compile(r"\\end\s*\{document}")
 RE_REPREP = re.compile(r"^%REPREP (inp|out|vol) (.*)$", re.MULTILINE)
 # A percent sign preceded by an even number of backslashes, i.e. not escaped.
 RE_COMMENT = re.compile(r"(?<!\\)(?:\\\\)*%")
+
+
+class LatexMacroError(ValueError):
+    """A file name in a LaTeX source contains a macro, which cannot be resolved without TeX."""
 
 
 def strip_latex_comment(line: str) -> str:
@@ -64,23 +72,31 @@ def strip_latex_comment(line: str) -> str:
     return line if match is None else line[: match.end() - 1]
 
 
-def cleanup_path(path, ext=None):
-    """Clean up a path of a dependency extracted from a LaTeX source.
+def cleanup_path(path: str, ext: str | None = None) -> Path | None:
+    r"""Clean up a path of a dependency extracted from a LaTeX source.
+
+    As in LaTeX, quotes are removed, e.g. `"my chapters/ch"` becomes `my chapters/ch`.
+    The `\subfix` command of the `subfiles` package is replaced by the path it fixes,
+    because the path is already interpreted relative to the directory of the subfile.
 
     Parameters
     ----------
     path
         The path derived from the LaTeX source.
     ext
-        The extension to be added
+        The extension to be added when the file name has none.
 
     Returns
     -------
     path_clean
-        A cleaned up file name, including the path of the dirname.
+        A cleaned up file name, including the path of the dirname,
+        or `None` when the path contains another macro,
+        which cannot be resolved without running TeX.
     """
-    path = path.replace("{", "")
-    path = path.replace("}", "")
+    path = RE_SUBFIX.sub(r"\1", path)
+    if "\\" in path:
+        return None
+    path = re.sub(r'[{}"]', "", path)
     path = re.sub(r"\s+", " ", path)
     path = Path(path.strip())
     if "." not in path.basename() and ext is not None:
@@ -142,7 +158,7 @@ class LatexInclusion:
     """
 
 
-def parse_latex_inclusion(match: re.Match, tex_root: Path) -> LatexInclusion:
+def parse_latex_inclusion(match: re.Match, tex_root: Path) -> LatexInclusion | None:
     r"""Interpret a match of `RE_INCLUSION`.
 
     The rules are explained in the section
@@ -160,29 +176,44 @@ def parse_latex_inclusion(match: re.Match, tex_root: Path) -> LatexInclusion:
     Returns
     -------
     inclusion
-        The source that is read and how it is read.
+        The source that is read and how it is read,
+        or `None` when its path contains a macro, see `cleanup_path()`.
     """
     command = match.group("command")
     if command is None:
         command = match.group("import_command")
-        root = (tex_root / cleanup_path(match.group("dir"))).normpath()
-        name = match.group("import_name").strip()
+        subdir = match.group("dir")
+        name = match.group("import_name")
     elif command.startswith("subfile"):
         subdir, _, name = match.group("name").strip().rpartition("/")
-        root = (tex_root / cleanup_path(subdir or ".")).normpath()
+        subdir = subdir or "."
     else:
+        subdir = None
+        name = match.group("name")
+    name = cleanup_path(name)
+    if name is None:
+        return None
+    if subdir is None:
         root = tex_root
-        name = match.group("name").strip()
+    else:
+        subdir = cleanup_path(subdir)
+        if subdir is None:
+            return None
+        root = (tex_root / subdir).normpath()
     include = command.endswith(("include", "includefrom"))
     # Unlike \input, \include appends `.tex` even when the name contains a dot.
     if include and not name.endswith(".tex"):
-        name = f"{name}.tex"
-    path = (root / cleanup_path(name, ".tex")).normpath()
+        name = Path(f"{name}.tex")
+    elif "." not in name.basename():
+        name = name.with_suffix(".tex")
+    path = (root / name).normpath()
     return LatexInclusion(path, root, include, command.startswith("subfile"))
 
 
 def iter_latex_inclusions(tex_no_comments: str, tex_root: Path) -> Iterator[LatexInclusion]:
     r"""Loop over the LaTeX sources read by inclusion commands, e.g. `\input` or `\subimport`.
+
+    Inclusions whose path contains a macro are skipped, see `cleanup_path()`.
 
     Parameters
     ----------
@@ -197,7 +228,9 @@ def iter_latex_inclusions(tex_no_comments: str, tex_root: Path) -> Iterator[Late
         A source that is read and how it is read.
     """
     for match in RE_INCLUSION.finditer(tex_no_comments):
-        yield parse_latex_inclusion(match, tex_root)
+        inclusion = parse_latex_inclusion(match, tex_root)
+        if inclusion is not None:
+            yield inclusion
 
 
 def find_latex_inclusion(stripped: str, tex_root: Path) -> LatexInclusion | None:
@@ -218,12 +251,17 @@ def find_latex_inclusion(stripped: str, tex_root: Path) -> LatexInclusion | None
 
     Raises
     ------
+    LatexMacroError
+        When the path of the included source contains a macro, see `cleanup_path()`.
     ValueError
         When the line contains an inclusion command together with other code.
     """
     match = RE_INCLUSION.fullmatch(stripped)
     if match is not None:
-        return parse_latex_inclusion(match, tex_root)
+        inclusion = parse_latex_inclusion(match, tex_root)
+        if inclusion is None:
+            raise LatexMacroError(f"The file name contains a macro: {stripped!r}")
+        return inclusion
     if RE_INCLUSION_START.search(stripped) is not None:
         raise ValueError(f"An inclusion command is not alone on its line: {stripped!r}")
     return None
@@ -358,7 +396,10 @@ def _scan_latex_source(path_tex: Path, tex_root: Path | None, part: str, deps: d
         part_inc = "body" if inclusion.subfile else "all"
         _scan_latex_source(inclusion.path, inclusion.root, part_inc, deps)
     for fn_inc, ext in iter_latex_references(tex_no_comments):
-        path_inc = (tex_root / cleanup_path(fn_inc, ext)).normpath()
+        path_clean = cleanup_path(fn_inc, ext)
+        if path_clean is None:
+            continue
+        path_inc = (tex_root / path_clean).normpath()
         deps["bib" if ext == ".bib" else "inp"].add(path_inc)
 
     # A subfile compiled on its own loads the preamble of the main file.
@@ -367,7 +408,8 @@ def _scan_latex_source(path_tex: Path, tex_root: Path | None, part: str, deps: d
     # the directory of the main file, but only the latter is consistent with the main document.
     if part == "all":
         match = RE_SUBFILES_CLASS.search(select_latex_part(tex_no_comments, "preamble"))
-        if match is not None:
-            path_main = (tex_root / cleanup_path(match.group(1), ".tex")).normpath()
+        path_clean = None if match is None else cleanup_path(match.group(1), ".tex")
+        if path_clean is not None:
+            path_main = (tex_root / path_clean).normpath()
             deps["inp"].add(path_main)
             _scan_latex_source(path_main, path_main.parent.normpath(), "preamble", deps)

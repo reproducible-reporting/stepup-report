@@ -199,6 +199,35 @@ def test_latex_flat_error(path_tmp: Path, line: str, message: str):
     assert error == f"{message.format(root=path_tmp)} of '{path_tmp}/main.tex'."
 
 
+def test_latex_flat_quoted(path_tmp: Path):
+    """Quotes in the name of an included file are removed, as LaTeX does."""
+    (path_tmp / "chapters").makedirs_p()
+    (path_tmp / "chapters" / "ch.tex").write_text("Chapter.\n", encoding="utf-8")
+    (path_tmp / "two.tex").write_text("Second.\n", encoding="utf-8")
+    (path_tmp / "main.tex").write_text(
+        '\\input{"chapters/ch"}\n\\include{"two.tex"}\n', encoding="utf-8"
+    )
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error is None
+    assert inp_paths == [path_tmp / "chapters/ch.tex", path_tmp / "two.tex"]
+    expected = "Chapter.\n\\clearpage\nSecond.\n\\clearpage\n"
+    assert (path_tmp / "flat.tex").read_text(encoding="utf-8") == expected
+
+
+@pytest.mark.parametrize("line", [r"\input{\chapdir/table}", r"\subimport{\chapdir/}{table}"])
+def test_latex_flat_macro(path_tmp: Path, line: str):
+    """An included file whose name contains a macro cannot be flattened."""
+    (path_tmp / "main.tex").write_text(f"{line}\n", encoding="utf-8")
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error == (
+        f"Could not flatten '{line}' on line 1 of '{path_tmp}/main.tex', "
+        "because the file name contains a macro."
+    )
+    assert inp_paths == []
+
+
 def test_main_error(path_tmp: Path, capsys: pytest.CaptureFixture):
     (path_tmp / "main.tex").write_text("First line.\n\\input{table} extra\n", encoding="utf-8")
     with raises_reported_error(capsys, "sr-flatten-latex", "Could not parse .* on line 2 of"):

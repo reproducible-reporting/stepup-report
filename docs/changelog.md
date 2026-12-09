@@ -89,7 +89,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - The extension of a file is recognized in any case, e.g. `Paper.TEX` or `Fig.PNG`.
 - `compile_latex()` detects the files included with `\subfile` and `\subfileinclude`
   of the `subfiles` package, and the files they refer to,
-  relative to the directory of the subfile and without its preamble.
+  relative to the directory of the subfile and without its preamble,
+  also through `\subfix`.
   A subfile compiled on its own depends on its main file
   and on the files referenced in the preamble of the main file.
 - `flatten_latex()` substitutes the files included with `\subfile` and `\subfileinclude`:
@@ -283,6 +284,13 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and they were copied unchanged into a flattened file, where their paths could be invalid.
 - `compile_latex()` accepts several BibTeX files in `\bibliography`, e.g. `\bibliography{a,b}`.
   In 4.2, the step waited for a nonexistent input `a,b.bib`.
+- `compile_latex()` and `flatten_latex()` remove quotes from file names, as LaTeX does,
+  e.g. `\input{"my chapters/ch"}` reads `my chapters/ch.tex`.
+  `compile_latex()` skips file names that contain a macro, e.g. `\input{\chapdir/intro}`,
+  which cannot be resolved without running TeX,
+  and `flatten_latex()` reports them as an error.
+  In 4.2, the step waited for a nonexistent input with the quotes or the macro in its name,
+  e.g. `"my chapters/ch".tex`.
 - `diff_latex()` reads `STEPUP_REPORT_LATEXDIFF_ARGS` when `latexdiff_args` is not given.
   In 4.2, `REPREP_LATEXDIFF_ARGS` only had an effect with `latexdiff_args=None`.
 - `compile_typst()` rejects page placeholders in the name of a PDF or HTML file,

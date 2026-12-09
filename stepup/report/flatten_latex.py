@@ -57,7 +57,7 @@ from stepup.core.extapi import (
 from stepup.core.path import Path, check_extension, to_slash
 
 from .arguments import make_path_out_flat
-from .latex_deps import find_latex_inclusion, strip_latex_comment
+from .latex_deps import LatexMacroError, find_latex_inclusion, strip_latex_comment
 
 __all__ = ("main",)
 
@@ -209,6 +209,11 @@ def flatten_latex(
             inclusion = None
             try:
                 inclusion = find_latex_inclusion(stripped, tex_root)
+            except LatexMacroError:
+                error = (
+                    f"Could not flatten '{stripped}' {location}, "
+                    "because the file name contains a macro."
+                )
             except ValueError:
                 error = f"Could not parse '{stripped}' {location}."
             if inclusion is not None:
