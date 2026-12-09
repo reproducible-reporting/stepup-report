@@ -60,6 +60,14 @@ def test_compile_latex_step_info(run_calls: list[RunCall]):
     assert parse_command(call).info == "info dir/paper.json"
 
 
+def test_compile_latex_workdir(run_calls: list[RunCall]):
+    compile_latex("paper.tex", workdir="latex-paper/", path_info="paper.json")
+    (call,) = run_calls
+    assert call.command == "sr-compile-latex paper.tex --info=paper.json"
+    assert call.kwargs["workdir"] == "latex-paper/"
+    assert call.kwargs["out"] == ["paper.pdf", "paper.aux", "paper.fls", "paper.json"]
+
+
 def test_compile_latex_no_bibtex(run_calls: list[RunCall]):
     compile_latex("paper.tex", run_bibtex=False, bibtex="biber")
     (call,) = run_calls

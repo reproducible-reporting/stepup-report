@@ -427,10 +427,6 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   They have the names of the API functions but other signatures,
   so importing one of them in `plan.py` did the work while the plan was made.
   Use the API functions in `stepup.report.api` instead.
-- **Breaking:** The argument `workdir` of `compile_latex()`,
-  because LaTeX and BibTeX always run in the directory of the main LaTeX source.
-  It only set the directory to which the other path arguments are relative.
-  Include that directory in the path arguments instead.
 - The option `--maxrep` of `sr-compile-tectonic`, which had no effect,
   because Tectonic repeats the compilation itself.
 

@@ -466,6 +466,7 @@ def compile_latex(
     path_tex: StrPath,
     *,
     inp: StrPath | Iterable[StrPath] = (),
+    workdir: StrPath = ".",
     run_bibtex: bool = True,
     maxrep: int | None = None,
     latex: StrPath | None = None,
@@ -492,6 +493,9 @@ def compile_latex(
         see [Detected Inputs][stepup.report.api--detected-inputs].
         A file that the scanner cannot detect can also be declared
         with a `%REPREP inp` comment in the LaTeX source.
+    workdir
+        The working directory of the step.
+        Relative paths in the other path arguments are relative to `workdir`.
     run_bibtex
         When `True`, BibTeX runs if the document uses bib files.
         When `False`, BibTeX never runs,
@@ -647,9 +651,10 @@ def compile_latex(
     at the time this function is called, not when the step is executed.
     """
     with subs_env_vars() as subs_env:
-        su_path_tex = subs_env(path_tex)
-        su_inp = [subs_env(path) for path in coerce_paths(inp)]
-        su_path_info = subs_env(path_info)
+        su_workdir = subs_env(workdir)
+        su_path_tex = subs_env(path_tex, su_workdir)
+        su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
+        su_path_info = subs_env(path_info, su_workdir)
     check_extension(su_path_tex, ".tex", "path_tex")
     check_latex_maxrep(maxrep, "maxrep")
     if su_path_info is not None:
@@ -680,6 +685,7 @@ def compile_latex(
         " ".join(parts),
         inp=paths_inp,
         out=paths_out,
+        workdir=su_workdir,
         optional=optional,
         resources=resources,
         duration=duration,
