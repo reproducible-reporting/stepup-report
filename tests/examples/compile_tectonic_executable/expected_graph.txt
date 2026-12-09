@@ -35,7 +35,6 @@ step:sr-compile-tectonic sub/paper.tex --tectonic=bin/tectonic-wrapper --info=cu
                      = FONTCONFIG_SYSROOT [dynamic]
                      = SOURCE_DATE_EPOCH [dynamic]
                      = STEPUP_PATH_FILTER [dynamic]
-                     = STEPUP_REPORT_TECTONIC_KEEP_DEPS [dynamic]
                      = TECTONIC_UNTRUSTED_MODE [dynamic]
                      = XDG_CONFIG_HOME [dynamic]
                      = XDG_DATA_HOME [dynamic]

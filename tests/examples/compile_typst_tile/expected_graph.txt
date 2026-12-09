@@ -64,7 +64,6 @@ step:sr-compile-typst figure.typ figure.pdf
                      = SOURCE_DATE_EPOCH [dynamic]
                      = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_TYPST [dynamic]
-                     = STEPUP_REPORT_TYPST_KEEP_DEPS [dynamic]
                      = TYPST_FEATURES [dynamic]
                      = TYPST_FONT_PATHS [dynamic]
                      = TYPST_IGNORE_EMBEDDED_FONTS [dynamic]

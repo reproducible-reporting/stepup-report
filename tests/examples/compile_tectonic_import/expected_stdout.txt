@@ -2,22 +2,22 @@
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py
-   START │ sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
-DEFERRED │ sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+   START │ sr-compile-tectonic paper.tex --info=current_step_info.json
+DEFERRED │ sr-compile-tectonic paper.tex --info=current_step_info.json
 ────────────────────────── Unavailable dynamic inputs ──────────────────────────
 chapter/section/table.tex
 ────────────────────────────────────────────────────────────────────────────────
    START │ echo 'Generated table.' > chapter/section/table.tex
  SUCCESS │ echo 'Generated table.' > chapter/section/table.tex
-   START │ sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
-DEFERRED │ sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+   START │ sr-compile-tectonic paper.tex --info=current_step_info.json
+DEFERRED │ sr-compile-tectonic paper.tex --info=current_step_info.json
 ────────────────────────── Unavailable dynamic inputs ──────────────────────────
 chapter/section/generated.tex
 ────────────────────────────────────────────────────────────────────────────────
    START │ echo 'Generated text.' > chapter/section/generated.tex
  SUCCESS │ echo 'Generated text.' > chapter/section/generated.tex
-   START │ sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
- SUCCESS │ sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+   START │ sr-compile-tectonic paper.tex --info=current_step_info.json
+ SUCCESS │ sr-compile-tectonic paper.tex --info=current_step_info.json
 DIRECTOR │ Ran 6 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch

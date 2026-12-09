@@ -14,14 +14,14 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:error.typ
-             product   step:sr-compile-typst error.typ error.pdf --keep-deps
+             product   step:sr-compile-typst error.typ error.pdf
 
 file:error.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst error.typ error.pdf --keep-deps
+                sink   step:sr-compile-typst error.typ error.pdf
 
-step:sr-compile-typst error.typ error.pdf --keep-deps
+step:sr-compile-typst error.typ error.pdf
                state = FAILED
                 need = DEFAULT
            using_env = FONTCONFIG_FILE [dynamic]
@@ -37,17 +37,10 @@ step:sr-compile-typst error.typ error.pdf --keep-deps
                      = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py
               source   file:error.typ
-             product   file:error.deps.json
              product   file:error.pdf
-                sink   file:error.deps.json
                 sink   file:error.pdf
-
-file:error.deps.json
-               state = OUTDATED
-             creator   step:sr-compile-typst error.typ error.pdf --keep-deps
-              source   step:sr-compile-typst error.typ error.pdf --keep-deps
 
 file:error.pdf
                state = PLANNED
-             creator   step:sr-compile-typst error.typ error.pdf --keep-deps
-              source   step:sr-compile-typst error.typ error.pdf --keep-deps
+             creator   step:sr-compile-typst error.typ error.pdf
+              source   step:sr-compile-typst error.typ error.pdf

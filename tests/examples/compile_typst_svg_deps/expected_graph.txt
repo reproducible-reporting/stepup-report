@@ -20,29 +20,29 @@ step:./plan.py
              product   file:embedded.svg
              product   file:linked.svg
              product   file:random.png
-             product   step:sr-compile-typst demo.typ demo.pdf --keep-deps
+             product   step:sr-compile-typst demo.typ demo.pdf --info=demo.json
 
 file:demo.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst demo.typ demo.pdf --keep-deps
+                sink   step:sr-compile-typst demo.typ demo.pdf --info=demo.json
 
 file:embedded.svg
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst demo.typ demo.pdf --keep-deps
+                sink   step:sr-compile-typst demo.typ demo.pdf --info=demo.json
 
 file:linked.svg
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst demo.typ demo.pdf --keep-deps
+                sink   step:sr-compile-typst demo.typ demo.pdf --info=demo.json
 
 file:random.png
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst demo.typ demo.pdf --keep-deps
+                sink   step:sr-compile-typst demo.typ demo.pdf --info=demo.json
 
-step:sr-compile-typst demo.typ demo.pdf --keep-deps
+step:sr-compile-typst demo.typ demo.pdf --info=demo.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = FONTCONFIG_FILE [dynamic]
@@ -61,17 +61,17 @@ step:sr-compile-typst demo.typ demo.pdf --keep-deps
               source   file:embedded.svg [dynamic]
               source   file:linked.svg [dynamic]
               source   file:random.png [dynamic]
-             product   file:demo.deps.json
+             product   file:demo.json
              product   file:demo.pdf
-                sink   file:demo.deps.json
+                sink   file:demo.json
                 sink   file:demo.pdf
 
-file:demo.deps.json
+file:demo.json
                state = BUILT
-             creator   step:sr-compile-typst demo.typ demo.pdf --keep-deps
-              source   step:sr-compile-typst demo.typ demo.pdf --keep-deps
+             creator   step:sr-compile-typst demo.typ demo.pdf --info=demo.json
+              source   step:sr-compile-typst demo.typ demo.pdf --info=demo.json
 
 file:demo.pdf
                state = BUILT
-             creator   step:sr-compile-typst demo.typ demo.pdf --keep-deps
-              source   step:sr-compile-typst demo.typ demo.pdf --keep-deps
+             creator   step:sr-compile-typst demo.typ demo.pdf --info=demo.json
+              source   step:sr-compile-typst demo.typ demo.pdf --info=demo.json

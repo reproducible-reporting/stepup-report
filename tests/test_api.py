@@ -308,22 +308,20 @@ def test_compile_typst_options(run_calls: list[RunCall]):
         sys_inputs={"title": "A B", "n": 2},
         resolution=300,
         typst="my-typst",
-        keep_deps=True,
         typst_args=["--ppi", "300"],
         path_info="doc.json",
     )
     (call,) = run_calls
     assert call.command == (
         "sr-compile-typst doc.typ doc.png --sys-input title='A B' n=2 --resolution=300 "
-        "--typst=my-typst --keep-deps --typst-args='--ppi 300' --info=doc.json"
+        "--typst=my-typst --typst-args='--ppi 300' --info=doc.json"
     )
-    assert call.kwargs["out"] == ["doc.png", "doc.deps.json", "doc.json"]
+    assert call.kwargs["out"] == ["doc.png", "doc.json"]
     args = parse_command(call)
     assert args.path_out == "doc.png"
     assert args.sys_inputs == ["title=A B", "n=2"]
     assert args.resolution == 300
     assert args.typst == "my-typst"
-    assert args.keep_deps
     assert args.typst_args == ["--ppi", "300"]
     assert args.info == "doc.json"
 
@@ -374,19 +372,17 @@ def test_compile_tectonic_options(run_calls: list[RunCall]):
         "paper.tex",
         "out/",
         tectonic="my-tectonic",
-        keep_deps=False,
         tectonic_args=["-Z", "shell-escape"],
         path_info="paper.json",
     )
     (call,) = run_calls
     assert call.command == (
-        "sr-compile-tectonic paper.tex out/ --tectonic=my-tectonic --no-keep-deps "
+        "sr-compile-tectonic paper.tex out/ --tectonic=my-tectonic "
         "--tectonic-args='-Z shell-escape' --info=paper.json"
     )
     args = parse_command(call)
     assert args.path_out == "out/paper.pdf"
     assert args.tectonic == "my-tectonic"
-    assert args.keep_deps is False
     assert args.tectonic_args == ["-Z", "shell-escape"]
     assert args.info == "paper.json"
 

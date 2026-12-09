@@ -19,7 +19,7 @@ wait
 [[ -f linked.svg ]] || exit 1
 [[ -f embedded.svg ]] || exit 1
 [[ -f demo.pdf ]] || exit 1
-[[ -f demo.deps.json ]] || exit 1
-grep linked.svg demo.deps.json
-grep embedded.svg demo.deps.json
-grep random.png demo.deps.json
+[[ -f demo.json ]] || exit 1
+grep linked.svg demo.json
+grep embedded.svg demo.json
+grep random.png demo.json

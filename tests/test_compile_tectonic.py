@@ -107,8 +107,7 @@ def test_main_failure(monkeypatch, capsys, path_tmp: Path):
         return subprocess.CompletedProcess(command, 3, "", "error: something bad happened\n")
 
     monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
-    for name in "TECTONIC", "TECTONIC_KEEP_DEPS":
-        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    monkeypatch.delenv("STEPUP_REPORT_TECTONIC", raising=False)
     (path_tmp / "doc.tex").write_text("", encoding="utf-8")
     message = r"^tectonic failed with exit status 3\.$"
     with raises_reported_error(capsys, "sr-compile-tectonic", message):
@@ -123,8 +122,7 @@ def test_main_env_deps(monkeypatch, capsys, path_tmp: Path):
         return subprocess.CompletedProcess(command, 3, "", "")
 
     monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
-    for name in "TECTONIC", "TECTONIC_KEEP_DEPS":
-        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    monkeypatch.delenv("STEPUP_REPORT_TECTONIC", raising=False)
     (path_tmp / "doc.tex").write_text("", encoding="utf-8")
     with raises_reported_error(capsys, "sr-compile-tectonic", "exit status 3"):
         main([path_tmp / "doc.tex"])
@@ -149,8 +147,7 @@ def test_main_deps_not_utf8(monkeypatch, path_tmp: Path):
 
     monkeypatch.setattr("stepup.report.compile_tectonic.amend", fake_amend)
     monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
-    for name in "TECTONIC", "TECTONIC_KEEP_DEPS":
-        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    monkeypatch.delenv("STEPUP_REPORT_TECTONIC", raising=False)
     (path_tmp / "doc.tex").write_text("", encoding="utf-8")
     (path_tmp / os.fsdecode(b"caf\xe9.tex")).write_text("", encoding="utf-8")
     main([path_tmp / "doc.tex"])
@@ -165,8 +162,7 @@ def test_main_not_utf8(monkeypatch, capsys, path_tmp: Path):
         return subprocess.CompletedProcess(command, 1, "", stderr)
 
     monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
-    for name in "TECTONIC", "TECTONIC_KEEP_DEPS":
-        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    monkeypatch.delenv("STEPUP_REPORT_TECTONIC", raising=False)
     (path_tmp / "doc.tex").write_bytes(b"\\input{sub.tex}\n")
     (path_tmp / "sub.tex").write_bytes(b"Caf\xe9\n\\input{gen.tex}\n")
     message = r"'.*/sub\.tex' is not valid UTF-8: the byte 0xe9 on line 1, column 4"
@@ -197,8 +193,7 @@ def test_main_offline(
         return subprocess.CompletedProcess(command, 0, "", "")
 
     monkeypatch.setattr("stepup.report.compile_tectonic.run_subprocess", fake_run_subprocess)
-    for name in "TECTONIC", "TECTONIC_KEEP_DEPS":
-        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    monkeypatch.delenv("STEPUP_REPORT_TECTONIC", raising=False)
     if offline is None:
         monkeypatch.delenv("STEPUP_BUILD_OFFLINE", raising=False)
     else:

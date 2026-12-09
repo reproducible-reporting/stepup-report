@@ -35,7 +35,6 @@ step:sr-compile-typst document.typ document.pdf
                      = SOURCE_DATE_EPOCH [dynamic]
                      = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_TYPST [dynamic]
-                     = STEPUP_REPORT_TYPST_KEEP_DEPS [dynamic]
                      = TYPST_FEATURES [dynamic]
                      = TYPST_FONT_PATHS [dynamic]
                      = TYPST_IGNORE_EMBEDDED_FONTS [dynamic]
@@ -46,9 +45,7 @@ step:sr-compile-typst document.typ document.pdf
              creator   step:./plan.py
               source   file:document.typ
               source   file:image.jpg [dynamic]
-             product   file:document.deps.json
              product   file:document.pdf
-                sink   file:document.deps.json [dynamic]
                 sink   file:document.pdf
 
 file:document.pdf
@@ -72,8 +69,3 @@ file:image.jpg
              creator   step:./image.py
               source   step:./image.py
                 sink   step:sr-compile-typst document.typ document.pdf
-
-file:document.deps.json
-               state = BUILT
-             creator   step:sr-compile-typst document.typ document.pdf
-              source   step:sr-compile-typst document.typ document.pdf

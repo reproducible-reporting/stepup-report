@@ -15,6 +15,6 @@ wait
 # Check files that are expected to be present and/or missing.
 [[ -f plan.py ]] || exit 1
 [[ -f sub/paper.pdf ]] || exit 1
-[[ -f sub/paper.dep ]] || exit 1
+[[ ! -e sub/paper.dep ]] || exit 1
 [[ ! -e paper.pdf ]] || exit 1
 [[ ! -e sub/sub ]] || exit 1

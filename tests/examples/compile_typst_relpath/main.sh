@@ -15,4 +15,4 @@ wait
 # Check files that are expected to be present and/or missing.
 [[ -f plan.py ]] || exit 1
 [[ -f out.pdf ]] || exit 1
-[[ -f source/document.deps.json ]] || exit 1
+[[ ! -e source/document.deps.json ]] || exit 1

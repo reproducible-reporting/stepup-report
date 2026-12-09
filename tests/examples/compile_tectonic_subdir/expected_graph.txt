@@ -17,24 +17,24 @@ step:./plan.py
              product   file:sub/references.bib
              product   file:sub/smile.pdf
              product   step:echo 'Hi there!' > generated.tex  # wd=sub
-             product   step:sr-compile-tectonic sub/paper.tex --keep-deps --info=current_step_info.json
+             product   step:sr-compile-tectonic sub/paper.tex --info=current_step_info.json
 
 file:sub/paper.tex
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-tectonic sub/paper.tex --keep-deps --info=current_step_info.json
+                sink   step:sr-compile-tectonic sub/paper.tex --info=current_step_info.json
 
 file:sub/references.bib
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-tectonic sub/paper.tex --keep-deps --info=current_step_info.json
+                sink   step:sr-compile-tectonic sub/paper.tex --info=current_step_info.json
 
 file:sub/smile.pdf
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-tectonic sub/paper.tex --keep-deps --info=current_step_info.json
+                sink   step:sr-compile-tectonic sub/paper.tex --info=current_step_info.json
 
-step:sr-compile-tectonic sub/paper.tex --keep-deps --info=current_step_info.json
+step:sr-compile-tectonic sub/paper.tex --info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = FONTCONFIG_FILE [dynamic]
@@ -52,26 +52,19 @@ step:sr-compile-tectonic sub/paper.tex --keep-deps --info=current_step_info.json
               source   file:sub/references.bib [dynamic]
               source   file:sub/smile.pdf [dynamic]
              product   file:current_step_info.json
-             product   file:sub/paper.dep
              product   file:sub/paper.pdf
                 sink   file:current_step_info.json
-                sink   file:sub/paper.dep
                 sink   file:sub/paper.pdf
 
 file:current_step_info.json
                state = BUILT
-             creator   step:sr-compile-tectonic sub/paper.tex --keep-deps --info=current_step_info.json
-              source   step:sr-compile-tectonic sub/paper.tex --keep-deps --info=current_step_info.json
-
-file:sub/paper.dep
-               state = BUILT
-             creator   step:sr-compile-tectonic sub/paper.tex --keep-deps --info=current_step_info.json
-              source   step:sr-compile-tectonic sub/paper.tex --keep-deps --info=current_step_info.json
+             creator   step:sr-compile-tectonic sub/paper.tex --info=current_step_info.json
+              source   step:sr-compile-tectonic sub/paper.tex --info=current_step_info.json
 
 file:sub/paper.pdf
                state = BUILT
-             creator   step:sr-compile-tectonic sub/paper.tex --keep-deps --info=current_step_info.json
-              source   step:sr-compile-tectonic sub/paper.tex --keep-deps --info=current_step_info.json
+             creator   step:sr-compile-tectonic sub/paper.tex --info=current_step_info.json
+              source   step:sr-compile-tectonic sub/paper.tex --info=current_step_info.json
 
 step:echo 'Hi there!' > generated.tex  # wd=sub
                state = SUCCEEDED
@@ -84,4 +77,4 @@ file:sub/generated.tex
                state = BUILT
              creator   step:echo 'Hi there!' > generated.tex  # wd=sub
               source   step:echo 'Hi there!' > generated.tex  # wd=sub
-                sink   step:sr-compile-tectonic sub/paper.tex --keep-deps --info=current_step_info.json
+                sink   step:sr-compile-tectonic sub/paper.tex --info=current_step_info.json

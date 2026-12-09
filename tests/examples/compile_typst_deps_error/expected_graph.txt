@@ -15,21 +15,20 @@ step:./plan.py
               source   file:plan.py
              product   file:document.typ
              product   step:echo 'fixed: new' > data.yaml
-             product   step:sr-compile-typst document.typ document.pdf
+             product   step:sr-compile-typst document.typ document.pdf --info=document.json
 
 file:document.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst document.typ document.pdf
+                sink   step:sr-compile-typst document.typ document.pdf --info=document.json
 
-step:sr-compile-typst document.typ document.pdf
+step:sr-compile-typst document.typ document.pdf --info=document.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = FONTCONFIG_FILE [dynamic]
                      = SOURCE_DATE_EPOCH [dynamic]
                      = STEPUP_PATH_FILTER [dynamic]
                      = STEPUP_REPORT_TYPST [dynamic]
-                     = STEPUP_REPORT_TYPST_KEEP_DEPS [dynamic]
                      = TYPST_FEATURES [dynamic]
                      = TYPST_FONT_PATHS [dynamic]
                      = TYPST_IGNORE_EMBEDDED_FONTS [dynamic]
@@ -40,15 +39,20 @@ step:sr-compile-typst document.typ document.pdf
              creator   step:./plan.py
               source   file:data.yaml [dynamic]
               source   file:document.typ
-             product   file:document.deps.json
+             product   file:document.json
              product   file:document.pdf
-                sink   file:document.deps.json [dynamic]
+                sink   file:document.json
                 sink   file:document.pdf
+
+file:document.json
+               state = BUILT
+             creator   step:sr-compile-typst document.typ document.pdf --info=document.json
+              source   step:sr-compile-typst document.typ document.pdf --info=document.json
 
 file:document.pdf
                state = BUILT
-             creator   step:sr-compile-typst document.typ document.pdf
-              source   step:sr-compile-typst document.typ document.pdf
+             creator   step:sr-compile-typst document.typ document.pdf --info=document.json
+              source   step:sr-compile-typst document.typ document.pdf --info=document.json
 
 step:echo 'fixed: new' > data.yaml
                state = SUCCEEDED
@@ -61,9 +65,4 @@ file:data.yaml
                state = BUILT
              creator   step:echo 'fixed: new' > data.yaml
               source   step:echo 'fixed: new' > data.yaml
-                sink   step:sr-compile-typst document.typ document.pdf
-
-file:document.deps.json
-               state = BUILT
-             creator   step:sr-compile-typst document.typ document.pdf
-              source   step:sr-compile-typst document.typ document.pdf
+                sink   step:sr-compile-typst document.typ document.pdf --info=document.json

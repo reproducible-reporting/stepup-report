@@ -2,12 +2,10 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.arguments and the console scripts that use it."""
 
-import importlib
 import pathlib
 import re
 
 import pytest
-from conftest import raises_reported_error
 
 from stepup.core.exceptions import StepUpError
 from stepup.core.path import Path
@@ -138,32 +136,3 @@ def test_format_sys_inputs_invalid():
 def test_format_sys_inputs_path(value):
     with pytest.raises(StepUpError, match=r"must be a str, int or float, got .*A path must be"):
         format_sys_inputs({"data": value})
-
-
-@pytest.mark.parametrize(
-    ("module", "name_src", "name"),
-    [
-        ("compile_tectonic", "doc.tex", "STEPUP_REPORT_TECTONIC_KEEP_DEPS"),
-        ("compile_typst", "doc.typ", "STEPUP_REPORT_TYPST_KEEP_DEPS"),
-    ],
-)
-def test_main_env_keep_deps_invalid(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture,
-    path_tmp: Path,
-    module: str,
-    name_src: str,
-    name: str,
-):
-    """An invalid boolean in a variable is reported with its name before the executable runs."""
-    commands = []
-    monkeypatch.setattr(
-        f"stepup.report.{module}.run_subprocess",
-        lambda command, **kwargs: commands.append(command),
-    )
-    monkeypatch.setenv(name, "maybe")
-    (path_tmp / name_src).write_text("", encoding="utf-8")
-    main = importlib.import_module(f"stepup.report.{module}").main
-    with raises_reported_error(capsys, main.prog, f"^Invalid value of {name}: must be a boolean"):
-        main([path_tmp / name_src])
-    assert commands == []

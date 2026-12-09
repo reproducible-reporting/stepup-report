@@ -17,5 +17,5 @@ wait
 [[ -f lorem.typ ]] || exit 1
 [[ -f svgs/out-1-2.svg ]] || exit 1
 [[ -f svgs/out-2-2.svg ]] || exit 1
-grep svgs/out-1-2.svg lorem.deps.json
-grep svgs/out-2-2.svg lorem.deps.json
+grep svgs/out-1-2.svg lorem.json
+grep svgs/out-2-2.svg lorem.json

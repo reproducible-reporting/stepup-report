@@ -14,14 +14,14 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:lorem.typ
-             product   step:sr-compile-typst lorem.typ lorem.html --keep-deps
+             product   step:sr-compile-typst lorem.typ lorem.html --info=lorem.json
 
 file:lorem.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst lorem.typ lorem.html --keep-deps
+                sink   step:sr-compile-typst lorem.typ lorem.html --info=lorem.json
 
-step:sr-compile-typst lorem.typ lorem.html --keep-deps
+step:sr-compile-typst lorem.typ lorem.html --info=lorem.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = FONTCONFIG_FILE [dynamic]
@@ -37,17 +37,17 @@ step:sr-compile-typst lorem.typ lorem.html --keep-deps
                      = XDG_DATA_HOME [dynamic]
              creator   step:./plan.py
               source   file:lorem.typ
-             product   file:lorem.deps.json
              product   file:lorem.html
-                sink   file:lorem.deps.json
+             product   file:lorem.json
                 sink   file:lorem.html
-
-file:lorem.deps.json
-               state = BUILT
-             creator   step:sr-compile-typst lorem.typ lorem.html --keep-deps
-              source   step:sr-compile-typst lorem.typ lorem.html --keep-deps
+                sink   file:lorem.json
 
 file:lorem.html
                state = BUILT
-             creator   step:sr-compile-typst lorem.typ lorem.html --keep-deps
-              source   step:sr-compile-typst lorem.typ lorem.html --keep-deps
+             creator   step:sr-compile-typst lorem.typ lorem.html --info=lorem.json
+              source   step:sr-compile-typst lorem.typ lorem.html --info=lorem.json
+
+file:lorem.json
+               state = BUILT
+             creator   step:sr-compile-typst lorem.typ lorem.html --info=lorem.json
+              source   step:sr-compile-typst lorem.typ lorem.html --info=lorem.json

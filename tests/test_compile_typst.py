@@ -10,6 +10,7 @@ import sys
 import pytest
 from conftest import raises_reported_error, record_amended_env
 
+from stepup.core.api import track_amend
 from stepup.core.path import Path
 from stepup.report.compile_typst import main
 from stepup.report.tool_env import TYPST_ENV_VARS
@@ -28,8 +29,7 @@ def test_main_format_options(monkeypatch, path_tmp: Path, name_out: str, option:
         return subprocess.CompletedProcess(command, 0, "", "")
 
     monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
-    for name in "TYPST", "TYPST_KEEP_DEPS":
-        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    monkeypatch.delenv("STEPUP_REPORT_TYPST", raising=False)
     (path_tmp / "Doc.TYP").write_text("", encoding="utf-8")
     main([path_tmp / "Doc.TYP", path_tmp / name_out])
     (argv,) = commands
@@ -54,8 +54,7 @@ def test_main_typst_args(monkeypatch, path_tmp: Path, option: list[str], extra: 
         return subprocess.CompletedProcess(command, 0, "", "")
 
     monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
-    for name in "TYPST", "TYPST_KEEP_DEPS":
-        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    monkeypatch.delenv("STEPUP_REPORT_TYPST", raising=False)
     (path_tmp / "doc.typ").write_text("", encoding="utf-8")
     main([path_tmp / "doc.typ", *option])
     (argv,) = commands
@@ -70,12 +69,31 @@ def test_main_env_deps(monkeypatch, capsys, path_tmp: Path):
         return subprocess.CompletedProcess(command, 1, "", "")
 
     monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
-    for name in "TYPST", "TYPST_KEEP_DEPS":
-        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    monkeypatch.delenv("STEPUP_REPORT_TYPST", raising=False)
     (path_tmp / "doc.typ").write_text("", encoding="utf-8")
     with raises_reported_error(capsys, "sr-compile-typst", "exit status 1"):
         main([path_tmp / "doc.typ"])
     assert sorted(amended_env) == sorted(TYPST_ENV_VARS)
+
+
+def test_main_keep_deps(monkeypatch, path_tmp: Path):
+    """With `--keep-deps`, the dependency file is kept next to the source and is an output."""
+    monkeypatch.chdir(path_tmp)
+    monkeypatch.setenv("STEPUP_ROOT", path_tmp)
+
+    def fake_run_subprocess(command: str, check: bool):
+        argv = shlex.split(command)
+        Path(argv[argv.index("--deps") + 1]).write_text('{"inputs": []}', encoding="utf-8")
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
+    monkeypatch.delenv("STEPUP_REPORT_TYPST", raising=False)
+    Path("sub").mkdir()
+    Path("sub/doc.typ").write_text("", encoding="utf-8")
+    with track_amend() as tracker:
+        main(["sub/doc.typ", "out.pdf", "--keep-deps"])
+    assert Path("sub/doc.deps.json").read_text(encoding="utf-8") == '{"inputs": []}'
+    assert tracker.out == {Path("sub/doc.deps.json")}
 
 
 def test_main_failure(monkeypatch, capsys, path_tmp: Path):
@@ -85,8 +103,7 @@ def test_main_failure(monkeypatch, capsys, path_tmp: Path):
         return subprocess.CompletedProcess(command, 2, "", "error: unknown variable\n")
 
     monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
-    for name in "TYPST", "TYPST_KEEP_DEPS":
-        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    monkeypatch.delenv("STEPUP_REPORT_TYPST", raising=False)
     (path_tmp / "doc.typ").write_text("", encoding="utf-8")
     with raises_reported_error(capsys, "sr-compile-typst", r"^typst failed with exit status 2\.$"):
         main([path_tmp / "doc.typ"])
@@ -110,8 +127,7 @@ def test_main_deps_not_utf8(monkeypatch, path_tmp: Path):
 
     monkeypatch.setattr("stepup.report.compile_typst.amend", fake_amend)
     monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
-    for name in "TYPST", "TYPST_KEEP_DEPS":
-        monkeypatch.delenv(f"STEPUP_REPORT_{name}", raising=False)
+    monkeypatch.delenv("STEPUP_REPORT_TYPST", raising=False)
     (path_tmp / "doc.typ").write_text("", encoding="utf-8")
     (path_tmp / os.fsdecode(b"caf\xe9.typ")).write_text("", encoding="utf-8")
     main([path_tmp / "doc.typ"])

@@ -37,8 +37,7 @@ Any other program is a name looked up in `PATH` or an absolute path.
 ## Environment Variables
 
 The `STEPUP_REPORT_*` variables configure the machine, not the document.
-They choose a program, e.g. `STEPUP_REPORT_LATEX`,
-or an option for debugging, e.g. `STEPUP_REPORT_TYPST_KEEP_DEPS`.
+They choose a program, e.g. `STEPUP_REPORT_LATEX`.
 Other choices, such as additional arguments of a program, are made in `plan.py`.
 A project whose arguments differ between machines can read them from a custom variable,
 with `getenv()`, import from `stepup.core.api`, which makes `plan.py` depend on that variable:
@@ -787,7 +786,6 @@ def compile_tectonic(
     inp: StrPath | Iterable[StrPath] = (),
     workdir: StrPath = ".",
     tectonic: StrPath | None = None,
-    keep_deps: bool | None = None,
     tectonic_args: str | Sequence[str] | None = None,
     path_info: StrPath | None = None,
     optional: bool = False,
@@ -860,10 +858,6 @@ def compile_tectonic(
         The Tectonic executable, looked up in `PATH` unless it contains a `/`.
         See [Local Executables][stepup.report.api--local-executables].
         The default is `${STEPUP_REPORT_TECTONIC}`, or `tectonic` when the variable is not set.
-    keep_deps
-        When `True`, the dependency file is kept after the compilation.
-        When `None`, `sr-compile-tectonic` uses the boolean value
-        of `${STEPUP_REPORT_TECTONIC_KEEP_DEPS}`, or `False` when the variable is not set.
     tectonic_args
         Additional arguments for Tectonic.
         A string is split like a shell command,
@@ -874,8 +868,7 @@ def compile_tectonic(
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
         It lists the main LaTeX source, the files in `inp`, the PDF,
-        and the local files read by Tectonic, as reported in its dependency file,
-        but not the dependency file itself when it is kept.
+        and the local files read by Tectonic, as reported in its dependency file.
         The file is an output of the step, but it does not list itself.
     optional
         When `True`, the step is only executed when needed by other steps.
@@ -928,19 +921,12 @@ def compile_tectonic(
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
 
-    stem = su_path_tex[:-4]
     parts = ["sr-compile-tectonic", shq(su_path_tex)]
     if su_dest is not None:
         parts.append(shq(su_dest))
     if tectonic is not None:
         parts.append(f"--tectonic={quote_program(tectonic, 'tectonic')}")
     paths_out = [path_out]
-    if keep_deps is not None:
-        if keep_deps:
-            parts.append("--keep-deps")
-            paths_out.append(f"{stem}.dep")
-        else:
-            parts.append("--no-keep-deps")
     if tectonic_args is not None:
         words = split_args(tectonic_args, "tectonic_args")
         if len(words) > 0:
@@ -970,7 +956,6 @@ def compile_typst(
     sys_inputs: Mapping[str, str | int | float] | None = None,
     resolution: int | None = None,
     typst: StrPath | None = None,
-    keep_deps: bool | None = None,
     typst_args: str | Sequence[str] | None = None,
     path_info: StrPath | None = None,
     optional: bool = False,
@@ -1034,12 +1019,6 @@ def compile_typst(
         The Typst executable, looked up in `PATH` unless it contains a `/`.
         See [Local Executables][stepup.report.api--local-executables].
         The default is `${STEPUP_REPORT_TYPST}`, or `typst` when the variable is not set.
-    keep_deps
-        When `True`, the dependency file is kept after the compilation,
-        next to `path_typ` with the extension `.deps.json` instead of `.typ`.
-        Its contents are written by Typst with `--deps-format json`.
-        When `None`, `sr-compile-typst` uses the boolean value
-        of `${STEPUP_REPORT_TYPST_KEEP_DEPS}`, or `False` when the variable is not set.
     typst_args
         Additional arguments for Typst.
         A string is split like a shell command,
@@ -1050,8 +1029,7 @@ def compile_typst(
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
         It lists the main Typst source, the files in `inp`, the outputs,
-        and the local files read by Typst, as reported in its dependency file,
-        but not the dependency file itself when it is kept.
+        and the local files read by Typst, as reported in its dependency file.
         The file is an output of the step, but it does not list itself.
     optional
         When `True`, the step is only executed when needed by other steps.
@@ -1104,7 +1082,6 @@ def compile_typst(
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
 
-    stem = su_path_typ[:-4]
     parts = ["sr-compile-typst", shq(su_path_typ), shq(path_out)]
     paths_out = []
     if not has_page_placeholder(path_out):
@@ -1116,12 +1093,6 @@ def compile_typst(
         parts.append(f"--resolution={resolution}")
     if typst is not None:
         parts.append(f"--typst={quote_program(typst, 'typst')}")
-    if keep_deps is not None:
-        if keep_deps:
-            parts.append("--keep-deps")
-            paths_out.append(f"{stem}.deps.json")
-        else:
-            parts.append("--no-keep-deps")
     if typst_args is not None:
         words = split_args(typst_args, "typst_args")
         if len(words) > 0:

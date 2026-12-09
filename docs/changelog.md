@@ -93,7 +93,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   They are listed per program in the module `stepup.report.tool_env`.
   `compile_latex()` only depends on the variables of BibTeX when it runs BibTeX.
 - The `STEPUP_REPORT_*` variables are registered with StepUp Core,
-  so `stepup config` lists them and reports invalid values.
+  so `stepup config` lists them.
 - The extension of a file is recognized in any case, e.g. `Paper.TEX` or `Fig.PNG`.
 - `compile_latex()` detects the files included with `\subfile` and `\subfileinclude`
   of the `subfiles` package, and the files they refer to,
@@ -564,6 +564,14 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   from a custom variable with `getenv()` (imported from `stepup.core.api`).
   Settings of the machine, e.g. the search paths of fonts or packages,
   can be given with the program's own variables, e.g. `TYPST_FONT_PATHS`.
+  The remaining `STEPUP_REPORT_*` variables only choose a program.
+- **Breaking:** The argument `keep_deps` of `compile_tectonic()` and `compile_typst()`,
+  and the variables `REPREP_TECTONIC_KEEP_DEPS` and `REPREP_TYPST_KEEP_DEPS`,
+  have no successor.
+  They were the only variables that changed which files a step writes,
+  and the file they kept has a format that StepUp Report cannot keep stable.
+  Pass `path_info` to obtain the detected dependencies in the format of StepUp Core.
+  For debugging, `sr-compile-tectonic` and `sr-compile-typst` still accept `--keep-deps`.
 - **Breaking:** `diff_latex()` has no default for `latexdiff_args`.
   In 4.2, latexdiff received `--append-context2cmd` with `abstract`, `supplementary`,
   `dataavailability`, `funding`, `authorcontributions`, `conflictsofinterest` and `abbreviations`
@@ -571,8 +579,6 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   These commands come from the front matter of some journal templates,
   so pass them in `latexdiff_args` when your template needs them.
   As in the other functions, `None`, `""` and `[]` all mean that there are no extra arguments.
-  The remaining `STEPUP_REPORT_*` variables only choose a program
-  or an option for debugging.
 - **Breaking:** `convert_inkscape_pdf()`, `convert_inkscape_png()` and `convert_mutool_png()`,
   which `convert_inkscape()` and `rasterize_pdf()` replace.
 - **Breaking:** The short options of the commands, e.g. `-r` for `--resolution`.

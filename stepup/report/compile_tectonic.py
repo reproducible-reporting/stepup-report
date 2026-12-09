@@ -15,13 +15,11 @@ import tempfile
 from collections.abc import Sequence
 
 from stepup.core.api import amend, getenv, is_offline
-from stepup.core.converters import boolean
 from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
     console_script,
-    convert_env_var,
     filter_dependencies,
     run_subprocess,
     write_step_info,
@@ -76,20 +74,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     if is_offline() and not ONLY_CACHED_OPTIONS.intersection(args.tectonic_args):
         tectonic_args.append("--only-cached")
 
-    # Prepare keep_deps argument
-    do_amend_deps = False
-    if args.keep_deps is None:
-        args.keep_deps = convert_env_var("STEPUP_REPORT_TECTONIC_KEEP_DEPS", "0", boolean)
-        if args.keep_deps:
-            do_amend_deps = True
-
     with contextlib.ExitStack() as stack:
         if args.keep_deps:
             # Remove any existing make-deps output from a previous run.
             path_dep = Path(args.tex.with_suffix(".dep")).normpath()
             path_dep.remove_p()
-            if do_amend_deps:
-                amend(out=path_dep)
+            amend(out=path_dep)
         else:
             # Use a temporary file for the make-deps output.
             path_dep = Path(stack.enter_context(tempfile.TemporaryDirectory())) / "tectonic.dep"
@@ -233,11 +223,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--keep-deps",
         help="Keep the dependency file after the compilation, "
+        "next to the source with the extension .dep, "
         "instead of a temporary file that is removed after it is processed. "
-        "The default is the boolean value of ${STEPUP_REPORT_TECTONIC_KEEP_DEPS}, "
-        "or False when the variable is not set.",
-        action=argparse.BooleanOptionalAction,
-        default=None,
+        "This option is meant for debugging.",
+        action="store_true",
+        default=False,
     )
     parser.add_argument(
         "--tectonic-args",
