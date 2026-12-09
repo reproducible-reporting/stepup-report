@@ -69,6 +69,12 @@ def cat_pdf(
     insert_blank
         Insert a blank page after a PDF with an odd number of pages.
         The last page of each PDF determines the size of the blank page after it.
+
+    Notes
+    -----
+    The links are kept, including internal links to named destinations,
+    which LaTeX (hyperref) and Typst write for cross-references and citations.
+    Such a link becomes an explicit link to its target page in the concatenated PDF.
     """
     for path_src in paths_src:
         check_extension(path_src, ".pdf", "paths_src")
@@ -78,11 +84,42 @@ def cat_pdf(
             with open_pdf(path_src) as src:
                 # See https://github.com/pymupdf/PyMuPDF/issues/3635
                 scrub(src)
+                _make_named_links_explicit(src)
                 dst.insert_pdf(src)
                 if insert_blank and src.page_count % 2 == 1:
                     last_page = src[-1]
                     dst.insert_page(-1, width=last_page.rect.width, height=last_page.rect.height)
         save_scrubbed(dst, path_dst)
+
+
+def _make_named_links_explicit(doc: pymupdf.Document):
+    """Turn links to resolved named destinations into GoTo links, in place.
+
+    `pymupdf.Document.insert_pdf()` drops links to named destinations (observed with PyMuPDF 2.1),
+    but it keeps GoTo links and remaps their target pages.
+    Links to names that cannot be resolved to a page are left unchanged.
+
+    Parameters
+    ----------
+    doc
+        The document whose links are rewritten.
+    """
+    for page in doc:
+        for link in page.get_links():
+            if link["kind"] != pymupdf.LINK_NAMED or link.get("page", -1) < 0:
+                continue
+            target = doc[link["page"]]
+            # The target point of a named link is in PDF coordinates,
+            # while `update_link()` expects the target of a GoTo link in PyMuPDF coordinates.
+            x, y = link.get("to", (0.0, 0.0))
+            to = pymupdf.Point(x, y) * target.transformation_matrix
+            if y == 0:
+                # PyMuPDF reports a missing top coordinate, e.g. of a /Fit destination, as 0,
+                # i.e. the bottom edge of the page, which is never a useful target.
+                to.y = 0
+            link["kind"] = pymupdf.LINK_GOTO
+            link["to"] = to
+            page.update_link(link)
 
 
 if __name__ == "__main__":
