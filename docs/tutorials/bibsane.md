@@ -99,7 +99,7 @@ custom_abbreviations:
 check_names: true  # report names with too many commas, also implied by sort
 normalize_names: true  # write names as von Last, Jr, First, also implies check_names
 sort: true  # sort by year, then by first author, then by title
-citation_policies:
+entry_policies:
   article:
     author: must
     journal: must
@@ -129,11 +129,11 @@ citation_policies:
     publisher: must
 ```
 
-Everything above `citation_policies` consists of global settings.
+Everything above `entry_policies` consists of global settings.
 See [`BibsaneConfig`][stepup.report.sanitize_bibtex.BibsaneConfig]
 for a full list of available settings.
 
-Under `citation_policies` you can specify which keys are expected and allowed for each entry type.
+Under `entry_policies` you can specify which keys are expected and allowed for each entry type.
 The `misc` entry type is a catchall for diverse citations,
 so you can specify subtypes like `misc.url` and `misc.dataset`.
 In your BibTeX file, you can identify the subtype by adding a `bibsane` field.

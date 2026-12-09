@@ -5,7 +5,7 @@ duplicate_doi: merge
 normalize_whitespace: true
 fix_page_double_hyphen: true
 sort: true
-citation_policies:
+entry_policies:
   article:
     author: must
     journal: must

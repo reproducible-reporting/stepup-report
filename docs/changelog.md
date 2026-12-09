@@ -142,6 +142,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       `REPREP_INKSCAPE_PDF_ARGS` and `REPREP_INKSCAPE_PNG_ARGS`,
       and applies to every output format of `convert_inkscape()`.
     - The `%REPREP inp`, `out`, `vol` and `ignore` markers in LaTeX sources keep their names.
+    - The key `entry_policies` in the configuration file of `sanitize_bibtex()`
+      replaces `citation_policies`,
+      because it holds the required and optional fields of each entry type.
 
 - **Breaking:** The argument `path_info` of `compile_latex()`, `compile_tectonic()`
   and `compile_typst()` replaces `inventory`,
@@ -521,7 +524,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
     - It compares the entry types and field names in its configuration
       and the value of the `bibsane` field in an entry without regard to case,
       e.g. `drop_entry_types: [Misc]` drops `@misc` entries.
-      Two entry types, or two fields of one entry type, in `citation_policies`
+      Two entry types, or two fields of one entry type, in `entry_policies`
       that only differ in case, e.g. `Article` and `article`, are rejected.
       In 4.2, entry types and field names in the configuration that were not in lowercase
       were silently ignored.

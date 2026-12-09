@@ -1,6 +1,6 @@
 📂 Load input.bib
     Found 3 BibTeX entries
-🔨 Apply and check citation policies
+🔨 Apply and check entry policies
     💨 bluh (line 2): @article discarding field doi
     🫥 brrr (line 5): @article missing field title
     💨 brrr (line 6): @article discarding field doi

@@ -62,7 +62,7 @@ class DuplicatePolicy(enum.Enum):
 
 @enum.unique
 class FieldPolicy(enum.Enum):
-    """The policies for a field of an entry type in the citation policies."""
+    """The policy for a field of an entry type in `BibsaneConfig.entry_policies`."""
 
     MUST = "must"
     """The field is required, and an entry without it is reported as an error."""
@@ -74,7 +74,7 @@ class FieldPolicy(enum.Enum):
 def _lowercase_policies(
     policies: dict[str, dict[str, FieldPolicy]],
 ) -> dict[str, dict[str, FieldPolicy]]:
-    """Return a copy of the citation policies with lowercase entry types and field names.
+    """Return a copy of the entry policies with lowercase entry types and field names.
 
     Parameters
     ----------
@@ -89,12 +89,12 @@ def _lowercase_policies(
     result = {}
     for etype, fields in policies.items():
         if etype.lower() in result:
-            raise ValueError(f"Citation policy {etype!r} is given twice, ignoring case")
+            raise ValueError(f"Entry policy {etype!r} is given twice, ignoring case")
         lower_fields = result[etype.lower()] = {}
         for field, policy in fields.items():
             if field.lower() in lower_fields:
                 raise ValueError(
-                    f"Field {field!r} of citation policy {etype!r} is given twice, ignoring case"
+                    f"Field {field!r} of entry policy {etype!r} is given twice, ignoring case"
                 )
             lower_fields[field.lower()] = policy
     return result
@@ -201,7 +201,7 @@ class BibsaneConfig:
     Entry types are compared case-insensitively.
     """
 
-    citation_policies: dict[str, dict[str, FieldPolicy]] = attrs.field(
+    entry_policies: dict[str, dict[str, FieldPolicy]] = attrs.field(
         default=attrs.Factory(dict), converter=_lowercase_policies
     )
     """The field policies (must or may) for each entry type.
@@ -463,9 +463,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         drop_entry_types(entries, config.drop_entry_types)
         print(f"    {len(entries)} BibTeX entries left")
 
-    if len(config.citation_policies) > 0:
-        print("🔨 Apply and check citation policies")
-        if not clean_entries(entries, config.citation_policies):
+    if len(config.entry_policies) > 0:
+        print("🔨 Apply and check entry policies")
+        if not clean_entries(entries, config.entry_policies):
             retcode = RETURN_CODE_BROKEN
 
     # Check for potential problems that cannot be fixed automatically, not optional.
@@ -784,11 +784,11 @@ def drop_entry_types(entries: list[BibtexEntry], drop: Collection[str]):
 
 
 def clean_entries(
-    entries: list[BibtexEntry], citation_policies: dict[str, dict[str, FieldPolicy]]
+    entries: list[BibtexEntry], entry_policies: dict[str, dict[str, FieldPolicy]]
 ) -> bool:
-    """Apply the citation policies to the entries in place.
+    """Apply the entry policies to the entries in place.
 
-    See `BibsaneConfig.citation_policies` for the rules.
+    See `BibsaneConfig.entry_policies` for the rules.
 
     Returns
     -------
@@ -804,7 +804,7 @@ def clean_entries(
         if "bibsane" in old_fields:
             new_fields["bibsane"] = old_fields.pop("bibsane")
             etype = new_fields["bibsane"].lower()
-        entry_policy = citation_policies.get(etype)
+        entry_policy = entry_policies.get(etype)
         if entry_policy is None:
             print(f"    🤔 {where}: @{etype} is not configured")
             valid = False

@@ -4,7 +4,7 @@ fix_page_double_hyphen: true
 abbreviate_journals: true
 custom_abbreviations:
   Proceedings: Proc.
-citation_policies:
+entry_policies:
   article:
     author: must
     journal: must

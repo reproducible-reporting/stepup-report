@@ -376,12 +376,12 @@ def test_merge_entries_by_doi(capsys: pytest.CaptureFixture):
         ("drop_entry_types: misc\n", r"expected a list, got 'misc'\) @ .*\.drop_entry_types"),
         ("normalize_doi: 'false'\n", r"expected true or false, got 'false'\) @ .*\.normalize_doi"),
         (
-            "citation_policies:\n  Article: {}\n  article: {}\n",
-            r"Citation policy 'article' is given twice, ignoring case",
+            "entry_policies:\n  Article: {}\n  article: {}\n",
+            r"Entry policy 'article' is given twice, ignoring case",
         ),
         (
-            "citation_policies:\n  article:\n    Title: must\n    title: may\n",
-            r"Field 'title' of citation policy 'article' is given twice, ignoring case",
+            "entry_policies:\n  article:\n    Title: must\n    title: may\n",
+            r"Field 'title' of entry policy 'article' is given twice, ignoring case",
         ),
         (
             'custom_abbreviations:\n  Zeitschrift f{\\"u}r Physik: Z. Phys.\n',

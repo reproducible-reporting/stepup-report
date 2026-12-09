@@ -1,6 +1,6 @@
 drop_entry_types:
   - Control
-citation_policies:
+entry_policies:
   Article:
     Title: must
     DOI: may

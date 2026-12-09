@@ -8,7 +8,7 @@
 📂 Load references.bib
     Found 1 BibTeX entries
 🔨 Normalize DOIs
-🔨 Apply and check citation policies
+🔨 Apply and check entry policies
     💨 skilling2019 (line 10): @article discarding field url
     💨 skilling2019 (line 11): @article discarding field issn
     💨 skilling2019 (line 12): @article discarding field abstract
