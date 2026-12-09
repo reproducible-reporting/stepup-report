@@ -146,6 +146,29 @@ def test_repeated_field_error(first: str, second: str) -> None:
     assert "lines 2 and 4" in message
 
 
+@pytest.mark.parametrize("name", ["__KEY__", "__key__", "__ETYPE__", "__Etype__"])
+def test_reserved_field_error(name: str) -> None:
+    """Test that a field with the name of an internal key is rejected, in any case."""
+    text = f"@article{{key1,\n  title = {{Title}},\n  {name} = {{value}},\n}}\n"
+    with pytest.raises(BibtexParseError) as exc_info:
+        parse_bib(text)
+    message = str(exc_info.value)
+    assert "key1" in message
+    assert "line 3" in message
+    assert f"field {name}," in message
+
+
+def test_other_dunder_field() -> None:
+    """Test that other field names starting with two underscores are accepted.
+
+    JabRef 2 and 3 wrote a field `__markedentry` for marked entries.
+    """
+    text = "@article{key1,\n  __markedentry = {[user:1]},\n}\n"
+    assert parse_bib(text) == [
+        {"__markedentry": "[user:1]", "__ETYPE__": "article", "__KEY__": "key1"}
+    ]
+
+
 @pytest.mark.parametrize(
     "text",
     [

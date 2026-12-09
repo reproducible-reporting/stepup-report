@@ -275,6 +275,13 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, the last value silently replaced the first,
   while BibTeX uses the first and ignores the others.
 
+- **Breaking:** `sanitize_bibtex()` rejects a field named `__key__` or `__etype__`, in any case,
+  because these names look like the internal keys of the entry type and key,
+  so such a field is most likely a mistake.
+  Other names starting with two underscores, e.g. `__markedentry` of JabRef, are still accepted.
+  In 4.2, such a field was kept and written to the output,
+  unless `citation_policies` discarded it.
+
 - **Breaking:** `sanitize_bibtex()` reads field values with the rules of BibTeX:
   it counts every brace, also the escaped `\{` and `\}`,
   and a double quote outside braces ends a quoted value, also the escaped `\"`.

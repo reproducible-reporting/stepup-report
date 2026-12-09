@@ -22,11 +22,13 @@ What cannot be represented is rejected with a `BibtexParseError`:
   Other macros, e.g. `journal = jcp`, and concatenations with any macro are rejected.
 - A field that appears twice in one entry,
   also when the names differ only in case.
+- A field named `__key__` or `__etype__`, in any case,
+  because these names look like the keys under which the entry type and key are stored,
+  so such a field is most likely a mistake.
 - A `%` followed by `@` on the same line, or a `@comment` block that contains an `@`,
   because BibTeX reads an entry at the `@`, while biber ignores it.
 
 There is no special handling of LaTeX commands or special characters.
-The fields `__KEY__` and `__ETYPE__` are overwritten if present in the BibTeX entry.
 """
 
 from importlib import resources
@@ -46,6 +48,8 @@ class BibtexParseError(ReportedError, RuntimeError):
 MONTH_MACROS = frozenset(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 )
+
+RESERVED_FIELD_NAMES = frozenset(["__etype__", "__key__"])
 
 UNSUPPORTED_ENTRY_TYPES = {
     "string": "Replace every use of the macro by its value in braces, e.g. journal = {...}.",
@@ -76,6 +80,12 @@ class BibTransformer(Transformer):
         lines = {}
         for name_token, parts in fields:
             name = name_token.lower()
+            if name in RESERVED_FIELD_NAMES:
+                raise BibtexParseError(
+                    f"Entry {key} on line {name_token.line} has a field {name_token}, "
+                    "whose name is reserved for the entry type and key. "
+                    "Remove or rename the field."
+                )
             if name in entry:
                 raise BibtexParseError(
                     f"Entry {key} has the field {name} twice, "
