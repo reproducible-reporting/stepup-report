@@ -103,6 +103,43 @@ def test_main_missing_output(monkeypatch, capsys, path_tmp: Path, missing: str):
         main([path_tex])
 
 
+@pytest.mark.parametrize(
+    ("files", "match"),
+    [
+        ({"doc.fls": "OUTPUT doc.bcf\n", "doc.bcf": ""}, r"^LaTeX wrote \S*/doc\.bcf for biber, "),
+        ({"doc.aux": "\\relax\n\\bibdata{refs}\n"}, r"^LaTeX wrote \\bibdata to \S*/doc\.aux, "),
+        (
+            {"doc.aux": "\\relax\n\\@input{chap.aux}\n", "chap.aux": "\\bibdata{refs}\n"},
+            r"^LaTeX wrote \\bibdata to \S*/chap\.aux, ",
+        ),
+    ],
+)
+def test_main_unmade_bibliography(
+    monkeypatch, capsys, path_tmp: Path, files: dict[str, str], match: str
+):
+    """A bibliography for which BibTeX does not run is only accepted with `--no-make-bbl`."""
+    commands = []
+
+    def fake_run_subprocess(command: str, workdir: str, check: bool):
+        commands.append(command)
+        for ext in "aux", "fls", "log":
+            (Path(workdir) / f"doc.{ext}").write_text("", encoding="utf-8")
+        for name, content in files.items():
+            (Path(workdir) / name).write_text(content, encoding="utf-8")
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_latex.run_subprocess", fake_run_subprocess)
+    monkeypatch.setenv("STEPUP_REPORT_LATEX", "pdflatex")
+    path_tex = path_tmp / "doc.tex"
+    path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
+    with raises_reported_error(capsys, "sr-compile-latex", match):
+        main([path_tex])
+    # The step fails right after the first LaTeX run.
+    assert len(commands) == 1
+    main([path_tex, "--no-make-bbl"])
+    assert len(commands) == 3
+
+
 def test_main_bibtex_stem_with_space(monkeypatch, path_tmp: Path):
     """The stem of a source with a space in its name is one argument of BibTeX."""
     commands = []

@@ -72,7 +72,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     deps = scan_latex_deps(args.tex, do_amend=False)
 
-    # Without bib files, a bbl file is a source of the document, e.g. a hand-written one.
+    # Remove a bbl file from an earlier build, because BibTeX makes it again.
     if len(deps.bib) > 0 and args.make_bbl:
         path_bbl.remove_p()
 
@@ -102,7 +102,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         "-file-line-error",
     ]
     aux_digest_hist = []
-    if len(deps.bib) > 0 and args.make_bbl:
+    run_bibtex = len(deps.bib) > 0 and args.make_bbl
+    if run_bibtex:
         amend(env=BIBTEX_ENV_VARS)
         if args.bibtex is None:
             args.bibtex = getenv("STEPUP_REPORT_BIBTEX", "bibtex")
@@ -132,7 +133,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             _report_failure(cp, args.bibtex, path_blg, parse_bibtex_log)
 
     # Keep running LaTeX until the aux files converge.
-    for _ in range(args.max_runs):
+    for irun in range(args.max_runs):
         cp = run_subprocess(
             latex_prefix + shlex.join([*latex_words, stem]), workdir=workdir, check=False
         )
@@ -141,6 +142,11 @@ def main(argv: Sequence[str] | None = None) -> None:
             recorded.amend()
             _report_failure(cp, args.latex, Path(f"{path_stem}.log"), parse_latex_log)
         _check_latex_outputs(args.latex, [path_aux, path_fls])
+        if irun == 0 and args.make_bbl and not run_bibtex:
+            message = _describe_unmade_bibliography(path_stem, workdir)
+            if message is not None:
+                recorded.amend()
+                raise ReportedError(message)
         aux_digest_hist.append(_digest_aux_files(path_fls, workdir, path_aux))
         if len(aux_digest_hist) > 1 and aux_digest_hist[-1] == aux_digest_hist[-2]:
             break
@@ -262,6 +268,58 @@ def _check_latex_outputs(program: str, paths: list[Path]):
                 "Extra arguments of LaTeX or a wrapper script may have changed "
                 "the name or the location of its outputs."
             )
+
+
+def _describe_unmade_bibliography(path_stem: Path, workdir: Path) -> str | None:
+    r"""Describe a bibliography that the document has, but for which BibTeX does not run.
+
+    With `--make-bbl`, the bbl file is never a source of the document,
+    also when no bib files are detected and BibTeX does not run,
+    so that detecting more bib files never turns a source into an output.
+    A document that still has a bibliography is rejected,
+    instead of reading a bbl file made otherwise or leaving the bibliography empty.
+
+    Parameters
+    ----------
+    path_stem
+        The main LaTeX source without its extension, relative to the current directory.
+    workdir
+        The directory in which LaTeX ran.
+
+    Returns
+    -------
+    message
+        The error message, or `None` when the last LaTeX run wrote neither a bcf file for biber
+        nor a `\bibdata` line in the main aux file or the aux files that it loads.
+    """
+    path_aux = Path(f"{path_stem}.aux")
+    path_bbl = Path(f"{path_stem}.bbl")
+    path_bcf = Path(f"{path_stem}.bcf")
+    remedy = (
+        "To use a bbl file made in another way, e.g. with biber, "
+        "pass `make_bbl=False` to compile_latex() or --no-make-bbl to sr-compile-latex."
+    )
+    _, out = _read_fls(Path(f"{path_stem}.fls"), workdir)
+    if path_bcf in out:
+        return (
+            f"LaTeX wrote {path_bcf} for biber, which sr-compile-latex does not run, "
+            f"so it cannot make {path_bbl}. {remedy}"
+        )
+    for path in (path_aux, *sorted(_read_include_aux(path_aux, workdir))):
+        if not path.is_file():
+            continue
+        with io.StringIO(read_text_generated(path)) as fh:
+            if any(line.startswith("\\bibdata{") for line in fh):
+                return (
+                    f"LaTeX wrote \\bibdata to {path}, "
+                    "but no files of \\bibliography were found in the LaTeX sources, "
+                    "so BibTeX does not run. "
+                    "Their names may contain a macro, "
+                    "or the document may use biblatex, which is not supported. "
+                    "Write the names as plain text with their extension, "
+                    f"e.g. \\bibliography{{refs.bib}}. {remedy}"
+                )
+    return None
 
 
 def _amend_bibtex_inputs(path_blg: Path, path_fls: Path, workdir: Path):
@@ -436,7 +494,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--make-bbl",
         default=True,
         action=argparse.BooleanOptionalAction,
-        help="Make the bbl file if the document uses bib files. "
+        help="Make the bbl file with BibTeX if the document uses bib files. "
+        "The script fails when the document has a bibliography for which BibTeX does not run, "
+        "e.g. with biblatex. "
         "With --no-make-bbl, no bbl file is made and an existing one is used instead.",
     )
     parser.add_argument(

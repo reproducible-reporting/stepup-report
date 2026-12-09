@@ -414,6 +414,17 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
     - `\bibliography{refs.bib}`,
     - `\includegraphics{photo.pdf}` and `\includepdf{doc.pdf}`.
 
+- **Breaking:** `compile_latex()` with `make_bbl=True` (the default) fails
+  when the document has a bibliography for which BibTeX does not run,
+  i.e. when LaTeX writes a `.bcf` file for biber, or `\bibdata` to an aux file,
+  while no files of `\bibliography` were found in the LaTeX sources.
+  This happens with biblatex, which is not supported yet,
+  and when the names in `\bibliography` contain a macro.
+  In 4.2, the bibliography silently stayed empty, or LaTeX read an existing `.bbl` file.
+  Pass `make_bbl=False` to use a `.bbl` file made otherwise, e.g. with biber.
+  This change allows a later release to make the `.bbl` file in more cases
+  without breaking a project that provides its own.
+
 - **Breaking:** `scan_latex_deps()` in `stepup.report.latex_deps` returns a frozen `LatexDeps`
   with the fields `inp`, `bib`, `out` and `vol`, each a sorted tuple of paths,
   instead of a tuple of four sorted lists.

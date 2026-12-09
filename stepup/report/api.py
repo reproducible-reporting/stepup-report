@@ -546,9 +546,12 @@ def compile_latex(
         The working directory of the step.
         Relative paths in the other path arguments are relative to `workdir`.
     make_bbl
-        When `True`, the step makes the bbl file if the document uses bib files.
+        When `True`, the step makes the bbl file with BibTeX if the document uses bib files,
+        and fails when the document has a bibliography for which BibTeX does not run,
+        see the notes below.
         When `False`, no bbl file is made and an existing one is used instead,
-        which is useful when recompiling sources with fixed bbl files.
+        which is useful when recompiling sources with fixed bbl files,
+        e.g. one made with biber.
     max_runs
         The maximum number of LaTeX runs until the aux files stop changing,
         including those of the files included with `\include`,
@@ -642,9 +645,6 @@ def compile_latex(
     `\includepdf`, `\bibliography`, `\verbatiminput`, `\lstinputlisting`, `\inputminted`,
     `\VerbatimInput`, `\BVerbatimInput` and `\LVerbatimInput`, also with a star.
     The primitive syntax of TeX, `\input file` without braces, is not detected.
-    biblatex is not supported: the files of `\addbibresource` are not detected,
-    and `sr-compile-latex` never runs biber, so the bibliography stays empty,
-    unless a `.bbl` file made with biber is provided as an input.
     Due to the complexity of LaTeX, the dependency scanning is not perfect.
     File names are taken as written, without adding an extension, see
     [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources].
@@ -686,6 +686,17 @@ def compile_latex(
     After a failure, the files next to `path_tex` whose name starts with its stem and a dot
     are left out, e.g. `slides.nav` of beamer for `slides.tex`,
     because LaTeX may read them from an earlier build without writing them again before the error.
+
+    BibTeX runs when the scanner finds the files of `\bibliography` and `make_bbl` is `True`.
+    With `make_bbl=True` and no such files,
+    the step fails after the first LaTeX run when the document has a bibliography,
+    i.e. when LaTeX writes a `.bcf` file for biber,
+    or a `\bibdata` line in the `.aux` file of `path_tex` or of a file included with `\include`.
+    This happens when the names in `\bibliography` contain a macro,
+    or when the document uses biblatex, which is not supported yet:
+    the files of `\addbibresource` are not detected, and `sr-compile-latex` never runs biber.
+    Write the names in `\bibliography` without a macro,
+    or make the `.bbl` file otherwise, e.g. with biber, and use it with `make_bbl=False`.
 
     BibTeX does not report its files in the `.fls` file.
     Instead, the style and database files named in its `.blg` file
