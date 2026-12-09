@@ -5,7 +5,7 @@
 import pytest
 
 from stepup.core.path import Path
-from stepup.report.latex_deps import scan_latex_deps, strip_latex_comment
+from stepup.report.latex_deps import find_latex_roots, scan_latex_deps, strip_latex_comment
 
 SCAN_LATEX_DEPS_EXAMPLE = r"""
 %REPREP vol volatile.txt
@@ -307,6 +307,28 @@ def test_scan_latex_deps_nested_import(monkeypatch, path_tmp):
         "a/outer.tex",
         "a/z.tex",
     ]
+
+
+def test_find_latex_roots(monkeypatch, path_tmp):
+    """Each source, including a missing one, is given the root directory of the first inclusion."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": "\\import{a/}{outer}\n\\input{a/c/y}\n",
+            "a/outer.tex": "\\subimport{c/}{y}\n\\input{z}\n\\subimport{e/}{missing}\n",
+            "a/c/y.tex": "\\input{w}\n",
+        }
+    )
+    assert find_latex_roots(Path("./main.tex")) == {
+        "main.tex": ".",
+        "a/outer.tex": "a",
+        "a/c/y.tex": "a/c",
+        "a/c/w.tex": "a/c",
+        "a/z.tex": "a",
+        "a/e/missing.tex": "a/e",
+        # Read through the second inclusion of `a/c/y.tex`, which has another root directory.
+        "w.tex": ".",
+    }
 
 
 @pytest.mark.parametrize(

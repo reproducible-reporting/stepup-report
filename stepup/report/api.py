@@ -578,6 +578,14 @@ def compile_tectonic(
 
     Notes
     -----
+    When Tectonic fails because an input file is missing, e.g. one that another step builds,
+    the step waits for that file and runs again once it is built.
+    A relative path of the missing file is interpreted with the root directory of the source
+    in which it is missing, see
+    [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources].
+    LaTeX also looks for the file in other directories,
+    so declare it with `inp` when another step builds it in one of those.
+
     Environment variables in all path arguments are substituted immediately,
     and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
     These substitutions are based on the state of `os.environ` in the calling script,

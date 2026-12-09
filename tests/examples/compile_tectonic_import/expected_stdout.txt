@@ -5,13 +5,20 @@
    START │ sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
 DEFERRED │ sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
 ────────────────────────── Unavailable dynamic inputs ──────────────────────────
+chapter/section/table.tex
+────────────────────────────────────────────────────────────────────────────────
+   START │ echo 'Generated table.' > chapter/section/table.tex
+ SUCCESS │ echo 'Generated table.' > chapter/section/table.tex
+   START │ sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+DEFERRED │ sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+────────────────────────── Unavailable dynamic inputs ──────────────────────────
 chapter/section/generated.tex
 ────────────────────────────────────────────────────────────────────────────────
    START │ echo 'Generated text.' > chapter/section/generated.tex
  SUCCESS │ echo 'Generated text.' > chapter/section/generated.tex
    START │ sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
  SUCCESS │ sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
-DIRECTOR │ Ran 4 job(s).
+DIRECTOR │ Ran 6 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch
 DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and current_graph_dependency.dot

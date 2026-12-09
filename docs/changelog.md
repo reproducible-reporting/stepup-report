@@ -297,6 +297,11 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   and other files read by Tectonic,
   although Tectonic writes them in the dependency file as if they were in the output directory.
   In 4.2, the step waited for these files in the output directory.
+- `compile_tectonic()` interprets the path of a missing input file
+  with the root directory of the source in which it is missing,
+  e.g. the import directory in a file read with `\import` or `\subimport`.
+  In 4.2, the step waited for the file in the directory of the main file,
+  which no step built.
 - `diff_latex()` reads `STEPUP_REPORT_LATEXDIFF_ARGS` when `latexdiff_args` is not given.
   In 4.2, `REPREP_LATEXDIFF_ARGS` only had an effect with `latexdiff_args=None`.
 - `compile_typst()` rejects page placeholders in the name of a PDF or HTML file,

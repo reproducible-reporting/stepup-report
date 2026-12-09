@@ -17,3 +17,4 @@ wait
 [[ -f paper.pdf ]] || exit 1
 [[ -f paper.dep ]] || exit 1
 [[ -f chapter/section/generated.tex ]] || exit 1
+[[ -f chapter/section/table.tex ]] || exit 1

@@ -17,6 +17,7 @@ step:./plan.py
              product   file:chapter/section/body.tex
              product   file:chapter/smile.pdf
              product   file:paper.tex
+             product   step:echo 'Generated table.' > chapter/section/table.tex
              product   step:echo 'Generated text.' > chapter/section/generated.tex
              product   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
 
@@ -50,6 +51,7 @@ step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
               source   file:chapter/intro.tex [dynamic]
               source   file:chapter/section/body.tex [dynamic]
               source   file:chapter/section/generated.tex [dynamic]
+              source   file:chapter/section/table.tex [dynamic]
               source   file:chapter/smile.pdf [dynamic]
               source   file:paper.tex
              product   file:current_step_info.json
@@ -76,7 +78,7 @@ file:paper.pdf
 
 step:echo 'Generated text.' > chapter/section/generated.tex
                state = SUCCEEDED
-                need = DEFAULT
+                need = DEFAULT (implied by sinks > OPTIONAL)
              creator   step:./plan.py
              product   file:chapter/section/generated.tex
                 sink   file:chapter/section/generated.tex
@@ -85,4 +87,17 @@ file:chapter/section/generated.tex
                state = BUILT
              creator   step:echo 'Generated text.' > chapter/section/generated.tex
               source   step:echo 'Generated text.' > chapter/section/generated.tex
+                sink   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json
+
+step:echo 'Generated table.' > chapter/section/table.tex
+               state = SUCCEEDED
+                need = DEFAULT (implied by sinks > OPTIONAL)
+             creator   step:./plan.py
+             product   file:chapter/section/table.tex
+                sink   file:chapter/section/table.tex
+
+file:chapter/section/table.tex
+               state = BUILT
+             creator   step:echo 'Generated table.' > chapter/section/table.tex
+              source   step:echo 'Generated table.' > chapter/section/table.tex
                 sink   step:sr-compile-tectonic paper.tex --keep-deps --info=current_step_info.json

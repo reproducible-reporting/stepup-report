@@ -11,7 +11,13 @@ from stepup.core.api import amend
 from stepup.core.extapi import filter_dependencies
 from stepup.core.path import Path, lower_extension
 
-__all__ = ("LatexMacroError", "find_latex_inclusion", "scan_latex_deps", "strip_latex_comment")
+__all__ = (
+    "LatexMacroError",
+    "find_latex_inclusion",
+    "find_latex_roots",
+    "scan_latex_deps",
+    "strip_latex_comment",
+)
 
 RE_OPTIONS = re.MULTILINE | re.DOTALL
 # Commands that read another LaTeX source, with one argument or,
@@ -342,7 +348,8 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
         Files declared with a `%REPREP vol` comment in the LaTeX source.
     """
     deps = {"inp": set(), "bib": set(), "out": set(), "vol": set()}
-    _scan_latex_source(Path(path_tex), None if tex_root is None else Path(tex_root), "all", deps)
+    tex_root = None if tex_root is None else Path(tex_root)
+    _scan_latex_source(Path(path_tex), tex_root, "all", deps, {})
 
     # Filter dependencies to exclude global files
     inp = filter_dependencies(deps["inp"])
@@ -353,7 +360,34 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
     return sorted(inp), sorted(bib), sorted(deps["out"]), sorted(deps["vol"])
 
 
-def _scan_latex_source(path_tex: Path, tex_root: Path | None, part: str, deps: dict[str, set]):
+def find_latex_roots(path_tex: Path) -> dict[Path, Path]:
+    r"""Find the LaTeX sources read by a main file, with the root directory of each source.
+
+    The sources are followed with the same rules as in `scan_latex_deps()`.
+    Sources that do not exist are included, but not scanned.
+
+    Parameters
+    ----------
+    path_tex
+        The path to the main LaTeX source.
+
+    Returns
+    -------
+    roots
+        The root directory of each source, including the main file,
+        i.e. the directory with respect to which relative paths in that source are interpreted.
+        When a source is read in several ways, the root directory of the first is given.
+        All paths are normalized and start like `path_tex`.
+    """
+    roots = {}
+    deps = {"inp": set(), "bib": set(), "out": set(), "vol": set()}
+    _scan_latex_source(Path(path_tex).normpath(), None, "all", deps, roots)
+    return roots
+
+
+def _scan_latex_source(
+    path_tex: Path, tex_root: Path | None, part: str, deps: dict[str, set], roots: dict[Path, Path]
+):
     r"""Add the dependencies of a LaTeX source, and of the sources it includes, to `deps`.
 
     Parameters
@@ -368,10 +402,13 @@ def _scan_latex_source(path_tex: Path, tex_root: Path | None, part: str, deps: d
     deps
         A dictionary with the sets `inp`, `bib`, `out` and `vol`, see `scan_latex_deps()`,
         to which the dependencies are added.
+    roots
+        A dictionary to which the root directory of each source is added, see `find_latex_roots()`.
     """
+    tex_root = path_tex.parent.normpath() if tex_root is None else tex_root
+    roots.setdefault(path_tex, tex_root)
     if not path_tex.is_file():
         return
-    tex_root = path_tex.parent.normpath() if tex_root is None else tex_root
     with open(path_tex, encoding="utf-8") as fh:
         stripped = []
         for line in fh:
@@ -394,7 +431,7 @@ def _scan_latex_source(path_tex: Path, tex_root: Path | None, part: str, deps: d
     for inclusion in iter_latex_inclusions(tex_no_comments, tex_root):
         deps["inp"].add(inclusion.path)
         part_inc = "body" if inclusion.subfile else "all"
-        _scan_latex_source(inclusion.path, inclusion.root, part_inc, deps)
+        _scan_latex_source(inclusion.path, inclusion.root, part_inc, deps, roots)
     for fn_inc, ext in iter_latex_references(tex_no_comments):
         path_clean = cleanup_path(fn_inc, ext)
         if path_clean is None:
@@ -412,4 +449,4 @@ def _scan_latex_source(path_tex: Path, tex_root: Path | None, part: str, deps: d
         if path_clean is not None:
             path_main = (tex_root / path_clean).normpath()
             deps["inp"].add(path_main)
-            _scan_latex_source(path_main, path_main.parent.normpath(), "preamble", deps)
+            _scan_latex_source(path_main, path_main.parent.normpath(), "preamble", deps, roots)

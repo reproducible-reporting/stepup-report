@@ -29,15 +29,20 @@ from stepup.core.extapi import (
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .arguments import check_dest_dir, getenv_split_args, split_args
+from .latex_deps import find_latex_roots
 
 __all__ = ("main",)
 
-MISSING_INPUT_PATTERN = re.compile(r"^error: .*?`([^`]+)' not found", flags=re.MULTILINE)
+MISSING_INPUT_PATTERN = re.compile(
+    r"^error: (?:(?P<source>.+?):\d+: )?.*?`(?P<name>[^`]+)' not found", flags=re.MULTILINE
+)
 r"""Pattern for the missing input files that Tectonic reports on the standard error stream.
 
 Only lines starting with `error: ` are considered.
 As of Tectonic 0.17, a halted run also dumps the engine transcript to the same stream,
 and the definition of `\@missingfileerror` quoted in it matches the same phrase.
+The group `source` is the LaTeX source in which the error occurred, followed by a line number,
+and the group `name` is the missing file as LaTeX names it.
 """
 
 
@@ -107,7 +112,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     # Look for missing input files in the standard error stream and amend them.
     if cp.returncode != 0:
-        inp_paths.extend(workdir / m.group(1) for m in MISSING_INPUT_PATTERN.finditer(cp.stderr))
+        inp_paths.extend(find_missing_inputs(cp.stderr, args.tex))
     sys.stderr.write(cp.stderr)
     inp_paths = filter_dependencies(inp_paths)
     amend(inp=inp_paths)
@@ -117,6 +122,57 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     if args.info is not None:
         write_step_info(args.info, exclude=[path_dep] if args.keep_deps else [])
+
+
+def find_missing_inputs(stderr: str, path_tex: Path) -> list[Path]:
+    r"""Find the missing input files that Tectonic reports on the standard error stream.
+
+    As of Tectonic 0.17.0, an error line starts with the LaTeX source in which it occurred,
+    relative to the directory of the main file,
+    and without the extension `.tex`, except for the main file.
+    LaTeX names a missing file as written in that source,
+    or, for the target of a command of the `import` package, relative to the main file.
+    The name is resolved with the root directory of the source,
+    as in [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources],
+    unless only the path relative to the main file is a source read by the main file.
+    LaTeX also searches other directories,
+    so this is the most likely location for a file that another step builds,
+    but not the only possible one.
+    A source that is not found by following the main file
+    is assumed to have the directory of the main file as its root.
+
+    Parameters
+    ----------
+    stderr
+        The standard error stream of Tectonic.
+    path_tex
+        The main LaTeX source.
+
+    Returns
+    -------
+    inp_paths
+        The missing input files, with paths that start like `path_tex`.
+    """
+    matches = list(MISSING_INPUT_PATTERN.finditer(stderr))
+    if len(matches) == 0:
+        return []
+    workdir = path_tex.parent.normpath()
+    # Only sources that exist are scanned, and Tectonic has just read all of them.
+    roots = find_latex_roots(path_tex)
+    inp_paths = []
+    for match in matches:
+        root = workdir
+        source = match.group("source")
+        if source is not None:
+            path_source = (workdir / source).normpath()
+            root = roots.get(path_source, roots.get(Path(f"{path_source}.tex"), workdir))
+        name = match.group("name")
+        path_inp = (root / name).normpath()
+        path_main = (workdir / name).normpath()
+        if path_inp not in roots and path_main in roots:
+            path_inp = path_main
+        inp_paths.append(path_inp)
+    return inp_paths
 
 
 def parse_makefile_rules(text: str) -> tuple[list[str], list[str]]:

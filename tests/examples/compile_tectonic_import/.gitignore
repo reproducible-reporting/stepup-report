@@ -1,5 +1,6 @@
 .stepup
 current_*
 chapter/section/generated.tex
+chapter/section/table.tex
 paper.pdf
 paper.dep

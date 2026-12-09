@@ -9,4 +9,11 @@ run(
     "echo 'Generated text.' > chapter/section/generated.tex",
     out=["chapter/section/generated.tex"],
     shell=True,
+    optional=True,
+)
+run(
+    "echo 'Generated table.' > chapter/section/table.tex",
+    out=["chapter/section/table.tex"],
+    shell=True,
+    optional=True,
 )

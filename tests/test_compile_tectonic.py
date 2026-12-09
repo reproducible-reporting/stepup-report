@@ -8,7 +8,12 @@ import pytest
 from conftest import raises_reported_error
 
 from stepup.core.path import Path
-from stepup.report.compile_tectonic import main, parse_makefile_rules, strip_outdir
+from stepup.report.compile_tectonic import (
+    find_missing_inputs,
+    main,
+    parse_makefile_rules,
+    strip_outdir,
+)
 
 
 @pytest.mark.parametrize(
@@ -102,6 +107,64 @@ def test_strip_outdir_input_in_outdir(path_tmp: Path):
     assert strip_outdir(["../out/../out/gen.tex"], "../out/", workdir) == ["../out/gen.tex"]
     # As a version of Tectonic would write it that does not join the output directory.
     assert strip_outdir(["../out/gen.tex"], "../out/", workdir) == ["../out/gen.tex"]
+
+
+# Error lines written by Tectonic 0.17.0 for a missing input,
+# with the main file `paper.tex` written by `test_find_missing_inputs()`.
+@pytest.mark.parametrize(
+    ("line", "inp_path"),
+    [
+        # In the main file, the source keeps its extension.
+        ("error: paper.tex:3: ! LaTeX Error: File `gen.tex' not found.", "gen.tex"),
+        # Read with \input, the root directory is that of the main file.
+        ("error: sub/x:2: ! LaTeX Error: File `gen.tex' not found.", "gen.tex"),
+        ("error: sub/x:3: ! LaTeX Error: File `sub/inner.tex' not found.", "sub/inner.tex"),
+        # Read with \import and \subimport, the root directory is the import directory.
+        (
+            "error: chapter/section/body:3: ! LaTeX Error: File `generated.tex' not found.",
+            "chapter/section/generated.tex",
+        ),
+        # Read with \input in an imported file, found by the `import` package with a double slash.
+        ("error: chapter//part:2: ! LaTeX Error: File `gen.tex' not found.", "chapter/gen.tex"),
+        # The target of a command of the `import` package is named relative to the main file.
+        (
+            "error: chapter/intro:3: ! LaTeX Error: File `chapter/section/missing.tex' not found.",
+            "chapter/section/missing.tex",
+        ),
+        (
+            "error: my dir/sec//body:2: ! LaTeX Error: File `gen.tex' not found.",
+            "my dir/sec/gen.tex",
+        ),
+        # Unknown sources and lines without a source fall back to the directory of the main file.
+        ("error: unknown/file:2: ! LaTeX Error: File `gen.tex' not found.", "gen.tex"),
+        ("error: ! LaTeX Error: File `gen.tex' not found.", "gen.tex"),
+    ],
+)
+def test_find_missing_inputs(path_tmp: Path, line: str, inp_path: str):
+    files = {
+        "paper.tex": (
+            '\\input{sub/x}\n\\import{chapter/}{intro}\n\\subimport{"my dir/sec/"}{body}\n'
+        ),
+        "sub/x.tex": "X.\n\\input{gen}\n\\input{sub/inner}\n",
+        "chapter/intro.tex": (
+            "\\subimport{section/}{body}\n\\input{part}\n\\subimport{section/}{missing}\n"
+        ),
+        "chapter/part.tex": "\\input{gen}\n",
+        "chapter/section/body.tex": "Body.\n\n\\input{generated}\n",
+        "my dir/sec/body.tex": "\\input{gen}\n",
+    }
+    workdir = path_tmp / "work"
+    for name, text in files.items():
+        path = workdir / name
+        path.parent.makedirs_p()
+        path.write_text(text, encoding="utf-8")
+    stderr = f"error: something before\n{line}\nerror: the XeTeX engine had an error\n"
+    assert find_missing_inputs(stderr, workdir / "paper.tex") == [workdir / inp_path]
+
+
+def test_find_missing_inputs_none(path_tmp: Path):
+    """The sources are not scanned when no input is missing."""
+    assert find_missing_inputs("error: other\n", path_tmp / "does-not-exist.tex") == []
 
 
 def test_main_failure(monkeypatch, capsys, path_tmp: Path):
