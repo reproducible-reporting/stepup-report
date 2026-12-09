@@ -237,7 +237,7 @@ from .arguments import (
     check_format_option,
     check_jpeg_quality,
     check_latex_args,
-    check_latex_maxrep,
+    check_latex_max_runs,
     check_ordered_paths,
     check_page_placeholders,
     format_sys_inputs,
@@ -486,7 +486,7 @@ def compile_latex(
     inp: StrPath | Iterable[StrPath] = (),
     workdir: StrPath = ".",
     make_bbl: bool = True,
-    maxrep: int | None = None,
+    max_runs: int | None = None,
     latex: StrPath | None = None,
     bibtex: StrPath | None = None,
     latex_args: str | Sequence[str] | None = None,
@@ -520,7 +520,7 @@ def compile_latex(
         When `True`, the step makes the bbl file if the document uses bib files.
         When `False`, no bbl file is made and an existing one is used instead,
         which is useful when recompiling sources with fixed bbl files.
-    maxrep
+    max_runs
         The maximum number of LaTeX runs until the aux files stop changing,
         including those of the files included with `\include`,
         not counting the run before the bbl file is made.
@@ -595,7 +595,7 @@ def compile_latex(
         When `path_tex` does not have the extension `.tex`,
         or when `path_info` does not have the extension `.json`.
     StepUpError
-        When `maxrep` is not an integer of at least 2,
+        When `max_runs` is not an integer of at least 2,
         when `bibtex` is given and `make_bbl` is `False`,
         when `latex_args` is neither a string nor a sequence of strings,
         when it is a string that cannot be split like a shell command,
@@ -679,7 +679,7 @@ def compile_latex(
         su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
         su_path_info = subs_env(path_info, su_workdir)
     check_extension(su_path_tex, ".tex", "path_tex")
-    check_latex_maxrep(maxrep, "maxrep")
+    check_latex_max_runs(max_runs, "max_runs")
     if not make_bbl and bibtex is not None:
         raise StepUpError("`bibtex` only applies when `make_bbl` is `True`.")
     if su_path_info is not None:
@@ -693,8 +693,8 @@ def compile_latex(
     paths_out = [path_pdf, f"{stem}.aux", f"{stem}.fls"]
     if not make_bbl:
         parts.append("--no-make-bbl")
-    if maxrep is not None:
-        parts.append(f"--maxrep={maxrep}")
+    if max_runs is not None:
+        parts.append(f"--max-runs={max_runs}")
     if latex is not None:
         parts.append(f"--latex={quote_program(latex, 'latex')}")
     if bibtex is not None:

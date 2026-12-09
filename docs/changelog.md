@@ -177,7 +177,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       a name that does not depend on the format of the file with the citations.
       Its extension selects the format, and only `.aux` is supported.
     - `compile_latex(path_tex)`: `make_bbl` replaces `run_bibtex`,
-      a name that does not depend on the program that writes the `.bbl` file.
+      a name that does not depend on the program that writes the `.bbl` file,
+      and `max_runs` replaces `maxrep`.
     - `compile_typst(path_typ)`: `sys_inputs` replaces `sysinp`,
       after `sys.inputs`, through which the document reads these values.
 
@@ -200,6 +201,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       instead of after `--`.
       A value that starts with a dash must be written as `--typst-args=-X`.
     - The option `--sys-input` of `sr-compile-typst` replaces `--sysinp`.
+    - The option `--max-runs` of `sr-compile-latex` replaces `--maxrep`.
     - The options `--sys-input` of `sr-compile-typst` and `--css` of `sr-convert-markdown`
       take several values separated by spaces,
       and a repeated option adds its values to those of the earlier ones.
@@ -237,10 +239,11 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       and `.yaml` or `.yml` for `path_config` (`--config`).
     - An output that is also an input of `add_notes_pdf()`, `cat_pdf()` or `diff_latex()`.
       For example, `sr-cat-pdf a.pdf b.pdf a.pdf` no longer silently overwrites `a.pdf`.
-    - A `maxrep`, `resolution`, `nrow`, `ncol` or `quality` that is not a strictly positive integer,
+    - A `max_runs`, `resolution`, `nrow`, `ncol` or `quality`
+      that is not a strictly positive integer,
       a `quality` above 100,
       and a `margin` that is not a finite non-negative number.
-    - A `maxrep` below 2,
+    - A `max_runs` below 2,
       because `compile_latex()` detects that the aux files stopped changing
       by comparing two consecutive LaTeX runs.
       In 4.2, a step with `maxrep=1` failed, claiming that the aux file still changed.
@@ -568,7 +571,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
     - `compile_latex()` makes them and the files they refer to inputs of the step.
       In 4.2, LaTeX silently left out a chapter that was not built yet.
     - `compile_latex()` runs LaTeX again until their aux files no longer change,
-      and the error after `maxrep` runs names the aux files that still change.
+      and the error after `max_runs` runs names the aux files that still change.
       In 4.2, only the main aux file was compared,
       so a cross-reference to a label in an included file could remain wrong without an error.
     - `compile_latex()` accepts `\includeonly`, also after a build without it.

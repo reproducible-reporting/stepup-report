@@ -26,7 +26,7 @@ from stepup.core.path import Path, check_extension
 from .arguments import (
     amend_program,
     check_latex_args,
-    check_latex_maxrep,
+    check_latex_max_runs,
     getenv_split_args,
     split_args,
 )
@@ -127,7 +127,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             _report_failure(cp, args.bibtex, path_blg, parse_bibtex_log)
 
     # Keep running LaTeX until the aux files converge.
-    for _ in range(args.maxrep):
+    for _ in range(args.max_runs):
         cp = run_subprocess(
             latex_prefix + shlex.join([*latex_words, stem]), workdir=workdir, check=False
         )
@@ -143,9 +143,9 @@ def main(argv: Sequence[str] | None = None) -> None:
             path for path in last.keys() | previous.keys() if last.get(path) != previous.get(path)
         )
         raise ReportedError(
-            f"The aux files still change after {args.maxrep} LaTeX runs: "
+            f"The aux files still change after {args.max_runs} LaTeX runs: "
             f"{', '.join(changed)}. "
-            "Increase the `maxrep` argument of compile_latex() or the --maxrep option."
+            "Increase the `max_runs` argument of compile_latex() or the --max-runs option."
         )
 
     # Look for input files and output files from the fls file.
@@ -389,7 +389,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "With --no-make-bbl, no bbl file is made and an existing one is used instead.",
     )
     parser.add_argument(
-        "--maxrep",
+        "--max-runs",
         type=int,
         default=5,
         help="The maximum number of LaTeX runs until the aux files stop changing, "
@@ -440,7 +440,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     try:
         check_extension(args.tex, ".tex", "tex")
-        check_latex_maxrep(args.maxrep, "--maxrep")
+        check_latex_max_runs(args.max_runs, "--max-runs")
         if not args.make_bbl and args.bibtex is not None:
             raise StepUpError("`--bibtex` does not apply with `--no-make-bbl`.")
         if args.latex_args is not None:

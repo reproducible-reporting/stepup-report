@@ -320,8 +320,10 @@ def test_main_failure_with_log(monkeypatch, capsys, path_tmp: Path):
         main([path_tex])
 
 
-@pytest.mark.parametrize(("option", "nrun"), [([], 5), (["--maxrep=3"], 3), (["--maxrep=2"], 2)])
-def test_main_maxrep(monkeypatch, capsys, path_tmp: Path, option: list[str], nrun: int):
+@pytest.mark.parametrize(
+    ("option", "nrun"), [([], 5), (["--max-runs=3"], 3), (["--max-runs=2"], 2)]
+)
+def test_main_max_runs(monkeypatch, capsys, path_tmp: Path, option: list[str], nrun: int):
     commands = []
 
     def fake_run_subprocess(command: str, workdir: str, check: bool):
@@ -402,8 +404,8 @@ def test_digest_aux_files_main_not_recorded(path_tmp: Path):
     ]
 
 
-@pytest.mark.parametrize(("nconverge", "maxrep"), [(3, 5), (5, 5), (6, 5)])
-def test_main_include_aux(monkeypatch, capsys, path_tmp: Path, nconverge: int, maxrep: int):
+@pytest.mark.parametrize(("nconverge", "max_runs"), [(3, 5), (5, 5), (6, 5)])
+def test_main_include_aux(monkeypatch, capsys, path_tmp: Path, nconverge: int, max_runs: int):
     """LaTeX runs until the aux file of an included file stops changing."""
     commands = []
 
@@ -425,15 +427,15 @@ def test_main_include_aux(monkeypatch, capsys, path_tmp: Path, nconverge: int, m
     monkeypatch.delenv("STEPUP_REPORT_LATEX_ARGS", raising=False)
     path_tex = path_tmp / "doc.tex"
     path_tex.write_text("\\documentclass{article}\n", encoding="utf-8")
-    argv = [path_tex, f"--maxrep={maxrep}"]
-    if nconverge <= maxrep:
+    argv = [path_tex, f"--max-runs={max_runs}"]
+    if nconverge <= max_runs:
         main(argv)
         assert len(commands) == nconverge
     else:
-        message = f"^The aux files still change after {maxrep} LaTeX runs: {path_tmp}/ch1.aux. "
+        message = f"^The aux files still change after {max_runs} LaTeX runs: {path_tmp}/ch1.aux. "
         with raises_reported_error(capsys, "sr-compile-latex", message):
             main(argv)
-        assert len(commands) == maxrep
+        assert len(commands) == max_runs
 
 
 @pytest.mark.parametrize("kind", ["vol", "out"])

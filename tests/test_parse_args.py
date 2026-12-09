@@ -391,10 +391,10 @@ def test_nup_pdf_page_format_invalid(capsys: pytest.CaptureFixture):
 
 
 @pytest.mark.parametrize("value", ["1", "0", "-5"])
-def test_compile_latex_maxrep_invalid(capsys: pytest.CaptureFixture, value: str):
+def test_compile_latex_max_runs_invalid(capsys: pytest.CaptureFixture, value: str):
     with pytest.raises(SystemExit):
-        parse_args("compile_latex", ["doc.tex", f"--maxrep={value}"])
-    assert f"`--maxrep` must be an integer of at least 2, got {value}." in capsys.readouterr().err
+        parse_args("compile_latex", ["doc.tex", f"--max-runs={value}"])
+    assert f"`--max-runs` must be an integer of at least 2, got {value}." in capsys.readouterr().err
 
 
 def test_raster_pdf_pdf_quality():

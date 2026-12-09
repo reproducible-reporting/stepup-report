@@ -36,7 +36,7 @@ __all__ = (
     "check_format_option",
     "check_jpeg_quality",
     "check_latex_args",
-    "check_latex_maxrep",
+    "check_latex_max_runs",
     "check_ordered_paths",
     "check_page_placeholders",
     "check_sys_input",
@@ -61,7 +61,7 @@ The extension selects the format of the file:
 JPEG_QUALITY_MAX = 100
 """The highest JPEG quality, above which PyMuPDF writes the same bytes."""
 
-LATEX_MAXREP_MIN = 2
+LATEX_MAX_RUNS_MIN = 2
 """The lowest maximum number of LaTeX runs.
 
 `sr-compile-latex` removes the aux file before the first run,
@@ -295,7 +295,7 @@ def check_jpeg_quality(value: Any, name: str):
         raise StepUpError(f"`{name}` must be at most {JPEG_QUALITY_MAX}, got {value!r}.")
 
 
-def check_latex_maxrep(value: Any, name: str):
+def check_latex_max_runs(value: Any, name: str):
     """Check that an optional argument is a maximum number of LaTeX runs, an integer of at least 2.
 
     A `bool` is rejected, for the reason given in `check_positive_int()` of StepUp Core.
@@ -315,9 +315,9 @@ def check_latex_maxrep(value: Any, name: str):
     """
     if value is None:
         return
-    if isinstance(value, bool) or not isinstance(value, int) or value < LATEX_MAXREP_MIN:
+    if isinstance(value, bool) or not isinstance(value, int) or value < LATEX_MAX_RUNS_MIN:
         raise StepUpError(
-            f"`{name}` must be an integer of at least {LATEX_MAXREP_MIN}, got {value!r}."
+            f"`{name}` must be an integer of at least {LATEX_MAX_RUNS_MIN}, got {value!r}."
         )
 
 

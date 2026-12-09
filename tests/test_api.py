@@ -414,36 +414,36 @@ def test_compile_latex_without_step_info(run_calls: list[RunCall]):
     args = parse_command(call)
     assert args.tex == "paper.tex"
     assert args.make_bbl
-    assert args.maxrep == 5
+    assert args.max_runs == 5
     assert args.info is None
 
 
-def test_compile_latex_maxrep_explicit_default(run_calls: list[RunCall]):
+def test_compile_latex_max_runs_explicit_default(run_calls: list[RunCall]):
     # An explicit value overrides the variable, also when it equals the built-in default.
-    compile_latex("paper.tex", maxrep=5)
+    compile_latex("paper.tex", max_runs=5)
     (call,) = run_calls
-    assert call.command == "sr-compile-latex paper.tex --maxrep=5"
-    assert parse_command(call).maxrep == 5
+    assert call.command == "sr-compile-latex paper.tex --max-runs=5"
+    assert parse_command(call).max_runs == 5
 
 
-def test_compile_latex_maxrep_minimum(run_calls: list[RunCall]):
-    compile_latex("paper.tex", maxrep=2)
+def test_compile_latex_max_runs_minimum(run_calls: list[RunCall]):
+    compile_latex("paper.tex", max_runs=2)
     (call,) = run_calls
-    assert parse_command(call).maxrep == 2
+    assert parse_command(call).max_runs == 2
 
 
 @pytest.mark.parametrize("value", [1, 0, -5, 2.0, True, "5"])
-def test_compile_latex_maxrep_invalid(run_calls: list[RunCall], value: object):
-    message = f"`maxrep` must be an integer of at least 2, got {re.escape(repr(value))}\\."
+def test_compile_latex_max_runs_invalid(run_calls: list[RunCall], value: object):
+    message = f"`max_runs` must be an integer of at least 2, got {re.escape(repr(value))}\\."
     with pytest.raises(StepUpError, match=message):
-        compile_latex("paper.tex", maxrep=value)
+        compile_latex("paper.tex", max_runs=value)
     assert run_calls == []
 
 
 def test_compile_latex_options(run_calls: list[RunCall]):
     compile_latex(
         "paper.tex",
-        maxrep=3,
+        max_runs=3,
         latex="lualatex",
         bibtex="biber",
         latex_args=["-shell-escape", "-synctex=1"],
@@ -451,11 +451,11 @@ def test_compile_latex_options(run_calls: list[RunCall]):
     )
     (call,) = run_calls
     assert call.command == (
-        "sr-compile-latex paper.tex --maxrep=3 --latex=lualatex --bibtex=biber "
+        "sr-compile-latex paper.tex --max-runs=3 --latex=lualatex --bibtex=biber "
         "--latex-args='-shell-escape -synctex=1' --info=paper.json"
     )
     args = parse_command(call)
-    assert args.maxrep == 3
+    assert args.max_runs == 3
     assert args.latex == "lualatex"
     assert args.bibtex == "biber"
     assert args.latex_args == ["-shell-escape", "-synctex=1"]
