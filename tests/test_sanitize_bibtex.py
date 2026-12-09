@@ -28,6 +28,7 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "duplicate-doi-merge-pass",
         "math",
         "minimal",
+        "month-macro",
         "normalize-doi",
         "normalize-whitespace",
         "pages-empty",

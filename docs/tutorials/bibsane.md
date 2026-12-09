@@ -34,6 +34,15 @@ It will then report the unused entries, which it keeps, and the missing citation
 clean up the `.bib` file by fixing common formatting issues,
 and check for missing or malformed fields.
 
+Every field value in the cleaned-up file is written in braces,
+except for the month abbreviations `jan` to `dec`,
+which BibTeX styles define as macros, e.g. `month = jan`.
+A month written as `{jan}` also becomes `month = jan`,
+because BibTeX would otherwise print "jan" literally.
+Other macros, e.g. `journal = jcp`, are not supported and are reported as an error,
+because `sr-sanitize-bibtex` cannot expand them.
+Write their values in braces instead, e.g. `journal = {J. Chem. Phys.}`.
+
 The `sanitize_bibtex()` function also accepts a `path_config` argument
 to specify a YAML configuration file for `sr-sanitize-bibtex`,
 i.e. the script that actually implements the cleanup.

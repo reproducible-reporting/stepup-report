@@ -209,6 +209,13 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       `sysinp` accepts any `Mapping`,
       but no longer other objects, which were converted with `vars()`.
 
+- **Breaking:** `sanitize_bibtex()` rejects BibTeX macros in field values,
+  e.g. `journal = jcp`, except for the month abbreviations `jan` to `dec`,
+  because it cannot expand them.
+  Their values must be written in braces instead, e.g. `journal = {J. Chem. Phys.}`.
+  In 4.2, a macro was silently written in braces, e.g. `journal = {jcp}`,
+  which BibTeX prints literally.
+
 - The commands report a failure that the user can fix
   as a message of the form `sr-unplot: error: ...` with exit status 1, without a traceback,
   both in a step and when they are run by hand.
@@ -355,6 +362,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   so that Python 3.15 no longer reports a `ResourceWarning`.
 - The `--help` of `sr-sanitize-bibtex` and the tutorial on sanitizing BibTeX files
   no longer claim that `--aux` drops the unused entries, which are only reported.
+- `sanitize_bibtex()` writes the month abbreviations `jan` to `dec` as macros,
+  e.g. `month = jan`, also when they were written as `{jan}` or `"jan"`.
+  In 4.2, they were written as `month = {jan}`, which BibTeX prints literally.
 
 [Unreleased]: https://github.com/reproducible-reporting/stepup-report
 [4.3.0]: https://github.com/reproducible-reporting/stepup-report/releases/tag/v4.3.0
