@@ -248,6 +248,29 @@ def test_rewrite_line_bibliography(line: str, expected: str):
     assert rewrite_line(line, Path("."), "flat") == expected
 
 
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        (r"\includegraphics*[width=3cm]{fig}", r"\includegraphics*[width=3cm]{../fig}"),
+        (r"\includegraphics[0,0][10,10]{fig.png}", r"\includegraphics[0,0][10,10]{../fig.png}"),
+        (r"\includegraphics<2->[width=3cm]{fig}", r"\includegraphics<2->[width=3cm]{../fig}"),
+        (r"\includepdf[pages=-]{doc.pdf}", r"\includepdf[pages=-]{../doc.pdf}"),
+        (r"\lstinputlisting[language=C]{a.c}", r"\lstinputlisting[language=C]{../a.c}"),
+        (r"\inputminted[linenos]{python}{a.py}", r"\inputminted[linenos]{python}{../a.py}"),
+        (r"\VerbatimInput{a.txt}", r"\VerbatimInput{../a.txt}"),
+        (r"\BVerbatimInput{a.txt}", r"\BVerbatimInput{../a.txt}"),
+        (r"\LVerbatimInput{a.txt}", r"\LVerbatimInput{../a.txt}"),
+        (r"\VerbatimInput*{a.txt}", r"\VerbatimInput*{../a.txt}"),
+        (r"\verbatiminput{a.txt}", r"\verbatiminput{../a.txt}"),
+        (r"\verbatiminput*{a.txt}", r"\verbatiminput*{../a.txt}"),
+        (r"\includegraphicsx{fig}", r"\includegraphicsx{fig}"),
+    ],
+)
+def test_rewrite_line_file_commands(line: str, expected: str):
+    """The path of each command that reads a file is rewritten, after its optional arguments."""
+    assert rewrite_line(line, Path("."), "flat") == expected
+
+
 ABSOLUTE_PATHS = ["/data/smile.pdf"]
 if sys.platform == "win32":
     ABSOLUTE_PATHS.append("D:/data/smile.pdf")
@@ -673,3 +696,159 @@ def test_latex_flat_import_error(path_tmp: Path, line: str, message: str):
     with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
         error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
     assert error == f"{message.format(root=path_tmp)} of '{path_tmp}/main.tex'."
+
+
+SKIPPED_MAIN_TEX = r"""\documentclass{article}
+\usepackage{comment}
+\begin{document}
+\begin{verbatim}
+\input{example} \includegraphics{fig}
+50% \end{verbatim} \includegraphics{fig}
+\begin{comment}
+text \input{old}
+\end{comment}
+See \verb|\includegraphics{fig}| and \includegraphics{fig}. % \includegraphics{fig}
+\input{sub}
+\end{document}
+\input{missing} \includegraphics{fig}
+"""
+
+SKIPPED_SUB_TEX = r"""\begin{lstlisting}
+\endinput
+\end{lstlisting}
+Sub \includegraphics{fig}
+"""
+
+SKIPPED_EXPECTED = r"""\documentclass{article}
+\usepackage{comment}
+\begin{document}
+\begin{verbatim}
+\input{example} \includegraphics{fig}
+50% \end{verbatim} \includegraphics{../fig}
+\begin{comment}
+text \input{old}
+\end{comment}
+See \verb|\includegraphics{fig}| and \includegraphics{../fig}. % \includegraphics{fig}
+\begin{lstlisting}
+\endinput
+\end{lstlisting}
+Sub \includegraphics{../fig}
+\end{document}
+\input{missing} \includegraphics{fig}
+"""
+
+
+def test_latex_flat_skipped_code(path_tmp: Path):
+    r"""Skipped blocks, `\verb`, comments and the code after `\end{document}` are not changed."""
+    _write_files(path_tmp, {"main.tex": SKIPPED_MAIN_TEX, "sub.tex": SKIPPED_SUB_TEX})
+    (path_tmp / "flat").makedirs_p()
+    with open(path_tmp / "flat/main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp / "flat")
+    assert error is None
+    assert inp_paths == [path_tmp / "sub.tex"]
+    assert (path_tmp / "flat/main.tex").read_text(encoding="utf-8") == SKIPPED_EXPECTED
+
+
+def test_latex_flat_comment_without_package(path_tmp: Path):
+    r"""Without the package `comment` or `verbatim`, the `comment` environment is live code."""
+    _write_files(
+        path_tmp,
+        {
+            "main.tex": "\\begin{comment}\n\\input{sub}\n\\end{comment}\n",
+            "sub.tex": "Sub\n",
+        },
+    )
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error is None
+    assert (path_tmp / "flat.tex").read_text(encoding="utf-8") == (
+        "\\begin{comment}\nSub\n\\end{comment}\n"
+    )
+
+
+def test_latex_flat_end_document_included(path_tmp: Path):
+    r"""After an `\end{document}` in an included file, the including files are copied unchanged."""
+    _write_files(
+        path_tmp,
+        {
+            "main.tex": "\\begin{document}\n\\input{sub}\n\\input{missing}\n",
+            "sub.tex": "\\input{end}\n\\input{missing}\n",
+            "end.tex": (
+                "\\includegraphics{a} \\end{document} \\includegraphics{b}\n\\input{missing}\n"
+            ),
+        },
+    )
+    (path_tmp / "flat").makedirs_p()
+    with open(path_tmp / "flat/main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp / "flat")
+    assert error is None
+    assert inp_paths == [path_tmp / "sub.tex", path_tmp / "end.tex"]
+    assert (path_tmp / "flat/main.tex").read_text(encoding="utf-8") == (
+        "\\begin{document}\n"
+        "\\includegraphics{../a} \\end{document} \\includegraphics{b}\n\\input{missing}\n"
+        "\\input{missing}\n\\input{missing}\n"
+    )
+
+
+def test_latex_flat_end_document_included_by_subfile(path_tmp: Path):
+    r"""An `\end{document}` in a file included by a subfile cannot be flattened."""
+    _write_files(
+        path_tmp,
+        {
+            "main.tex": "\\begin{document}\n\\subfile{sub}\n\\end{document}\n",
+            "sub.tex": (
+                "\\documentclass[main]{subfiles}\n\\begin{document}\n\\input{end}\n"
+                "\\end{document}\n"
+            ),
+            "end.tex": "End \\end{document} Rest\n",
+        },
+    )
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error == (
+        f"Could not flatten 'End\\end{{document}}' on line 1 of '{path_tmp}/end.tex', "
+        "because the subfiles package may let \\end{document} end only this file."
+    )
+    assert inp_paths == [path_tmp / "sub.tex", path_tmp / "end.tex"]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [r"\verb|x| \input{sub}", r"\input{sub} \verb|x|"],
+)
+def test_latex_flat_inclusion_with_verb(path_tmp: Path, line: str):
+    r"""An inclusion command with `\verb` on the same line cannot be flattened."""
+    _write_files(path_tmp, {"main.tex": f"{line}\n", "sub.tex": "Sub\n"})
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error == rf"Could not parse '\input{{sub}}' on line 1 of '{path_tmp}/main.tex'."
+    assert inp_paths == []
+
+
+def test_latex_flat_iffalse(path_tmp: Path):
+    r"""Conditionals are not evaluated, so an `\input` in `\iffalse` is still substituted."""
+    _write_files(path_tmp, {"main.tex": "\\iffalse\n\\input{sub}\n\\fi\n", "sub.tex": "Sub\n"})
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error is None
+    assert (path_tmp / "flat.tex").read_text(encoding="utf-8") == "\\iffalse\nSub\n\\fi\n"
+
+
+def test_latex_flat_cycle(path_tmp: Path):
+    """Sources that include each other cannot be flattened."""
+    _write_files(
+        path_tmp,
+        {
+            "main.tex": "\\input{a}\n",
+            "a.tex": "\\ifdefined\\aloaded\\else\\def\\aloaded{}A\n\\input{b}\n\\fi\n",
+            "b.tex": "B\n\\input{a}\n",
+        },
+    )
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error == (
+        f"Could not flatten '\\input{{a}}' on line 2 of '{path_tmp}/b.tex', "
+        f"because the included files form a cycle: '{path_tmp}/a.tex', '{path_tmp}/b.tex', "
+        f"'{path_tmp}/a.tex'."
+    )
+    assert inp_paths == [path_tmp / "a.tex", path_tmp / "b.tex", path_tmp / "a.tex"]

@@ -126,6 +126,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   is written as one braced value.
   A concatenation with a macro, e.g. `month = jan # "~1"`, is rejected,
   because the macro cannot be expanded.
+- `compile_latex()` detects the files of `\lstinputlisting`, `\inputminted`,
+  `\VerbatimInput`, `\BVerbatimInput` and `\LVerbatimInput`, also with a star,
+  and of `\includegraphics` with a star, an overlay of beamer or two optional arguments.
+  `flatten_latex()` rewrites the paths in these commands.
+  The documentation of `compile_latex()` explains that `\input file` without braces
+  and biblatex are not supported.
 
 ### Changed
 
@@ -439,6 +445,28 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   as LaTeX stops reading it, and copies the rest of that line without `\endinput`.
   An `\endinput` inside a conditional is not supported.
   In 4.2, `\endinput` and the lines after it were copied, which ended the flattened document.
+- `compile_latex()` and `flatten_latex()` ignore references in verbatim environments,
+  in `\verb`, in the `comment` environment of the packages `comment` and `verbatim`,
+  and after `\end{document}`.
+  `%` in these blocks no longer starts a comment.
+  `flatten_latex()` copies these blocks unchanged, and it no longer rewrites paths in comments.
+  It refuses an `\end{document}` in a file included by a subfile,
+  because the `subfiles` package may let it end only that file.
+  `\iffalse` blocks are still read.
+  In 4.2, references in these blocks were scanned, which could hang the step,
+  and `flatten_latex()` substituted an `\input` inside `verbatim`.
+- `compile_latex()` declares the file of `\verbatiminput` with the name as written,
+  e.g. `data` for `\verbatiminput{data}`, and it also scans `\verbatiminput*`.
+  `flatten_latex()` rewrites the path in `\verbatiminput*`.
+  In 4.2, `.txt` was appended to a name without an extension, a file that LaTeX never reads,
+  so the step waited for an input that no step made, or depended on the wrong file.
+- `flatten_latex()` rewrites the path in `\includepdf`.
+  In 4.2, it was copied unchanged,
+  so a flattened file in another directory referred to the wrong file.
+- `compile_latex()` accepts LaTeX sources that include each other, e.g. guarded by `\ifdefined`,
+  and scans each of them once.
+  `flatten_latex()` reports such a cycle as an error.
+  In 4.2, both failed with a `RecursionError`.
 - `compile_latex()` rejects a `maxrep` below 2 when the plan is made,
   because it detects that the aux files stopped changing by comparing two consecutive LaTeX runs.
   In 4.2, a step with `maxrep=1` failed, claiming that the aux file still changed,

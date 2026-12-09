@@ -14,6 +14,7 @@ Because a flattened file has no separate `.aux` file for each included file,
 `\includeonly` cannot be flattened and is an error,
 and the hooks `include/before`, `include/end` and `include/after` are not executed.
 As in LaTeX, one of these four commands in a file included with one of them is an error.
+Files that include each other cannot be flattened, also when a conditional ends the cycle.
 
 The commands `\subfile` and `\subfileinclude` of the `subfiles` package
 are replaced by the body of the subfile between `\begingroup` and `\endgroup`,
@@ -31,18 +32,28 @@ e.g. `\ifdefined\x\endinput\fi`, which ends the file as if LaTeX always executed
 because conditionals cannot be evaluated without running LaTeX.
 In the main file, `\endinput` is copied, because it has the same effect in the flattened file.
 
-The following commands are rewritten to be consistent with the location of the flattened output:
+Comments, verbatim environments, `\verb`, the `comment` environment
+and everything after `\end{document}` are copied unchanged,
+but the code in `\iffalse` is not, see
+[Code Skipped in LaTeX Sources][stepup.report.api--code-skipped-in-latex-sources].
 
-- `\includegraphics`
+The paths in the following commands are rewritten
+to be consistent with the location of the flattened output:
+
+- `\includegraphics`, also with a star, an overlay of beamer or two optional arguments
+- `\includepdf` of the `pdfpages` package
 - `\bibliography`, for each of the comma-separated files
-- `\verbatiminput`
+- `\verbatiminput` of the `verbatim` package
+- `\lstinputlisting` of the `listings` package
+- `\VerbatimInput`, `\BVerbatimInput` and `\LVerbatimInput` of the `fancyvrb` package,
+  also with a star
+- `\inputminted` of the `minted` package
 
 This script is intentionally somewhat limited.
 It expects that each command that includes a file is the only one present on its line,
-to avoid ambiguities.
+apart from a comment, to avoid ambiguities.
 If this is not the case, the script will fail.
-The script also assumes the `\includegraphics`, `\bibliography` and `\verbatiminput`
-commands are contained within a single line.
+The script also assumes that each of the commands above is contained within a single line.
 """
 
 import argparse
@@ -65,10 +76,10 @@ from stepup.core.path import Path, check_extension, to_slash
 
 from .arguments import make_path_out_flat
 from .latex_deps import (
+    LatexLexer,
     LatexMacroError,
-    find_latex_bib_root,
     find_latex_inclusion,
-    strip_latex_comment,
+    scan_latex_document,
 )
 
 __all__ = ("main",)
@@ -159,9 +170,16 @@ def flatten_latex(path_tex: str, fh_out: TextIO, out_root: str) -> tuple[str | N
         A list of additional inputs used, up to the one that could not be flattened.
     """
     path_tex = Path(path_tex)
-    return _flatten_latex_source(
-        path_tex, fh_out, out_root, path_tex.parent.normpath(), find_latex_bib_root(path_tex)
+    document = scan_latex_document(path_tex)
+    error, inp_paths, _ = _flatten_latex_source(
+        path_tex,
+        fh_out,
+        out_root,
+        path_tex.parent.normpath(),
+        document.bib_root,
+        document.environments,
     )
+    return error, inp_paths
 
 
 def _flatten_latex_source(
@@ -170,11 +188,14 @@ def _flatten_latex_source(
     out_root: str,
     tex_root: Path,
     bib_root: Path | None,
+    environments: frozenset[str],
     *,
     included: bool = False,
     in_include: bool = False,
     subfile: bool = False,
-) -> tuple[str | None, list[str]]:
+    in_subfile: bool = False,
+    including: tuple[tuple[Path, Path], ...] = (),
+) -> tuple[str | None, list[str], bool]:
     r"""Write a flattened LaTeX source, which may be the main file or an included file.
 
     Parameters
@@ -189,7 +210,9 @@ def _flatten_latex_source(
         The directory with respect to which paths in the LaTeX source must be interpreted.
     bib_root
         The directory with respect to which the files of `\bibliography` must be interpreted,
-        or `None` when they follow `tex_root`, see `find_latex_bib_root()`.
+        or `None` when they follow `tex_root`, see `LatexDocument`.
+    environments
+        The names of the skipped environments, see `LatexLexer`.
     included
         When `True`, `path_tex` is included in another file, so it ends at `\endinput`.
     in_include
@@ -198,6 +221,12 @@ def _flatten_latex_source(
     subfile
         When `True`, `path_tex` is included with `\subfile` or `\subfileinclude`,
         so only the lines between `\begin{document}` and `\end{document}` are written.
+    in_subfile
+        When `True`, `path_tex` is included by a subfile, directly or through other files,
+        so an `\end{document}` in it is an error.
+    including
+        The files being flattened that include `path_tex`, from the main file onwards,
+        each with its `tex_root`.
 
     Returns
     -------
@@ -205,19 +234,33 @@ def _flatten_latex_source(
         A message that explains why the file could not be flattened, or `None` when it could.
     inp_paths
         A list of additional inputs used, up to the one that could not be flattened.
+    ended
+        `True` when the document ends at an `\end{document}` in `path_tex`
+        or in a file it includes, after which the lines are copied unchanged.
+        The `\end{document}` of a subfile only ends the subfile.
     """
     inp_paths = []
     error = None
+    ended = False
+    chain = (*including, (path_tex, tex_root))
+    lexer = LatexLexer(environments)
     # The part of a subfile being read: "class" before `\documentclass`,
     # "preamble" up to `\begin{document}`, "body" up to `\end{document}`, and "end" after it.
     # Lines of other files are in the "body", up to `\endinput` in an included file.
     part = "class" if subfile else "body"
     with open(path_tex, encoding="utf-8") as fh:
         for iline, line in enumerate(fh):
-            # Reduce line to standard form.
-            # The whitespace inside the line is only kept for the inclusion commands,
+            line = line.removesuffix("\n")
+            if part == "end":
+                continue
+            if ended:
+                fh_out.write(line + "\n")
+                continue
+            # Reduce the live code to standard form.
+            # The whitespace inside the code is only kept for the inclusion commands,
             # because it may be part of a file name.
-            code = strip_latex_comment(line).strip()
+            spans = lexer.live_spans(line)
+            code = " ".join(line[start:stop] for start, stop in spans).strip()
             stripped = code.replace(" ", "").replace("\t", "")
             location = f"on line {iline + 1} of {str(path_tex)!r}"
 
@@ -239,14 +282,22 @@ def _flatten_latex_source(
                         break
                     part = "body"
                 continue
-            if part == "end":
-                continue
-            if subfile and r"\end{document}" in stripped:
+            if subfile and lexer.ended:
+                # The code after `\end{document}` on the same line is not allowed.
+                rest = line[spans[-1][1] :]
+                rest_code = "".join(rest[a:b] for a, b in LatexLexer(environments).live_spans(rest))
+                stripped += rest_code.replace(" ", "").replace("\t", "")
                 if stripped != r"\end{document}":
                     error = f"Could not parse '{stripped}' {location}."
                     break
                 part = "end"
                 continue
+            if in_subfile and lexer.ended:
+                error = (
+                    f"Could not flatten '{stripped}' {location}, "
+                    r"because the subfiles package may let \end{document} end only this file."
+                )
+                break
 
             # Try to find an inclusion command
             inclusion = None
@@ -260,7 +311,10 @@ def _flatten_latex_source(
             except ValueError:
                 error = f"Could not parse '{stripped}' {location}."
             if inclusion is not None:
-                if inclusion.include and in_include:
+                if len(spans) > 1:
+                    # The line also contains `\verb`, which would be lost.
+                    error = f"Could not parse '{stripped}' {location}."
+                elif inclusion.include and in_include:
                     error = (
                         f"Could not flatten '{stripped}' {location}, "
                         r"because \include cannot be nested."
@@ -271,6 +325,14 @@ def _flatten_latex_source(
                         error = (
                             f"Could not locate the input file {str(inclusion.path)!r} {location}."
                         )
+                    elif (inclusion.path, inclusion.root) in chain:
+                        cycle = chain[chain.index((inclusion.path, inclusion.root)) :]
+                        names = ", ".join(repr(str(path)) for path, _ in cycle)
+                        error = (
+                            f"Could not flatten '{stripped}' {location}, "
+                            f"because the included files form a cycle: "
+                            f"{names}, {str(inclusion.path)!r}."
+                        )
             elif error is None:
                 reason = find_unsupported(stripped)
                 if reason is not None:
@@ -279,21 +341,25 @@ def _flatten_latex_source(
             # Handle result
             if error is not None:
                 break
+            ended = lexer.ended
             if inclusion is not None:
                 # A subfile is read in a group, and \include starts and ends with a new page.
                 if inclusion.subfile:
                     fh_out.write("\\begingroup\n")
                 if inclusion.include:
                     fh_out.write("\\clearpage\n")
-                error, sub_inp_paths = _flatten_latex_source(
+                error, sub_inp_paths, ended = _flatten_latex_source(
                     inclusion.path,
                     fh_out,
                     out_root,
                     inclusion.root,
                     bib_root,
+                    environments,
                     included=True,
                     in_include=in_include or inclusion.include,
                     subfile=inclusion.subfile,
+                    in_subfile=in_subfile or subfile,
+                    including=chain,
                 )
                 inp_paths.extend(sub_inp_paths)
                 if error is not None:
@@ -303,32 +369,88 @@ def _flatten_latex_source(
                 if inclusion.subfile:
                     fh_out.write("\\endgroup\n")
             else:
-                # LaTeX still reads the rest of the line with `\endinput`,
-                # except for the spaces and the end of the line after it, as after any control word.
-                # A line left blank is dropped, because it would end the paragraph.
-                match = RE_ENDINPUT.search(strip_latex_comment(line)) if included else None
-                if match is not None:
-                    before, after = line[: match.start()], line[match.end() :]
-                    if after.strip() != "":
-                        line = before + after
-                    elif before.strip() != "":
-                        line = before + "%"
-                    else:
-                        line = ""
-                    part = "end"
-                if line != "":
+                segments = split_live_code(line, spans)
+                if included:
+                    segments, found = remove_endinput(segments)
+                    if found:
+                        part = "end"
+                if segments is not None:
                     # TeX ends every line of a file, also the last one,
                     # so the next text written must start on a new line.
-                    fixed_line = rewrite_line(line.removesuffix("\n"), tex_root, out_root, bib_root)
+                    fixed_line = "".join(
+                        rewrite_line(text, tex_root, out_root, bib_root) if live else text
+                        for text, live in segments
+                    )
                     fh_out.write(fixed_line + "\n")
-    if error is None and part != "end" and subfile:
+    if error is None and part != "end" and subfile and not ended:
         missing = {
             "class": r"\documentclass",
             "preamble": r"\begin{document}",
             "body": r"\end{document}",
         }[part]
         error = f"Could not flatten {str(path_tex)!r}, because it has no {missing}."
-    return error, inp_paths
+    return error, inp_paths, ended
+
+
+def split_live_code(line: str, spans: list[tuple[int, int]]) -> list[tuple[str, bool]]:
+    """Split a line into the parts that are live code and the parts that are not.
+
+    Parameters
+    ----------
+    line
+        A line of LaTeX source code, without its newline.
+    spans
+        The start and end of each part of the line that is live code, see `LatexLexer`.
+
+    Returns
+    -------
+    segments
+        The parts of the line, in order, each with `True` when it is live code.
+    """
+    segments = []
+    pos = 0
+    for start, stop in spans:
+        segments.append((line[pos:start], False))
+        segments.append((line[start:stop], True))
+        pos = stop
+    segments.append((line[pos:], False))
+    return segments
+
+
+def remove_endinput(
+    segments: list[tuple[str, bool]],
+) -> tuple[list[tuple[str, bool]] | None, bool]:
+    r"""Remove `\endinput` from the live code of a line, as LaTeX reads the line.
+
+    LaTeX still reads the rest of the line with `\endinput`,
+    except for the spaces and the end of the line after it, as after any control word.
+
+    Parameters
+    ----------
+    segments
+        The parts of the line, see `split_live_code()`.
+
+    Returns
+    -------
+    segments
+        The parts of the line without `\endinput`,
+        or `None` when the line is left blank, which must be dropped,
+        because a blank line would end the paragraph.
+    found
+        `True` when the line contained `\endinput`.
+    """
+    for i, (text, live) in enumerate(segments):
+        match = RE_ENDINPUT.search(text) if live else None
+        if match is None:
+            continue
+        before = [*segments[:i], (text[: match.start()], True)]
+        after = [(text[match.end() :], True), *segments[i + 1 :]]
+        if "".join(chunk for chunk, _ in after).strip() != "":
+            return before + after, True
+        if "".join(chunk for chunk, _ in before).strip() != "":
+            return [*before, ("%", False)], True
+        return None, True
+    return segments, False
 
 
 RE_ENDINPUT = re.compile(r"\\endinput(?![a-zA-Z@])[ \t]*")
@@ -382,9 +504,13 @@ def uses_subfiles_v1(stripped: str) -> bool:
 # A path in `\subfix` is rewritten on its own, also inside one of the other commands,
 # which then leave it alone, so that it is not rewritten twice.
 # Braces in a path, e.g. `{fig.v2}.pdf`, are kept.
+# The optional arguments are those of the scan in `latex_deps`, see `RE_INCLUDEGRAPHICS`.
 RE_REWRITE = re.compile(
-    r"(?P<comopt>\\(?P<command>includegraphics|bibliography|verbatiminput)(?![a-zA-Z@])"
-    r"(?:\s*\[.*?])?\s*)\{(?P<path>(?:(?!\\subfix)[^{}]|\{[^{}]*})*)}"
+    r"(?P<comopt>\\(?:(?P<command>includegraphics|includepdf|bibliography|verbatiminput"
+    r"|lstinputlisting|[BL]?VerbatimInput)(?![a-zA-Z@])"
+    r"\s*\*?\s*(?:<[^>]*>\s*)?(?:\[[^]]*]\s*){0,2}"
+    r"|inputminted(?![a-zA-Z@])\s*(?:\[[^]]*]\s*)?\{[^{}]*}\s*))"
+    r"\{(?P<path>(?:(?!\\subfix)[^{}]|\{[^{}]*})*)}"
     r"|\\subfix\s*\{(?P<subfix>[^{}]*)}"
 )
 
@@ -395,8 +521,8 @@ def rewrite_line(line: str, tex_root: Path, out_root: str, bib_root: Path | None
     Parameters
     ----------
     line
-        A line of LaTeX source code, possibly containing `\includegraphics`,
-        `\bibliography`, `\verbatiminput` or `\subfix` commands that need fixing.
+        A line of LaTeX source code, possibly containing commands with a path that needs fixing,
+        listed in the module docstring, or `\subfix`.
         The `\subfix` command of the `subfiles` package is replaced by the path it fixes.
     tex_root
         The directory with respect to which paths in the LaTeX source should be interpreted.

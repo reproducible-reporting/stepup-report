@@ -5,7 +5,7 @@
 import pytest
 
 from stepup.core.path import Path
-from stepup.report.latex_deps import find_latex_roots, scan_latex_deps, strip_latex_comment
+from stepup.report.latex_deps import LatexLexer, find_latex_roots, scan_latex_deps
 
 SCAN_LATEX_DEPS_EXAMPLE = r"""
 %REPREP vol volatile.txt
@@ -135,13 +135,19 @@ def test_scan_latex_deps_written_files(monkeypatch, path_tmp):
     assert amended[-1] == {"inp": []}
 
 
+def _live_code(lines: list[str], environments: frozenset[str] | None = None) -> list[str]:
+    """Return the live code of each line, with the parts of a line separated by `|`."""
+    lexer = LatexLexer() if environments is None else LatexLexer(environments)
+    return ["|".join(line[start:stop] for start, stop in lexer.live_spans(line)) for line in lines]
+
+
 @pytest.mark.parametrize(
     ("line", "result"),
     [
-        ("no comment\n", "no comment\n"),
+        ("no comment", "no comment"),
         (r"\input{last}", r"\input{last}"),
-        ("text % comment\n", "text "),
-        ("% whole line\n", ""),
+        ("text % comment", "text "),
+        ("% whole line", ""),
         (r"50\% of \input{esc}", r"50\% of \input{esc}"),
         (r"50\% of % comment", r"50\% of "),
         (r"line break\\% comment", r"line break\\"),
@@ -149,8 +155,67 @@ def test_scan_latex_deps_written_files(monkeypatch, path_tmp):
         ("", ""),
     ],
 )
-def test_strip_latex_comment(line: str, result: str):
-    assert strip_latex_comment(line) == result
+def test_lexer_comment(line: str, result: str):
+    assert _live_code([line]) == [result]
+
+
+@pytest.mark.parametrize(
+    ("line", "result"),
+    [
+        (r"a \verb|\input{x}| b", r"a | b"),
+        (r"a \verb*|\input{x}| b", r"a | b"),
+        (r"a \verb**x* b", r"a | b"),
+        (r"\verb|%| \input{x}", r"| \input{x}"),
+        (r"\verb%x% \input{x} % comment", r"| \input{x} "),
+        (r"\verb|\input{x}", r"\verb|\input{x}"),
+        (r"\verb |x| \input{y}", r"\verb |x| \input{y}"),
+        (r"\verbatiminput{x}", r"\verbatiminput{x}"),
+        (r"\\verb|x|", r"\\verb|x|"),
+    ],
+)
+def test_lexer_verb(line: str, result: str):
+    r"""`\verb` is skipped up to its closing delimiter on the same line."""
+    assert _live_code([line]) == [result]
+
+
+@pytest.mark.parametrize(
+    ("lines", "result"),
+    [
+        (
+            [r"a \begin{verbatim} \input{x}", r"\input{y} % z", r"50% \end{verbatim} \input{w}"],
+            [r"a \begin{verbatim}", "", r"\end{verbatim} \input{w}"],
+        ),
+        (
+            [r"\begin {lstlisting}[language=TeX]", r"\end {lstlisting}", r"\end{lstlisting} b"],
+            [r"\begin {lstlisting}", "", r"\end{lstlisting} b"],
+        ),
+        (
+            [r"\begin{verbatim}\begin{verbatim}\end{verbatim} a\end{verbatim}"],
+            [r"\begin{verbatim}|\end{verbatim} a\end{verbatim}"],
+        ),
+        ([r"\begin{alltt}\input{x}\end{alltt}"], [r"\begin{alltt}\input{x}\end{alltt}"]),
+        ([r"\begin{comment}\input{x}\end{comment}"], [r"\begin{comment}\input{x}\end{comment}"]),
+        ([r"% \begin{verbatim}", r"\input{x}"], ["", r"\input{x}"]),
+        ([r"\verb|\begin{verbatim}| \input{x}"], [r"| \input{x}"]),
+        ([r"a \end{document} b", "c"], [r"a \end{document}", ""]),
+        (
+            [r"\begin{verbatim}", r"\end{document}", r"\end{verbatim}"],
+            [r"\begin{verbatim}", "", r"\end{verbatim}"],
+        ),
+    ],
+)
+def test_lexer_environments(lines: list[str], result: list[str]):
+    """Skipped environments end at the first exact `\\end{name}`, and no code follows the end."""
+    assert _live_code(lines) == result
+
+
+def test_lexer_custom_environment():
+    """Only the given environments are skipped."""
+    lines = ["\\begin{hide}\\input{x}", "\\end{hide}\\begin{verbatim}\\input{y}"]
+    assert _live_code(lines, frozenset({"hide"})) == [
+        "\\begin{hide}",
+        "\\end{hide}\\begin{verbatim}\\input{y}",
+    ]
 
 
 def test_scan_latex_deps_escaped_percent(monkeypatch, path_tmp):
@@ -260,8 +325,8 @@ def test_scan_latex_deps_subfile_standalone(monkeypatch, path_tmp):
     monkeypatch.chdir(path_tmp)
     _write_files(SUBFILE_PROJECT)
     inp, _, out, _ = scan_latex_deps("chap/ch1.tex", do_amend=False)
+    # The `\\input` after `\\end{document}` is not read.
     assert inp == [
-        "chap/ch1-after.tex",
         "chap/ch1-body.txt",
         "chap/ch1-preamble.tex",
         "chap/fig.pdf",
@@ -514,9 +579,267 @@ def test_scan_latex_deps_subfix(monkeypatch, path_tmp):
     assert inp == ["chap/ch1.tex", "chap/code.py", "chap/fig.pdf", "chap/fig.png"]
 
 
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        (r"\includegraphics*[width=3cm]{fig}", "fig.pdf"),
+        (r"\includegraphics[0,0][10,10]{fig.png}", "fig.png"),
+        (r"\includegraphics<2->[width=3cm]{fig.png}", "fig.png"),
+        (r"\includegraphics<2>{fig.png}", "fig.png"),
+        (r"\lstinputlisting[language=Python]{code.py}", "code.py"),
+        (r"\lstinputlisting{Makefile}", "Makefile"),
+        (r"\inputminted{python}{code.py}", "code.py"),
+        (r"\inputminted[linenos]{python}{code.py}", "code.py"),
+        (r"\VerbatimInput{out.txt}", "out.txt"),
+        (r"\BVerbatimInput[fontsize=\small]{out.txt}", "out.txt"),
+        (r"\LVerbatimInput{out.txt}", "out.txt"),
+        (r"\VerbatimInput*{out.txt}", "out.txt"),
+        (r"\BVerbatimInput*[fontsize=\small]{out.txt}", "out.txt"),
+        (r"\verbatiminput{data}", "data"),
+        (r"\verbatiminput{code.txt}", "code.txt"),
+        (r"\verbatiminput*{code.txt}", "code.txt"),
+    ],
+)
+def test_scan_latex_deps_file_commands(monkeypatch, path_tmp, line: str, expected: str):
+    """The optional arguments of the commands that read a file are skipped."""
+    monkeypatch.chdir(path_tmp)
+    _write_files({"main.tex": f"{line}\n"})
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == [expected]
+
+
 def test_scan_latex_deps_braces_in_argument(monkeypatch, path_tmp):
     """Braces that protect a dot in a file name are removed after the extension is known."""
     monkeypatch.chdir(path_tmp)
     _write_files({"main.tex": "\\includegraphics{{fig.v2}.png}\n\\includepdf{{doc.v1}.pdf}\n"})
     inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
     assert inp == ["doc.v1.pdf", "fig.v2.png"]
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "verbatim",
+        "verbatim*",
+        "filecontents",
+        "filecontents*",
+        "lstlisting",
+        "Verbatim",
+        "Verbatim*",
+        "BVerbatim",
+        "LVerbatim",
+        "SaveVerbatim",
+        "VerbatimOut",
+        "minted",
+    ],
+)
+def test_scan_latex_deps_verbatim_environment(monkeypatch, path_tmp, name: str):
+    """References in a verbatim environment are not scanned, but those after it are."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": (
+                f"\\begin{{{name}}}{{arg}}\n\\input{{inside}}\n\\bibliography{{inside}}\n"
+                f"50% \\end {{{name}}} \\end{{{name}}} \\includegraphics{{after}}\n"
+                "\\input{after}\n"
+            ),
+        }
+    )
+    inp, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["after.pdf", "after.tex"]
+    assert bib == []
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        (r"\verb|\input{x}| \input{a}", ["a.tex"]),
+        (r"\verb*|\input{x}| \input{a}", ["a.tex"]),
+        (r"\verb|%| \input{a}", ["a.tex"]),
+        (r"\verb!\includegraphics{x}! and \verb+\bibliography{x}+", []),
+        (r"\verb|\input{a}", ["a.tex"]),
+    ],
+)
+def test_scan_latex_deps_verb(monkeypatch, path_tmp, line: str, expected: list[str]):
+    """References in `\\verb` are not scanned."""
+    monkeypatch.chdir(path_tmp)
+    _write_files({"main.tex": f"{line}\n"})
+    inp, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == expected
+    assert bib == []
+
+
+@pytest.mark.parametrize(
+    ("preamble", "skipped"),
+    [
+        ("", []),
+        ("\\usepackage{comment}\n", ["comment"]),
+        ("\\usepackage{verbatim}\n", ["comment"]),
+        ("\\usepackage{graphicx,verbatim}\n", ["comment"]),
+        ("%\\usepackage{comment}\n", []),
+        ("\\usepackage{comment}\n\\includecomment{comment}\n", []),
+        ("\\usepackage{comment}\n\\specialcomment{comment}{}{}\n", []),
+        ("\\usepackage{comment}\n\\excludecomment{hide}\n", ["comment", "hide"]),
+        ("\\usepackage{verbatim}\n\\excludecomment{hide}\n", ["comment"]),
+        ("\\excludecomment{hide}\n", []),
+        ("\\input{pre}\n", ["comment"]),
+        ("\\newenvironment{comment}{\\color{red}}{}\n", []),
+    ],
+)
+def test_scan_latex_deps_comment(monkeypatch, path_tmp, preamble: str, skipped: list[str]):
+    """The `comment` environment is skipped only when `comment` or `verbatim` defines it."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": (
+                f"\\documentclass{{article}}\n{preamble}\\begin{{document}}\n"
+                "\\begin{comment}\n\\input{comment}\n\\end{comment}\n"
+                "\\begin{hide}\n\\input{hide}\n\\end{hide}\n"
+                "\\input{after}\n\\end{document}\n"
+            ),
+            "pre.tex": "\\usepackage{comment}\n",
+        }
+    )
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    expected = {"after.tex", "comment.tex", "hide.tex"} - {f"{name}.tex" for name in skipped}
+    if "pre" in preamble:
+        expected.add("pre.tex")
+    assert inp == sorted(expected)
+
+
+def test_scan_latex_deps_comment_subfile_standalone(monkeypatch, path_tmp):
+    """In a subfile compiled on its own, the preamble of the main file defines `comment`."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": (
+                "\\documentclass{article}\n\\usepackage{subfiles,comment}\n"
+                "\\excludecomment{hide}\n\\begin{document}\n\\subfile{chap/ch}\n\\end{document}\n"
+            ),
+            "chap/ch.tex": (
+                "\\documentclass[../main]{subfiles}\n\\begin{document}\n"
+                "\\begin{comment}\n\\input{old}\n\\end{comment}\n"
+                "\\begin{hide}\n\\includegraphics{hidden}\n\\end{hide}\n"
+                "\\input{new}\n\\end{document}\n"
+            ),
+        }
+    )
+    inp, _, _, _ = scan_latex_deps("chap/ch.tex", do_amend=False)
+    assert inp == ["chap/new.tex", "main.tex"]
+    inp, _, _, _ = scan_latex_deps("main.tex", do_amend=False)
+    assert inp == ["chap/ch.tex", "chap/new.tex"]
+
+
+def test_scan_latex_deps_markers_in_skipped_code(monkeypatch, path_tmp):
+    """Markers inside a skipped block or after `\\end{document}` are ignored."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": (
+                "\\usepackage{comment}\n"
+                "\\begin{comment} %REPREP ignore\n"
+                "\\input{live}\n"
+                "\\begin{verbatim}\n"
+                "%REPREP inp in-block.txt\n%REPREP out in-block.txt\n%REPREP vol in-block.txt\n"
+                "\\input{ignored} %REPREP ignore\n"
+                "\\end{verbatim}\n"
+                "%REPREP inp before-end.txt\n"
+                "\\end{document}\n"
+                "%REPREP inp after.txt\n%REPREP out after.txt\n%REPREP vol after.txt\n"
+            ),
+        }
+    )
+    inp, _, out, vol = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["before-end.txt", "live.tex"]
+    assert out == []
+    assert vol == []
+
+
+def test_scan_latex_deps_after_end_document(monkeypatch, path_tmp):
+    """LaTeX stops reading at `\\end{document}`, also in an included file."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": (
+                "\\documentclass{article}\n\\begin{document}\n\\input{a}\n"
+                "\\input{body}\n\\includegraphics{b}\n\\bibliography{refs}\n"
+                "\\end{document}\n\\includegraphics{oldfig}\n"
+            ),
+            "body.tex": "\\includegraphics{c} \\end{document} \\includegraphics{d}\n\\input{e}\n",
+        }
+    )
+    inp, bib, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["a.tex", "body.tex", "c.pdf"]
+    assert bib == []
+
+
+def test_scan_latex_deps_end_document_subfile(monkeypatch, path_tmp):
+    """In a subfile, `\\end{document}` may only end the file that contains it.
+
+    The results of `pdflatex` with the `subfiles` package in TeX Live 2026 are given per file.
+    """
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": (
+                "\\begin{document}\n\\subfile{sub}\n\\input{after-sub}\n"
+                "\\subfile{ends}\n\\input{after-ends}\n"
+                "\\subfile{noclass}\n\\input{after-noclass}\n\\end{document}\n"
+            ),
+            # Reads the rest of the line with `\end{document}`, and then the main file.
+            "sub.tex": (
+                "\\documentclass[main]{subfiles}\n\\begin{document}\n\\input{in-sub}\n"
+                "\\end{document} \\input{rest-sub}\n\\input{after-sub-end}\n"
+            ),
+            # Reads after-end, but the `\end{document}` of ends.tex then ends the document,
+            # so after-ends is scanned, but not read by LaTeX.
+            "ends.tex": (
+                "\\documentclass[main]{subfiles}\n\\begin{document}\n\\input{end}\n"
+                "\\input{after-end}\n\\end{document}\n"
+            ),
+            "end.tex": "\\end{document} \\input{rest-end}\n\\input{after-rest-end}\n",
+            # A subfile without `\documentclass` ends the document.
+            "noclass.tex": "\\end{document}\n",
+        }
+    )
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == [
+        "after-end.tex",
+        "after-ends.tex",
+        "after-sub.tex",
+        "end.tex",
+        "ends.tex",
+        "in-sub.tex",
+        "noclass.tex",
+        "rest-end.tex",
+        "rest-sub.tex",
+        "sub.tex",
+    ]
+    # Compiled on its own, the subfile ends at the first `\end{document}`.
+    inp, _, _, _ = scan_latex_deps("ends.tex", "./", do_amend=False)
+    assert inp == ["end.tex", "main.tex"]
+
+
+def test_scan_latex_deps_iffalse(monkeypatch, path_tmp):
+    """Conditionals are not evaluated, so the code in `\\iffalse` is still scanned."""
+    monkeypatch.chdir(path_tmp)
+    _write_files({"main.tex": "\\iffalse\n\\input{old}\n\\fi\n"})
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["old.tex"]
+
+
+def test_scan_latex_deps_cycle(monkeypatch, path_tmp):
+    """Sources that include each other are scanned once.
+
+    With `pdflatex`, the document prints "AB", because `a.tex` is only read once.
+    """
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": "\\input{a}\n",
+            "a.tex": "\\ifdefined\\aloaded\\else\\def\\aloaded{}A\\input{b}\\fi\n",
+            "b.tex": "B\\input{a}\\includegraphics{fig}\n",
+        }
+    )
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["a.tex", "b.tex", "fig.pdf"]

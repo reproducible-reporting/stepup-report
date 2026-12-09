@@ -3,7 +3,6 @@
 r"""Identification of dependencies from LaTeX sources."""
 
 import re
-from collections.abc import Iterator
 
 import attrs
 
@@ -12,12 +11,13 @@ from stepup.core.extapi import filter_dependencies
 from stepup.core.path import Path, lower_extension
 
 __all__ = (
+    "LatexDocument",
+    "LatexLexer",
     "LatexMacroError",
-    "find_latex_bib_root",
     "find_latex_inclusion",
     "find_latex_roots",
     "scan_latex_deps",
-    "strip_latex_comment",
+    "scan_latex_document",
 )
 
 RE_OPTIONS = re.MULTILINE | re.DOTALL
@@ -38,8 +38,20 @@ RE_INCLUSION_START = re.compile(
 # The argument of a command that refers to a file, which may contain one level of braces,
 # e.g. `{fig.v2}.png` or `\subfix{fig.png}`.
 ARGUMENT = r"\{((?:[^{}]|\{[^{}]*})*)}"
-RE_VERBATIMINPUT = re.compile(rf"\\verbatiminput\s*{ARGUMENT}", RE_OPTIONS)
-RE_INCLUDEGRAPHICS = re.compile(rf"\\includegraphics(?:\s*\[[^]]*])?\s*{ARGUMENT}", RE_OPTIONS)
+RE_VERBATIMINPUT = re.compile(rf"\\verbatiminput(?![a-zA-Z@])\s*\*?\s*{ARGUMENT}", RE_OPTIONS)
+# The star and the two optional arguments of `graphicx`, and the overlay of beamer.
+RE_INCLUDEGRAPHICS = re.compile(
+    rf"\\includegraphics(?![a-zA-Z@])\s*\*?\s*(?:<[^>]*>\s*)?(?:\[[^]]*]\s*){{0,2}}{ARGUMENT}",
+    RE_OPTIONS,
+)
+# Commands of `listings`, `fancyvrb` and `minted` that read a file with its extension.
+# The commands of `fancyvrb` accept a star, which shows spaces as visible symbols.
+RE_LISTING = re.compile(
+    r"\\(?:(?:lstinputlisting(?![a-zA-Z@])|[BL]?VerbatimInput(?![a-zA-Z@])\s*\*?)"
+    r"\s*(?:\[[^]]*]\s*)?"
+    rf"|inputminted(?![a-zA-Z@])\s*(?:\[[^]]*]\s*)?\{{[^{{}}]*}}\s*){ARGUMENT}",
+    RE_OPTIONS,
+)
 RE_BIBLIOGRAPHY = re.compile(rf"\\bibliography\s*{ARGUMENT}", RE_OPTIONS)
 RE_INCLUDPDF = re.compile(rf"\\includepdf(?:\s*\[[^]]*])?\s*{ARGUMENT}", RE_OPTIONS)
 RE_SUBFIX = re.compile(r"\\subfix\s*\{([^{}]*)}")
@@ -51,8 +63,36 @@ RE_DOCUMENTCLASS = re.compile(r"\\documentclass(?![a-zA-Z@])")
 RE_BEGIN_DOCUMENT = re.compile(r"\\begin\s*\{document}")
 RE_END_DOCUMENT = re.compile(r"\\end\s*\{document}")
 RE_REPREP = re.compile(r"^%REPREP (inp|out|vol) (.*)$", re.MULTILINE)
-# A percent sign preceded by an even number of backslashes, i.e. not escaped.
-RE_COMMENT = re.compile(r"(?<!\\)(?:\\\\)*%")
+# A control sequence, whose name is a word or a single character, or a percent sign.
+# Matching the control sequences first ensures that `\%` is not taken for a comment.
+RE_TOKEN = re.compile(r"\\(?:(?P<word>[a-zA-Z@]+)|.)|%", re.DOTALL)
+RE_ENVIRONMENT_NAME = re.compile(r"[ \t]*\{([^{}]*)}")
+RE_EXCLUDECOMMENT = re.compile(r"\\excludecomment\s*\{([^{}]*)}")
+RE_INCLUDECOMMENT = re.compile(r"\\(?:includecomment|specialcomment)\s*\{([^{}]*)}")
+# Environments whose contents LaTeX does not execute, whatever the packages that are loaded,
+# because a document without the package that defines one fails on the undefined environment.
+VERBATIM_ENVIRONMENTS = frozenset(
+    {
+        # LaTeX kernel
+        "verbatim",
+        "verbatim*",
+        "filecontents",
+        "filecontents*",
+        # listings
+        "lstlisting",
+        # fancyvrb
+        "Verbatim",
+        "Verbatim*",
+        "BVerbatim",
+        "BVerbatim*",
+        "LVerbatim",
+        "LVerbatim*",
+        "SaveVerbatim",
+        "VerbatimOut",
+        # minted
+        "minted",
+    }
+)
 
 
 class LatexMacroError(ValueError):
@@ -62,27 +102,106 @@ class LatexMacroError(ValueError):
     """
 
 
-def strip_latex_comment(line: str) -> str:
-    r"""Remove the comment from a line of LaTeX source code.
+@attrs.define
+class LatexLexer:
+    r"""Find the live code in the lines of a LaTeX source, i.e. the code that LaTeX executes.
 
-    A comment starts at the first percent sign that is not escaped.
-    An escaped percent sign `\%` is a literal percent sign,
-    while `\\%` is a line break followed by a comment.
-    Comments inside verbatim material, e.g. `\verb|%|`, are not recognized.
-
-    Parameters
-    ----------
-    line
-        A single line of LaTeX source code, with or without a trailing newline.
-
-    Returns
-    -------
-    code
-        The line up to the start of the comment,
-        or the unchanged line (including its newline) when it contains no comment.
+    The lines of one source are passed in order to `live_spans()`,
+    because a skipped environment may span several lines.
+    The rules are explained in the section
+    [Code Skipped in LaTeX Sources][stepup.report.api--code-skipped-in-latex-sources]
+    of the API documentation.
     """
-    match = RE_COMMENT.search(line)
-    return line if match is None else line[: match.end() - 1]
+
+    environments: frozenset[str] = attrs.field(default=VERBATIM_ENVIRONMENTS)
+    """The names of the skipped environments."""
+
+    block: str | None = attrs.field(default=None, init=False)
+    """The name of the skipped environment being read, or `None` at the top level."""
+
+    end_document: int | None = attrs.field(default=None, init=False)
+    r"""The position of `\end{document}` in the line that contains it, or `None` before it."""
+
+    @property
+    def ended(self) -> bool:
+        r"""Whether an `\end{document}` was found, after which no code follows."""
+        return self.end_document is not None
+
+    def live_spans(self, line: str) -> list[tuple[int, int]]:
+        r"""Find the live code in the next line of the source.
+
+        Parameters
+        ----------
+        line
+            The next line of the source, without its newline.
+
+        Returns
+        -------
+        spans
+            The start and end of each part of the line that is live code.
+            The commands `\begin{name}` and `\end{name}` of a skipped environment are live,
+            while the contents of the environment, comments and `\verb` are not.
+            The last part ends with `\end{document}`, when the line contains it.
+        """
+        spans = []
+        pos = 0
+        while not self.ended and pos <= len(line):
+            if self.block is not None:
+                pos = line.find(rf"\end{{{self.block}}}", pos)
+                if pos < 0:
+                    break
+                self.block = None
+            stop, resume = self._find_live_code(line, pos)
+            spans.append((pos, stop))
+            if resume is None:
+                break
+            pos = resume
+        return spans
+
+    def _find_live_code(self, line: str, pos: int) -> tuple[int, int | None]:
+        r"""Find the end of the live code that starts at the top level of a line.
+
+        Parameters
+        ----------
+        line
+            The line, without its newline.
+        pos
+            The position at the top level from which to search.
+
+        Returns
+        -------
+        stop
+            The end of the live code that starts at `pos`.
+        resume
+            The position after `\verb` or after the opening of a skipped environment,
+            from which to continue, or `None` when the rest of the line is not live code.
+        """
+        for match in RE_TOKEN.finditer(line, pos):
+            word = match.group("word")
+            if word is None:
+                if match.group() == "%":
+                    return match.start(), None
+            elif word == "verb":
+                # The delimiter follows the optional star immediately.
+                start = match.end() + (1 if line.startswith("*", match.end()) else 0)
+                delimiter = line[start : start + 1]
+                if delimiter.strip() != "":
+                    close = line.find(delimiter, start + 1)
+                    if close >= 0:
+                        return match.start(), close + 1
+                # Without a closing delimiter, LaTeX rejects the source,
+                # and the rest of the line is kept as live code.
+            elif word in ("begin", "end"):
+                name = RE_ENVIRONMENT_NAME.match(line, match.end())
+                if name is None:
+                    continue
+                if word == "begin" and name.group(1) in self.environments:
+                    self.block = name.group(1)
+                    return name.end(), name.end()
+                if word == "end" and name.group(1) == "document":
+                    self.end_document = match.start()
+                    return name.end(), None
+        return len(line), None
 
 
 def cleanup_path(path: str, ext: str | None = None) -> Path | None:
@@ -119,50 +238,51 @@ def cleanup_path(path: str, ext: str | None = None) -> Path | None:
     return path.normpath()
 
 
-def loads_subfiles(tex_no_comments: str) -> bool:
-    r"""Test whether a LaTeX source loads the `subfiles` package.
+def find_packages(code: str) -> set[str]:
+    r"""Find the packages loaded with `\usepackage` or `\RequirePackage`.
 
     Parameters
     ----------
-    tex_no_comments
-        The contents of a TeX source file from which comments were stripped.
+    code
+        The live code of a LaTeX source.
 
     Returns
     -------
-    subfiles
-        `True` when `\usepackage` or `\RequirePackage` lists the package `subfiles`.
+    packages
+        The names of the packages.
     """
-    return any(
-        "subfiles" in (package.strip() for package in packages.split(","))
-        for packages in RE_PACKAGES.findall(tex_no_comments)
-    )
+    return {
+        package.strip() for packages in RE_PACKAGES.findall(code) for package in packages.split(",")
+    }
 
 
 def iter_latex_references(tex_no_comments):
     r"""Loop over the references to files that are not LaTeX sources, e.g. figures.
 
-    The LaTeX sources read by inclusion commands are found by `iter_latex_inclusions()`.
+    The LaTeX sources read by inclusion commands are found with `RE_INCLUSION`.
 
     Parameters
     ----------
     tex_no_comments
-        The contents of a TeX source files from which comments were stripped.
+        The live code of a LaTeX source.
 
     Yields
     ------
     filename
         The filename of the file referenced, may include directory.
     ext
-        The extension one may add if not given.
+        The extension one may add if not given, or `None` when the name is taken as written.
         (Approximate guess,
         because the correct extension for figures depends on details of the LaTeX compiler.)
         For the files of `\bibliography`, it is `.bib`,
         which BibTeX appends to every name that does not end with `.bib`.
     """
     for fn_inc in re.findall(RE_VERBATIMINPUT, tex_no_comments):
-        yield fn_inc, ".txt"
+        yield fn_inc, None
     for fn_inc in re.findall(RE_INCLUDEGRAPHICS, tex_no_comments):
         yield fn_inc, ".pdf"
+    for fn_inc in re.findall(RE_LISTING, tex_no_comments):
+        yield fn_inc, None
     for fn_incs in re.findall(RE_BIBLIOGRAPHY, tex_no_comments):
         for fn_inc in fn_incs.split(","):
             if fn_inc.strip():
@@ -246,37 +366,14 @@ def parse_latex_inclusion(match: re.Match, tex_root: Path) -> LatexInclusion | N
     return LatexInclusion(path, root, include, command.startswith("subfile"))
 
 
-def iter_latex_inclusions(tex_no_comments: str, tex_root: Path) -> Iterator[LatexInclusion]:
-    r"""Loop over the LaTeX sources read by inclusion commands, e.g. `\input` or `\subimport`.
-
-    Inclusions whose path contains a macro or a macro parameter are skipped,
-    see `cleanup_path()`.
-
-    Parameters
-    ----------
-    tex_no_comments
-        The contents of a TeX source file from which comments were stripped.
-    tex_root
-        The directory with respect to which relative paths in the source are interpreted.
-
-    Yields
-    ------
-    inclusion
-        A source that is read and how it is read.
-    """
-    for match in RE_INCLUSION.finditer(tex_no_comments):
-        inclusion = parse_latex_inclusion(match, tex_root)
-        if inclusion is not None:
-            yield inclusion
-
-
 def find_latex_inclusion(code: str, tex_root: Path) -> LatexInclusion | None:
     r"""Find the inclusion command on a line of LaTeX source code that contains nothing else.
 
     Parameters
     ----------
     code
-        A line of LaTeX source code without comments and without leading or trailing whitespace.
+        The live code of a line of LaTeX source, see `LatexLexer`,
+        without leading or trailing whitespace.
     tex_root
         The directory with respect to which relative paths in the source are interpreted.
 
@@ -311,8 +408,8 @@ def select_latex_part(tex: str, part: str) -> str:
     Parameters
     ----------
     tex
-        The contents of a TeX source file from which comments were stripped,
-        except for lines with `%REPREP` markers, which are then selected in the same way.
+        The live code of a LaTeX source, see `LatexLexer`,
+        and the lines with `%REPREP` markers, which are then selected in the same way.
     part
         One of the following:
 
@@ -358,6 +455,8 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
     As in LaTeX, only the body of a file included with `\subfile` is scanned.
     A subfile compiled on its own, i.e. one with the class `subfiles`,
     also depends on the main file and on the files referenced in the preamble of the main file.
+    Comments, skipped environments, `\verb` and the code after `\end{document}` are not scanned,
+    see [Code Skipped in LaTeX Sources][stepup.report.api--code-skipped-in-latex-sources].
 
     Parameters
     ----------
@@ -385,8 +484,7 @@ def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
     """
     path_tex = Path(path_tex)
     tex_root = path_tex.parent.normpath() if tex_root is None else Path(tex_root)
-    scan = _LatexScan()
-    scan.scan_source(path_tex, tex_root, "all")
+    scan = _scan_latex(path_tex, tex_root)
     bib_root = scan.bib_root(tex_root)
     bib = {((root if bib_root is None else bib_root) / path).normpath() for root, path in scan.bib}
     written = scan.deps["out"] | scan.deps["vol"]
@@ -419,17 +517,31 @@ def find_latex_roots(path_tex: Path) -> dict[Path, Path]:
         When a source is read in several ways, the root directory of the first is given.
         All paths are normalized and start like `path_tex`.
     """
-    scan = _LatexScan()
-    scan.scan_source(Path(path_tex).normpath(), None, "all")
-    return scan.roots
+    return _scan_latex(Path(path_tex).normpath(), None).roots
 
 
-def find_latex_bib_root(path_tex: Path) -> Path | None:
-    r"""Find the directory with respect to which the files of `\bibliography` are interpreted.
+@attrs.frozen
+class LatexDocument:
+    """Properties of a LaTeX document that affect how its sources are read."""
 
+    bib_root: Path | None = attrs.field()
+    r"""The directory with respect to which the files of `\bibliography` are interpreted.
+
+    It is the directory of the main file,
+    or `None` when the document loads the `subfiles` package,
+    which makes the files of `\bibliography` relative to the root directory
+    of the source that contains the command.
     The rule is explained in the section
     [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources]
     of the API documentation.
+    """
+
+    environments: frozenset[str] = attrs.field()
+    """The names of the skipped environments, to be passed to `LatexLexer`."""
+
+
+def scan_latex_document(path_tex: Path) -> LatexDocument:
+    """Scan the sources of a LaTeX document for the properties that affect how they are read.
 
     Parameters
     ----------
@@ -438,22 +550,50 @@ def find_latex_bib_root(path_tex: Path) -> Path | None:
 
     Returns
     -------
-    bib_root
-        The directory of `path_tex`,
-        or `None` when the document loads the `subfiles` package,
-        which makes the files of `\bibliography` relative to the root directory
-        of the source that contains the command.
+    document
+        The properties of the document.
     """
     path_tex = Path(path_tex)
     tex_root = path_tex.parent.normpath()
-    scan = _LatexScan()
+    scan = _scan_latex(path_tex, tex_root)
+    return LatexDocument(scan.bib_root(tex_root), scan.environments)
+
+
+def _scan_latex(path_tex: Path, tex_root: Path | None) -> "_LatexScan":
+    """Scan a main LaTeX source and the sources it includes.
+
+    The packages and declarations that define the skipped environments
+    may come after the code in which they are used, e.g. for a subfile compiled on its own.
+    They are found in a first scan, after which the sources are scanned again
+    when they change the skipped environments.
+
+    Parameters
+    ----------
+    path_tex
+        The path to the main LaTeX source.
+    tex_root
+        The root directory of the main source, or `None` for the directory of `path_tex`.
+
+    Returns
+    -------
+    scan
+        The completed scan.
+    """
+    scan = _LatexScan(VERBATIM_ENVIRONMENTS)
     scan.scan_source(path_tex, tex_root, "all")
-    return scan.bib_root(tex_root)
+    environments = scan.skipped_environments()
+    if environments != scan.environments:
+        scan = _LatexScan(environments)
+        scan.scan_source(path_tex, tex_root, "all")
+    return scan
 
 
 @attrs.define
 class _LatexScan:
     """The dependencies collected while LaTeX sources are scanned recursively."""
+
+    environments: frozenset[str] = attrs.field()
+    """The names of the skipped environments, see `LatexLexer`."""
 
     deps: dict[str, set[Path]] = attrs.field(
         factory=lambda: {"inp": set(), "out": set(), "vol": set()}
@@ -472,6 +612,22 @@ class _LatexScan:
     subfiles: bool = attrs.field(default=False)
     """When `True`, a scanned source loads or uses the `subfiles` package."""
 
+    packages: set[str] = attrs.field(factory=set)
+    """The packages loaded by the scanned sources."""
+
+    excluded_comments: set[str] = attrs.field(factory=set)
+    r"""The environments declared with `\excludecomment` of the `comment` package."""
+
+    included_comments: set[str] = attrs.field(factory=set)
+    r"""The environments declared with `\includecomment` or `\specialcomment`."""
+
+    scanned: dict[tuple[Path, Path, str, bool], bool] = attrs.field(factory=dict)
+    """The result of `scan_source()` for the arguments with which it was called.
+
+    The result is `False` while the source is being scanned,
+    so that sources including each other are scanned once.
+    """
+
     def bib_root(self, base: Path) -> Path | None:
         r"""Return the directory with respect to which the files of `\bibliography` are interpreted.
 
@@ -488,8 +644,28 @@ class _LatexScan:
         """
         return None if self.subfiles else base
 
-    def scan_source(self, path_tex: Path, tex_root: Path | None, part: str):
-        """Add the dependencies of a LaTeX source, and of the sources it includes.
+    def skipped_environments(self) -> frozenset[str]:
+        """Return the names of the environments skipped according to the scanned sources.
+
+        Returns
+        -------
+        environments
+            The names of the skipped environments, see `LatexLexer`.
+        """
+        comments = set()
+        if "comment" in self.packages:
+            comments.update(self.excluded_comments)
+        if not self.packages.isdisjoint({"comment", "verbatim"}):
+            comments.add("comment")
+        return VERBATIM_ENVIRONMENTS | (comments - self.included_comments)
+
+    def scan_source(
+        self, path_tex: Path, tex_root: Path | None, part: str, in_subfile: bool = False
+    ) -> bool:
+        r"""Add the dependencies of a LaTeX source, and of the sources it includes.
+
+        A source is scanned only once with the same arguments,
+        also when sources include each other.
 
         Parameters
         ----------
@@ -500,38 +676,97 @@ class _LatexScan:
             When `None`, the directory of `path_tex` is used.
         part
             The part of the source that LaTeX reads, see `select_latex_part()`.
+        in_subfile
+            When `True`, `path_tex` is included by a subfile that starts with `\documentclass`,
+            directly or through other sources.
+
+        Returns
+        -------
+        ended
+            `True` when LaTeX stops reading the document at an `\end{document}` in the part,
+            or in a source it includes, so that the code after it is not read.
+            In a subfile that starts with `\documentclass`, and in the sources it includes,
+            `\end{document}` only ends the source that contains it, after the rest of its line.
         """
         tex_root = path_tex.parent.normpath() if tex_root is None else tex_root
+        key = (path_tex, tex_root, part, in_subfile)
+        if key in self.scanned:
+            return self.scanned[key]
+        self.scanned[key] = False
+        ended = self._scan_source(path_tex, tex_root, part, in_subfile)
+        self.scanned[key] = ended
+        return ended
+
+    def _scan_source(self, path_tex: Path, tex_root: Path, part: str, in_subfile: bool) -> bool:
+        """Scan a LaTeX source, see `scan_source()`."""
         self.roots.setdefault(path_tex, tex_root)
         if not path_tex.is_file():
-            return
+            return False
+        lexer = LatexLexer(self.environments)
+        lines = []
+        lines_endinput = []
         with open(path_tex, encoding="utf-8") as fh:
-            stripped = []
             for line in fh:
-                if "%REPREP ignore" in line:
-                    continue
-                if RE_REPREP.match(line):
-                    # Kept in place, so that the selection of the part also applies to the markers.
-                    stripped.append(line.rstrip())
-                else:
-                    line = strip_latex_comment(line).rstrip()
-                    if len(line) > 0:
-                        stripped.append(line)
-        selection = select_latex_part("\n".join(stripped), part)
-
-        for kind, path in RE_REPREP.findall(selection):
-            self.deps[kind].add((tex_root / path.strip()).normpath())
-        tex_no_comments = RE_REPREP.sub("", selection)
-        if loads_subfiles(tex_no_comments):
-            self.subfiles = True
+                line = line.removesuffix("\n")
+                if lexer.block is None:
+                    if "%REPREP ignore" in line:
+                        continue
+                    if RE_REPREP.match(line):
+                        # Kept in place, so that the selection of the part applies to the markers.
+                        lines.append(line.rstrip())
+                        continue
+                spans = lexer.live_spans(line)
+                # Separate the parts, so that removing `\verb` cannot join two commands.
+                code = " ".join(line[start:stop] for start, stop in spans)
+                if code.strip() != "":
+                    lines.append(code.rstrip())
+                if lexer.ended:
+                    # The code of the line without `\end{document}`, for a source in a subfile.
+                    start, stop = spans[-1]
+                    rest_spans = LatexLexer(self.environments).live_spans(line[stop:])
+                    lines_endinput = [
+                        *lines[:-1],
+                        " ".join(
+                            [line[a:b] for a, b in spans[:-1]]
+                            + [line[start : lexer.end_document]]
+                            + [line[stop + a : stop + b] for a, b in rest_spans]
+                        ).rstrip(),
+                    ]
+                    break
+        tex = "\n".join(lines)
+        if part == "body" and RE_DOCUMENTCLASS.search(tex):
+            in_subfile = True
+        if in_subfile and lexer.ended:
+            # The subfiles package turns the first `\end{document}` in a subfile into `\endinput`,
+            # unless a group undoes that, so any `\end{document}` may end only its source.
+            # To be safe, the rest of its line and the code after the inclusion are scanned.
+            tex = "\n".join(lines_endinput)
+        selection = select_latex_part(tex, part)
+        ended = lexer.ended and not in_subfile
 
         # Process the file references
-        for inclusion in iter_latex_inclusions(tex_no_comments, tex_root):
+        for match in RE_INCLUSION.finditer(selection):
+            inclusion = parse_latex_inclusion(match, tex_root)
+            if inclusion is None:
+                continue
             self.deps["inp"].add(inclusion.path)
             if inclusion.subfile:
                 self.subfiles = True
             part_inc = "body" if inclusion.subfile else "all"
-            self.scan_source(inclusion.path, inclusion.root, part_inc)
+            if self.scan_source(inclusion.path, inclusion.root, part_inc, in_subfile):
+                # LaTeX does not read the code after the inclusion.
+                selection = selection[: match.end()]
+                ended = True
+                break
+        for kind, path in RE_REPREP.findall(selection):
+            self.deps[kind].add((tex_root / path.strip()).normpath())
+        tex_no_comments = RE_REPREP.sub("", selection)
+        packages = find_packages(tex_no_comments)
+        if "subfiles" in packages:
+            self.subfiles = True
+        self.packages.update(packages)
+        self.excluded_comments.update(RE_EXCLUDECOMMENT.findall(tex_no_comments))
+        self.included_comments.update(RE_INCLUDECOMMENT.findall(tex_no_comments))
         for fn_inc, ext in iter_latex_references(tex_no_comments):
             path_clean = cleanup_path(fn_inc, None if ext == ".bib" else ext)
             if path_clean is None:
@@ -558,3 +793,4 @@ class _LatexScan:
                 path_main = (tex_root / path_clean).normpath()
                 self.deps["inp"].add(path_main)
                 self.scan_source(path_main, path_main.parent.normpath(), "preamble")
+        return ended

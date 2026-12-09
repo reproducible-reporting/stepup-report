@@ -52,6 +52,14 @@ and it always expects `file`.
 For example, `\input{sub.v2}` reads `sub.v2.tex` when it exists,
 while StepUp Report waits for `sub.v2`, which no step may make.
 Write the extension, e.g. `\input{sub.v2.tex}`, to avoid this.
+In the same way, `\verbatiminput{file}` of the `verbatim` package,
+`\lstinputlisting{file}` of the `listings` package
+and `\VerbatimInput{file}` of the `fancyvrb` package first try `file.tex`,
+also when the name has an extension,
+e.g. `data.tex` for `\verbatiminput{data}` and `code.txt.tex` for `\verbatiminput{code.txt}`,
+while StepUp Report always expects `file`.
+This was observed with pdfTeX in TeX Live 2026.
+LaTeX and StepUp Report agree, unless `file.tex` exists too.
 The commands in the table that read `file.tex` add it even when the name contains a dot,
 and they follow the rules of `\include`:
 the file starts and ends on a new page, and it may not contain another `\include`.
@@ -101,6 +109,82 @@ A file name that contains a macro, e.g. `\input{\chapdir/intro}`,
 or a macro parameter, e.g. `\input{chapters/#1}` in a macro definition,
 cannot be resolved without running TeX.
 `compile_latex()` does not scan such a file, and `flatten_latex()` fails on it.
+
+## Code Skipped in LaTeX Sources
+
+[`compile_latex()`][stepup.report.api.compile_latex]
+and [`flatten_latex()`][stepup.report.api.flatten_latex]
+only look for files in the code that LaTeX executes.
+They skip the following code:
+
+- Comments, which start at a `%` that is not escaped as `\%`.
+- The argument of `\verb` and `\verb*`, up to the next copy of its delimiter on the same line.
+- The contents of the environments `verbatim`, `verbatim*`, `filecontents` and `filecontents*`,
+  of `lstlisting` of the `listings` package,
+  of `Verbatim`, `BVerbatim` and `LVerbatim`, also with a star,
+  `SaveVerbatim` and `VerbatimOut` of the `fancyvrb` package, and of `minted`.
+- The contents of the `comment` environment,
+  when a scanned preamble loads the package `comment` or `verbatim`,
+  and neither `\includecomment{comment}` nor `\specialcomment{comment}` appears.
+  A `comment` environment defined otherwise, e.g. with `\newenvironment`, is not skipped,
+  because it may print its contents.
+- The contents of the environments declared with `\excludecomment{name}`,
+  when the package `comment` is loaded.
+- Everything after `\end{document}`, where LaTeX stops reading,
+  also in the files that include the file with `\end{document}`.
+  See below for subfiles.
+
+Inside a skipped environment, `%` does not start a comment.
+The environment ends at the first `\end{name}`, written exactly like that,
+also in the middle of a line, and the code after it on that line is not skipped.
+In TeX Live 2026, LaTeX ends most of these environments at the same place.
+The package `comment` ends its environments only at a line that is exactly `\end{name}`,
+so StepUp Report may end them earlier and scan code that LaTeX skips.
+Apart from the case of `\end{document}` below,
+StepUp Report never skips code that LaTeX executes.
+The markers `%REPREP inp`, `%REPREP out` and `%REPREP vol` of `compile_latex()`
+are ignored inside skipped code.
+A line with `%REPREP ignore` outside a skipped environment is hidden from the scanner,
+so a `\begin{name}` on that line does not start a skipped environment.
+`flatten_latex()` copies skipped code unchanged:
+it does not substitute an inclusion command in it, and it does not rewrite a path in it.
+
+In the main document, the `subfiles` package turns the first `\end{document}`
+in the body of a subfile that starts with `\documentclass`,
+or in a file that the subfile includes, into `\endinput`.
+LaTeX then reads the rest of that line, and stops reading only the file that contains it.
+The next `\end{document}` ends the document, unless the first one was read in a group,
+e.g. inside an environment, which undoes the change.
+This was observed with the `subfiles` package in TeX Live 2026.
+Because the grouping cannot be known without running TeX,
+`compile_latex()` treats every `\end{document}` in a subfile in this way,
+so it may scan code that LaTeX skips.
+`flatten_latex()` refuses an `\end{document}` in a file that a subfile includes,
+and code after the `\end{document}` of the subfile on the same line.
+
+The following code is not recognized,
+so `compile_latex()` scans it, and `flatten_latex()` substitutes the files it includes:
+
+- Code in `\iffalse ... \fi`, in the `\else` branch of `\iftrue`, and in other conditionals.
+  Which commands TeX counts as conditionals while it skips such code
+  depends on their current meaning, e.g. after `\let\ifdraft\iffalse`,
+  which cannot be known without running TeX.
+- Custom verbatim environments, e.g. those defined with `\lstnewenvironment`,
+  `\DefineVerbatimEnvironment` or `\newminted`, or listings of `tcolorbox`,
+  and `comment` environments not defined by the packages `comment` or `verbatim`.
+- Short verbatim, defined with `\MakeShortVerb` or `\DefineShortVerb`,
+  and inline verbatim commands other than `\verb`, e.g. `\lstinline`, `\mintinline` and `\Verb`.
+- Macros that discard their argument, e.g. `\newcommand{\hide}[1]{}`.
+
+Because such code is scanned, an `\end{document}` in it is taken as the end of the document,
+also when LaTeX does not execute it there,
+e.g. in a macro definition such as `\newcommand{\finish}{\end{document}}`,
+or in a custom verbatim environment that shows a complete LaTeX document.
+The code after it is then skipped, so the files it refers to are not detected,
+and `flatten_latex()` copies it unchanged.
+
+To hide such code, put a `%` at the start of each line,
+or, for `compile_latex()` only, add `%REPREP ignore` at the end of each line.
 """
 
 import shlex
@@ -483,6 +567,14 @@ def compile_latex(
     are also detected, see
     [Files Included in LaTeX Sources][stepup.report.api--files-included-in-latex-sources],
     and a subfile compiled on its own depends on the preamble of its main file.
+    The other files detected are those of `\\includegraphics`,
+    also with a star, an overlay of beamer or two optional arguments,
+    `\\includepdf`, `\\bibliography`, `\\verbatiminput`, `\\lstinputlisting`, `\\inputminted`,
+    `\\VerbatimInput`, `\\BVerbatimInput` and `\\LVerbatimInput`, also with a star.
+    The primitive syntax of TeX, `\\input file` without braces, is not detected.
+    biblatex is not supported: the files of `\\addbibresource` are not detected,
+    and `sr-compile-latex` never runs biber, so the bibliography stays empty,
+    unless a `.bbl` file made with biber is provided as an input.
     Due to the complexity of LaTeX, the dependency scanning is not perfect.
     A file name without an extension in `\\includegraphics` is assumed to end with `.pdf`,
     and `\\graphicspath` is not followed,
@@ -504,6 +596,9 @@ def compile_latex(
     it is interpreted in the same way as the LaTeX compiler would resolve it.
     A line is hidden from the dependency scanner
     by adding `%REPREP ignore` at the end of the line.
+    The scanner skips comments, verbatim environments, `\\verb`, the `comment` environment
+    and everything after `\\end{document}`, but not the code in `\\iffalse`, see
+    [Code Skipped in LaTeX Sources][stepup.report.api--code-skipped-in-latex-sources].
 
     Files that LaTeX writes with `-shell-escape` and reads afterwards,
     e.g. those of TikZ externalization, `minted` or `\\immediate\\write18`,
@@ -1374,6 +1469,11 @@ def flatten_latex(
     Only a bare `\endinput` is supported, not one inside a conditional,
     e.g. `\ifdefined\x\endinput\fi`, which ends the file as if LaTeX always executed it,
     because conditionals cannot be evaluated without running LaTeX.
+
+    Comments, verbatim environments, `\verb`, the `comment` environment
+    and everything after `\end{document}` are copied unchanged,
+    but the code in `\iffalse` is not, see
+    [Code Skipped in LaTeX Sources][stepup.report.api--code-skipped-in-latex-sources].
 
     Parameters
     ----------
