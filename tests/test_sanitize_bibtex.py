@@ -35,6 +35,7 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "aux-include",
         "aux-missing",
         "aux-nocite-star",
+        "aux-revtex41",
         "aux-revtex42",
         "aux-unused",
         "brace-title-words",

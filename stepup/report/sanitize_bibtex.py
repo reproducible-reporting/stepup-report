@@ -141,6 +141,7 @@ def _plain_abbreviations(custom: dict[str, str]) -> dict[str, str]:
 DEFAULT_IGNORED_CITATIONS = (
     "REVTEX41Control",
     "REVTEX42Control",
+    "apsrev41Control",
     "apsrev42Control",
     "aip41Control",
     "aapm41Control",
@@ -356,6 +357,7 @@ class BibsaneConfig:
     | --- | --- |
     | `REVTEX41Control` | `revtex4-1.cls` (REVTeX 4.1, not in TeX Live 2026) |
     | `REVTEX42Control` | `revtex4-2.cls` |
+    | `apsrev41Control` | `revtex4-1.cls`, society `aps` (REVTeX 4.1, not in TeX Live 2026) |
     | `apsrev42Control` | `aps4-2.rtx` |
     | `aip41Control` | `aip4-2.rtx` |
     | `aapm41Control` | `aapm4-2.rtx` |
