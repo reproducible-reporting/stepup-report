@@ -36,6 +36,7 @@ nav = [
   ] },
   { "Development" = [
     "development.md",
+    "stability.md",
     "changelog.md",
     "license.md",
   ] },

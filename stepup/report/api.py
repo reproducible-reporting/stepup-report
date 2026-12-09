@@ -1190,6 +1190,19 @@ def convert_markdown(
 ) -> StepInfo:
     """Convert a Markdown file to HTML.
 
+    The Markdown file may start with front matter,
+    i.e. a YAML mapping between two lines with `---`.
+    Empty front matter is allowed.
+    The following keys are used, and other keys are ignored:
+
+    - `title`: the title of the HTML page.
+      The default is `Untitled`.
+    - `css`: one CSS file, or a list of CSS files, to link to in the HTML header,
+      after the files of `paths_css`, in the order of the list.
+      A value that contains `://` is a URL, which is linked as it is and is not an input.
+      Any other value is a local path, relative to the directory of the HTML file,
+      and is detected as an input when the step runs.
+
     Parameters
     ----------
     path_md
@@ -1201,16 +1214,16 @@ def convert_markdown(
         with the extension `.html`.
         A file must have the extension `.html`.
     inp
-        Additional inputs of the conversion, e.g. a CSS file of the Markdown header
+        Additional inputs of the conversion, e.g. a CSS file of the front matter
         that another step builds.
-        The local CSS files of the Markdown header are detected automatically
+        The local CSS files of the front matter are detected automatically
         when the step runs, see [Detected Inputs][stepup.report.api--detected-inputs].
     paths_css
         One local CSS file, or a list of such files, to link to in the HTML header,
         in the order of the list.
         A URL is rejected, because these files are inputs of the step
         and are listed in `path_info` for archiving.
-        CSS files may also be specified in the Markdown header,
+        CSS files may also be specified in the front matter,
         where a URL is accepted, linked as it is, and not an input of the step.
     path_info
         A JSON file to which the dependencies of the step are written

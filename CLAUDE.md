@@ -177,3 +177,8 @@ is meant to import.
   Import a name from the module that defines it, not from a module that happens to import it.
 - `__all__ = ()` is a real claim, namely that nothing outside the module may import from it,
   and is correct only for leaf modules.
+- `__all__` is not a promise to users.
+  The interfaces that the version number protects are listed in `docs/stability.md`,
+  which only covers `stepup.report.api` among the Python modules.
+  When a tool starts to read a new attribute, marker, configuration key or front matter key
+  from the files that users write, add it to that page.

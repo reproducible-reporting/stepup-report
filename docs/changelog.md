@@ -16,6 +16,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev/effver/).
 (Changes to features documented as "experimental" will not increment macro and meso version numbers.)
+The page "Stability" of the documentation lists the interfaces that the version numbers cover.
 
 ## [Unreleased][]
 

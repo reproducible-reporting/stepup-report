@@ -70,7 +70,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="sr-convert-markdown", description="Convert a Markdown file to HTML."
     )
-    parser.add_argument("markdown", type=Path, help="The input Markdown file.")
+    parser.add_argument(
+        "markdown",
+        type=Path,
+        help="The input Markdown file. "
+        "Its front matter may set the title of the HTML page with the key title "
+        "and CSS files with the key css, which are local paths or URLs.",
+    )
     parser.add_argument(
         "dest",
         nargs="?",
@@ -89,7 +95,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         action="extend",
         default=[],
         metavar="PATH",
-        help="Local CSS files to link to in the HTML header. URLs are not accepted. "
+        help="Local CSS files to link to in the HTML header, "
+        "before those of the front matter of the Markdown file. URLs are not accepted. "
         "This option takes one or more files and can be repeated.",
     )
     parser.add_argument(
@@ -143,7 +150,7 @@ def convert_markdown(
     paths_css
         Path of a local CSS file, or a list of multiple such paths,
         to link to in the HTML header.
-        CSS files may also be specified in the Markdown header.
+        CSS files may also be specified in the front matter.
     parent_html
         The parent path of the HTML file.
         The CSS paths are rewritten to become relative to this parent path.
