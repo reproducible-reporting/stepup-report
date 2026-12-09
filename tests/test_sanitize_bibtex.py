@@ -10,10 +10,12 @@ from conftest import raises_reported_error
 
 from stepup.core.path import Path
 from stepup.core.pytest import overwrite_expected_requested
+from stepup.report.bibparser import BibtexParseError, parse_bib
 from stepup.report.sanitize_bibtex import (
     BibsaneConfig,
     brace_words,
     case_consistent_keys,
+    normalize_doi,
     parse_aux,
     sort_entries,
 )
@@ -38,6 +40,8 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "duplicate-doi-ignore",
         "duplicate-doi-prefix-fail",
         "duplicate-doi-fail",
+        "duplicate-doi-empty",
+        "duplicate-doi-empty-merge",
         "duplicate-doi-merge-cited",
         "duplicate-doi-merge-fail",
         "duplicate-doi-merge-pass",
@@ -51,6 +55,7 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "month-macro",
         "normalize-braces-latex",
         "normalize-doi",
+        "normalize-doi-brace",
         "normalize-doi-prefixes",
         "normalize-names",
         "normalize-names-invalid",
@@ -150,15 +155,59 @@ def test_example(name: str):
         ("i{phone}", "iphone"),
         ("x{dft}Y", "{xdftY}"),
         ("f{}f", "f{}f"),
+        # Groups with escaped braces are kept, because BibTeX counts every brace.
+        ("Open interval {\\}a, b\\{} notation", "Open interval {\\}a, b\\{} notation"),
+        ("{{\\{a\\}}} set", "{{\\{a\\}}} set"),
+        ("{\\{x\\}} and {X}", "{\\{x\\}} and {X}"),
         # Unbalanced braces are left alone.
         ("{Unbalanced", "{Unbalanced"),
         ("Unbalanced}", "Unbalanced}"),
+        ("a \\} {b} \\{", "a \\} {b} \\{"),
     ],
 )
 def test_brace_words(title: str, expected: str):
     assert brace_words(title) == expected
     # Idempotent
     assert brace_words(expected) == expected
+    # BibTeX can read the result when it can read the input.
+    if _bibtex_round_trip(title) == title:
+        assert _bibtex_round_trip(expected) == expected
+
+
+def _bibtex_round_trip(title: str) -> str | None:
+    """Return the title as BibTeX reads it back in braces, or `None` when it cannot be read."""
+    try:
+        entries = parse_bib(f"@article{{x, title = {{{title}}}}}")
+    except BibtexParseError:
+        return None
+    return entries[0]["title"] if len(entries) == 1 else None
+
+
+@pytest.mark.parametrize(
+    ("doi", "expected"),
+    [
+        ("10.1000/XYZ123", "10.1000/xyz123"),
+        ("https://doi.org/10.1002%2Fabc", "10.1002/abc"),
+        ("10.1000/x%C3%A9y", "10.1000/x\u00e9y"),
+        # Encoded braces are kept, because BibTeX cannot read an unbalanced brace.
+        ("https://doi.org/10.1000/x%7Dy", "10.1000/x%7dy"),
+        ("doi:10.1000/%7b%2F%7D", "10.1000/%7b/%7d"),
+    ],
+)
+def test_normalize_doi(doi: str, expected: str):
+    entries = [{"__ETYPE__": "article", "__KEY__": "x", "doi": doi}]
+    assert normalize_doi(entries)
+    assert entries[0]["doi"] == expected
+    # Idempotent
+    assert normalize_doi(entries)
+    assert entries[0]["doi"] == expected
+
+
+@pytest.mark.parametrize("doi", ["", "  "])
+def test_normalize_doi_empty(doi: str):
+    entries = [{"__ETYPE__": "article", "__KEY__": "x", "doi": doi}]
+    assert normalize_doi(entries)
+    assert entries[0]["doi"] == doi
 
 
 def test_sort_entries():

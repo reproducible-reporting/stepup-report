@@ -156,7 +156,10 @@ class BibsaneConfig:
 
     Whitespace and prefixes such as `doi:` or `https://doi.org/` are removed,
     percent escapes (e.g. `%2F`) are decoded, and the DOI is converted to lowercase.
+    The escapes `%7B` and `%7D` of braces are kept,
+    because BibTeX cannot read an unbalanced brace in a field value.
     A DOI that does not start with `10.` or has no slash is reported as an error.
+    An empty DOI is treated as a missing one.
     """
 
     duplicate_doi: DuplicatePolicy = attrs.field(default=DuplicatePolicy.IGNORE)
@@ -164,6 +167,7 @@ class BibsaneConfig:
 
     DOIs are compared as they appear in the entries,
     so two spellings of the same DOI only match when `normalize_doi` is `True`.
+    Entries with an empty DOI are treated as entries without a DOI.
     """
 
     drop_entry_types: list[str] = attrs.field(
@@ -542,7 +546,7 @@ def check_duplicate_dois(entries: list[dict]) -> bool:
     seen_dois = set()
     valid = True
     for entry in entries:
-        doi = entry.get("doi")
+        doi = get_doi(entry)
         if doi is not None:
             if doi in seen_dois:
                 print(f"    ‼️ Duplicate DOI: {doi}")
@@ -746,6 +750,15 @@ def case_consistent_keys(entries: list[dict]) -> bool:
 
 
 DOI_PREFIX = re.compile(r"^(?:https?://(?:www\.)?(?:dx\.)?doi\.org/|doi:)\s*", re.IGNORECASE)
+ENCODED_BRACE = re.compile(r"(%7[bd])", re.IGNORECASE)
+
+
+def get_doi(entry: dict) -> str | None:
+    """Return the DOI of an entry, or `None` when it has no DOI or an empty one."""
+    doi = entry.get("doi")
+    if doi is None or doi.strip() == "":
+        return None
+    return doi
 
 
 def normalize_doi(entries: list[dict]) -> bool:
@@ -755,10 +768,13 @@ def normalize_doi(entries: list[dict]) -> bool:
     """
     valid = True
     for entry in entries:
-        doi = entry.get("doi")
+        doi = get_doi(entry)
         if doi is not None:
             doi = DOI_PREFIX.sub("", doi.strip())
-            doi = urllib.parse.unquote(doi).strip().lower()
+            # The split puts the encoded braces at the odd indices.
+            parts = ENCODED_BRACE.split(doi)
+            parts[::2] = [urllib.parse.unquote(part) for part in parts[::2]]
+            doi = "".join(parts).strip().lower()
             if doi.count("/") == 0 or not doi.startswith("10."):
                 print("    🤕 invalid DOI:", doi)
                 valid = False
@@ -897,9 +913,11 @@ def brace_words(title: str) -> str:
       e.g. `IOData:` becomes `{IOData:}`.
       A word that contains a brace group, a command or math is not wrapped.
       Escaped special characters, such as `\&`, count as plain text.
+    - A group that contains an escaped brace, e.g. `{\}a, b\{}`, is kept,
+      because BibTeX also counts escaped braces.
 
     Whitespace is preserved,
-    a value with unbalanced braces is returned unchanged,
+    a value with unbalanced braces, as counted by LaTeX or by BibTeX, is returned unchanged,
     and applying the function twice gives the same result as applying it once.
 
     Parameters
@@ -912,7 +930,23 @@ def brace_words(title: str) -> str:
     normalized
         The field value with normalized braces.
     """
-    return _wrap_words(_strip_redundant_groups(title))
+    if not _bibtex_balanced(title):
+        return title
+    result = _wrap_words(_strip_redundant_groups(title))
+    return result if _bibtex_balanced(result) else title
+
+
+def _bibtex_balanced(text: str) -> bool:
+    """Return `True` when the braces are balanced as BibTeX counts them, escaped ones included."""
+    depth = 0
+    for char in text:
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth < 0:
+                return False
+    return depth == 0
 
 
 @attrs.define(frozen=True)
@@ -1064,7 +1098,7 @@ def _simplify_group(group: str) -> str:
     """Return a brace group without redundant braces, see `brace_words()`."""
     content = group[1:-1]
     tokens = _tokenize(content)
-    if content == "" or _contains_latex(tokens):
+    if content == "" or "\\{" in content or "\\}" in content or _contains_latex(tokens):
         return group
     # Undouble, e.g. {{DFT}} becomes {DFT}.
     while len(tokens) == 1 and tokens[0].kind == "group":
@@ -1107,7 +1141,7 @@ def merge_entries(entries: list[dict], field) -> bool:
 
     Each group of entries is merged into its first entry,
     which keeps its BibTeX key and receives the fields it lacks from the others.
-    Entries without the field are kept as they are and moved to the end.
+    Entries without the field, or with an empty value, are kept as they are and moved to the end.
 
     Parameters
     ----------
@@ -1127,7 +1161,7 @@ def merge_entries(entries: list[dict], field) -> bool:
     merge_conflict = False
     for entry in entries:
         identifier = entry.get(field)
-        if identifier is None:
+        if identifier is None or identifier.strip() == "":
             print(f"    👽 Cannot merge entry without {field}:", entry["__KEY__"])
             missing_field.append(entry)
         else:
