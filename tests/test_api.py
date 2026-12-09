@@ -223,6 +223,26 @@ def test_extra_args_string(
 
 
 @pytest.mark.parametrize(("func", "paths", "kwarg"), EXTRA_ARGS_CASES)
+@pytest.mark.parametrize(
+    ("value", "got"),
+    [
+        ({"-a"}, "set"),
+        (frozenset(["-a"]), "frozenset"),
+        (b"-a", "bytes"),
+        (["-a", pathlib.Path("b")], f"an item of type {type(pathlib.Path()).__name__}"),
+        (["-a", 1], "an item of type int"),
+    ],
+)
+def test_extra_args_invalid_type(
+    run_calls: list[RunCall], func, paths: list[str], kwarg: str, value: object, got: str
+):
+    message = f"`{kwarg}` must be a string or a sequence of strings, got {got}"
+    with pytest.raises(StepUpError, match=f"^{re.escape(message)}"):
+        func(*paths, **{kwarg: value})
+    assert run_calls == []
+
+
+@pytest.mark.parametrize(("func", "paths", "kwarg"), EXTRA_ARGS_CASES)
 def test_extra_args_unbalanced_quote(run_calls: list[RunCall], func, paths: list[str], kwarg: str):
     with pytest.raises(StepUpError, match=f"Cannot split `{kwarg}`"):
         func(*paths, **{kwarg: "--title=Toon's"})
@@ -323,6 +343,12 @@ def test_compile_typst_sysinp_key(run_calls: list[RunCall]):
     (call,) = run_calls
     assert call.command == "sr-compile-typst doc.typ doc.pdf --sysinp a-b=1 'two words'=x=y"
     assert parse_command(call).sysinp == ["a-b=1", "two words=x=y"]
+
+
+def test_compile_typst_sysinp_bool(run_calls: list[RunCall]):
+    with pytest.raises(StepUpError, match=r"^A value of `sysinp` must be .* got bool for 'x'"):
+        compile_typst("doc.typ", sysinp={"x": True})
+    assert run_calls == []
 
 
 def test_compile_tectonic_options(run_calls: list[RunCall]):
@@ -597,6 +623,19 @@ def test_convert_markdown_default_css(run_calls: list[RunCall]):
     assert parse_command(call).css is None
 
 
+@pytest.mark.parametrize("paths", [{"a.pdf", "b.pdf"}, frozenset(["a.pdf", "b.pdf"])])
+def test_cat_pdf_set(run_calls: list[RunCall], paths: set[str]):
+    with pytest.raises(StepUpError, match=r"^`paths_pdf` must be ordered, got a "):
+        cat_pdf(paths, "out.pdf")
+    assert run_calls == []
+
+
+def test_convert_markdown_css_set(run_calls: list[RunCall]):
+    with pytest.raises(StepUpError, match=r"^`paths_css` must be ordered, got a set"):
+        convert_markdown("doc.md", paths_css={"a.css", "b.css"})
+    assert run_calls == []
+
+
 @pytest.mark.parametrize("paths_css", [(), []])
 def test_convert_markdown_no_css(run_calls: list[RunCall], paths_css: list[StrPath]):
     convert_markdown("doc.md", paths_css=paths_css)
@@ -728,6 +767,13 @@ def test_not_positive(run_calls: list[RunCall], func, args: tuple, name: str, va
 def test_nup_pdf_margin_invalid(run_calls: list[RunCall], value: object):
     with pytest.raises(StepUpError, match="`margin` must be a finite non-negative number"):
         nup_pdf("doc.pdf", "nup.pdf", margin=value)
+    assert run_calls == []
+
+
+@pytest.mark.parametrize("value", [4, True, pathlib.Path("A4")])
+def test_nup_pdf_page_format_invalid(run_calls: list[RunCall], value: object):
+    with pytest.raises(StepUpError, match=r"^`page_format` must be a string, got "):
+        nup_pdf("doc.pdf", "nup.pdf", page_format=value)
     assert run_calls == []
 
 

@@ -188,7 +188,7 @@ or, for `compile_latex()` only, add `%REPREP ignore` at the end of each line.
 """
 
 import shlex
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 
 from stepup.core.api import run, shq, subs_env_vars
 from stepup.core.exceptions import StepUpError
@@ -208,6 +208,7 @@ from .arguments import (
     check_jpeg_quality,
     check_latex_args,
     check_latex_maxrep,
+    check_ordered_paths,
     check_page_placeholders,
     format_sysinp,
     has_page_placeholder,
@@ -322,7 +323,7 @@ def cat_pdf(
     Parameters
     ----------
     paths_pdf
-        The input PDF files.
+        The input PDF files, in the order of their pages in the output.
     dest
         Output destination: a file with the extension `.pdf`.
     insert_blank
@@ -348,7 +349,7 @@ def cat_pdf(
         When a file in `paths_pdf` or `dest` does not have the extension `.pdf`,
         or when `dest` is one of `paths_pdf`.
     StepUpError
-        When `paths_pdf` is empty.
+        When `paths_pdf` is empty or a set.
 
     Notes
     -----
@@ -357,6 +358,7 @@ def cat_pdf(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
+    check_ordered_paths(paths_pdf, "paths_pdf")
     with subs_env_vars() as subs_env:
         su_paths_pdf = [subs_env(path) for path in coerce_paths(paths_pdf)]
         su_dest = subs_env(dest)
@@ -452,7 +454,7 @@ def compile_latex(
     maxrep: int | None = None,
     latex: StrPath | None = None,
     bibtex: StrPath | None = None,
-    latex_args: str | Collection[str] | None = None,
+    latex_args: str | Sequence[str] | None = None,
     path_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
@@ -505,7 +507,7 @@ def compile_latex(
         which are placed before the name of the main LaTeX source.
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
-        In a collection, each item is one argument.
+        In a sequence of strings, e.g. a list, each item is one argument.
         When `None`, `sr-compile-latex` uses `${STEPUP_REPORT_LATEX_ARGS}`,
         split like a shell command, or no additional arguments when the variable is not set.
         LaTeX always runs with `-interaction=errorstopmode` and `-file-line-error`,
@@ -558,7 +560,8 @@ def compile_latex(
         or when `path_info` does not have the extension `.json`.
     StepUpError
         When `maxrep` is not an integer of at least 2,
-        or when `latex_args` is a string that cannot be split like a shell command,
+        when `latex_args` is neither a string nor a sequence of strings,
+        when it is a string that cannot be split like a shell command,
         or when it contains one of the options that are not allowed.
 
     Notes
@@ -674,7 +677,7 @@ def compile_tectonic(
     workdir: StrPath = ".",
     tectonic: StrPath | None = None,
     keep_deps: bool | None = None,
-    tectonic_args: str | Collection[str] | None = None,
+    tectonic_args: str | Sequence[str] | None = None,
     path_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
@@ -736,7 +739,7 @@ def compile_tectonic(
         Additional arguments for Tectonic.
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
-        In a collection, each item is one argument.
+        In a sequence of strings, e.g. a list, each item is one argument.
         Tectonic runs in `workdir`, so relative paths in these arguments are relative to `workdir`.
         When `None`, `sr-compile-tectonic` uses `${STEPUP_REPORT_TECTONIC_ARGS}`,
         split like a shell command, or no additional arguments when the variable is not set.
@@ -770,7 +773,8 @@ def compile_tectonic(
         when `dest` is not `None` and does not end with a slash,
         or when `path_info` does not have the extension `.json`.
     StepUpError
-        When `tectonic_args` is a string that cannot be split like a shell command.
+        When `tectonic_args` is neither a string nor a sequence of strings,
+        or when it is a string that cannot be split like a shell command.
 
     Notes
     -----
@@ -840,7 +844,7 @@ def compile_typst(
     resolution: int | None = None,
     typst: StrPath | None = None,
     keep_deps: bool | None = None,
-    typst_args: str | Collection[str] | None = None,
+    typst_args: str | Sequence[str] | None = None,
     path_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
@@ -910,7 +914,7 @@ def compile_typst(
         Additional arguments for Typst.
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
-        In a collection, each item is one argument.
+        In a sequence of strings, e.g. a list, each item is one argument.
         When `None`, `sr-compile-typst` uses `${STEPUP_REPORT_TYPST_ARGS}`,
         split like a shell command, or no additional arguments when the variable is not set.
     path_info
@@ -948,7 +952,8 @@ def compile_typst(
         when `sysinp` is not a mapping,
         when a key or a value of `sysinp` would not reach Typst unchanged,
         when a value of `sysinp` has an unsupported type,
-        or when `typst_args` is a string that cannot be split like a shell command.
+        when `typst_args` is neither a string nor a sequence of strings,
+        or when it is a string that cannot be split like a shell command.
 
     Notes
     -----
@@ -1012,7 +1017,7 @@ def convert_inkscape(
     *,
     inp: StrPath | Iterable[StrPath] = (),
     inkscape: StrPath | None = None,
-    inkscape_args: str | Collection[str] | None = None,
+    inkscape_args: str | Sequence[str] | None = None,
     path_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
@@ -1049,7 +1054,7 @@ def convert_inkscape(
         e.g. `"-T"` or `["-T"]` to convert text to paths.
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
-        In a collection, each item is one argument.
+        In a sequence of strings, e.g. a list, each item is one argument.
         When `None`, `sr-convert-inkscape` uses
         `${STEPUP_REPORT_INKSCAPE_PDF_ARGS}` or `${STEPUP_REPORT_INKSCAPE_PNG_ARGS}`,
         depending on the extension of the output, split like a shell command,
@@ -1083,7 +1088,8 @@ def convert_inkscape(
         when `dest` is a file without the extension `.pdf` or `.png`,
         or when `path_info` does not have the extension `.json`.
     StepUpError
-        When `inkscape_args` is a string that cannot be split like a shell command.
+        When `inkscape_args` is neither a string nor a sequence of strings,
+        or when it is a string that cannot be split like a shell command.
 
     Notes
     -----
@@ -1152,7 +1158,8 @@ def convert_markdown(
         The local CSS files of the Markdown header are detected automatically
         when the step runs, see [Detected Inputs][stepup.report.api--detected-inputs].
     paths_css
-        One local CSS file, or a list of such files, to link to in the HTML header.
+        One local CSS file, or a list of such files, to link to in the HTML header,
+        in the order of the list.
         CSS files may also be specified in the Markdown header.
         When `None`, `sr-convert-markdown` uses `${STEPUP_REPORT_MARKDOWN_CSS}`,
         or no CSS files when the variable is not set.
@@ -1187,6 +1194,8 @@ def convert_markdown(
         when `dest` is a file without the extension `.html`,
         when a file in `paths_css` does not have the extension `.css`,
         or when `path_info` does not have the extension `.json`.
+    StepUpError
+        When `paths_css` is a set.
 
     Notes
     -----
@@ -1195,6 +1204,7 @@ def convert_markdown(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
+    check_ordered_paths(paths_css, "paths_css")
     with subs_env_vars() as subs_env:
         su_path_md = subs_env(path_md)
         su_dest = subs_env(dest)
@@ -1236,7 +1246,7 @@ def convert_weasyprint(
     dest: StrPath | None = None,
     *,
     inp: StrPath | Iterable[StrPath] = (),
-    weasyprint_args: str | Collection[str] | None = None,
+    weasyprint_args: str | Sequence[str] | None = None,
     path_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
@@ -1270,7 +1280,7 @@ def convert_weasyprint(
         Additional arguments for WeasyPrint.
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
-        In a collection, each item is one argument.
+        In a sequence of strings, e.g. a list, each item is one argument.
         When `None`, `sr-convert-weasyprint` uses `${STEPUP_REPORT_WEASYPRINT_ARGS}`,
         split like a shell command, or no additional arguments when the variable is not set.
         Files that WeasyPrint reads because of these arguments, e.g. with `--stylesheet`,
@@ -1303,7 +1313,8 @@ def convert_weasyprint(
         when `dest` is a file without the extension `.pdf`,
         or when `path_info` does not have the extension `.json`.
     StepUpError
-        When `weasyprint_args` is a string that cannot be split like a shell command.
+        When `weasyprint_args` is neither a string nor a sequence of strings,
+        or when it is a string that cannot be split like a shell command.
 
     Notes
     -----
@@ -1346,7 +1357,7 @@ def diff_latex(
     *,
     inp: StrPath | Iterable[StrPath] = (),
     latexdiff: StrPath | None = None,
-    latexdiff_args: str | Collection[str] | None = None,
+    latexdiff_args: str | Sequence[str] | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
@@ -1375,7 +1386,7 @@ def diff_latex(
         Additional arguments for latexdiff, e.g. `--type=CFONT`.
         A string is split like a shell command,
         so a word with spaces or backslashes needs quotes inside the string.
-        In a collection, each item is one argument.
+        In a sequence of strings, e.g. a list, each item is one argument.
         When `None`, `sr-diff-latex` uses `${STEPUP_REPORT_LATEXDIFF_ARGS}`,
         split like a shell command, or the following default when the variable is not set:
 
@@ -1409,7 +1420,8 @@ def diff_latex(
         when `path_old` or the output does not have the extension of `path_new`,
         or when the output is `path_new` or `path_old`.
     StepUpError
-        When `latexdiff_args` is a string that cannot be split like a shell command.
+        When `latexdiff_args` is neither a string nor a sequence of strings,
+        or when it is a string that cannot be split like a shell command.
 
     Notes
     -----
@@ -1621,7 +1633,8 @@ def nup_pdf(
         or when the output is `path_pdf` itself.
     StepUpError
         When `nrow` or `ncol` is not a strictly positive integer,
-        or when `margin` is not a finite non-negative number.
+        when `margin` is not a finite non-negative number,
+        or when `page_format` is not `None` and not a string.
 
     Notes
     -----
@@ -1638,6 +1651,8 @@ def nup_pdf(
     check_positive_int(nrow, "nrow")
     check_positive_int(ncol, "ncol")
     check_non_negative_float(margin, "margin")
+    if not (page_format is None or isinstance(page_format, str)):
+        raise StepUpError(f"`page_format` must be a string, got {type(page_format).__name__}.")
     parts = ["sr-nup-pdf", shq(su_path_pdf), shq(path_out)]
     if nrow is not None:
         parts.append(f"--nrow={nrow}")

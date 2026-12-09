@@ -8,7 +8,8 @@ so that it does not slow down a plan that uses StepUp Report.
 
 import os
 import shlex
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Set as AbstractSet
 from typing import Any
 
 from stepup.core.api import amend, getenv
@@ -32,6 +33,7 @@ __all__ = (
     "check_jpeg_quality",
     "check_latex_args",
     "check_latex_maxrep",
+    "check_ordered_paths",
     "check_page_placeholders",
     "check_sysinp",
     "format_sysinp",
@@ -52,14 +54,14 @@ and `{t}` is the number of pages.
 """
 
 
-def split_args(args: str | Collection[str], name: str) -> Collection[str]:
+def split_args(args: str | Sequence[str], name: str) -> Sequence[str]:
     """Get the extra arguments for an executable as separate words.
 
     Parameters
     ----------
     args
         A string, which is split like a shell command,
-        or a collection in which each item is one argument.
+        or a sequence of strings, e.g. a list, in which each item is one argument.
     name
         The name of the argument or the option, used in the error message.
 
@@ -71,9 +73,17 @@ def split_args(args: str | Collection[str], name: str) -> Collection[str]:
     Raises
     ------
     StepUpError
-        When `args` is a string that cannot be split like a shell command.
+        When `args` is neither a string nor a sequence of strings,
+        e.g. a set, whose order is not reproducible,
+        or when `args` is a string that cannot be split like a shell command.
     """
+    expected = f"`{name}` must be a string or a sequence of strings"
     if not isinstance(args, str):
+        if not isinstance(args, Sequence) or isinstance(args, bytes | bytearray):
+            raise StepUpError(f"{expected}, got {type(args).__name__}.")
+        for arg in args:
+            if not isinstance(arg, str):
+                raise StepUpError(f"{expected}, got an item of type {type(arg).__name__}: {arg!r}.")
         return args
     try:
         return shlex.split(args)
@@ -81,7 +91,7 @@ def split_args(args: str | Collection[str], name: str) -> Collection[str]:
         raise StepUpError(f"Cannot split `{name}` like a shell command ({exc}): {args!r}") from exc
 
 
-def getenv_split_args(name: str, default: Collection[str] = ()) -> Collection[str]:
+def getenv_split_args(name: str, default: Sequence[str] = ()) -> Sequence[str]:
     """Get the extra arguments for an executable from an environment variable of a step.
 
     The variable is added to the `env_deps` of the calling step.
@@ -159,7 +169,7 @@ def format_sysinp(sysinp: Mapping[str, str | int | float | StrPath] | None) -> s
     Parameters
     ----------
     sysinp
-        A mapping from keys to values of type `str`, `int`, `float`,
+        A mapping from keys to values of type `str`, `int` (but not `bool`), `float`,
         `path.Path` or `os.PathLike`, or `None` for no inputs.
         Each pair must pass `check_sysinp()`.
 
@@ -185,7 +195,7 @@ def format_sysinp(sysinp: Mapping[str, str | int | float | StrPath] | None) -> s
         raise StepUpError(f"`sysinp` must be a mapping, got {type(sysinp).__name__}.")
     words = []
     for key, val in sysinp.items():
-        if not isinstance(val, str | int | float | os.PathLike):
+        if isinstance(val, bool) or not isinstance(val, str | int | float | os.PathLike):
             raise StepUpError(
                 "A value of `sysinp` must be a str, int, float or path, "
                 f"got {type(val).__name__} for {key!r}."
@@ -194,6 +204,27 @@ def format_sysinp(sysinp: Mapping[str, str | int | float | StrPath] | None) -> s
         check_sysinp(key, val_str, "sysinp")
         words.append(f"{shlex.quote(key)}={shlex.quote(val_str)}")
     return " ".join(words)
+
+
+def check_ordered_paths(paths: StrPath | Iterable[StrPath] | None, name: str):
+    """Raise a `StepUpError` when a list of paths whose order matters is a set.
+
+    Parameters
+    ----------
+    paths
+        One path, an iterable of paths, or `None`.
+    name
+        The name of the argument or the option, used in the error message.
+
+    Raises
+    ------
+    StepUpError
+        When `paths` is a set, whose order is not reproducible.
+    """
+    if isinstance(paths, AbstractSet):
+        raise StepUpError(
+            f"`{name}` must be ordered, got a {type(paths).__name__}: use a list or a tuple."
+        )
 
 
 def check_jpeg_quality(value: Any, name: str):
@@ -243,7 +274,7 @@ def check_latex_maxrep(value: Any, name: str):
         )
 
 
-def check_latex_args(words: Collection[str], name: str):
+def check_latex_args(words: Sequence[str], name: str):
     """Check that extra arguments of LaTeX contain no options that conflict with `sr-compile-latex`.
 
     Parameters

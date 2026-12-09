@@ -3,6 +3,8 @@
 """Unit tests for stepup.report.arguments and the console scripts that use it."""
 
 import importlib
+import pathlib
+import re
 
 import pytest
 from conftest import raises_reported_error
@@ -41,7 +43,27 @@ def test_amend_program(
 def test_split_args():
     assert split_args("-a 'b c'\n-d", "foo_args") == ["-a", "b c", "-d"]
     assert split_args(["-a", "b c"], "foo_args") == ["-a", "b c"]
+    assert split_args(("-a", Path("b c")), "foo_args") == ("-a", "b c")
     assert split_args("", "foo_args") == []
+
+
+@pytest.mark.parametrize(
+    ("args", "got"),
+    [
+        ({"-a", "b"}, "set"),
+        (frozenset(["-a"]), "frozenset"),
+        (b"-a", "bytes"),
+        (bytearray(b"-a"), "bytearray"),
+        ({"-a": "b"}, "dict"),
+        (None, "NoneType"),
+        (["-a", pathlib.Path("b")], f"an item of type {type(pathlib.Path()).__name__}"),
+        (("-a", 1), "an item of type int"),
+    ],
+)
+def test_split_args_invalid_type(args: object, got: str):
+    message = f"`foo_args` must be a string or a sequence of strings, got {got}"
+    with pytest.raises(StepUpError, match=f"^{re.escape(message)}"):
+        split_args(args, "foo_args")
 
 
 def test_split_args_unbalanced_quote():
@@ -61,6 +83,8 @@ def test_format_sysinp_invalid():
         format_sysinp([("a", 1)])
     with pytest.raises(StepUpError, match="must be a str, int, float or path, got list for 'a'"):
         format_sysinp({"a": [1]})
+    with pytest.raises(StepUpError, match=r"A value of `sysinp` must be .* got bool for 'x'"):
+        format_sysinp({"x": True})
     with pytest.raises(StepUpError, match="A key of `sysinp` cannot contain '='"):
         format_sysinp({"a=b": 1})
 

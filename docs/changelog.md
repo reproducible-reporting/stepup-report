@@ -209,7 +209,7 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   of `compile_tectonic()`, `compile_typst()` and `convert_inkscape()`,
   and `paths_css` of `convert_markdown()`, default to `None`,
   which lets the command fall back to the variable.
-  An empty collection ignores the variable,
+  An empty list or tuple ignores the variable,
   so a plan can turn off the variable for one step.
   `sr-convert-markdown` has a new option `--no-css` for this purpose.
   The CSS files given in the header of the Markdown file are still linked.
@@ -251,6 +251,14 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       The keys need not be Python identifiers.
       `sysinp` accepts any `Mapping`,
       but no longer other objects, which were converted with `vars()`.
+      A value of type `bool` is rejected as well.
+    - The extra arguments of a program, e.g. `typst_args`,
+      are a string or a sequence of strings, in the API functions only.
+      A set is rejected, because its order is not reproducible,
+      and so is an item that is not a string, e.g. a `pathlib.Path`.
+    - A set for `paths_pdf` of `cat_pdf()` and `paths_css` of `convert_markdown()`,
+      whose order matters, and a `page_format` of `nup_pdf()` that is not a string,
+      in the API functions only.
     - A page placeholder in the directory of the output of `compile_typst()` and `raster_pdf()`,
       e.g. `out{p}/page.png`.
 
