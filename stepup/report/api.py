@@ -1771,7 +1771,7 @@ def rasterize_pdf(
         so they are amended as outputs of the step.
     resolution
         The resolution of the bitmap in dots per inch (dpi).
-        The default is `100`.
+        The default is `144`, as in `compile_typst()`.
     quality
         The JPEG quality of the bitmap, from 1 to 100.
         The default is `50`.

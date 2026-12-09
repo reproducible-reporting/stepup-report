@@ -85,8 +85,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--resolution",
         type=int,
-        default=100,
-        help="The resolution of the bitmap in dots per inch. The default is 100.",
+        default=144,
+        help="The resolution of the bitmap in dots per inch. The default is 144.",
     )
     parser.add_argument(
         "--quality",

@@ -230,6 +230,11 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   A plan that relies on this must pass `path_config` to `check_hrefs()`,
   e.g. `check_hrefs("doc.md", path_config="check_hrefs.yaml")`.
 
+- **Breaking:** The default `resolution` of `rasterize_pdf()` (`--resolution`) is 144 dpi
+  instead of 100 dpi, the default of `compile_typst()` and Typst itself,
+  so that both make PNG files of the same resolution by default.
+  Pass `resolution=100` to keep the former output.
+
 - **Breaking:** The API functions check what their commands check when the plan is made,
   instead of defining a step that fails,
   and the commands report an invalid argument as a usage error, without a traceback.
@@ -484,7 +489,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   because they set choices of the document, which belong in `plan.py`.
   Pass the corresponding arguments to `nup_pdf()`, `rasterize_pdf()`, `compile_typst()`
   and `convert_markdown()` instead.
-  Their built-in defaults are unchanged.
+  Their built-in defaults are unchanged,
+  except for the resolution of `rasterize_pdf()`, as explained above.
 - **Breaking:** `convert_inkscape_pdf()`, `convert_inkscape_png()` and `convert_mutool_png()`,
   which `convert_inkscape()` and `rasterize_pdf()` replace.
 - **Breaking:** The short options of the commands, e.g. `-r` for `--resolution`.
