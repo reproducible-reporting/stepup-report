@@ -131,14 +131,14 @@ def collect_hrefs_md(fn_md: str) -> list[HRef]:
     with open(fn_md, encoding="utf-8") as fh:
         html = md.render(fh.read())
     soup = BeautifulSoup(html, "html.parser")
-    return [HRef(link.attrs["href"]) for link in soup.find_all("a")]
+    return [HRef(link.attrs["href"]) for link in soup.find_all("a", href=True)]
 
 
 def collect_hrefs_html(fn_html: str) -> list[HRef]:
     """Find all hyper references in a HTML file."""
     with open(fn_html, encoding="utf-8") as fh:
         soup = BeautifulSoup(fh.read(), "html.parser")
-    return [HRef(link.attrs["href"]) for link in soup.find_all("a")]
+    return [HRef(link.attrs["href"]) for link in soup.find_all("a", href=True)]
 
 
 def collect_hrefs_pdf(fn_pdf: str) -> list[HRef]:

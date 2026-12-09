@@ -56,3 +56,22 @@ def test_main_default_config_local(path_tmp: Path, capsys: pytest.CaptureFixture
     (path_tmp / "spam.txt").write_text("spam\n", encoding="utf-8")
     main([path_md])
     assert capsys.readouterr().err == ""
+
+
+def test_main_html_anchor_without_href(path_tmp: Path, capsys: pytest.CaptureFixture):
+    path_html = path_tmp / "doc.html"
+    path_html.write_text(
+        '<html><body><a id="top"></a><a name="sec"></a><a href="spam.txt">spam</a></body></html>',
+        encoding="utf-8",
+    )
+    (path_tmp / "spam.txt").write_text("spam\n", encoding="utf-8")
+    main([path_html])
+    assert capsys.readouterr().err == ""
+
+
+def test_main_md_anchor_without_href(path_tmp: Path, capsys: pytest.CaptureFixture):
+    path_md = path_tmp / "doc.md"
+    path_md.write_text('<a id="top"></a>\n\nSee [spam](spam.txt).\n', encoding="utf-8")
+    (path_tmp / "spam.txt").write_text("spam\n", encoding="utf-8")
+    main([path_md])
+    assert capsys.readouterr().err == ""

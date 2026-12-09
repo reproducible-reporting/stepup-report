@@ -270,6 +270,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 - An unbalanced quote in extra arguments for a program is reported with the name
   of the argument, option or variable it comes from,
   instead of ending in a traceback with `ValueError: No closing quotation`.
+- `sr-check-hrefs` ignores anchors without `href`, e.g. `<a id="top"></a>`.
+  In 4.2, it failed with a `KeyError`.
 - `sr-check-hrefs` accepts a local link to an existing directory.
   In 4.2, it tried to make the directory an input of its step, which StepUp Core rejects.
 - `convert_markdown()` accepts a `pathlib.Path` as `paths_css`, which raised a `TypeError` in 4.2,
