@@ -233,6 +233,29 @@ def test_latex_flat_endinput_subfile(path_tmp: Path):
     )
 
 
+def test_latex_flat_endinput_subfile_preamble(path_tmp: Path):
+    r"""An `\endinput` in the preamble of a subfile is ignored, because LaTeX skips the preamble."""
+    (path_tmp / "main.tex").write_text(
+        "\\documentclass{article}\n\\usepackage{subfiles}\n"
+        "\\begin{document}\n\\subfile{sub/s}\n\\end{document}\n",
+        encoding="utf-8",
+    )
+    (path_tmp / "sub").mkdir()
+    (path_tmp / "sub/s.tex").write_text(
+        "\\documentclass[../main.tex]{subfiles}\n"
+        "\\providecommand\\x{}\\ifx\\x\\undefined\\endinput\\fi\n"
+        "\\begin{document}\nHello \\includegraphics{fig}\nWorld\n\\end{document}\n",
+        encoding="utf-8",
+    )
+    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, _ = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    assert error is None
+    assert (path_tmp / "flat.tex").read_text(encoding="utf-8") == (
+        "\\documentclass{article}\n\\usepackage{subfiles}\n\\begin{document}\n"
+        "\\begingroup\nHello \\includegraphics{sub/fig}\nWorld\n\\endgroup\n\\end{document}\n"
+    )
+
+
 def test_latex_flat_includeonly(path_tmp: Path):
     r"""An `\includeonly` is an error, because the flattened file contains every chapter."""
     (path_tmp / "main.tex").write_text(

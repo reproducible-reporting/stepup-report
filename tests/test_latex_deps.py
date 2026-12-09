@@ -847,6 +847,74 @@ def test_scan_latex_deps_endinput_rest_of_line(monkeypatch, path_tmp):
     assert inp == ["a.pdf", "c.pdf", "d.pdf", "sub.tex"]
 
 
+def test_scan_latex_deps_endinput_subfile_preamble(monkeypatch, path_tmp):
+    r"""An `\endinput` in the preamble of a subfile does not hide its body in the main document.
+
+    The `subfiles` package skips the preamble, so LaTeX does not execute that `\endinput`.
+    """
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": (
+                "\\documentclass{article}\n\\usepackage{subfiles}\n"
+                "\\begin{document}\n\\subfile{sub/s}\n\\end{document}\n"
+            ),
+            "sub/s.tex": (
+                "\\documentclass[../main.tex]{subfiles}\n"
+                "\\providecommand\\x{}\\ifx\\x\\undefined\\endinput\\fi\n"
+                "\\begin{document}\nHello \\includegraphics{fig}\nWorld\n\\end{document}\n"
+            ),
+        }
+    )
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["sub/fig.pdf", "sub/s.tex"]
+
+
+def test_scan_latex_deps_endinput_subfile_body(monkeypatch, path_tmp):
+    r"""An `\endinput` in the body of a subfile stops the scan of the subfile."""
+    monkeypatch.chdir(path_tmp)
+    _write_files(
+        {
+            "main.tex": "\\usepackage{subfiles}\n\\subfile{sub}\n\\input{after}\n",
+            "sub.tex": (
+                "\\documentclass[main]{subfiles}\n\\begin{document}\n"
+                "\\includegraphics{a}\n\\endinput\n\\includegraphics{old}\n\\end{document}\n"
+            ),
+        }
+    )
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == ["a.pdf", "after.tex", "sub.tex"]
+
+
+@pytest.mark.parametrize(
+    ("sub", "result"),
+    [
+        # The example document after `\endinput` is not read, so it does not end the document.
+        (
+            "\\endinput\n\\begin{document}\n\\includegraphics{old}\n\\end{document}\n",
+            ["after.tex", "sub.tex"],
+        ),
+        # LaTeX reads the rest of the line with `\endinput`, which ends the document.
+        ("\\endinput\\end{document}\n", ["sub.tex"]),
+    ],
+)
+def test_scan_latex_deps_endinput_end_document(monkeypatch, path_tmp, sub: str, result: list):
+    r"""Only an `\end{document}` up to the line with `\endinput` ends the document."""
+    monkeypatch.chdir(path_tmp)
+    _write_files({"main.tex": "\\input{sub}\n\\input{after}\n", "sub.tex": sub})
+    inp, _, _, _ = scan_latex_deps("main.tex", "./", do_amend=False)
+    assert inp == result
+
+
+def test_lexer_endinput_per_line():
+    r"""`LatexLexer.end_input` only refers to the last line passed to `live_spans()`."""
+    lexer = LatexLexer()
+    lexer.live_spans("a \\endinput b")
+    assert lexer.end_input == 2
+    lexer.live_spans("c")
+    assert lexer.end_input is None
+
+
 @pytest.mark.parametrize(
     "sub",
     [

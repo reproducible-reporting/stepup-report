@@ -126,10 +126,10 @@ class LatexLexer:
     r"""The position of `\end{document}` in the line that contains it, or `None` before it."""
 
     end_input: int | None = attrs.field(default=None, init=False)
-    r"""The position of the first `\endinput` in the line that contains it, or `None` before it.
+    r"""The position of the first `\endinput` in the last line, or `None` when it has none.
 
-    LaTeX still reads the rest of that line, so `live_spans()` treats it as usual,
-    but LaTeX stops reading the source after it.
+    LaTeX still reads the rest of that line, so `live_spans()` treats it as usual.
+    Whether LaTeX stops reading the source after it depends on the part being read.
     """
 
     @property
@@ -153,6 +153,7 @@ class LatexLexer:
             while the contents of the environment, comments and `\verb` are not.
             The last part ends with `\end{document}`, when the line contains it.
         """
+        self.end_input = None
         spans = []
         pos = 0
         while not self.ended and pos <= len(line):
@@ -456,6 +457,37 @@ def select_latex_part(tex: str, part: str) -> str:
     if part == "all":
         return tex
     raise ValueError(f"Unknown part of a LaTeX source: {part!r}")
+
+
+def read_until_end(code: str, environments: frozenset[str]) -> tuple[str, bool]:
+    r"""Cut live code after the line where LaTeX stops reading it.
+
+    LaTeX stops after the line with the first `\endinput`, of which it still reads the rest,
+    and at the first `\end{document}`.
+    The code may be a part selected with `select_latex_part()`,
+    because live code is lexed again into the same live code.
+
+    Parameters
+    ----------
+    code
+        The live code of a LaTeX source, see `LatexLexer`.
+    environments
+        The names of the skipped environments, see `LatexLexer`.
+
+    Returns
+    -------
+    code_read
+        The lines of `code` up to the line where LaTeX stops reading.
+    ended
+        `True` when LaTeX stops at an `\end{document}`.
+    """
+    lexer = LatexLexer(environments)
+    lines = code.split("\n")
+    for iline, line in enumerate(lines):
+        lexer.live_spans(line)
+        if lexer.ended or lexer.end_input is not None:
+            return "\n".join(lines[: iline + 1]), lexer.ended
+    return code, False
 
 
 def scan_latex_deps(path_tex, tex_root=None, do_amend=True):
@@ -762,8 +794,6 @@ class _LatexScan:
                         ).rstrip(),
                     ]
                     break
-                if lexer.end_input is not None:
-                    break
         tex = "\n".join(lines)
         if part == "body" and RE_DOCUMENTCLASS.search(tex):
             in_subfile = True
@@ -772,8 +802,8 @@ class _LatexScan:
             # unless a group undoes that, so any `\end{document}` may end only its source.
             # To be safe, the rest of its line and the code after the inclusion are scanned.
             tex = "\n".join(lines_endinput)
-        selection = select_latex_part(tex, part)
-        ended = lexer.ended and not in_subfile
+        selection, ended = read_until_end(select_latex_part(tex, part), self.environments)
+        ended = ended and not in_subfile
 
         # Process the file references
         for match in RE_INCLUSION.finditer(selection):
