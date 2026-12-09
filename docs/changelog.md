@@ -277,9 +277,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
     - An argument that has no effect on the step:
       `resolution` of `compile_typst()` (`--resolution`) for an output other than PNG,
       `quality` of `rasterize_pdf()` (`--quality`) for a PNG output,
-      and `bibtex` of `compile_latex()` with `make_bbl=False` (`--bibtex` with `--no-make-bbl`).
+      `bibtex` of `compile_latex()` with `make_bbl=False` (`--bibtex` with `--no-make-bbl`),
+      and, in the API only, `optional=True` of `sanitize_bibtex()` without `dest`.
       In 4.2, `compile_typst()` ignored `resolution` for an output other than PNG,
-      and `compile_latex()` ignored `bibtex` with `run_bibtex=False`.
+      `compile_latex()` ignored `bibtex` with `run_bibtex=False`,
+      and an optional `sanitize_bibtex()` step never ran
+      without `path_out` or with `overwrite=True`, because no other step could need it.
     - `--export-dpi` and `-d` in `inkscape_args` of `convert_inkscape()` (`--inkscape-args`),
       also grouped with other short options, e.g. `-Td`,
       because the resolution is set with `resolution` (`--resolution`).

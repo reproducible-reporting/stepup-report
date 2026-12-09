@@ -1993,6 +1993,7 @@ def sanitize_bibtex(
         with the defaults of [`BibsaneConfig`][stepup.report.sanitize_bibtex.BibsaneConfig].
     optional
         When `True`, the step is only executed when needed by other steps.
+        This requires `dest`, because without it the step has no outputs and would never run.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
@@ -2014,7 +2015,8 @@ def sanitize_bibtex(
         when `path_cites` does not have the extension `.aux`,
         or when `path_config` does not have the extension `.yaml` or `.yml`.
     StepUpError
-        When `dest` and `fix` are both given.
+        When `dest` and `fix` are both given,
+        or when `optional` is `True` without `dest`.
 
     Notes
     -----
@@ -2032,6 +2034,8 @@ def sanitize_bibtex(
     path_out = None if su_dest is None else make_path_out(su_path_bib, su_dest, ".bib")
     if fix and path_out is not None:
         raise StepUpError("`dest` and `fix` are mutually exclusive.")
+    if optional and path_out is None:
+        raise StepUpError("`optional=True` requires `dest`: without it, the step would never run.")
     if su_path_cites is not None:
         check_extension(su_path_cites, CITATION_EXTENSIONS, "path_cites")
     if su_path_config is not None:

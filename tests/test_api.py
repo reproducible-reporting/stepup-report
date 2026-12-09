@@ -995,6 +995,10 @@ def test_path_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[st
             rasterize_pdf, ("doc.pdf", "out.png"), {"quality": 0}, id="rasterize_pdf_qual"
         ),
         pytest.param(sanitize_bibtex, ("refs.bib", "out/"), {"fix": True}, id="bibtex_dest_fix"),
+        pytest.param(sanitize_bibtex, ("refs.bib",), {"optional": True}, id="bibtex_optional"),
+        pytest.param(
+            sanitize_bibtex, ("refs.bib",), {"fix": True, "optional": True}, id="bibtex_fix_opt"
+        ),
     ],
 )
 def test_stepup_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[str, Any]):
