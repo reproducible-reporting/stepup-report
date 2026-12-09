@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.diff_latex."""
 
+import re
 import shlex
 import subprocess
 
@@ -20,13 +21,22 @@ def write_inputs(*paths: Path):
 
 
 @pytest.fixture
-def commands(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
+def stdout() -> list[bytes]:
+    """The output of the fake latexdiff, which a test may replace."""
+    return [b"\\DIFadd{new}\n"]
+
+
+@pytest.fixture
+def commands(monkeypatch: pytest.MonkeyPatch, stdout: list[bytes]) -> list[list[str]]:
     """Replace latexdiff by a function that records its arguments."""
     commands = []
 
-    def fake_run_subprocess(command: str) -> subprocess.CompletedProcess:
+    def fake_run_subprocess(
+        command: str, *, text: bool | None = None
+    ) -> subprocess.CompletedProcess:
+        assert text is False
         commands.append(shlex.split(command))
-        return subprocess.CompletedProcess(command, 0, stdout="\\DIFadd{new}\n", stderr="")
+        return subprocess.CompletedProcess(command, 0, stdout=stdout[0], stderr=b"")
 
     monkeypatch.setattr("stepup.report.diff_latex.run_subprocess", fake_run_subprocess)
     monkeypatch.delenv("STEPUP_REPORT_LATEXDIFF", raising=False)
@@ -45,6 +55,7 @@ def test_main_default(commands: list[list[str]], path_tmp: Path):
             path_tmp / "old/paper.tex",
             path_tmp / "new/paper.tex",
             "--no-label",
+            "--encoding=utf8",
         ]
     ]
     with open(path_tmp / "paper.tex", encoding="utf-8", newline="") as fh:
@@ -80,3 +91,39 @@ def test_main_env_args_unbalanced_quote(
     ):
         main([path_tmp / "old.tex", path_tmp / "new.tex", path_tmp / "diff.tex"])
     assert commands == []
+
+
+def test_main_input_not_utf8(commands: list[list[str]], capsys, path_tmp: Path):
+    write_inputs(path_tmp / "new.tex")
+    (path_tmp / "old.tex").write_bytes(b"\\documentclass{article}\nCaf\xe9\n")
+    with raises_reported_error(
+        capsys,
+        "sr-diff-latex",
+        re.escape(
+            f"The file '{path_tmp / 'old.tex'}' is not valid UTF-8: "
+            "the byte 0xe9 on line 2, column 4 cannot be decoded."
+        ),
+    ):
+        main([path_tmp / "old.tex", path_tmp / "new.tex", path_tmp / "diff.tex"])
+    assert commands == []
+
+
+def test_main_output_utf8(commands: list[list[str]], stdout: list[bytes], path_tmp: Path):
+    r"""Characters that are not ASCII are kept, and line endings are translated to `\n`."""
+    stdout[0] = "Caf\u00e9 \\DIFadd{\u5927\u962a}\r\nend\r\n".encode()
+    write_inputs(path_tmp / "old.tex", path_tmp / "new.tex")
+    main([path_tmp / "old.tex", path_tmp / "new.tex", path_tmp / "diff.tex"])
+    with open(path_tmp / "diff.tex", encoding="utf-8", newline="") as fh:
+        assert fh.read() == "Caf\u00e9 \\DIFadd{\u5927\u962a}\nend\n"
+
+
+def test_main_output_not_utf8(
+    commands: list[list[str]], stdout: list[bytes], capsys, path_tmp: Path
+):
+    stdout[0] = b"Caf\xe9 \\DIFadd{new}\n"
+    write_inputs(path_tmp / "old.tex", path_tmp / "new.tex")
+    with raises_reported_error(
+        capsys, "sr-diff-latex", "The output of latexdiff is not valid UTF-8"
+    ):
+        main([path_tmp / "old.tex", path_tmp / "new.tex", path_tmp / "diff.tex"])
+    assert not (path_tmp / "diff.tex").exists()

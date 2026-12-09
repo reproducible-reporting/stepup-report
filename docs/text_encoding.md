@@ -30,6 +30,11 @@ The following files are written by you, and StepUp Report reads them as strict U
   the main file and the files it includes with `\input`, `\include`, `\import`, `\subfile`
   and similar commands.
   Packages and classes, i.e. `.sty` and `.cls` files, are only read by LaTeX itself.
+- The old and new sources of [`diff_latex()`][stepup.report.api.diff_latex],
+  also when they are bbl files, because latexdiff reads them as UTF-8.
+  Files that latexdiff reads because of its extra arguments,
+  e.g. the included files with `--flatten`, are only read by latexdiff,
+  but its output must be valid UTF-8.
 - BibTeX databases of [`sanitize_bibtex()`][stepup.report.api.sanitize_bibtex].
 - Configuration files of [`sanitize_bibtex()`][stepup.report.api.sanitize_bibtex]
   and [`check_hrefs()`][stepup.report.api.check_hrefs].

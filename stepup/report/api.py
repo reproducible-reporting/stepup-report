@@ -1415,7 +1415,8 @@ def diff_latex(
         --append-context2cmd=abstract,supplementary,dataavailability,funding,authorcontributions,conflictsofinterest,abbreviations
         ```
 
-        The option `--no-label` is always added because it is needed to make the file reproducible.
+        The options `--no-label` and `--encoding=utf8` are always added,
+        to make the output reproducible and encoded in UTF-8.
         Files that latexdiff reads because of these arguments,
         e.g. the included files with `--flatten`,
         are not detected, so they must be declared with `inp`.
