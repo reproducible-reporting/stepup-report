@@ -179,6 +179,19 @@ class BibsaneConfig:
     unless it already contains a brace group, a command or math.
     """
 
+    check_names: bool = attrs.field(default=False)
+    """When `True`, the names in `author`, `editor` and other name list fields are checked.
+
+    The other name list fields are those of biblatex:
+    `afterword`, `annotator`, `bookauthor`, `commentator`, `editora`, `editorb`, `editorc`,
+    `foreword`, `holder`, `introduction`, `shortauthor`, `shorteditor`, `sortname`
+    and `translator`.
+    A name with more than two commas outside braces is reported as a mistake,
+    and then nothing is written.
+    A comma that is part of a name must be in braces, e.g. `{Barnes, Noble and Co.}`.
+    This check is also performed when `sort` is `True`.
+    """
+
     sort: bool = attrs.field(default=False)
     """When `True`, the entries are sorted by year, then by first author, then by title.
 
@@ -188,9 +201,8 @@ class BibsaneConfig:
     Names and titles are compared case-insensitively,
     without braces, LaTeX commands and accents, e.g. `{\\"O}zt{\\"u}rk` as `ozturk`.
     A missing year, name or title counts as an empty string, which sorts first.
-    A name with more than two commas outside braces is reported as a mistake,
-    and then nothing is written.
-    A comma that is part of a name must be in braces, e.g. `{Barnes, Noble and Co.}`.
+    The names are checked as with `check_names`,
+    and the entries are only sorted when all names are valid.
     """
 
     @classmethod
@@ -333,12 +345,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             if not check_citations(entries, citations):
                 retcode = RETURN_CODE_BROKEN
 
-    if config.sort:
-        print("🔨 Sort by year, first author and title")
-        if check_names(entries):
-            sort_entries(entries)
-        else:
+    names_valid = True
+    if config.check_names or config.sort:
+        print("🔨 Check names")
+        names_valid = check_names(entries)
+        if not names_valid:
             retcode = RETURN_CODE_BROKEN
+
+    if config.sort and names_valid:
+        print("🔨 Sort by year, first author and title")
+        sort_entries(entries)
 
     fn_out = args.bib if args.path_out is None else args.path_out
     retcode = write_output(entries, fn_out, retcode)
@@ -958,8 +974,29 @@ def merge_entries(entries: list[dict], field) -> bool:
     return merge_conflict
 
 
+# The name list fields described in `BibsaneConfig.check_names`.
+NAME_FIELDS = (
+    "author",
+    "editor",
+    "afterword",
+    "annotator",
+    "bookauthor",
+    "commentator",
+    "editora",
+    "editorb",
+    "editorc",
+    "foreword",
+    "holder",
+    "introduction",
+    "shortauthor",
+    "shorteditor",
+    "sortname",
+    "translator",
+)
+
+
 def check_names(entries: list[dict]) -> bool:
-    """Report the names in `author` and `editor` that cannot be split.
+    """Report the names in the fields of `NAME_FIELDS` that cannot be split.
 
     Returns
     -------
@@ -968,7 +1005,7 @@ def check_names(entries: list[dict]) -> bool:
     """
     valid = True
     for entry in entries:
-        for field in ("author", "editor"):
+        for field in NAME_FIELDS:
             for name in split_names(entry.get(field, "")):
                 try:
                     split_name(name)

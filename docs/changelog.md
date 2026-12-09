@@ -101,6 +101,11 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   It fails on what a flattened file cannot reproduce,
   e.g. a subfile without `\begin{document}` on a line of its own,
   the option `v1` of the `subfiles` package, or a subfile flattened on its own.
+- `sanitize_bibtex()` has a setting `check_names`,
+  which reports names in `author`, `editor` and the name list fields of biblatex,
+  e.g. `translator`, that have more than two commas outside braces.
+  A comma that is part of a name must be written in braces, e.g. `{Barnes, Noble and Co.}`.
+  The check is also performed when `sort` is enabled.
 - `sanitize_bibtex()` reads files written by JabRef and similar tools:
   it accepts `@comment` blocks in any case, e.g. `@Comment{jabref-meta: databaseType:bibtex;}`,
   and comment lines starting with `%` between the fields of an entry, which biber also accepts.
@@ -257,13 +262,12 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   then by the last name of the first author (or editor), then by title,
   as the documentation of StepUp RepRep 4.2 described.
   Names and titles are compared without braces, LaTeX commands, accents and case.
-  A name with more than two commas outside braces is reported as a mistake,
-  and a comma that is part of a name must be written in braces, e.g. `{Barnes, Noble and Co.}`.
   A sorted BibTeX file is therefore rewritten once,
   and the step fails once to report the change.
   In 4.2, the entries were sorted by the year, the key and the title glued into one string,
   so the title was compared with the end of the key,
   and e.g. `smith2020a` could end up before `smith2020`.
+  Sorting implies the new setting `check_names`.
 
 - The commands report a failure that the user can fix
   as a message of the form `sr-unplot: error: ...` with exit status 1, without a traceback,

@@ -20,6 +20,7 @@
     1 entries left
 🔨 Merge references by DOI
     1 entries left
+🔨 Check names
 🔨 Sort by year, first author and title
 😀 No changes to references.bib
 ────────────────────────────────────────────────────────────────────────────────

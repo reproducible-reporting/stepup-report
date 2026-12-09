@@ -79,6 +79,7 @@ fix_page_double_hyphen: true
 abbreviate_journals: true
 custom_abbreviations:
     CRAZY J0rnAL: Crazy J.
+check_names: true  # report names with too many commas, also implied by sort
 sort: true  # sort by year, then by first author, then by title
 citation_policies:
   article:

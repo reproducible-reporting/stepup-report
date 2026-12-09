@@ -24,6 +24,8 @@ from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
         "aux-nocite-star",
         "aux-unused",
         "brace-title-words",
+        "check-names",
+        "check-names-pass",
         "config-case",
         "drop-entries",
         "duplicate-doi-ignore",
