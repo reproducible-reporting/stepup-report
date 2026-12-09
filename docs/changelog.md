@@ -289,8 +289,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   `compile_latex()` skips file names that contain a macro, e.g. `\input{\chapdir/intro}`,
   which cannot be resolved without running TeX,
   and `flatten_latex()` reports them as an error.
+  `flatten_latex()` keeps the spaces in the name of an included file.
   In 4.2, the step waited for a nonexistent input with the quotes or the macro in its name,
-  e.g. `"my chapters/ch".tex`.
+  e.g. `"my chapters/ch".tex`,
+  and `flatten_latex()` removed the spaces, e.g. it looked for `mychapters/ch.tex`.
 - `diff_latex()` reads `STEPUP_REPORT_LATEXDIFF_ARGS` when `latexdiff_args` is not given.
   In 4.2, `REPREP_LATEXDIFF_ARGS` only had an effect with `latexdiff_args=None`.
 - `compile_typst()` rejects page placeholders in the name of a PDF or HTML file,

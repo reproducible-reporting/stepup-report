@@ -200,19 +200,29 @@ def test_latex_flat_error(path_tmp: Path, line: str, message: str):
 
 
 def test_latex_flat_quoted(path_tmp: Path):
-    """Quotes in the name of an included file are removed, as LaTeX does."""
-    (path_tmp / "chapters").makedirs_p()
-    (path_tmp / "chapters" / "ch.tex").write_text("Chapter.\n", encoding="utf-8")
-    (path_tmp / "two.tex").write_text("Second.\n", encoding="utf-8")
+    """Quotes in the name of an included file are removed, as LaTeX does, and spaces are kept."""
+    (path_tmp / "my chapters").makedirs_p()
+    (path_tmp / "my chapters" / "ch.tex").write_text("Chapter.\n", encoding="utf-8")
+    (path_tmp / "ch two.tex").write_text("Second.\n", encoding="utf-8")
+    (path_tmp / "sub dir").makedirs_p()
+    (path_tmp / "sub dir" / "a b.tex").write_text("\\includegraphics{x y}\n", encoding="utf-8")
     (path_tmp / "main.tex").write_text(
-        '\\input{"chapters/ch"}\n\\include{"two.tex"}\n', encoding="utf-8"
+        '\\input {"my chapters/ch"} % comment\n'
+        '\t\\include{ "ch two.tex" }\n'
+        "\\subimport {sub dir/} {a b}\n",
+        encoding="utf-8",
     )
-    with open(path_tmp / "flat.tex", "w", encoding="utf-8", newline="\n") as fh:
-        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp)
+    (path_tmp / "flat").makedirs_p()
+    with open(path_tmp / "flat" / "main.tex", "w", encoding="utf-8", newline="\n") as fh:
+        error, inp_paths = flatten_latex(path_tmp / "main.tex", fh, path_tmp / "flat")
     assert error is None
-    assert inp_paths == [path_tmp / "chapters/ch.tex", path_tmp / "two.tex"]
-    expected = "Chapter.\n\\clearpage\nSecond.\n\\clearpage\n"
-    assert (path_tmp / "flat.tex").read_text(encoding="utf-8") == expected
+    assert inp_paths == [
+        path_tmp / "my chapters/ch.tex",
+        path_tmp / "ch two.tex",
+        path_tmp / "sub dir/a b.tex",
+    ]
+    expected = "Chapter.\n\\clearpage\nSecond.\n\\clearpage\n\\includegraphics{../sub dir/x y}\n"
+    assert (path_tmp / "flat" / "main.tex").read_text(encoding="utf-8") == expected
 
 
 @pytest.mark.parametrize("line", [r"\input{\chapdir/table}", r"\subimport{\chapdir/}{table}"])

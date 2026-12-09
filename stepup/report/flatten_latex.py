@@ -173,9 +173,11 @@ def flatten_latex(
     part = "class" if subfile else "body"
     with open(path_tex, encoding="utf-8") as fh:
         for iline, line in enumerate(fh):
-            # Reduce line to standard form
-            stripped = strip_latex_comment(line).strip()
-            stripped = stripped.replace(" ", "").replace("\t", "")
+            # Reduce line to standard form.
+            # The whitespace inside the line is only kept for the inclusion commands,
+            # because it may be part of a file name.
+            code = strip_latex_comment(line).strip()
+            stripped = code.replace(" ", "").replace("\t", "")
             location = f"on line {iline + 1} of {str(path_tex)!r}"
 
             # Skip the parts of a subfile that LaTeX skips in the main document.
@@ -208,7 +210,7 @@ def flatten_latex(
             # Try to find an inclusion command
             inclusion = None
             try:
-                inclusion = find_latex_inclusion(stripped, tex_root)
+                inclusion = find_latex_inclusion(code, tex_root)
             except LatexMacroError:
                 error = (
                     f"Could not flatten '{stripped}' {location}, "

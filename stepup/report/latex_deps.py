@@ -233,13 +233,13 @@ def iter_latex_inclusions(tex_no_comments: str, tex_root: Path) -> Iterator[Late
             yield inclusion
 
 
-def find_latex_inclusion(stripped: str, tex_root: Path) -> LatexInclusion | None:
+def find_latex_inclusion(code: str, tex_root: Path) -> LatexInclusion | None:
     r"""Find the inclusion command on a line of LaTeX source code that contains nothing else.
 
     Parameters
     ----------
-    stripped
-        A line of LaTeX source code without comments and whitespace.
+    code
+        A line of LaTeX source code without comments and without leading or trailing whitespace.
     tex_root
         The directory with respect to which relative paths in the source are interpreted.
 
@@ -256,14 +256,14 @@ def find_latex_inclusion(stripped: str, tex_root: Path) -> LatexInclusion | None
     ValueError
         When the line contains an inclusion command together with other code.
     """
-    match = RE_INCLUSION.fullmatch(stripped)
+    match = RE_INCLUSION.fullmatch(code)
     if match is not None:
         inclusion = parse_latex_inclusion(match, tex_root)
         if inclusion is None:
-            raise LatexMacroError(f"The file name contains a macro: {stripped!r}")
+            raise LatexMacroError(f"The file name contains a macro: {code!r}")
         return inclusion
-    if RE_INCLUSION_START.search(stripped) is not None:
-        raise ValueError(f"An inclusion command is not alone on its line: {stripped!r}")
+    if RE_INCLUSION_START.search(code) is not None:
+        raise ValueError(f"An inclusion command is not alone on its line: {code!r}")
     return None
 
 
