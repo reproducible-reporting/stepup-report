@@ -37,7 +37,6 @@ keywords = [
     # snipwise.md END keywords
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
     "Environment :: Console",
     "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
@@ -69,7 +68,7 @@ dependencies = [
     "pymupdf-lite>=2.0",
     "pyiso4>=0.1.6",
     "pyyaml>=6.0",
-    "stepup>=4.3.0a2,<5.0.0a1",
+    "stepup>=4.3.0,<5.0.0a1",
     "svg.path>=6.0",
 ]
 dynamic = ["version"]
@@ -80,7 +79,6 @@ dynamic = ["version"]
 # because it resolves the oldest supported versions of the direct dependencies,
 # which is only meaningful for packages that the tests actually exercise.
 tests = [
-    "matplotlib>=3.8.0",
     "pillow>=10.0.0",
     "pytest>=8.2.0",
     "pytest-asyncio>=0.24",
@@ -138,6 +136,8 @@ filterwarnings = [
     # This entry can be removed once a release includes a fix, e.g. pymupdf/PyMuPDF#5182.
     'ignore:builtin type (Swig\w+|swigvarlink) has no __module__ attribute:DeprecationWarning',
 ]
+# Stray checkouts in ignored directories, such as `tmp/`, are not collected.
+testpaths = ["tests"]
 timeout = 15
 
 [tool.ruff]

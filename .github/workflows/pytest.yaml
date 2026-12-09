@@ -150,9 +150,7 @@ jobs:
           brew install pango
           echo "DYLD_FALLBACK_LIBRARY_PATH=$(brew --prefix)/lib" >> "$GITHUB_ENV"
       - name: Install with the test dependencies
-        # Without precompiled bytecode, the examples that start a Jupyter kernel compile it,
-        # which brought `convert_jupyter` close to its deadline on Windows,
-        # as observed in a Windows 11 VM with Python 3.14.
+        # Precompiled bytecode keeps the first examples from compiling it within their timeout.
         timeout-minutes: 3
         env:
           # As of November 2026, PyYAML has no wheels for Python 3.15,
@@ -164,14 +162,6 @@ jobs:
         run: >-
           uv pip install --system --compile-bytecode
           --resolution ${{ matrix.resolution }} -e .[tests]
-      - name: Warm up the Matplotlib font cache
-        # Matplotlib builds its font cache on first import.
-        # With Matplotlib 3.11.2 on the macos-26 runner, this took 20 seconds,
-        # which made the first notebook examples importing it exceed their deadline
-        # (November 2026).
-        # The `time` output shows whether this cost is still paid here.
-        timeout-minutes: 3
-        run: time python -c 'import matplotlib.pyplot'
       - name: Run pytest
         timeout-minutes: 15
         run: pytest -vv
