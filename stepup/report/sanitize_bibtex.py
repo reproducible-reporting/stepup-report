@@ -244,6 +244,8 @@ class BibsaneConfig:
     abbreviate_journals: bool = attrs.field(default=False)
     r"""When `True`, journal names are abbreviated following the ISO 4 standard.
 
+    This affects the fields `journal` and `journaltitle`, the latter being the name in biblatex.
+    Other journal fields of biblatex, e.g. `shortjournal` and `journalsubtitle`, are kept.
     The abbreviations are generated with pyiso4, unless `custom_abbreviations` provides one.
     A journal name that contains a period is considered abbreviated already and is kept.
     An abbreviated journal name must therefore be written with periods, e.g. `J. Chem. Phys.`
@@ -291,7 +293,12 @@ class BibsaneConfig:
     normalize_braces: bool = attrs.field(default=False)
     """When `True`, redundant braces are removed and words with capitals are protected by braces.
 
-    This only affects the fields `title` and `booktitle`.
+    This only affects the fields `title` and `booktitle`,
+    and the title fields of biblatex:
+    `subtitle`, `titleaddon`, `maintitle`, `mainsubtitle`, `maintitleaddon`,
+    `booksubtitle`, `booktitleaddon`, `eventtitle`, `eventtitleaddon`,
+    `issuetitle`, `issuesubtitle`, `issuetitleaddon`, `origtitle`, `reprinttitle`,
+    `shorttitle` and `indextitle`.
     Journal names are not changed,
     because bibliography styles do not change their case.
     LaTeX commands, their arguments and math are copied verbatim.
@@ -351,6 +358,12 @@ class BibsaneConfig:
     The first author is compared by the Last part of the name, without the von part,
     e.g. `Waals` in `Johannes Diderik van der Waals`.
     When an entry has no `author`, the first `editor` is used instead.
+    When an entry has a `date`, as in biblatex,
+    the year is taken from the four digits it starts with,
+    e.g. `2020` from `2020-05-12`, `2020/2021` or `2020~`,
+    and `year` is ignored, as biber does when both are present.
+    A `date` that does not start with four digits, e.g. `/2020`, `-0044` or `198X`,
+    counts as a missing year.
     Names and titles are compared case-insensitively,
     without braces, LaTeX commands and accents, e.g. `{\\"O}zt{\\"u}rk` as `ozturk`.
     A missing year, name or title counts as an empty string, which sorts first.
@@ -495,7 +508,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             retcode = RETURN_CODE_BROKEN
 
     if config.normalize_braces:
-        print("🔨 Normalize braces in titles and booktitles")
+        print("🔨 Normalize braces in title fields")
         normalize_braces(entries)
 
     # Normalize the names before they are compared when merging entries.
@@ -1086,7 +1099,7 @@ def abbreviate_journal_iso(entries: list[BibtexEntry], custom: dict[str, str]) -
     Parameters
     ----------
     entries
-        The BibTeX entries, of which the `journal` field is modified in place.
+        The BibTeX entries, of which the fields in `JOURNAL_FIELDS` are modified in place.
     custom
         The custom abbreviations, with keys and values in plain text.
 
@@ -1099,60 +1112,61 @@ def abbreviate_journal_iso(entries: list[BibtexEntry], custom: dict[str, str]) -
     custom_values = set(custom.values())
     valid = True
     for entry in entries:
-        journal = entry.fields.get("journal")
-        if journal is None or "." in journal:
-            continue
-        plain = plain_journal(journal)
-        if plain is None:
-            print(
-                f"    🤕 Journal of {_locate(entry, 'journal')} not abbreviated, "
-                f"contains LaTeX commands: {journal}"
-            )
-            continue
-        if plain in custom:
-            abbrev = custom[plain]
-        elif plain in custom_values:
-            abbrev = plain
-        elif not UNPERIODED_ABBREVIATIONS.isdisjoint(_journal_words(plain)):
-            print(
-                f"    ❌ Journal of {_locate(entry, 'journal')} "
-                f"looks like an abbreviation without periods: {plain}"
-            )
-            print("       Write it with periods, or add it to custom_abbreviations.")
-            valid = False
-            continue
-        else:
-            try:
-                abbrev = abbreviator(plain, remove_part=False)
-            except (LookupError, ValueError) as exc:
+        for field in JOURNAL_FIELDS:
+            journal = entry.fields.get(field)
+            if journal is None or "." in journal:
+                continue
+            plain = plain_journal(journal)
+            if plain is None:
                 print(
-                    f"    🤕 Journal of {_locate(entry, 'journal')} not abbreviated, "
-                    f"pyiso4 failed with {exc!r}: {plain}"
+                    f"    🤕 Journal of {_locate(entry, field)} not abbreviated, "
+                    f"contains LaTeX commands: {journal}"
                 )
                 continue
-            if abbrev in custom:
-                abbrev = custom[abbrev]
+            if plain in custom:
+                abbrev = custom[plain]
+            elif plain in custom_values:
+                abbrev = plain
+            elif not UNPERIODED_ABBREVIATIONS.isdisjoint(_journal_words(plain)):
+                print(
+                    f"    ❌ Journal of {_locate(entry, field)} "
+                    f"looks like an abbreviation without periods: {plain}"
+                )
+                print("       Write it with periods, or add it to custom_abbreviations.")
+                valid = False
+                continue
             else:
-                dropped = _dropped_words(plain, abbrev)
-                if len(dropped) > 0:
+                try:
+                    abbrev = abbreviator(plain, remove_part=False)
+                except (LookupError, ValueError) as exc:
                     print(
-                        f"    ⚠️ pyiso4 dropped {' '.join(dropped)} "
-                        f"from the journal of {_locate(entry, 'journal')}: {plain}"
+                        f"    🤕 Journal of {_locate(entry, field)} not abbreviated, "
+                        f"pyiso4 failed with {exc!r}: {plain}"
                     )
-                    print("       Add a custom abbreviation if the dropped words are needed.")
-        if abbrev != plain:
-            print(f"    📓 {plain} -> {abbrev}")
-        entry.fields["journal"] = abbrev.replace("&", r"\&")
+                    continue
+                if abbrev in custom:
+                    abbrev = custom[abbrev]
+                else:
+                    dropped = _dropped_words(plain, abbrev)
+                    if len(dropped) > 0:
+                        print(
+                            f"    ⚠️ pyiso4 dropped {' '.join(dropped)} "
+                            f"from the journal of {_locate(entry, field)}: {plain}"
+                        )
+                        print("       Add a custom abbreviation if the dropped words are needed.")
+            if abbrev != plain:
+                print(f"    📓 {plain} -> {abbrev}")
+            entry.fields[field] = abbrev.replace("&", r"\&")
     return valid
 
 
 def normalize_braces(entries: list[BibtexEntry]):
-    """Normalize the braces in the fields `title` and `booktitle`.
+    """Normalize the braces in the fields of `TITLE_FIELDS`.
 
     See `brace_words()` for the rules.
     """
     for entry in entries:
-        for name in "title", "booktitle":
+        for name in TITLE_FIELDS:
             value = entry.fields.get(name)
             if value is not None:
                 entry.fields[name] = brace_words(value)
@@ -1476,6 +1490,31 @@ def merge_entries(
     return merge_conflict
 
 
+# The journal fields described in `BibsaneConfig.abbreviate_journals`.
+JOURNAL_FIELDS = ("journal", "journaltitle")
+
+# The title fields described in `BibsaneConfig.normalize_braces`.
+TITLE_FIELDS = (
+    "title",
+    "booktitle",
+    "subtitle",
+    "titleaddon",
+    "maintitle",
+    "mainsubtitle",
+    "maintitleaddon",
+    "booksubtitle",
+    "booktitleaddon",
+    "eventtitle",
+    "eventtitleaddon",
+    "issuetitle",
+    "issuesubtitle",
+    "issuetitleaddon",
+    "origtitle",
+    "reprinttitle",
+    "shorttitle",
+    "indextitle",
+)
+
 # The name list fields described in `BibsaneConfig.check_names`.
 NAME_FIELDS = (
     "author",
@@ -1542,9 +1581,21 @@ def sort_entries(entries: list[BibtexEntry]):
         fields = entry.fields
         names = split_names(fields.get("author") or fields.get("editor") or "")
         last = split_name(names[0]).last if names else ""
-        return (fields.get("year", ""), _sort_text(last), _sort_text(fields.get("title", "")))
+        return (_sort_year(fields), _sort_text(last), _sort_text(fields.get("title", "")))
 
     entries.sort(key=keyfn)
+
+
+DATE_YEAR = re.compile(r"^\d{4}")
+
+
+def _sort_year(fields: dict[str, str]) -> str:
+    """Return the year of an entry, from `date` when present, else from `year`."""
+    date = fields.get("date")
+    if date is None:
+        return fields.get("year", "")
+    match = DATE_YEAR.match(date)
+    return "" if match is None else match.group()
 
 
 # Commands for letters that do not consist of an ASCII letter with an accent, e.g. `\o` for ø.

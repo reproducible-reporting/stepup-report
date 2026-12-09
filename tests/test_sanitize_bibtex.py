@@ -22,6 +22,7 @@ from stepup.report.sanitize_bibtex import (
     check_duplicate_keys,
     get_doi,
     merge_entries,
+    normalize_braces,
     normalize_doi,
     normalize_pages_value,
     parse_aux,
@@ -203,6 +204,26 @@ def test_brace_words(title: str, expected: str):
         assert _bibtex_round_trip(expected) == expected
 
 
+def test_normalize_braces_fields():
+    fields = {
+        "title": "{the} DFT method",
+        "subtitle": "{a} DFT study",
+        "maintitle": "{{Gaussian}} Methods",
+        "eventtitleaddon": "{held} in Ghent",
+        "journaltitle": "{the} DFT Journal",
+        "journalsubtitle": "{the} DFT Letters",
+        "note": "{the} DFT note",
+    }
+    entries = [BibtexEntry("article", "a", dict(fields))]
+    normalize_braces(entries)
+    assert entries[0].fields == fields | {
+        "title": "the {DFT} method",
+        "subtitle": "a {DFT} study",
+        "maintitle": "{Gaussian} Methods",
+        "eventtitleaddon": "held in Ghent",
+    }
+
+
 def _bibtex_round_trip(title: str) -> str | None:
     """Return the title as BibTeX reads it back in braces, or `None` when it cannot be read."""
     try:
@@ -318,6 +339,24 @@ def test_sort_entries():
         ),
     ]
     entries = [expected[i] for i in [5, 8, 0, 3, 10, 9, 1, 7, 4, 2, 6]]
+    sort_entries(entries)
+    assert [entry.key for entry in entries] == [entry.key for entry in expected]
+
+
+def test_sort_entries_date():
+    # The entries are listed in the expected order, and shuffled before sorting.
+    expected = [
+        BibtexEntry("article", "neither", {"author": "Adams, A."}),
+        # A date without four leading digits counts as a missing year, also when year is set.
+        BibtexEntry("article", "opendate", {"author": "Bell, B.", "date": "/2020", "year": "2020"}),
+        BibtexEntry("article", "yearonly", {"author": "Adams, A.", "year": "2019"}),
+        # The date takes precedence over the year.
+        BibtexEntry("article", "both", {"author": "Bell, B.", "date": "2019-05", "year": "2021"}),
+        BibtexEntry("article", "range", {"author": "Adams, A.", "date": "2020/2021"}),
+        BibtexEntry("article", "dateonly", {"author": "Bell, B.", "date": "2020-05-12"}),
+        BibtexEntry("article", "approx", {"author": "Cole, C.", "date": "2020~"}),
+    ]
+    entries = [expected[i] for i in [3, 6, 0, 5, 2, 4, 1]]
     sort_entries(entries)
     assert [entry.key for entry in entries] == [entry.key for entry in expected]
 
@@ -614,17 +653,30 @@ def test_abbreviate_journal_iso(
     assert capsys.readouterr().out == message
 
 
+@pytest.mark.parametrize("field", ["journal", "journaltitle"])
 @pytest.mark.parametrize(
     "journal", ["J Chem Theory Comput", "Angew Chem Int Ed", "J Phys: Condens Matter"]
 )
-def test_abbreviate_journal_iso_unperioded(capsys: pytest.CaptureFixture, journal: str):
-    entries = [BibtexEntry("article", "a", {"journal": journal})]
+def test_abbreviate_journal_iso_unperioded(capsys: pytest.CaptureFixture, journal: str, field: str):
+    entries = [BibtexEntry("article", "a", {field: journal})]
     assert not abbreviate_journal_iso(entries, {})
-    assert entries[0].fields["journal"] == journal
+    assert entries[0].fields[field] == journal
     assert capsys.readouterr().out == (
         f"    ❌ Journal of a looks like an abbreviation without periods: {journal}\n"
         "       Write it with periods, or add it to custom_abbreviations.\n"
     )
+
+
+def test_abbreviate_journal_iso_biblatex(capsys: pytest.CaptureFixture):
+    fields = {
+        "journaltitle": "Journal of Chemical Physics",
+        "journalsubtitle": "Theory and Computation",
+        "shortjournal": "JCP",
+    }
+    entries = [BibtexEntry("article", "a", dict(fields))]
+    assert abbreviate_journal_iso(entries, {})
+    assert entries[0].fields == fields | {"journaltitle": "J. Chem. Phys."}
+    assert capsys.readouterr().out == "    📓 Journal of Chemical Physics -> J. Chem. Phys.\n"
 
 
 def test_main_unperioded_journal(path_tmp: Path, capsys: pytest.CaptureFixture):

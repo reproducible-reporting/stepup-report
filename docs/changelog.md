@@ -361,6 +361,15 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   so the title was compared with the end of the key,
   and e.g. `smith2020a` could end up before `smith2020`.
 
+- **Breaking:** `sanitize_bibtex()` applies `abbreviate_journals`, `normalize_braces` and `sort`
+  also to the corresponding fields of biblatex, which Typst reads as well.
+  `abbreviate_journals` also abbreviates `journaltitle`.
+  `normalize_braces` also normalizes the title fields of biblatex, e.g. `subtitle` and `maintitle`.
+  `sort` takes the year from the start of `date` when an entry has one,
+  e.g. `2020` from `2020-05-12`, and then ignores `year`, as biber does.
+  In 4.2, these settings ignored the fields of biblatex,
+  so an entry with only a `date` was sorted first.
+
 - **Breaking:** `sanitize_bibtex()` with `abbreviate_journals` rejects a journal name
   that looks like an abbreviation without periods, e.g. `J Chem Phys`,
   because pyiso4 would abbreviate it again and drop words.
