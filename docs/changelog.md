@@ -617,7 +617,11 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   they decode percent-encoding, ignore the query and fragment of local links,
   and ignore links with a scheme such as `tel:` or `data:`, protocol-relative links and
   site-root links such as `/assets/x`.
+  The file that a link in a PDF file launches or opens is read as a path, not as a URL,
+  so an absolute path is checked and `%` or `#` in a file name is kept.
   In 4.2, a link to `my file.pdf` was looked up as `my%20file.pdf`.
+- `sr-check-hrefs` run outside a step reports every link to a missing local file.
+  In 4.2, it stopped at the first one, with an error about the `inp` argument of `amend()`.
 - `compile_latex()` and `flatten_latex()` treat `\%` as a percent sign instead of a comment,
   and read the last line of a LaTeX source that does not end with a newline.
   In 4.2, such lines could lose their `\input` or `\includegraphics`,

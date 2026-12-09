@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.report.check_hrefs."""
 
+import pymupdf
 import pytest
 from conftest import raises_reported_error
 
@@ -132,3 +133,93 @@ def test_main_sub(paths: tuple[Path, Path], capsys: pytest.CaptureFixture):
     )
     main([path_md, "--config", path_config])
     assert capsys.readouterr().err == ""
+
+
+def make_pdf_with_links(path_pdf: Path, links: list[dict]):
+    """Write a PDF file with one page that has the given links, see `Page.insert_link()`."""
+    doc = pymupdf.open()
+    page = doc.new_page()
+    for i, link in enumerate(links):
+        page.insert_link({"from": pymupdf.Rect(10, 10 + 20 * i, 50, 25 + 20 * i), **link})
+    doc.save(path_pdf)
+
+
+def test_main_pdf_missing_absolute_links(path_tmp: Path, capsys: pytest.CaptureFixture):
+    path_pdf = path_tmp / "doc.pdf"
+    make_pdf_with_links(
+        path_pdf,
+        [
+            {"kind": pymupdf.LINK_LAUNCH, "file": f"{path_tmp}/abs.pdf"},
+            {"kind": pymupdf.LINK_URI, "uri": f"file://{path_tmp}/uri.pdf"},
+            {"kind": pymupdf.LINK_LAUNCH, "file": "/nonexistent/abs.txt"},
+        ],
+    )
+    with pytest.raises(SystemExit) as exc_info:
+        main([path_pdf])
+    assert exc_info.value.code == 1
+    err = capsys.readouterr().err
+    assert f"FAILED LINK: {path_tmp}/abs.pdf\n" in err
+    assert f"FAILED LINK: file://{path_tmp}/uri.pdf\n" in err
+    assert "FAILED LINK: /nonexistent/abs.txt\n" in err
+    assert "Some hyper references were invalid." in err
+
+
+def test_main_pdf_local_links(path_tmp: Path, capsys: pytest.CaptureFixture):
+    path_pdf = path_tmp / "doc.pdf"
+    names = ["abs.pdf", "uri file.pdf", "a%20b.pdf", "c#d.txt", "rel/x y.html"]
+    (path_tmp / "rel").mkdir()
+    for name in names:
+        (path_tmp / name).write_text("x\n", encoding="utf-8")
+    make_pdf_with_links(
+        path_pdf,
+        [
+            {"kind": pymupdf.LINK_LAUNCH, "file": f"{path_tmp}/abs.pdf"},
+            {"kind": pymupdf.LINK_URI, "uri": f"file://{path_tmp}/uri%20file.pdf#page=2"},
+            {"kind": pymupdf.LINK_GOTOR, "file": "a%20b.pdf", "page": 0},
+            {"kind": pymupdf.LINK_LAUNCH, "file": "c#d.txt"},
+            {"kind": pymupdf.LINK_URI, "uri": "rel/x%20y.html#frag"},
+            {"kind": pymupdf.LINK_URI, "uri": "mailto:spam@example.com"},
+        ],
+    )
+    main([path_pdf])
+    assert capsys.readouterr().err == ""
+
+
+def test_main_pdf_file_spec_dict(path_tmp: Path, capsys: pytest.CaptureFixture):
+    # A file specification may be an indirect dictionary,
+    # in which the Unicode path (UF) takes precedence over the byte string (F).
+    path_pdf = path_tmp / "doc.pdf"
+    (path_tmp / "café.txt").write_text("x\n", encoding="utf-8")
+    doc = pymupdf.open()
+    page = doc.new_page()
+    xref_spec = doc.get_new_xref()
+    doc.update_object(
+        xref_spec, "<</Type/Filespec/F(cafe.txt)/UF<FEFF00630061006600E9002E007400780074>>>"
+    )
+    xref_link = doc.get_new_xref()
+    doc.update_object(
+        xref_link,
+        f"<</Type/Annot/Subtype/Link/Rect[10 10 50 50]/A<</S/Launch/F {xref_spec} 0 R>>>>",
+    )
+    doc.xref_set_key(page.xref, "Annots", f"[{xref_link} 0 R]")
+    doc.save(path_pdf)
+    main([path_pdf])
+    assert capsys.readouterr().err == ""
+
+
+def test_main_missing_local_links(
+    path_tmp: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+):
+    # Within `${STEPUP_ROOT}`, the links pass `filter_dependencies()`.
+    monkeypatch.chdir(path_tmp)
+    monkeypatch.setenv("STEPUP_ROOT", str(path_tmp))
+    path_md = path_tmp / "doc.md"
+    path_md.write_text("See [a](missing1.md), [b](missing2.md) and [c](sub/).\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as exc_info:
+        main([path_md])
+    assert exc_info.value.code == 1
+    err = capsys.readouterr().err
+    assert "FAILED LINK: missing1.md\n" in err
+    assert "FAILED LINK: missing2.md\n" in err
+    assert "FAILED LINK: sub/\n" in err
+    assert "Some hyper references were invalid." in err
