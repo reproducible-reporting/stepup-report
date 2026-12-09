@@ -53,9 +53,8 @@ to enable more checks and cleanups:
 ```yaml
 drop_entry_types: ["control"]
 normalize_doi: true
-duplicate_id: merge  # other options: fail or ignore
+duplicate_key: merge  # other options: fail or ignore
 duplicate_doi: merge  # other options: fail or ignore
-preambles_allowed: false
 normalize_whitespace: true
 fix_page_double_hyphen: true
 # PyISO4 can be used to abbreviate journal names.

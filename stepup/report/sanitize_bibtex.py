@@ -106,13 +106,18 @@ class BibsaneConfig:
 
     @classmethod
     def from_file(cls, fn_yaml: str):
-        """Instantiate a configuration from a YAML config file."""
+        """Instantiate a configuration from a YAML config file.
+
+        Raises
+        ------
+        ConfigFileError
+            When the file is invalid, or contains keys that are not settings.
+        """
         if fn_yaml is None:
-            config = cls(Path.cwd())
-        else:
-            defaults = {"root": Path(fn_yaml).parent}
-            config = load_config_file(fn_yaml, cls, cattrs.global_converter, defaults)
-        return config
+            return cls(Path.cwd())
+        defaults = {"root": Path(fn_yaml).parent}
+        converter = cattrs.Converter(forbid_extra_keys=True)
+        return load_config_file(fn_yaml, cls, converter, defaults)
 
 
 RETURN_CODE_SUCCESS = 0

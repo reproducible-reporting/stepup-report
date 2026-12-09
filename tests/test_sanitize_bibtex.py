@@ -3,13 +3,14 @@
 """Unit tests for stepup.report.sanitize_bibtex."""
 
 import contextlib
+import re
 
 import pytest
 from conftest import raises_reported_error
 
 from stepup.core.path import Path
 from stepup.core.pytest import overwrite_expected_requested
-from stepup.report.sanitize_bibtex import brace_words
+from stepup.report.sanitize_bibtex import BibsaneConfig, brace_words
 from stepup.report.sanitize_bibtex import main as sanitize_bibtex_main
 
 
@@ -138,6 +139,7 @@ def test_brace_words(title: str, expected: str):
     ("config", "message"),
     [
         ("- sort\n", "Expecting a mapping at the top level of .*bibsane.yaml', got list."),
+        ("duplicate_id: merge\n", r"extra fields found \(duplicate_id\)"),
         ("duplicate_key: maybe\n", "invalid value for type, expected DuplicatePolicy"),
     ],
 )
@@ -159,3 +161,12 @@ def test_main_parse_error(path_tmp: Path, capsys: pytest.CaptureFixture):
     with raises_reported_error(capsys, "sr-sanitize-bibtex", "Unexpected"):
         sanitize_bibtex_main([path_tmp / "input.bib", path_tmp / "out.bib"])
     assert not (path_tmp / "out.bib").exists()
+
+
+def test_tutorial_config(path_tmp: Path):
+    text = Path("docs/tutorials/bibsane.md").read_text(encoding="utf-8")
+    block = re.search(r"```yaml\n(.*?)```", text, re.DOTALL).group(1)
+    path_config = path_tmp / "bibsane.yaml"
+    path_config.write_text(block, encoding="utf-8")
+    config = BibsaneConfig.from_file(path_config)
+    assert config.duplicate_key.value == "merge"

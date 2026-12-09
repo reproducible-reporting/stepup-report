@@ -216,6 +216,10 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, a macro was silently written in braces, e.g. `journal = {jcp}`,
   which BibTeX prints literally.
 
+- **Breaking:** `sanitize_bibtex()` rejects unknown keys in its configuration file,
+  as `check_hrefs()` does.
+  In 4.2, they were silently ignored.
+
 - The commands report a failure that the user can fix
   as a message of the form `sr-unplot: error: ...` with exit status 1, without a traceback,
   both in a step and when they are run by hand.
@@ -274,6 +278,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
 
 ### Fixed
 
+- The tutorial on sanitizing BibTeX files uses the key `duplicate_key` instead of `duplicate_id`,
+  and no longer shows the nonexistent key `preambles_allowed`.
+  In 4.2, the example configuration had no effect for these keys.
 - `compile_latex()` detects the files included with `\include` and the files they refer to.
   In 4.2, they were not inputs of the step, although the documentation said so,
   and LaTeX silently left out a chapter that was not built yet.
