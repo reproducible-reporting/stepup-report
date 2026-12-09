@@ -509,6 +509,14 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   e.g. `Field author of smith (line 8): ...`,
   and names both entries of a duplicate key, DOI or conflicting field.
 
+- `compile_typst()` is no longer experimental as a whole
+  but some aspects are not guaranteed to be stable as explained on the page "Stability":
+  its HTML output, which is experimental in Typst,
+  and the inputs detected from the dependency file.
+
+- The page "Stability" lists the versions of the external programs used in the tests.
+  A release may raise the minimum version of an external program without a breaking change.
+
 ### Removed
 
 - **Breaking:** The variables `REPREP_LATEX_INVENTORY`, `REPREP_TECTONIC_INVENTORY`

@@ -967,17 +967,13 @@ def compile_typst(
 ) -> StepInfo:
     """Compile a Typst source to PDF, SVG, PNG or HTML.
 
-    !!! warning
-
-        This feature is only tested with Typst 0.15.
-
-        Support for Typst in StepUp Report is experimental.
-        Expect breaking changes in future releases.
-        Some limitations include:
-
-        - SVG figures with references to external SVG images are not processed correctly.
-          These images are not rendered, neither are they included in the dep file.
-          Tracked upstream in <https://github.com/typst/typst/issues/6858>.
+    The inputs of the step are the files that Typst lists in its dependency file,
+    so Typst determines which inputs are detected,
+    see [Stability](../stability.md#not-covered).
+    As of Typst 0.15, an SVG figure that refers to external SVG images
+    is rendered without these images, and they are missing from the dependency file,
+    see <https://github.com/typst/typst/issues/6858>.
+    (This will be fixed in typst 0.16.)
 
     The step depends on the environment variables in
     [`TYPST_ENV_VARS`][stepup.report.tool_env.TYPST_ENV_VARS].
@@ -993,6 +989,8 @@ def compile_typst(
         with the extension `.pdf`.
         A file must have the extension `.pdf`, `.svg`, `.png` or `.html`,
         which selects the output format.
+        The HTML output is experimental, because it is experimental in Typst,
+        see [Stability](../stability.md#not-covered).
         The name of an SVG or PNG file may contain the placeholders `{p}` (the page number),
         `{0p}` (the page number padded with zeros) and `{t}` (the number of pages).
         One of `{p}` and `{0p}` is required when the document has more than one page.
@@ -1022,7 +1020,9 @@ def compile_typst(
         See [Local Executables][stepup.report.api--local-executables].
         The default is `${STEPUP_REPORT_TYPST}`, or `typst` when the variable is not set.
     keep_deps
-        When `True`, the dependency file is kept after the compilation.
+        When `True`, the dependency file is kept after the compilation,
+        next to `path_typ` with the extension `.deps.json` instead of `.typ`.
+        Its contents are written by Typst with `--deps-format json`.
         When `None`, `sr-compile-typst` uses the boolean value
         of `${STEPUP_REPORT_TYPST_KEEP_DEPS}`, or `False` when the variable is not set.
     typst_args

@@ -113,6 +113,24 @@ Such a release is not treated as a breaking change.
   a new version of pyiso4 may abbreviate a journal differently,
   as explained in [`BibsaneConfig`][stepup.report.sanitize_bibtex.BibsaneConfig].
 
+## External Programs
+
+A release may raise the minimum version of an external program that StepUp Report supports.
+Such a release is not treated as a breaking change.
+The current release is tested with the following versions:
+
+| Program                        | Version                | Used by                                                    |
+| ------------------------------ | ---------------------- | ---------------------------------------------------------- |
+| pdfLaTeX, XeLaTeX and LuaLaTeX | TeX Live 2026          | [`compile_latex()`][stepup.report.api.compile_latex]       |
+| BibTeX                         | 0.99e of TeX Live 2026 | [`compile_latex()`][stepup.report.api.compile_latex]       |
+| latexdiff                      | 1.4.0                  | [`diff_latex()`][stepup.report.api.diff_latex]             |
+| Inkscape                       | 1.4.4                  | [`convert_inkscape()`][stepup.report.api.convert_inkscape] |
+| Tectonic                       | 0.17.0                 | [`compile_tectonic()`][stepup.report.api.compile_tectonic] |
+| Typst                          | 0.15.0                 | [`compile_typst()`][stepup.report.api.compile_typst]       |
+
+The Python libraries that StepUp Report uses, including WeasyPrint,
+are dependencies of the package, with their minimum versions set in its metadata.
+
 ## Not Covered
 
 The following may change in any release:
@@ -142,10 +160,17 @@ The following may change in any release:
   [`BibsaneConfig`][stepup.report.sanitize_bibtex.BibsaneConfig]
   when a new LaTeX template writes another control citation.
 - Features documented as experimental:
-  [`compile_tectonic()`][stepup.report.api.compile_tectonic]
-  and [`compile_typst()`][stepup.report.api.compile_typst],
-  including their `STEPUP_REPORT_TECTONIC_*` and `STEPUP_REPORT_TYPST_*` variables
-  and the dependency files they keep with `keep_deps`.
+  [`compile_tectonic()`][stepup.report.api.compile_tectonic],
+  including its `STEPUP_REPORT_TECTONIC_*` variables
+  and the dependency file it keeps with `keep_deps`.
+- The HTML output of [`compile_typst()`][stepup.report.api.compile_typst],
+  because Typst itself only supports it as an experimental feature, as of Typst 0.15.
+  When Typst changes its HTML export, `compile_typst()` follows.
+- The inputs detected by [`compile_typst()`][stepup.report.api.compile_typst].
+  These are the files that Typst lists in its dependency file,
+  which may differ between versions of Typst.
+  Unlike any other input file in [Detected Inputs](#detected-inputs),
+  StepUp Report does not scan typst files itself to detect dependencies.
 - The entry point `stepup.env_vars`,
   which is an interface between the packages of StepUp, not one for users.
 
