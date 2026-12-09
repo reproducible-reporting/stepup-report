@@ -3,6 +3,7 @@
 """Convert a Markdown file to HTML."""
 
 import argparse
+import html
 import sys
 from collections.abc import Iterable, Sequence
 
@@ -52,11 +53,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     with open(args.markdown, encoding="utf-8") as fm:
         text_md = fm.read()
     try:
-        html = convert_markdown(text_md, args.css, args.path_out.parent)
+        text_html = convert_markdown(text_md, args.css, args.path_out.parent)
     except FrontMatterError as exc:
         raise FrontMatterError(f"{args.markdown}: {exc}") from exc
     with open(args.path_out, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(html)
+        fh.write(text_html)
     if args.info is not None:
         write_step_info(args.info)
 
@@ -205,8 +206,11 @@ def convert_markdown(
 
     variables = {
         "body": body,
-        "title": meta.get("title", "Untitled"),
-        "css": "\n".join(f'<link rel="stylesheet" href="{path_css}" />' for path_css in paths_css),
+        "title": html.escape(str(meta.get("title", "Untitled"))),
+        "css": "\n".join(
+            f'<link rel="stylesheet" href="{html.escape(str(path_css))}" />'
+            for path_css in paths_css
+        ),
     }
     return render_jinja_str(HTML_TEMPLATE, variables, name="HTML_TEMPLATE")
 

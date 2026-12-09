@@ -454,6 +454,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   or a `css` that is not a string or a list of strings, without a traceback.
   In 4.2, empty front matter or front matter that is not a mapping
   failed with an `AttributeError`, and invalid YAML with a `ParserError`.
+- `convert_markdown()` escapes the title and the paths of the CSS files in the HTML output.
+  In 4.2, a title with `&` or `<`, e.g. `R&D <notes>`, produced invalid HTML.
 - `convert_weasyprint()` reads its input as HTML instead of XML,
   so it accepts HTML5, e.g. the output of Typst or a `<br>` in Markdown.
   It only detects the files that WeasyPrint loads:

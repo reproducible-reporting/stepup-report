@@ -73,3 +73,23 @@ def test_main_invalid_front_matter(capsys, path_tmp: Path, front_matter: str, ma
     with raises_reported_error(capsys, "sr-convert-markdown", f"doc.md: .*{match}"):
         main([path_tmp / "doc.md", "--no-css"])
     assert not (path_tmp / "doc.html").exists()
+
+
+def test_convert_escape_title():
+    html = convert_markdown("---\ntitle: R&D <notes>\n---\n# Hello\n", (), ".")
+    assert "<title>R&amp;D &lt;notes&gt;</title>" in html
+
+
+def test_convert_escape_title_number():
+    html = convert_markdown("---\ntitle: 2026\n---\n# Hello\n", (), ".")
+    assert "<title>2026</title>" in html
+
+
+def test_convert_escape_css():
+    html = convert_markdown(
+        '---\ncss: https://example.com/a.css?x=1&y="2"\n---\n# Hello\n', "b&c.css", "."
+    )
+    assert '<link rel="stylesheet" href="b&amp;c.css" />' in html
+    assert (
+        '<link rel="stylesheet" href="https://example.com/a.css?x=1&amp;y=&quot;2&quot;" />' in html
+    )
