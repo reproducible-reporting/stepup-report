@@ -22,6 +22,7 @@ from stepup.core.extapi import (
 from stepup.core.path import Path, check_extension, make_path_out, to_slash
 
 from .arguments import getenv_split_args, split_args
+from .hrefs import href_to_local_path
 
 __all__ = ("main",)
 
@@ -123,10 +124,9 @@ def search_html_deps(path_html: str) -> list[Path]:
     path_html = Path(path_html)
     paths = []
     for href in iter_html_hrefs(path_html):
-        if href.startswith("file://"):
-            href = href[7:]
-        if "://" not in href and not href.startswith("data:"):
-            path = Path(href) if href.startswith("/") else path_html.parent / href
+        local = href_to_local_path(href)
+        if local is not None:
+            path = path_html.parent / local
             if path not in paths:
                 paths.append(path)
     return paths

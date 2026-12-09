@@ -22,6 +22,7 @@ from stepup.core.extapi import (
 from stepup.core.path import Path, check_extension, lower_extension, make_path_out, to_slash
 
 from .arguments import getenv_split_args, split_args
+from .hrefs import href_to_local_path
 
 __all__ = ("main",)
 
@@ -147,10 +148,9 @@ def search_svg_deps(src: str) -> list[Path]:
     while idep < len(todo):
         path_svg = todo[idep]
         for href in iter_svg_image_hrefs(path_svg):
-            if href.startswith("file://"):
-                href = href[7:]
-            if "://" not in href:
-                path = Path(href) if href.startswith("/") else path_svg.parent / href
+            local = href_to_local_path(href)
+            if local is not None:
+                path = path_svg.parent / local
                 if path in seen:
                     continue
                 seen.add(path)
@@ -169,7 +169,7 @@ def iter_svg_image_hrefs(path_svg: str) -> Iterator[str]:
                 if tag == "image":
                     for key in "href", "{http://www.w3.org/1999/xlink}href":
                         href = elem.attrib.get(key)
-                        if href is not None and "data:image" not in href:
+                        if href is not None:
                             yield href
                             break
             elem.clear()

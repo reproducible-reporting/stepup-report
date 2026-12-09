@@ -75,3 +75,23 @@ def test_main_md_anchor_without_href(path_tmp: Path, capsys: pytest.CaptureFixtu
     (path_tmp / "spam.txt").write_text("spam\n", encoding="utf-8")
     main([path_md])
     assert capsys.readouterr().err == ""
+
+
+def test_main_encoded_and_suffixed_links(path_tmp: Path, capsys: pytest.CaptureFixture):
+    path_md = path_tmp / "doc.md"
+    path_md.write_text(
+        "See [a](<my file.pdf>), [b](café.png#frag), [c](s.css?v=1),"
+        " [d](tel:+123), [e](/assets/x) and [f](#top).\n",
+        encoding="utf-8",
+    )
+    for name in "my file.pdf", "café.png", "s.css":
+        (path_tmp / name).write_text("x\n", encoding="utf-8")
+    main([path_md])
+    assert capsys.readouterr().err == ""
+
+
+def test_main_missing_encoded_link(path_tmp: Path, capsys: pytest.CaptureFixture):
+    path_md = path_tmp / "doc.md"
+    path_md.write_text("See [a](<my file.pdf>).\n", encoding="utf-8")
+    with raises_reported_error(capsys, "sr-check-hrefs", "Some hyper references were invalid."):
+        main([path_md])

@@ -22,6 +22,7 @@ from stepup.core.extapi import check_input_file, console_script, filter_dependen
 from stepup.core.path import Path, StrPath, check_extension
 
 from .config_file import load_config_file
+from .hrefs import href_to_local_path
 
 __all__ = ("CheckHrefsConfig", "main")
 
@@ -171,6 +172,8 @@ def check_hrefs(hrefs: list[HRef], root: Path, accept: set[str]):
     The local files that the hyper references point to are amended as inputs of the step,
     as far as `${STEPUP_PATH_FILTER}` retains them.
     The other local paths, including directories, must exist.
+    Links with a scheme that is not `file`, other than a remote URL (e.g. `mailto:` or `tel:`),
+    and site-root links (e.g. `/assets/x`) are ignored.
     """
     seen = set()
     some_failed = False
@@ -179,14 +182,14 @@ def check_hrefs(hrefs: list[HRef], root: Path, accept: set[str]):
         if href.url in seen:
             continue
         seen.add(href.url)
-        if href.url.startswith("mailto:"):
-            continue
-        if "://" in href.translated:
-            if href.translated not in accept:
-                print(f"FAILED LINK: {href.url}", file=sys.stderr)
-                some_failed = True
-            continue
-        local_paths.setdefault((root / Path(href.translated)).normpath(), href.url)
+        local = href_to_local_path(href.translated)
+        if local is not None:
+            local_paths.setdefault((root / Path(local)).normpath(), href.url)
+        elif ("://" in href.translated or href.translated.startswith("//")) and (
+            href.translated not in accept
+        ):
+            print(f"FAILED LINK: {href.url}", file=sys.stderr)
+            some_failed = True
     # A directory cannot be an input, so a link to one is only checked for its existence.
     amend(inp=filter_dependencies(path for path in local_paths if not path.is_dir()))
     # The amended files exist when amend() returns,

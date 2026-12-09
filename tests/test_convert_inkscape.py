@@ -60,3 +60,11 @@ def test_search_svg_deps_duplicates(path_tmp: Path):
         path_tmp / "b.svg",
         path_tmp / "d.png",
     ]
+
+
+def test_search_svg_deps_url_syntax(path_tmp: Path):
+    """Percent-encoding, fragments and non-file schemes are interpreted as URLs."""
+    write_svg_with_images(
+        path_tmp / "a.svg", "my%20fig.png", "fig.png#frag", "tel:+123", "https://example.com/x.png"
+    )
+    assert search_svg_deps(path_tmp / "a.svg") == [path_tmp / "my fig.png", path_tmp / "fig.png"]

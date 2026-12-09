@@ -86,3 +86,20 @@ def test_search_html_deps_no_recursion(path_tmp: Path):
     )
     (path_tmp / "next.html").write_text('<img src="hidden.png">', encoding="utf-8")
     assert search_html_deps(path_html) == []
+
+
+def test_search_html_deps_url_syntax(path_tmp: Path):
+    """Percent-encoding, query, fragment, schemes and root links are interpreted as URLs."""
+    path_html = path_tmp / "doc.html"
+    path_html.write_text(
+        '<html><head><link rel="stylesheet" href="s.css?v=1"></head><body>'
+        '<img src="my%20fig.png"><img src="img.png#frag"><img src="data:,">'
+        '<img src="//fonts.example.com/x"><img src="/assets/x"><img src="tel:+123">'
+        "</body></html>\n",
+        encoding="utf-8",
+    )
+    assert search_html_deps(path_html) == [
+        path_tmp / "s.css",
+        path_tmp / "my fig.png",
+        path_tmp / "img.png",
+    ]
