@@ -475,8 +475,9 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   In 4.2, these gave a parse error.
 - `sanitize_bibtex()` normalizes the DOIs before it looks for duplicates,
   so DOIs that differ only in case or prefix are detected as duplicates when `normalize_doi` is set.
-  The normalization also removes whitespace, the prefix `https://www.doi.org/`
-  and percent escapes, such as in `doi: 10.1/x` or `https://doi.org/10.1002%2Fabc`.
+  The normalization also removes whitespace and the prefix `https://www.doi.org/`,
+  such as in `doi: 10.1/x`,
+  and it decodes percent escapes in a DOI with a prefix, such as `https://doi.org/10.1002%2Fabc`.
   In 4.2, duplicates were compared before the normalization, and such DOIs were rejected as invalid.
 - `sanitize_bibtex()` treats an empty `doi` as missing.
   In 4.2, entries with an empty `doi` were reported or merged as duplicates.

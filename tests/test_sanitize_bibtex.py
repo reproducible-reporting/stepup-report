@@ -204,7 +204,10 @@ def _bibtex_round_trip(title: str) -> str | None:
     [
         ("10.1000/XYZ123", "10.1000/xyz123"),
         ("https://doi.org/10.1002%2Fabc", "10.1002/abc"),
-        ("10.1000/x%C3%A9y", "10.1000/x\u00e9y"),
+        ("https://doi.org/10.1000/x%C3%A9y", "10.1000/x\u00e9y"),
+        # Only a DOI with a prefix is percent-decoded, so a second run keeps the result.
+        ("https://doi.org/10.1000/100%2541", "10.1000/100%41"),
+        ("10.1000/100%41", "10.1000/100%41"),
         # Encoded braces are kept, because BibTeX cannot read an unbalanced brace.
         ("https://doi.org/10.1000/x%7Dy", "10.1000/x%7dy"),
         ("doi:10.1000/%7b%2F%7D", "10.1000/%7b/%7d"),

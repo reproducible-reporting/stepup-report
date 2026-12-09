@@ -166,7 +166,9 @@ class BibsaneConfig:
     """When `True`, the DOIs in the entries are normalized.
 
     Whitespace and prefixes such as `doi:` or `https://doi.org/` are removed,
-    percent escapes (e.g. `%2F`) are decoded, and the DOI is converted to lowercase.
+    and the DOI is converted to lowercase.
+    Percent escapes (e.g. `%2F`) are only decoded in a DOI with such a prefix,
+    because a bare DOI is not percent-encoded.
     The escapes `%7B` and `%7D` of braces are kept,
     because BibTeX cannot read an unbalanced brace in a field value.
     A DOI that does not start with `10.` or has no slash is reported as an error.
@@ -806,11 +808,15 @@ def normalize_doi(entries: list[dict]) -> bool:
     for entry in entries:
         doi = get_doi(entry)
         if doi is not None:
-            doi = DOI_PREFIX.sub("", doi.strip())
-            # The split puts the encoded braces at the odd indices.
-            parts = ENCODED_BRACE.split(doi)
-            parts[::2] = [urllib.parse.unquote(part) for part in parts[::2]]
-            doi = "".join(parts).strip().lower()
+            doi, nprefix = DOI_PREFIX.subn("", doi.strip())
+            # Only a DOI written as a URI is percent-encoded.
+            # Decoding a bare DOI would turn `%25` into another escape on every run.
+            if nprefix > 0:
+                # The split puts the encoded braces at the odd indices.
+                parts = ENCODED_BRACE.split(doi)
+                parts[::2] = [urllib.parse.unquote(part) for part in parts[::2]]
+                doi = "".join(parts)
+            doi = doi.strip().lower()
             if doi.count("/") == 0 or not doi.startswith("10."):
                 print("    🤕 invalid DOI:", doi)
                 valid = False
