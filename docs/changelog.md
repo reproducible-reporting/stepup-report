@@ -225,6 +225,8 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
       a `quality` above 100, and a `margin` that is not a finite non-negative number,
       also in the matching variables.
     - A page format that PyMuPDF does not know, in `sr-nup-pdf` only.
+    - A `margin` that leaves no room for the pages, given the page format, `nrow` and `ncol`,
+      in `sr-nup-pdf` only.
     - The keys and values of `sysinp` of `compile_typst()` (`--sysinp`)
       that Typst would split or strip, e.g. an empty key or a key with `=`.
       The keys need not be Python identifiers.

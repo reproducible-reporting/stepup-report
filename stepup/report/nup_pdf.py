@@ -9,7 +9,7 @@ from collections.abc import Sequence
 import pymupdf
 
 from stepup.core.converters import non_negative_float, positive_int
-from stepup.core.exceptions import StepUpError
+from stepup.core.exceptions import ReportedError, StepUpError
 from stepup.core.extapi import (
     check_input_file,
     check_non_negative_float,
@@ -157,23 +157,35 @@ def nup_pdf(
         The margin and (minimal) spacing between small pages in millimeter.
     page_format
         A string describing the output page size.
+
+    Raises
+    ------
+    ReportedError
+        When the margins leave no room for the pages.
     """
     check_extension(path_src, ".pdf", "path_src")
     check_extension(path_dst, ".pdf", "path_dst")
+
+    nup = nrow * ncol
+    unit = 72 / 25.4
+    width, height = pymupdf.paper_size(page_format)
+    # Spacing between two top-left corners of neighboring panels.
+    xshift = (width - margin * unit) / ncol
+    yshift = (height - margin * unit) / nrow
+    panel_width = xshift / unit - margin
+    panel_height = yshift / unit - margin
+    if panel_width <= 0 or panel_height <= 0:
+        raise ReportedError(
+            f"A margin of {margin} mm leaves no room for the pages "
+            f"with page format {page_format}, {nrow} rows and {ncol} columns: "
+            f"each page would get {panel_width:.1f} mm by {panel_height:.1f} mm."
+        )
+    margin *= unit
+
     src = pymupdf.open(path_src)
     # See https://github.com/pymupdf/PyMuPDF/issues/3635
     src.scrub()
     dst = pymupdf.open()
-
-    nup = nrow * ncol
-    unit = 72 / 25.4
-    # Convert distances in mm to points
-    margin *= unit
-    width, height = pymupdf.paper_size(page_format)
-
-    # Spacing between two top-left corners of neighboring panels.
-    xshift = (width - margin) / ncol
-    yshift = (height - margin) / nrow
 
     for icoarse in range(0, len(src), nup):
         dst_page = dst.new_page(width=width, height=height)
