@@ -1,0 +1,81 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:lib/macros.typ
+             product   file:sub/document.typ
+             product   step:sr-compile-typst document.typ document-workdir.pdf --root=..  # wd=sub
+             product   step:sr-compile-typst sub/document.typ sub/document.pdf --root=.
+
+file:lib/macros.typ
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-typst document.typ document-workdir.pdf --root=..  # wd=sub
+                sink   step:sr-compile-typst sub/document.typ sub/document.pdf --root=.
+
+file:sub/document.typ
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-typst document.typ document-workdir.pdf --root=..  # wd=sub
+                sink   step:sr-compile-typst sub/document.typ sub/document.pdf --root=.
+
+step:sr-compile-typst sub/document.typ sub/document.pdf --root=.
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = FONTCONFIG_FILE [dynamic]
+                     = SOURCE_DATE_EPOCH [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_TYPST [dynamic]
+                     = TYPST_FEATURES [dynamic]
+                     = TYPST_FONT_PATHS [dynamic]
+                     = TYPST_IGNORE_EMBEDDED_FONTS [dynamic]
+                     = TYPST_IGNORE_SYSTEM_FONTS [dynamic]
+                     = TYPST_PACKAGE_PATH [dynamic]
+                     = TYPST_ROOT [dynamic]
+                     = XDG_DATA_HOME [dynamic]
+             creator   step:./plan.py
+              source   file:lib/macros.typ [dynamic]
+              source   file:sub/document.typ
+             product   file:sub/document.pdf
+                sink   file:sub/document.pdf
+
+file:sub/document.pdf
+               state = BUILT
+             creator   step:sr-compile-typst sub/document.typ sub/document.pdf --root=.
+              source   step:sr-compile-typst sub/document.typ sub/document.pdf --root=.
+
+step:sr-compile-typst document.typ document-workdir.pdf --root=..  # wd=sub
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = FONTCONFIG_FILE [dynamic]
+                     = SOURCE_DATE_EPOCH [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_TYPST [dynamic]
+                     = TYPST_FEATURES [dynamic]
+                     = TYPST_FONT_PATHS [dynamic]
+                     = TYPST_IGNORE_EMBEDDED_FONTS [dynamic]
+                     = TYPST_IGNORE_SYSTEM_FONTS [dynamic]
+                     = TYPST_PACKAGE_PATH [dynamic]
+                     = TYPST_ROOT [dynamic]
+                     = XDG_DATA_HOME [dynamic]
+             creator   step:./plan.py
+              source   file:lib/macros.typ [dynamic]
+              source   file:sub/document.typ
+             product   file:sub/document-workdir.pdf
+                sink   file:sub/document-workdir.pdf
+
+file:sub/document-workdir.pdf
+               state = BUILT
+             creator   step:sr-compile-typst document.typ document-workdir.pdf --root=..  # wd=sub
+              source   step:sr-compile-typst document.typ document-workdir.pdf --root=..  # wd=sub

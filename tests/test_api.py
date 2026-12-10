@@ -305,25 +305,107 @@ def test_compile_typst_options(run_calls: list[RunCall]):
     compile_typst(
         "doc.typ",
         "doc.png",
+        path_root="..",
         sys_inputs={"title": "A B", "n": 2},
         resolution=300,
         typst="my-typst",
-        typst_args=["--ppi", "300"],
+        typst_args=["--pages", "2"],
         path_info="doc.json",
     )
     (call,) = run_calls
     assert call.command == (
-        "sr-compile-typst doc.typ doc.png --sys-input title='A B' n=2 --resolution=300 "
-        "--typst=my-typst --typst-args='--ppi 300' --info=doc.json"
+        "sr-compile-typst doc.typ doc.png --root=.. --sys-input title='A B' n=2 --resolution=300 "
+        "--typst=my-typst --typst-args='--pages 2' --info=doc.json"
     )
     assert call.kwargs["out"] == ["doc.png", "doc.json"]
     args = parse_command(call)
     assert args.path_out == "doc.png"
+    assert args.root == ".."
     assert args.sys_inputs == ["title=A B", "n=2"]
     assert args.resolution == 300
     assert args.typst == "my-typst"
-    assert args.typst_args == ["--ppi", "300"]
+    assert args.typst_args == ["--pages", "2"]
     assert args.info == "doc.json"
+
+
+@pytest.mark.parametrize(
+    ("path_root", "workdir", "root", "env"),
+    [
+        ("..", ".", "..", []),
+        ("lib/../", ".", "./", []),
+        ("my root/", ".", "my root/", []),
+        ("${PROJECT}", ".", "proj/", [{"env": {"PROJECT"}}]),
+        ("${ROOT}", "sub", "..", []),
+    ],
+)
+def test_compile_typst_path_root(
+    run_calls: list[RunCall],
+    amend_calls: list[dict[str, Any]],
+    monkeypatch,
+    path_root: str,
+    workdir: str,
+    root: str,
+    env: list[dict[str, Any]],
+):
+    """The root is substituted and normalized as the other paths, relative to `workdir`."""
+    monkeypatch.setenv("PROJECT", "proj/")
+    compile_typst("doc.typ", path_root=path_root, workdir=workdir)
+    (call,) = run_calls
+    assert call.command == f"sr-compile-typst doc.typ doc.pdf --root={shlex.quote(root)}"
+    assert call.kwargs["workdir"] == workdir
+    assert amend_calls == env
+    assert parse_command(call).root == root
+
+
+TYPST_REASON_ROOT = "the project root is set with `path_root`"
+TYPST_REASON_RESOLUTION = "the resolution is set with `resolution`"
+TYPST_REASON_FORMAT = "the output format follows from the extension of `dest`"
+TYPST_REASON_DEPS = "sr-compile-typst writes the dependency file to detect the inputs"
+
+
+@pytest.mark.parametrize(
+    ("typst_args", "word", "reason"),
+    [
+        ("--root ..", "--root", TYPST_REASON_ROOT),
+        ("--root=..", "--root=..", TYPST_REASON_ROOT),
+        (["--pages", "2", "--root", "my root"], "--root", TYPST_REASON_ROOT),
+        ("-- --root ..", "--root", TYPST_REASON_ROOT),
+        ("--ppi 300", "--ppi", TYPST_REASON_RESOLUTION),
+        ("--ppi=300", "--ppi=300", TYPST_REASON_RESOLUTION),
+        ("--format svg", "--format", TYPST_REASON_FORMAT),
+        ("--format=svg", "--format=svg", TYPST_REASON_FORMAT),
+        ("-f svg", "-f", TYPST_REASON_FORMAT),
+        ("-fsvg", "-fsvg", TYPST_REASON_FORMAT),
+        ("-f=svg", "-f=svg", TYPST_REASON_FORMAT),
+        ("--deps x.json", "--deps", TYPST_REASON_DEPS),
+        ("--deps=x.json", "--deps=x.json", TYPST_REASON_DEPS),
+        ("--deps-format make", "--deps-format", TYPST_REASON_DEPS),
+        ("--deps-format=make", "--deps-format=make", TYPST_REASON_DEPS),
+    ],
+)
+def test_compile_typst_rejected_typst_args(
+    run_calls: list[RunCall], typst_args: str | list[str], word: str, reason: str
+):
+    message = f"`typst_args` must not contain {word!r}, because {reason}."
+    with pytest.raises(StepUpError, match=f"^{re.escape(message)}$"):
+        compile_typst("doc.typ", "doc.png", typst_args=typst_args)
+    assert run_calls == []
+
+
+@pytest.mark.parametrize(
+    "typst_args",
+    [
+        "--pages 2 --no-pdf-tags",
+        "--input root=.. --input ppi=300 --input format=svg",
+        "--package-path deps --font-path fonts",
+        "--pdf-standard a-2b",
+        "-j 2",
+    ],
+)
+def test_compile_typst_accepted_typst_args(run_calls: list[RunCall], typst_args: str):
+    """Only the options that `sr-compile-typst` sets are rejected, not their names as values."""
+    compile_typst("doc.typ", typst_args=typst_args)
+    assert parse_command(run_calls[0]).typst_args == shlex.split(typst_args)
 
 
 @pytest.mark.parametrize("dest", ["doc.pdf", "doc.svg", "doc.html", "doc-{p}.SVG"])

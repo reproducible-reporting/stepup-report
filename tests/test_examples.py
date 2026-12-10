@@ -205,6 +205,7 @@ def has_typst_0_15():
         "compile_typst_png",
         "compile_typst_png_multi",
         "compile_typst_relpath",
+        "compile_typst_root",
         "compile_typst_simple",
         "compile_typst_svg",
         "compile_typst_svg_deps",

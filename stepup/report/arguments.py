@@ -41,6 +41,7 @@ __all__ = (
     "check_ordered_paths",
     "check_page_placeholders",
     "check_sys_input",
+    "check_typst_args",
     "format_sys_inputs",
     "has_page_placeholder",
     "make_path_out_flat",
@@ -76,6 +77,21 @@ Typst defines them for SVG and PNG output, and `sr-rasterize-pdf` follows it for
 `{p}` is the page number, starting from 1,
 `{0p}` is the page number padded with zeros to the width of the number of pages,
 and `{t}` is the number of pages.
+"""
+
+TYPST_REASON_DEPS = "sr-compile-typst writes the dependency file to detect the inputs"
+
+REJECTED_TYPST_OPTIONS = (
+    ("--root", None, "the project root is set with `{root}`"),
+    ("--ppi", None, "the resolution is set with `{resolution}`"),
+    ("--format", "-f", "the output format follows from the extension of `dest`"),
+    ("--deps", None, TYPST_REASON_DEPS),
+    ("--deps-format", None, TYPST_REASON_DEPS),
+)
+"""The options of Typst that `check_typst_args()` rejects, with their short form and the reason.
+
+The placeholders `{root}` and `{resolution}` in a reason
+stand for the name of the argument or the option that replaces the rejected one.
 """
 
 
@@ -356,6 +372,47 @@ def check_inkscape_args(words: Sequence[str], name: str):
                 f"`{name}` must not contain {word!r}, "
                 f"because the resolution is set with `{resolution}`."
             )
+
+
+def check_typst_args(words: Sequence[str], name: str):
+    """Check that extra arguments of Typst contain no options that `sr-compile-typst` sets.
+
+    The options are listed in `REJECTED_TYPST_OPTIONS`.
+    The spellings that Typst 0.15.1 accepts are covered:
+    a long option with or without `=` and its value,
+    and `-f` alone or with its value in the same word, e.g. `-fsvg` or `-f=svg`.
+    Typst 0.15.1 does not accept abbreviations of long options.
+    Words after `--` are checked too, although Typst reads them as file names:
+    `sr-compile-typst` gives both the input and the output file,
+    so Typst rejects any further file name and an earlier error loses nothing.
+
+    Parameters
+    ----------
+    words
+        The extra arguments, one item for each argument.
+    name
+        The name of the argument or the option, used in the error message.
+        When it starts with `--`, the error message refers to the options `--root` and
+        `--resolution`, and otherwise to the arguments `path_root` and `resolution`.
+
+    Raises
+    ------
+    StepUpError
+        When `words` contains one of the `REJECTED_TYPST_OPTIONS`.
+    """
+    cli = name.startswith("--")
+    replacements = {
+        "root": "--root" if cli else "path_root",
+        "resolution": "--resolution" if cli else "resolution",
+    }
+    for word in words:
+        for long, short, reason in REJECTED_TYPST_OPTIONS:
+            is_long = word == long or word.startswith(f"{long}=")
+            is_short = short is not None and word.startswith(short)
+            if is_long or is_short:
+                raise StepUpError(
+                    f"`{name}` must not contain {word!r}, because {reason.format(**replacements)}."
+                )
 
 
 def quote_program(program: StrPath, name: str) -> str:

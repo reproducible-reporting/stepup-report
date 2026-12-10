@@ -152,11 +152,41 @@ def test_extra_args_unbalanced_quote(
 
 
 def test_compile_typst_args():
-    argv = ["doc.typ", "doc.png", "--sys-input", "a=1", "b=2", "--typst-args=--ppi 300"]
+    argv = [
+        "doc.typ",
+        "doc.png",
+        "--root=..",
+        "--sys-input",
+        "a=1",
+        "b=2",
+        "--typst-args=--pages 2",
+    ]
     args = parse_args("compile_typst", argv)
     assert args.path_out == "doc.png"
+    assert args.root == ".."
     assert args.sys_inputs == ["a=1", "b=2"]
-    assert args.typst_args == ["--ppi", "300"]
+    assert args.typst_args == ["--pages", "2"]
+    assert parse_args("compile_typst", ["doc.typ"]).root is None
+
+
+@pytest.mark.parametrize(
+    ("typst_args", "reason"),
+    [
+        ("--root ..", "the project root is set with `--root`"),
+        ("--ppi 300", "the resolution is set with `--resolution`"),
+        ("-fsvg", "the output format follows from the extension of `dest`"),
+        ("--deps-format make", "sr-compile-typst writes the dependency file"),
+    ],
+)
+def test_compile_typst_rejected_typst_args(
+    typst_args: str, reason: str, capsys: pytest.CaptureFixture
+):
+    with pytest.raises(SystemExit) as excinfo:
+        parse_args("compile_typst", ["doc.typ", f"--typst-args={typst_args}"])
+    assert excinfo.value.code == 2
+    word = typst_args.split(maxsplit=1)[0]
+    message = f"`--typst-args` must not contain {word!r}, because {reason}"
+    assert message in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(

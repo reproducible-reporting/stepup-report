@@ -1,0 +1,13 @@
+ STARTUP │ (Re)initialized boot script
+   PHASE │ build
+   START │ ./plan.py
+ SUCCESS │ ./plan.py
+   START │ sr-compile-typst sub/document.typ sub/document.pdf --root=.
+ SUCCESS │ sr-compile-typst sub/document.typ sub/document.pdf --root=.
+   START │ sr-compile-typst document.typ document-workdir.pdf --root=..  # wd=sub
+ SUCCESS │ sr-compile-typst document.typ document-workdir.pdf --root=..  # wd=sub
+DIRECTOR │ Ran 3 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and current_graph_dependency.dot
+DIRECTOR │ See you!

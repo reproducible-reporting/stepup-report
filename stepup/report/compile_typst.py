@@ -41,6 +41,7 @@ from .arguments import (
     check_format_option,
     check_page_placeholders,
     check_sys_input,
+    check_typst_args,
     has_page_placeholder,
     split_args,
 )
@@ -62,10 +63,11 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     if args.typst is None:
         args.typst = getenv("STEPUP_REPORT_TYPST", "typst")
-    typst_args = [amend_program(args.typst), "compile", args.typ]
-    # Without an output argument, Typst derives the same output file from the source.
-    if args.dest is not None:
-        typst_args.append(args.path_out)
+    # With both file names given, Typst rejects a file name in the extra arguments,
+    # instead of writing the output to it.
+    typst_args = [amend_program(args.typst), "compile", args.typ, args.path_out]
+    if args.root is not None:
+        typst_args.append(f"--root={args.root}")
     if extension == ".png":
         if args.resolution is None:
             args.resolution = 144
@@ -75,7 +77,6 @@ def main(argv: Sequence[str] | None = None) -> None:
     for keyval in args.sys_inputs:
         typst_args.append("--input")
         typst_args.append(keyval)
-    typst_args.extend(args.typst_args)
 
     prepare_output_file(args.path_out)
 
@@ -89,6 +90,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             # Use a temporary file for the make-deps output.
             path_deps = Path(stack.enter_context(tempfile.TemporaryDirectory())) / "typst.deps.json"
         typst_args.extend(["--deps", path_deps, "--deps-format", "json"])
+        # The extra arguments come last, so that a `--` in them only affects their own words.
+        typst_args.extend(args.typst_args)
 
         amend(env=TYPST_ENV_VARS)
         cp = run_subprocess(shlex.join(typst_args), check=False)
@@ -146,6 +149,16 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "and it must contain {p} or {0p} when the document has more than one page.",
     )
     parser.add_argument(
+        "--root",
+        metavar="PATH",
+        type=Path,
+        help="The project root of Typst, "
+        "against which Typst resolves paths that start with a slash. "
+        "It must contain the Typst source. "
+        "The default is ${TYPST_ROOT}, "
+        "or the directory of the Typst source when the variable is not set.",
+    )
+    parser.add_argument(
         "--sys-input",
         nargs="+",
         action="extend",
@@ -185,6 +198,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         metavar="ARGS",
         default="",
         help="Additional arguments for Typst, split like a shell command. "
+        "The options that sr-compile-typst sets itself are not allowed: "
+        "--root, --ppi (use --resolution), --format and -f (the format follows from dest), "
+        "--deps and --deps-format. "
         "A value that starts with a dash must be given as --typst-args=ARGS.",
     )
     parser.add_argument(
@@ -210,6 +226,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
                 raise StepUpError(f"`--sys-input` must be KEY=VALUE, got {keyval!r}.")
             check_sys_input(key, value, "--sys-input")
         args.typst_args = split_args(args.typst_args, "--typst-args")
+        check_typst_args(args.typst_args, "--typst-args")
         if args.info is not None:
             check_extension(args.info, ".json", "--info")
     except StepUpError as exc:

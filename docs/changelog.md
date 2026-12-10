@@ -20,7 +20,26 @@ The page "Stability" of the documentation lists the interfaces that the version 
 
 ## [Unreleased][]
 
-(no changes yet)
+### Added
+
+- `compile_typst()` has an argument `path_root` (`--root`) for the project root of Typst,
+  against which Typst resolves the paths that start with `/`.
+
+### Changed
+
+- **Breaking:** `typst_args` of `compile_typst()` must not contain the options
+  that StepUp Report sets itself:
+  `--root` (use `path_root`), `--ppi` (use `resolution`),
+  `--format` and `-f` (the format follows from `dest`), `--deps` and `--deps-format`.
+  Before, `--ppi` with PNG output, `--deps` and `--deps-format` made Typst fail when the step ran,
+  and `--format` could write a file whose content does not match its extension.
+
+### Fixed
+
+- `typst_args` of `compile_typst()` can no longer change how Typst reads the other arguments.
+  A `--` in `typst_args` no longer makes Typst fail,
+  and Typst rejects a file name in `typst_args`
+  instead of writing the output to it when `dest` is omitted.
 
 ## [4.3.0][] - 2026-12-09 {: #v4.3.0 }
 

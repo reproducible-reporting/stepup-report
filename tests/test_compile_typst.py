@@ -43,10 +43,11 @@ def test_main_format_options(monkeypatch, path_tmp: Path, name_out: str, option:
         (["--typst-args="], []),
         (["--typst-args=-X"], ["-X"]),
         (["--typst-args=--font-path 'my fonts'"], ["--font-path", "my fonts"]),
+        (["--typst-args=--pages 1 --"], ["--pages", "1", "--"]),
     ],
 )
 def test_main_typst_args(monkeypatch, path_tmp: Path, option: list[str], extra: list[str]):
-    """The words of `--typst-args` are passed to Typst."""
+    """The words of `--typst-args` are passed last to Typst, after both file names."""
     commands = []
 
     def fake_run_subprocess(command: str, check: bool):
@@ -58,7 +59,26 @@ def test_main_typst_args(monkeypatch, path_tmp: Path, option: list[str], extra: 
     (path_tmp / "doc.typ").write_text("", encoding="utf-8")
     main([path_tmp / "doc.typ", *option])
     (argv,) = commands
-    assert argv[3 : argv.index("--deps")] == extra
+    assert argv[2:4] == [path_tmp / "doc.typ", path_tmp / "doc.pdf"]
+    assert argv[argv.index("--deps-format") + 2 :] == extra
+
+
+@pytest.mark.parametrize(("option", "expected"), [([], []), (["--root", "my root"], ["my root"])])
+def test_main_root(monkeypatch, path_tmp: Path, option: list[str], expected: list[str]):
+    """Typst receives the project root only when `--root` is given."""
+    commands = []
+
+    def fake_run_subprocess(command: str, check: bool):
+        commands.append(shlex.split(command))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
+    monkeypatch.delenv("STEPUP_REPORT_TYPST", raising=False)
+    (path_tmp / "doc.typ").write_text("", encoding="utf-8")
+    main([path_tmp / "doc.typ", *option])
+    (argv,) = commands
+    roots = [word.removeprefix("--root=") for word in argv if word.startswith("--root")]
+    assert roots == expected
 
 
 def test_main_env_deps(monkeypatch, capsys, path_tmp: Path):

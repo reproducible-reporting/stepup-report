@@ -264,6 +264,7 @@ from .arguments import (
     check_latex_max_runs,
     check_ordered_paths,
     check_page_placeholders,
+    check_typst_args,
     format_sys_inputs,
     has_page_placeholder,
     make_path_out_flat,
@@ -954,6 +955,7 @@ def compile_typst(
     *,
     inp: StrPath | Iterable[StrPath] = (),
     workdir: StrPath = ".",
+    path_root: StrPath | None = None,
     sys_inputs: Mapping[str, str | int | float] | None = None,
     resolution: int | None = None,
     typst: StrPath | None = None,
@@ -1001,6 +1003,13 @@ def compile_typst(
     workdir
         The working directory where Typst must be executed.
         Relative paths in the other path arguments are relative to `workdir`.
+    path_root
+        The project root of Typst, passed to `typst` with `--root`.
+        Typst resolves a path that starts with `/` relative to this directory,
+        and it refuses to read files outside of it.
+        The root must contain `path_typ`.
+        When `None`, Typst uses `${TYPST_ROOT}`,
+        or the parent directory of `path_typ` when the variable is not set.
     sys_inputs
         A mapping with the input arguments passed to `typst` with `--input key=val`.
         The keys must be non-empty strings without `=` that do not start with `-`,
@@ -1009,7 +1018,8 @@ def compile_typst(
         These parameters are available in the document as `#sys.inputs.at("key")`,
         or as `#sys.inputs.key` when the key is a Typst identifier.
         A path is not accepted, because Typst gives it a different meaning than StepUp:
-        relative to the file that reads it, or to the Typst root when it starts with `/`.
+        relative to the file that reads it, or to the project root when it starts with `/`,
+        see `path_root`.
         Convert a path to a string with these semantics in mind, e.g. with `path.as_posix()`,
         and add the file to `inp` when another step builds it.
     resolution
@@ -1026,6 +1036,9 @@ def compile_typst(
         so a word with spaces or backslashes needs quotes inside the string.
         In a sequence of strings, e.g. a list, each item is one argument.
         Typst runs in `workdir`, so relative paths in these arguments are relative to `workdir`.
+        The options that StepUp Report sets itself are not allowed:
+        `--root` (use `path_root`), `--ppi` (use `resolution`),
+        `--format` and `-f` (the format follows from `dest`), `--deps` and `--deps-format`.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -1060,7 +1073,8 @@ def compile_typst(
         when a key or a value of `sys_inputs` would not reach Typst unchanged,
         when a value of `sys_inputs` has an unsupported type,
         when `typst_args` is neither a string nor a sequence of strings,
-        or when it is a string that cannot be split like a shell command.
+        when it is a string that cannot be split like a shell command,
+        or when it contains an option that StepUp Report sets itself.
 
     Notes
     -----
@@ -1074,6 +1088,7 @@ def compile_typst(
         su_path_typ = subs_env(path_typ, su_workdir)
         su_dest = subs_env(dest, su_workdir)
         su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
+        su_path_root = subs_env(path_root, su_workdir)
         su_path_info = subs_env(path_info, su_workdir)
     check_extension(su_path_typ, ".typ", "path_typ")
     path_out = make_path_out(su_path_typ, su_dest, ".pdf", [".svg", ".png", ".html"])
@@ -1087,6 +1102,8 @@ def compile_typst(
     paths_out = []
     if not has_page_placeholder(path_out):
         paths_out.append(path_out)
+    if su_path_root is not None:
+        parts.append(f"--root={shq(su_path_root)}")
     sys_inputs_quoted = format_sys_inputs(sys_inputs)
     if sys_inputs_quoted != "":
         parts.append(f"--sys-input {sys_inputs_quoted}")
@@ -1096,6 +1113,7 @@ def compile_typst(
         parts.append(f"--typst={quote_program(typst, 'typst')}")
     if typst_args is not None:
         words = split_args(typst_args, "typst_args")
+        check_typst_args(words, "typst_args")
         if len(words) > 0:
             parts.append(f"--typst-args={shlex.quote(shlex.join(words))}")
     if su_path_info is not None:
