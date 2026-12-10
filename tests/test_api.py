@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from stepup.core.exceptions import PathError, StepUpError
-from stepup.core.path import StrPath
+from stepup.core.path import Path, StrPath
 from stepup.core.pytest import RunCall, parse_command, record_run
 from stepup.report.api import (
     add_notes_pdf,
@@ -307,6 +307,7 @@ def test_compile_typst_options(run_calls: list[RunCall]):
         "doc.png",
         path_root="..",
         sys_inputs={"title": "A B", "n": 2},
+        sys_input_paths={"data": "data.json"},
         resolution=300,
         typst="my-typst",
         typst_args=["--pages", "2"],
@@ -314,14 +315,17 @@ def test_compile_typst_options(run_calls: list[RunCall]):
     )
     (call,) = run_calls
     assert call.command == (
-        "sr-compile-typst doc.typ doc.png --root=.. --sys-input title='A B' n=2 --resolution=300 "
+        "sr-compile-typst doc.typ doc.png --root=.. --sys-input title='A B' n=2 "
+        "--sys-input-path data=data.json --resolution=300 "
         "--typst=my-typst --typst-args='--pages 2' --info=doc.json"
     )
+    assert call.kwargs["inp"] == ["doc.typ", "data.json"]
     assert call.kwargs["out"] == ["doc.png", "doc.json"]
     args = parse_command(call)
     assert args.path_out == "doc.png"
     assert args.root == ".."
     assert args.sys_inputs == ["title=A B", "n=2"]
+    assert args.sys_input_paths == {"data": "data.json"}
     assert args.resolution == 300
     assert args.typst == "my-typst"
     assert args.typst_args == ["--pages", "2"]
@@ -355,6 +359,83 @@ def test_compile_typst_path_root(
     assert call.kwargs["workdir"] == workdir
     assert amend_calls == env
     assert parse_command(call).root == root
+
+
+@pytest.mark.parametrize(
+    ("sys_input_paths", "workdir", "words", "paths"),
+    [
+        ({"data": "my data.json"}, ".", "data='my data.json'", ["my data.json"]),
+        (
+            {"a-b": "x/../fig.svg", "two words": "/abs/x.csv"},
+            ".",
+            "a-b=fig.svg 'two words'=/abs/x.csv",
+            ["fig.svg", "/abs/x.csv"],
+        ),
+        ({"data": "${ROOT}/data.json"}, "sub", "data=../data.json", ["../data.json"]),
+    ],
+)
+def test_compile_typst_sys_input_paths(
+    run_calls: list[RunCall],
+    sys_input_paths: dict[str, str],
+    workdir: str,
+    words: str,
+    paths: list[str],
+):
+    """The paths are substituted and normalized as the other paths, and are inputs of the step."""
+    compile_typst("doc.typ", workdir=workdir, sys_input_paths=sys_input_paths)
+    (call,) = run_calls
+    assert call.command == f"sr-compile-typst doc.typ doc.pdf --sys-input-path {words}"
+    assert call.kwargs["inp"] == ["doc.typ", *paths]
+    assert parse_command(call).sys_input_paths == dict(zip(sys_input_paths, paths, strict=True))
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [
+        (
+            {"sys_input_paths": [("a", "x")]},
+            "`sys_input_paths` must be a mapping, got list.",
+        ),
+        (
+            {"sys_input_paths": {"a": 1}},
+            "A value of `sys_input_paths` must be a path, got int for 'a'.",
+        ),
+        (
+            {"sys_input_paths": {"-a": "x"}},
+            "A key of `sys_input_paths` cannot start with '-', got '-a'.",
+        ),
+        (
+            {"sys_input_paths": {"a": "x "}},
+            "A value of `sys_input_paths` cannot start or end with whitespace, got 'x ' for 'a'.",
+        ),
+        (
+            {"sys_inputs": {"a": 1}, "sys_input_paths": {"a": "x"}},
+            "The key 'a' appears in both `sys_inputs` and `sys_input_paths`.",
+        ),
+        (
+            {"sys_input_paths": {"a": "data/"}},
+            "`sys_input_paths` must not contain a directory, got data/ for 'a'.",
+        ),
+    ],
+)
+def test_compile_typst_sys_input_paths_invalid(
+    run_calls: list[RunCall], kwargs: dict[str, Any], message: str
+):
+    with pytest.raises(StepUpError, match=f"^{re.escape(message)}$"):
+        compile_typst("doc.typ", **kwargs)
+    assert run_calls == []
+
+
+def test_compile_typst_sys_input_paths_existing_dir(
+    run_calls: list[RunCall], monkeypatch, path_tmp: Path
+):
+    """A path that is a directory is rejected also without a trailing slash."""
+    monkeypatch.chdir(path_tmp)
+    Path("sub/data").makedirs_p()
+    message = "`sys_input_paths` must not contain a directory, got data for 'a'."
+    with pytest.raises(PathError, match=f"^{re.escape(message)}$"):
+        compile_typst("doc.typ", workdir="sub", sys_input_paths={"a": "data"})
+    assert run_calls == []
 
 
 TYPST_REASON_ROOT = "the project root is set with `path_root`"
@@ -1043,6 +1124,9 @@ def test_suffix_any_case(run_calls: list[RunCall], func, args: tuple):
         pytest.param(compile_latex, ("doc.tex",), {"path_info": "i.txt"}, id="latex_info"),
         pytest.param(compile_tectonic, ("doc.tex",), {"path_info": "i.txt"}, id="tectonic_info"),
         pytest.param(compile_typst, ("doc.typ",), {"path_info": "i.txt"}, id="typst_info"),
+        pytest.param(
+            compile_typst, ("doc.typ",), {"sys_input_paths": {"a": "x/"}}, id="typst_path_dir"
+        ),
         pytest.param(convert_inkscape, ("fig.svg",), {"path_info": "i.txt"}, id="inkscape_info"),
         pytest.param(convert_markdown, ("doc.md",), {"path_info": "i.txt"}, id="markdown_info"),
         pytest.param(convert_weasyprint, ("doc.html",), {"path_info": "i.txt"}, id="weasy_info"),
@@ -1075,6 +1159,15 @@ def test_path_error(run_calls: list[RunCall], func, args: tuple, kwargs: dict[st
         pytest.param(compile_typst, ("doc.typ",), {"sys_inputs": {"a": [1]}}, id="typst_val"),
         pytest.param(
             compile_typst, ("doc.typ",), {"sys_inputs": {"a": pathlib.Path("a")}}, id="typst_path"
+        ),
+        pytest.param(
+            compile_typst, ("doc.typ",), {"sys_input_paths": {"a": 1}}, id="typst_path_val"
+        ),
+        pytest.param(
+            compile_typst,
+            ("doc.typ",),
+            {"sys_inputs": {"a": 1}, "sys_input_paths": {"a": "x"}},
+            id="typst_path_dup",
         ),
         pytest.param(rasterize_pdf, ("doc.pdf", "out/"), {"resolution": 0}, id="rasterize_pdf_res"),
         pytest.param(
@@ -1209,6 +1302,16 @@ def test_sanitize_bibtex_no_cites(run_calls: list[RunCall]):
             ["doc.pdf"],
             {"SVG"},
             id="compile_typst",
+        ),
+        pytest.param(
+            compile_typst,
+            ("doc.typ",),
+            {"sys_input_paths": {"fig": "${SVG}"}},
+            "sr-compile-typst doc.typ doc.pdf --sys-input-path fig=fig.svg",
+            ["doc.typ", "fig.svg"],
+            ["doc.pdf"],
+            {"SVG"},
+            id="compile_typst_sys_input_paths",
         ),
         pytest.param(
             convert_markdown,

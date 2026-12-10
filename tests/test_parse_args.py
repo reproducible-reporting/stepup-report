@@ -159,14 +159,25 @@ def test_compile_typst_args():
         "--sys-input",
         "a=1",
         "b=2",
+        "--sys-input-path",
+        "c=data/x.json",
+        "two words=../y z.csv",
+        "--sys-input-path=d=/abs/w.txt",
         "--typst-args=--pages 2",
     ]
     args = parse_args("compile_typst", argv)
     assert args.path_out == "doc.png"
     assert args.root == ".."
     assert args.sys_inputs == ["a=1", "b=2"]
+    assert args.sys_input_paths == {
+        "c": "data/x.json",
+        "two words": "../y z.csv",
+        "d": "/abs/w.txt",
+    }
     assert args.typst_args == ["--pages", "2"]
-    assert parse_args("compile_typst", ["doc.typ"]).root is None
+    args = parse_args("compile_typst", ["doc.typ"])
+    assert args.root is None
+    assert args.sys_input_paths == {}
 
 
 @pytest.mark.parametrize(
@@ -202,6 +213,29 @@ def test_compile_typst_rejected_typst_args(
 def test_compile_typst_sys_input_invalid(keyval: str, message: str, capsys: pytest.CaptureFixture):
     with pytest.raises(SystemExit):
         parse_args("compile_typst", ["doc.typ", f"--sys-input={keyval}"])
+    assert message in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("argv", "message"),
+    [
+        (["--sys-input-path=a"], "`--sys-input-path` must be KEY=PATH, got 'a'."),
+        (["--sys-input-path=-x=a"], "A key of `--sys-input-path` cannot start with '-', got '-x'."),
+        (
+            ["--sys-input-path=a=x "],
+            "A value of `--sys-input-path` cannot start or end with whitespace, got 'x ' for 'a'.",
+        ),
+        (
+            ["--sys-input=a=1", "--sys-input-path=a=x"],
+            "The key 'a' appears in both `--sys-input` and `--sys-input-path`.",
+        ),
+    ],
+)
+def test_compile_typst_sys_input_path_invalid(
+    argv: list[str], message: str, capsys: pytest.CaptureFixture
+):
+    with pytest.raises(SystemExit):
+        parse_args("compile_typst", ["doc.typ", *argv])
     assert message in capsys.readouterr().err
 
 

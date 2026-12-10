@@ -8,7 +8,7 @@ so that it does not slow down a plan that uses StepUp Report.
 
 import os
 import shlex
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from typing import Any
 
@@ -42,6 +42,7 @@ __all__ = (
     "check_page_placeholders",
     "check_sys_input",
     "check_typst_args",
+    "format_sys_input_paths",
     "format_sys_inputs",
     "has_page_placeholder",
     "make_path_out_flat",
@@ -141,7 +142,7 @@ def check_sys_input(key: Any, value: str, name: str):
     because a document can read any key with `sys.inputs.at("key")`.
     A key may not start with `-`,
     because `sr-compile-typst` would read the pair as an option
-    instead of a value of `--sys-input`.
+    instead of a value of `--sys-input` or `--sys-input-path`.
 
     Parameters
     ----------
@@ -213,15 +214,86 @@ def format_sys_inputs(sys_inputs: Mapping[str, str | int | float] | None) -> str
                 f"got {type(val).__name__} for {key!r}."
             )
             if isinstance(val, str | os.PathLike):
-                message += (
-                    " A path must be converted to a string,"
-                    " which Typst resolves relative to the file that reads it."
-                )
+                message += " Pass a path in `sys_input_paths` instead."
             raise StepUpError(message)
         val_str = str(val)
         check_sys_input(key, val_str, "sys_inputs")
         words.append(f"{shlex.quote(key)}={shlex.quote(val_str)}")
     return " ".join(words)
+
+
+def format_sys_input_paths(
+    sys_input_paths: Mapping[str, StrPath] | None,
+    sys_inputs: Mapping[str, Any] | None,
+    subs_env: Callable[[StrPath, StrPath], Path],
+    workdir: StrPath,
+) -> tuple[list[Path], str]:
+    """Check the paths of a Typst document and format them as the values of `--sys-input-path`.
+
+    Parameters
+    ----------
+    sys_input_paths
+        A mapping from keys to paths of files relative to `workdir`, or `None` for no paths.
+        Each pair must pass `check_sys_input()` after the substitution of environment variables.
+    sys_inputs
+        The other inputs of the document, already checked with `format_sys_inputs()`,
+        whose keys may not appear in `sys_input_paths`.
+    subs_env
+        The substitutor of environment variables in paths, yielded by `subs_env_vars()`,
+        which records the variables that are used.
+    workdir
+        The working directory of the step, relative to the current working directory.
+
+    Returns
+    -------
+    paths
+        The paths after the substitution of environment variables, in the order of the mapping.
+    sys_input_paths_quoted
+        One `key=path` word for each pair, in the order of the mapping, joined with spaces,
+        which `sr-compile-typst --sys-input-path` accepts.
+        The key and the path of each word are already shell-quoted,
+        so the string can be embedded in a command as it is.
+        The string is empty when `sys_input_paths` is `None` or empty.
+
+    Raises
+    ------
+    PathError
+        When a path is a directory.
+    StepUpError
+        When `sys_input_paths` is not a mapping,
+        when a value is not a path,
+        when a pair would not reach Typst unchanged,
+        or when a key also appears in `sys_inputs`.
+    """
+    if sys_input_paths is None:
+        return [], ""
+    if not isinstance(sys_input_paths, Mapping):
+        raise StepUpError(
+            f"`sys_input_paths` must be a mapping, got {type(sys_input_paths).__name__}."
+        )
+    workdir = coerce_path(workdir)
+    paths = []
+    words = []
+    for key, path in sys_input_paths.items():
+        if not isinstance(path, str | os.PathLike):
+            raise StepUpError(
+                "A value of `sys_input_paths` must be a path, "
+                f"got {type(path).__name__} for {key!r}."
+            )
+        su_path = subs_env(path, workdir)
+        check_sys_input(key, str(su_path), "sys_input_paths")
+        if sys_inputs is not None and key in sys_inputs:
+            raise StepUpError(
+                f"The key {key!r} appears in both `sys_inputs` and `sys_input_paths`."
+            )
+        # A directory cannot be an input of a step in StepUp.
+        if su_path.endswith("/") or (workdir / su_path).is_dir():
+            raise PathError(
+                f"`sys_input_paths` must not contain a directory, got {su_path} for {key!r}."
+            )
+        paths.append(su_path)
+        words.append(f"{shlex.quote(key)}={shlex.quote(su_path)}")
+    return paths, " ".join(words)
 
 
 def check_ordered_paths(paths: StrPath | Iterable[StrPath] | None, name: str):

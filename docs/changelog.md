@@ -24,6 +24,11 @@ The page "Stability" of the documentation lists the interfaces that the version 
 
 - `compile_typst()` has an argument `path_root` (`--root`) for the project root of Typst,
   against which Typst resolves the paths that start with `/`.
+- `compile_typst()` has an argument `sys_input_paths` (`--sys-input-path`)
+  for inputs of the document that are paths of files.
+  These files are inputs of the step,
+  and Typst receives their paths relative to the project root, starting with `/`,
+  so that they refer to the same files in every file of the project.
 
 ### Changed
 

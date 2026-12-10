@@ -2,8 +2,8 @@
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py
-   START │ sr-compile-typst template.typ persons.pdf --sys-input json=persons.json
- SUCCESS │ sr-compile-typst template.typ persons.pdf --sys-input json=persons.json
+   START │ sr-compile-typst template.typ persons.pdf --sys-input-path json=persons.json
+ SUCCESS │ sr-compile-typst template.typ persons.pdf --sys-input-path json=persons.json
 DIRECTOR │ Ran 2 job(s).
 DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
    PHASE │ watch

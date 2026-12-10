@@ -15,19 +15,19 @@ step:./plan.py
               source   file:plan.py
              product   file:persons.json
              product   file:template.typ
-             product   step:sr-compile-typst template.typ persons.pdf --sys-input json=persons.json
+             product   step:sr-compile-typst template.typ persons.pdf --sys-input-path json=persons.json
 
 file:persons.json
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst template.typ persons.pdf --sys-input json=persons.json
+                sink   step:sr-compile-typst template.typ persons.pdf --sys-input-path json=persons.json
 
 file:template.typ
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sr-compile-typst template.typ persons.pdf --sys-input json=persons.json
+                sink   step:sr-compile-typst template.typ persons.pdf --sys-input-path json=persons.json
 
-step:sr-compile-typst template.typ persons.pdf --sys-input json=persons.json
+step:sr-compile-typst template.typ persons.pdf --sys-input-path json=persons.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = FONTCONFIG_FILE [dynamic]
@@ -49,5 +49,5 @@ step:sr-compile-typst template.typ persons.pdf --sys-input json=persons.json
 
 file:persons.pdf
                state = BUILT
-             creator   step:sr-compile-typst template.typ persons.pdf --sys-input json=persons.json
-              source   step:sr-compile-typst template.typ persons.pdf --sys-input json=persons.json
+             creator   step:sr-compile-typst template.typ persons.pdf --sys-input-path json=persons.json
+              source   step:sr-compile-typst template.typ persons.pdf --sys-input-path json=persons.json

@@ -134,5 +134,8 @@ def test_format_sys_inputs_invalid():
 
 @pytest.mark.parametrize("value", [Path("data.json"), pathlib.Path("data.json")])
 def test_format_sys_inputs_path(value):
-    with pytest.raises(StepUpError, match=r"must be a str, int or float, got .*A path must be"):
+    with pytest.raises(
+        StepUpError,
+        match=r"must be a str, int or float, got .*Pass a path in `sys_input_paths` instead\.$",
+    ):
         format_sys_inputs({"data": value})

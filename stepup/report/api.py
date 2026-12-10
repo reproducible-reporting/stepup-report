@@ -265,6 +265,7 @@ from .arguments import (
     check_ordered_paths,
     check_page_placeholders,
     check_typst_args,
+    format_sys_input_paths,
     format_sys_inputs,
     has_page_placeholder,
     make_path_out_flat,
@@ -957,6 +958,7 @@ def compile_typst(
     workdir: StrPath = ".",
     path_root: StrPath | None = None,
     sys_inputs: Mapping[str, str | int | float] | None = None,
+    sys_input_paths: Mapping[str, StrPath] | None = None,
     resolution: int | None = None,
     typst: StrPath | None = None,
     typst_args: str | Sequence[str] | None = None,
@@ -1017,11 +1019,20 @@ def compile_typst(
         Neither may start or end with whitespace, which Typst would strip.
         These parameters are available in the document as `#sys.inputs.at("key")`,
         or as `#sys.inputs.key` when the key is a Typst identifier.
-        A path is not accepted, because Typst gives it a different meaning than StepUp:
+        A path object is not accepted, because Typst gives a path a different meaning than StepUp:
         relative to the file that reads it, or to the project root when it starts with `/`,
         see `path_root`.
-        Convert a path to a string with these semantics in mind, e.g. with `path.as_posix()`,
-        and add the file to `inp` when another step builds it.
+        Pass a path in `sys_input_paths` instead.
+    sys_input_paths
+        A mapping like `sys_inputs` whose values are paths of files,
+        which are inputs of the step.
+        The keys obey the same rules as in `sys_inputs` and may not appear in it,
+        and the paths may not start or end with whitespace.
+        Typst receives each path relative to its project root, starting with `/`,
+        so that it refers to the same file in every file of the project that reads it.
+        The path must be inside the project root, see `path_root`.
+        As of Typst 0.15, a function of a package resolves such a path relative to the package,
+        so pass `path(sys.inputs.key)` to it instead of the string.
     resolution
         The resolution of the bitmap in dots per inch (dpi).
         The default is `144`.
@@ -1042,7 +1053,7 @@ def compile_typst(
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
-        It lists the main Typst source, the files in `inp`, the outputs,
+        It lists the main Typst source, the files in `inp` and `sys_input_paths`, the outputs,
         and the local files read by Typst, as reported in its dependency file.
         The file is an output of the step, but it does not list itself.
     optional
@@ -1065,13 +1076,16 @@ def compile_typst(
         When `path_typ` does not have the extension `.typ`,
         when `dest` is a file without the extension `.pdf`, `.svg`, `.png` or `.html`,
         when the name of a PDF or HTML file contains a page placeholder,
-        or when `path_info` does not have the extension `.json`.
+        when `path_info` does not have the extension `.json`,
+        or when `sys_input_paths` contains a directory.
     StepUpError
         When `resolution` is not a strictly positive integer,
         when `resolution` is given for an output other than PNG,
-        when `sys_inputs` is not a mapping,
-        when a key or a value of `sys_inputs` would not reach Typst unchanged,
+        when `sys_inputs` or `sys_input_paths` is not a mapping,
+        when a key or a value of `sys_inputs` or `sys_input_paths` would not reach Typst unchanged,
         when a value of `sys_inputs` has an unsupported type,
+        when a value of `sys_input_paths` is not a path,
+        when a key appears in both `sys_inputs` and `sys_input_paths`,
         when `typst_args` is neither a string nor a sequence of strings,
         when it is a string that cannot be split like a shell command,
         or when it contains an option that StepUp Report sets itself.
@@ -1083,6 +1097,7 @@ def compile_typst(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
+    sys_inputs_quoted = format_sys_inputs(sys_inputs)
     with subs_env_vars() as subs_env:
         su_workdir = subs_env(workdir)
         su_path_typ = subs_env(path_typ, su_workdir)
@@ -1090,6 +1105,9 @@ def compile_typst(
         su_inp = [subs_env(path, su_workdir) for path in coerce_paths(inp)]
         su_path_root = subs_env(path_root, su_workdir)
         su_path_info = subs_env(path_info, su_workdir)
+        su_sys_input_paths, sys_input_paths_quoted = format_sys_input_paths(
+            sys_input_paths, sys_inputs, subs_env, su_workdir
+        )
     check_extension(su_path_typ, ".typ", "path_typ")
     path_out = make_path_out(su_path_typ, su_dest, ".pdf", [".svg", ".png", ".html"])
     check_page_placeholders(path_out, [".svg", ".png"], "dest")
@@ -1104,9 +1122,10 @@ def compile_typst(
         paths_out.append(path_out)
     if su_path_root is not None:
         parts.append(f"--root={shq(su_path_root)}")
-    sys_inputs_quoted = format_sys_inputs(sys_inputs)
     if sys_inputs_quoted != "":
         parts.append(f"--sys-input {sys_inputs_quoted}")
+    if sys_input_paths_quoted != "":
+        parts.append(f"--sys-input-path {sys_input_paths_quoted}")
     if resolution is not None:
         parts.append(f"--resolution={resolution}")
     if typst is not None:
@@ -1122,7 +1141,7 @@ def compile_typst(
 
     return run(
         " ".join(parts),
-        inp=[su_path_typ, *su_inp],
+        inp=[su_path_typ, *su_inp, *su_sys_input_paths],
         out=paths_out,
         workdir=su_workdir,
         optional=optional,

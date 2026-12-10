@@ -210,6 +210,7 @@ def has_typst_0_15():
         "compile_typst_svg",
         "compile_typst_svg_deps",
         "compile_typst_svg_multi",
+        "compile_typst_sys_input_paths",
         "compile_typst_sys_inputs",
         "compile_typst_sys_inputs_json",
         "compile_typst_tile",

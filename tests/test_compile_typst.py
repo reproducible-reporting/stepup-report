@@ -3,6 +3,7 @@
 """Unit tests for stepup.report.compile_typst."""
 
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -79,6 +80,92 @@ def test_main_root(monkeypatch, path_tmp: Path, option: list[str], expected: lis
     (argv,) = commands
     roots = [word.removeprefix("--root=") for word in argv if word.startswith("--root")]
     assert roots == expected
+
+
+@pytest.mark.parametrize(
+    ("path_typ", "option", "typst_root", "path", "root", "keyval"),
+    [
+        ("sub/doc.typ", ["--root=."], None, "data/x.json", ".", "a=/data/x.json"),
+        ("sub/doc.typ", [], ".", "data/x.json", ".", "a=/data/x.json"),
+        ("sub/doc.typ", [], None, "sub/x.json", "sub", "a=/x.json"),
+        ("doc.typ", [], None, "sub/x.json", ".", "a=/sub/x.json"),
+    ],
+)
+def test_main_sys_input_paths(
+    monkeypatch,
+    path_tmp: Path,
+    path_typ: str,
+    option: list[str],
+    typst_root: str | None,
+    path: str,
+    root: str,
+    keyval: str,
+):
+    """Typst receives the paths relative to the project root, and the root itself."""
+    commands = []
+
+    def fake_run_subprocess(command: str, check: bool):
+        commands.append(shlex.split(command))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", fake_run_subprocess)
+    monkeypatch.delenv("STEPUP_REPORT_TYPST", raising=False)
+    if typst_root is None:
+        monkeypatch.delenv("TYPST_ROOT", raising=False)
+    else:
+        monkeypatch.setenv("TYPST_ROOT", typst_root)
+    monkeypatch.chdir(path_tmp)
+    Path("sub").mkdir()
+    Path(path_typ).write_text("", encoding="utf-8")
+    main([path_typ, "--sys-input=n=1", f"--sys-input-path=a={path}", *option])
+    main([path_typ, "--sys-input=n=1", f"--sys-input-path=a={path_tmp / path}", *option])
+    for argv in commands:
+        assert [word for word in argv if word.startswith("--root")] == [f"--root={root}"]
+        index = argv.index("--input")
+        assert argv[index : index + 4] == ["--input", "n=1", "--input", keyval]
+
+
+@pytest.mark.parametrize(
+    ("option", "typst_root", "message"),
+    [
+        ([], None, "sub (the directory of the Typst source)"),
+        (["--root=sub"], ".", "sub (from `--root`)"),
+        ([], "sub", "sub (from `${TYPST_ROOT}`)"),
+    ],
+)
+def test_main_sys_input_path_outside_root(
+    monkeypatch,
+    capsys,
+    path_tmp: Path,
+    option: list[str],
+    typst_root: str | None,
+    message: str,
+):
+    """A path outside the project root is rejected before Typst runs."""
+    monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", None)
+    if typst_root is None:
+        monkeypatch.delenv("TYPST_ROOT", raising=False)
+    else:
+        monkeypatch.setenv("TYPST_ROOT", typst_root)
+    monkeypatch.chdir(path_tmp)
+    Path("sub").mkdir()
+    Path("sub/doc.typ").write_text("", encoding="utf-8")
+    message = (
+        "The path data/x.json of `--sys-input-path` 'a' is outside the project root of Typst: "
+        f"{message}."
+    )
+    with raises_reported_error(capsys, "sr-compile-typst", f"^{re.escape(message)}$"):
+        main(["sub/doc.typ", "--sys-input-path=a=data/x.json", *option])
+
+
+def test_main_sys_input_path_empty_typst_root(monkeypatch, capsys, path_tmp: Path):
+    """An empty `TYPST_ROOT` is rejected, as Typst does."""
+    monkeypatch.setattr("stepup.report.compile_typst.run_subprocess", None)
+    monkeypatch.setenv("TYPST_ROOT", "")
+    (path_tmp / "doc.typ").write_text("", encoding="utf-8")
+    message = "The environment variable `TYPST_ROOT` must not be empty."
+    with raises_reported_error(capsys, "sr-compile-typst", f"^{re.escape(message)}$"):
+        main([path_tmp / "doc.typ", "--sys-input-path=a=x.json"])
 
 
 def test_main_env_deps(monkeypatch, capsys, path_tmp: Path):

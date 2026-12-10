@@ -1,0 +1,105 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:lib/persons.typ
+             product   file:persons.json
+             product   file:sub/document.typ
+             product   step:cp -p persons.json data/persons.json
+             product   step:sr-compile-typst document.typ document-workdir.pdf --root=.. --sys-input-path persons=../data/persons.json  # wd=sub
+             product   step:sr-compile-typst sub/document.typ sub/document.pdf --root=. --sys-input-path persons=data/persons.json
+
+file:lib/persons.typ
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-typst document.typ document-workdir.pdf --root=.. --sys-input-path persons=../data/persons.json  # wd=sub
+                sink   step:sr-compile-typst sub/document.typ sub/document.pdf --root=. --sys-input-path persons=data/persons.json
+
+file:persons.json
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:cp -p persons.json data/persons.json
+
+file:sub/document.typ
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sr-compile-typst document.typ document-workdir.pdf --root=.. --sys-input-path persons=../data/persons.json  # wd=sub
+                sink   step:sr-compile-typst sub/document.typ sub/document.pdf --root=. --sys-input-path persons=data/persons.json
+
+step:cp -p persons.json data/persons.json
+               state = SUCCEEDED
+                need = DEFAULT
+             creator   step:./plan.py
+              source   file:persons.json
+             product   file:data/persons.json
+                sink   file:data/persons.json
+
+file:data/persons.json
+               state = BUILT
+             creator   step:cp -p persons.json data/persons.json
+              source   step:cp -p persons.json data/persons.json
+                sink   step:sr-compile-typst document.typ document-workdir.pdf --root=.. --sys-input-path persons=../data/persons.json  # wd=sub
+                sink   step:sr-compile-typst sub/document.typ sub/document.pdf --root=. --sys-input-path persons=data/persons.json
+
+step:sr-compile-typst sub/document.typ sub/document.pdf --root=. --sys-input-path persons=data/persons.json
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = FONTCONFIG_FILE [dynamic]
+                     = SOURCE_DATE_EPOCH [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_TYPST [dynamic]
+                     = TYPST_FEATURES [dynamic]
+                     = TYPST_FONT_PATHS [dynamic]
+                     = TYPST_IGNORE_EMBEDDED_FONTS [dynamic]
+                     = TYPST_IGNORE_SYSTEM_FONTS [dynamic]
+                     = TYPST_PACKAGE_PATH [dynamic]
+                     = TYPST_ROOT [dynamic]
+                     = XDG_DATA_HOME [dynamic]
+             creator   step:./plan.py
+              source   file:data/persons.json
+              source   file:lib/persons.typ [dynamic]
+              source   file:sub/document.typ
+             product   file:sub/document.pdf
+                sink   file:sub/document.pdf
+
+file:sub/document.pdf
+               state = BUILT
+             creator   step:sr-compile-typst sub/document.typ sub/document.pdf --root=. --sys-input-path persons=data/persons.json
+              source   step:sr-compile-typst sub/document.typ sub/document.pdf --root=. --sys-input-path persons=data/persons.json
+
+step:sr-compile-typst document.typ document-workdir.pdf --root=.. --sys-input-path persons=../data/persons.json  # wd=sub
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = FONTCONFIG_FILE [dynamic]
+                     = SOURCE_DATE_EPOCH [dynamic]
+                     = STEPUP_PATH_FILTER [dynamic]
+                     = STEPUP_REPORT_TYPST [dynamic]
+                     = TYPST_FEATURES [dynamic]
+                     = TYPST_FONT_PATHS [dynamic]
+                     = TYPST_IGNORE_EMBEDDED_FONTS [dynamic]
+                     = TYPST_IGNORE_SYSTEM_FONTS [dynamic]
+                     = TYPST_PACKAGE_PATH [dynamic]
+                     = TYPST_ROOT [dynamic]
+                     = XDG_DATA_HOME [dynamic]
+             creator   step:./plan.py
+              source   file:data/persons.json
+              source   file:lib/persons.typ [dynamic]
+              source   file:sub/document.typ
+             product   file:sub/document-workdir.pdf
+                sink   file:sub/document-workdir.pdf
+
+file:sub/document-workdir.pdf
+               state = BUILT
+             creator   step:sr-compile-typst document.typ document-workdir.pdf --root=.. --sys-input-path persons=../data/persons.json  # wd=sub
+              source   step:sr-compile-typst document.typ document-workdir.pdf --root=.. --sys-input-path persons=../data/persons.json  # wd=sub
