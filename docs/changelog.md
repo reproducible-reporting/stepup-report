@@ -20,6 +20,10 @@ The page "Stability" of the documentation lists the interfaces that the version 
 
 ## [Unreleased][]
 
+(no changes yet)
+
+## [4.3.1][] - 2026-12-10 {: #v4.3.1 }
+
 ### Added
 
 - `compile_typst()` has an argument `path_root` (`--root`) for the project root of Typst,
@@ -761,4 +765,5 @@ The following features moved from StepUp RepRep 4.2 to StepUp Report:
   or axes and curves under different `transform` attributes, as in different Inkscape layers.
 
 [Unreleased]: https://github.com/reproducible-reporting/stepup-report
+[4.3.1]: https://github.com/reproducible-reporting/stepup-report/releases/tag/v4.3.1
 [4.3.0]: https://github.com/reproducible-reporting/stepup-report/releases/tag/v4.3.0
